@@ -189,6 +189,23 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 .m-switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
 .m-check { display: grid; grid-template-columns: 14px minmax(0,1fr); gap: 6px; font-size: 11px; }
 .m-check.no { color: #9aa1b2; text-decoration: line-through; }
+.mtable { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.mtable th, .mtable td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.mtable th { font: 500 11px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 0; }
+.mtable td span { color: var(--muted); }
+.tablewrap { overflow-x: auto; border-radius: 16px; }
+.ok { color: var(--good); font-weight: 700; } .no { color: var(--bad); font-weight: 700; } .mid { color: var(--warn); font-weight: 700; }
+.m-mk { width: 20px; height: 20px; border-radius: 50%; flex: none; display: grid; place-items: center; font: 900 8px/1 "Red Hat Display", sans-serif; color: #fff; background: #2F4DE0; }
+.m-mk.e { background: transparent; border: 1.5px solid var(--m-line-strong); }
+.m-mk.big { width: 28px; height: 28px; }
+.m-pick { display: flex; flex-direction: column; padding: 6px; gap: 2px; }
+.m-pick .it { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 8px; border-radius: 10px; font-weight: 700; font-size: 12.5px; }
+.m-pick .it.on { background: var(--m-hielo); }
+.m-pick .it.ind { padding-left: 26px; }
+.m-pick .lab { font: 700 9px/1 "Red Hat Text", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--m-graphite); padding: 10px 8px 4px; }
+.m-pick.good .it { gap: 8px; line-height: 20px; }
+.m-pick.good .grp { display: flex; flex-direction: column; gap: 2px; }
+.m-pick.good { gap: 12px; }
 .measure { outline: 1.5px dashed #E5484D; outline-offset: -1px; }
 .measure-g { outline: 1.5px dashed #1d8a4e; outline-offset: -1px; }
 .tagnum { font: 700 10px/1 var(--font-mono); padding: 4px 6px; border-radius: 6px; background: #E5484D; color: #fff; }
@@ -213,6 +230,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <a href="#paso-2"><span class="num">2</span><span><b>Arreglos rápidos</b><small>10 con maqueta + 6 menores</small></span></a>
       <a href="#paso-3"><span class="num">3</span><span><b>Componentes</b><small>7 arreglos · un componente cada uno</small></span></a>
       <a href="#paso-4"><span class="num">4</span><span><b>Sistema de diseño</b><small>Tokens, botón, movimiento</small></span></a>
+      <a href="#menus"><span class="num">≡</span><span><b>Todos los menús</b><small>Lecciones 01 y 02 · computador y celular</small></span></a>
       <a href="#decisiones"><span class="num">?</span><span><b>Tus decisiones</b><small>6 preguntas abiertas</small></span></a>
     </nav>
     <p class="note"><b>De dónde sale.</b> 34 hallazgos: 21 de la auditoría con las 33 reglas y 13 del análisis lección por lección. El detalle técnico de cada uno (archivo y línea) está en <code>docs/auditoria-ux-biblioteca.md</code>. Cada paso se puede revisar solo, en el celular (375 px) y en el computador (1440 px).</p>
@@ -1158,6 +1176,234 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <li><b>#29 · Degradados en HSL (L16).</b> <span>Las portadas y escenarios salen de una sola variable con el mismo tono y cuatro paradas.</span></li>
       </ul>
     </div>
+  </section>
+
+  <!-- ===================== MENÚS L01 + L02 ===================== -->
+  <section class="step" id="menus">
+    <div class="step-head">
+      <span class="eyebrow">Lecciones 01 y 02 · NAV-1, JER-4 y JER-5 · Todos los menús, en computador y celular</span>
+      <h2>Todos los menús con las lecciones 01 y 02</h2>
+      <p class="lede">La lección 01 pide menús en una columna, agrupados con etiqueta gris, poco espacio dentro del grupo y más entre grupos, todo arrancando en la misma línea y filas de 44 px. La 02 pide que el ícono mida lo mismo que el interlineado (20 × 20 junto a texto de 14/20) con 8 px de separación. Revisé los 9 menús de la app a 1440 y 375 px.</p>
+    </div>
+
+    <div class="tablewrap"><table class="mtable">
+      <thead><tr><th>Menú</th><th>Dónde</th><th>L01 · columna y grupos</th><th>L02 · ícono = interlineado</th><th>Arreglo</th></tr></thead>
+      <tbody>
+        <tr><td><b>Barra lateral del cliente</b></td><td>Computador</td><td class="ok">✓ <span>5 ítems, una columna</span></td><td class="no">✕ <span>texto 14 / interlineado 14, ícono 20, separación 12; subpáginas 13/13 sin ícono</span></td><td>#22 · #36</td></tr>
+        <tr><td><b>Barra lateral del admin</b></td><td>Computador</td><td class="no">✕ <span>10 ítems sin grupos</span></td><td class="no">✕ <span>igual que la del cliente</span></td><td>#9 · #22</td></tr>
+        <tr><td><b>Pestañas del admin</b></td><td>Celular</td><td class="no">✕ <span>10 pestañas que se deslizan de lado</span></td><td>—</td><td>#9 · decisión 1</td></tr>
+        <tr><td><b>Barra inferior</b></td><td>Celular</td><td class="ok">✓ <span>4–5 pestañas, solo navega</span></td><td class="ok">✓ <span>ícono 22 sobre etiqueta 11/14: mismo tamaño en todas</span></td><td>—</td></tr>
+        <tr><td><b>Selector de marca</b></td><td>Los dos</td><td class="no">✕ <span>los grupos van pegados (2 px, igual que dentro); el título del grupo parece una marca más; falta la etiqueta «Todas»</span></td><td class="no">✕ <span>logos de 19–28 px con texto 14/18 y 12 px; marcas sin logo con un círculo vacío</span></td><td>#35</td></tr>
+        <tr><td><b>Menú de cuenta</b></td><td>Los dos</td><td class="ok">✓ <span>una columna, grupos con etiqueta, ✕ en el lugar de la foto, filas de 64 px</span></td><td class="mid">~ <span>ícono 24 con texto 17/25,5 y 16 px de separación</span></td><td>#37</td></tr>
+        <tr><td><b>Sub-pestañas de sección</b> <span>(Marca, Entregas, anclas)</span></td><td>Celular</td><td class="no">✕ <span>«Investigación» y «Tipografía» quedan cortadas en el borde, sin señal de que hay más</span></td><td>—</td><td>#38</td></tr>
+        <tr><td><b>Menús ⋯</b> <span>(Archivos, pedidos)</span></td><td>Los dos</td><td class="ok">✓ <span>una columna</span></td><td class="no">✕ <span>ícono 16 con texto 14/18 y 12 px</span></td><td>#39</td></tr>
+        <tr><td><b>Avisos</b> <span>(campana)</span></td><td>Los dos</td><td class="ok">✓ <span>una columna, grupo «Por aprobar»</span></td><td class="mid">~ <span>«Ver todas» con ícono 14 y texto 13/18</span></td><td>#39</td></tr>
+      </tbody>
+    </table></div>
+
+    <!-- #35 selector de marca -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#35 · NAV-1, JER-4 y JER-5 · Lecciones 01 y 02</span>
+        <h3>El selector de marca con grupos que se ven y logos alineados</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">S</span><span class="pill">Barra superior · computador y celular</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="desk" style="max-width:300px"><div class="m-pick">
+              <div class="m-input" style="margin:2px 2px 6px"><span class="m-mute">Buscar en 62 marcas</span></div>
+              <div class="it" style="background:var(--m-ink);color:#fff"><span class="m-mk big" style="background:#fff;color:var(--m-azul)">B</span>Admin de Braindy</div>
+              <span class="lab">Recientes</span>
+              <div class="it on"><span class="m-mk big" style="background:#fff;border:1px solid var(--m-line);color:var(--m-azul)">GA</span>Marca Demo</div>
+              <div class="it"><span class="m-mk big e"></span>Banco Ejemplo</div>
+              <div class="it"><span class="m-mk big" style="background:#111">b</span>Blacky Demo</div>
+              <div class="it"><span class="m-mk big e"></span>Café Demo</div>
+              <div class="it"><span class="m-mk big" style="background:#1F3596">GA</span>Grupo Demo <span class="m-chip" style="margin-left:auto;height:20px;font-size:9.5px">Grupo · 4</span></div>
+              <div class="it" style="padding-left:20px"><span class="m-mk big" style="background:#2A7FFF">AF</span>Figuras Demo</div>
+              <div class="it" style="padding-left:20px"><span class="m-mk big e"></span>Buildlux Demo</div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Todo a la misma distancia.</b> <span>2 px entre marcas y 2 px entre grupos: no se ve dónde termina «Recientes».</span></div></li>
+              <li><div><b>El grupo parece una marca más.</b> <span>«Grupo Demo · Grupo · 4» usa la misma fila que una marca.</span></div></li>
+              <li><div><b>Íconos desparejos.</b> <span>Logos de 19 a 28 px junto a texto 14/18; las marcas sin logo muestran un círculo vacío.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="desk" style="max-width:300px"><div class="m-pick good">
+              <div class="m-input" style="margin:2px 2px 0"><span class="m-mute">Buscar en 62 marcas</span></div>
+              <div class="grp"><div class="it"><span class="m-mk" style="background:var(--m-azul)">B</span>Admin de Braindy <span class="m-xs m-mute" style="margin-left:auto">Todas las marcas</span></div></div>
+              <div class="grp"><span class="lab">Recientes</span>
+                <div class="it on"><span class="m-mk" style="background:#1F3596">MD</span>Marca Demo <span style="margin-left:auto;color:var(--m-azul)">✓</span></div>
+                <div class="it"><span class="m-mk" style="background:#5C6375">BE</span>Banco Ejemplo</div></div>
+              <div class="grp"><span class="lab">Grupo Demo · 4 marcas</span>
+                <div class="it"><span class="m-mk" style="background:#2A7FFF">FD</span>Figuras Demo</div>
+                <div class="it"><span class="m-mk" style="background:#5C6375">BD</span>Buildlux Demo</div></div>
+              <div class="grp"><span class="lab">Todas · A–Z</span>
+                <div class="it"><span class="m-mk" style="background:#111">BD</span>Blacky Demo</div>
+                <div class="it"><span class="m-mk" style="background:#5C6375">CD</span>Café Demo</div></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Grupos con etiqueta gris y aire entre ellos.</b> <span>2 px dentro del grupo, 12 px entre grupos: Recientes, cada grupo y «Todas · A–Z».</span></div></li>
+              <li><div><b>El nombre del grupo es la etiqueta.</b> <span>Sus marcas quedan debajo, en la misma línea que las demás.</span></div></li>
+              <li><div><b>Todas las marcas con su marca de 20 px.</b> <span>Logo o iniciales, nunca un círculo vacío; texto 14/20 a 8 px. Igual en el celular, con filas de 44 px.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #36 barra lateral cliente con subpáginas -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#36 (amplía #22) · JER-4 y JER-5 · Lecciones 01 y 02</span>
+        <h3>La barra lateral: ícono y texto a la misma medida, subpáginas pegadas a su sección</h3>
+        <div class="row"><span class="pill baja">Baja</span><span class="pill">S</span><span class="pill">Barra lateral del cliente y del admin · computador</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="desk" style="max-width:220px"><div class="m-sbar" style="border:0;gap:4px;padding:12px">
+              <span style="gap:12px;height:30px;font-size:12px;line-height:12px"><i style="width:16px;height:16px"></i>Inicio</span>
+              <span class="on" style="gap:12px;height:30px;font-size:12px;line-height:12px"><i style="width:16px;height:16px"></i>Mi marca</span>
+              <div style="display:flex;flex-direction:column;gap:2px;margin:2px 0 4px 16px;padding-left:10px;border-left:1px solid var(--m-line)">
+                <span style="height:26px;font-size:11px;line-height:11px">Visual</span><span style="height:26px;font-size:11px;line-height:11px">Esencia</span><span style="height:26px;font-size:11px;line-height:11px">Cerebro</span>
+              </div>
+              <span style="gap:12px;height:30px;font-size:12px;line-height:12px"><i style="width:16px;height:16px"></i>Pedidos</span>
+              <span style="gap:12px;height:30px;font-size:12px;line-height:12px"><i style="width:16px;height:16px"></i>Entregas</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Interlineado 1 con ícono de 20.</b> <span>Texto 14/14, ícono 20 y 12 px entre los dos: el texto no tiene la misma caja que el ícono.</span></div></li>
+              <li><div><b>Subpáginas con otra medida.</b> <span>13/13, filas de 34 px, sangría de 34 px: no caen en la línea del texto de su sección.</span></div></li>
+              <li><div><b>Mismo espacio entre todo.</b> <span>4 px entre secciones y 2 px entre subpáginas: casi igual.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="desk" style="max-width:220px"><div class="m-sbar" style="border:0;gap:6px;padding:12px">
+              <span style="gap:8px;height:32px;font-size:12px;line-height:16px"><i style="width:16px;height:16px"></i>Inicio</span>
+              <div style="display:flex;flex-direction:column;gap:0">
+                <span class="on" style="gap:8px;height:32px;font-size:12px;line-height:16px"><i style="width:16px;height:16px"></i>Mi marca</span>
+                <span style="height:28px;padding-left:32px;font-size:11.5px;line-height:16px">Visual</span><span style="height:28px;padding-left:32px;font-size:11.5px;line-height:16px;color:var(--m-ink)">Esencia</span><span style="height:28px;padding-left:32px;font-size:11.5px;line-height:16px">Cerebro</span>
+              </div>
+              <span style="gap:8px;height:32px;font-size:12px;line-height:16px"><i style="width:16px;height:16px"></i>Pedidos</span>
+              <span style="gap:8px;height:32px;font-size:12px;line-height:16px"><i style="width:16px;height:16px"></i>Entregas</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Ícono 20 × 20, texto 14/20, 8 px.</b> <span>Ícono y texto en la misma caja, centrados en una línea guía.</span></div></li>
+              <li><div><b>Subpáginas en la línea del texto.</b> <span>Arrancan justo donde arranca «Mi marca» (20 + 8 px), mismo interlineado de 20.</span></div></li>
+              <li><div><b>Más aire entre secciones que dentro.</b> <span>Subpáginas pegadas a su sección, 8 px entre secciones.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>En el admin, además,</b> los 10 ítems se agrupan en Trabajo, Ventas y Equipo (#9). En el celular, el admin sigue la decisión 1.</p>
+    </article>
+
+    <!-- #38 sub-pestañas móvil -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#38 · NAV-1 · Lección 01</span>
+        <h3>Las sub-pestañas caben en el celular</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">S</span><span class="pill">Mi marca, Entregas y sus anclas · celular</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone"><div class="m-screen white" style="min-height:240px;overflow:hidden">
+              <div style="display:flex;gap:2px;background:var(--m-niebla);border:1px solid var(--m-line);border-radius:999px;padding:2px;width:340px">
+                <span class="m-btn sm" style="background:#fff">Visual</span><span class="m-btn sm" style="color:var(--m-graphite)">Esencia</span><span class="m-btn sm" style="color:var(--m-graphite)">Cerebro</span><span class="m-btn sm" style="color:var(--m-graphite)">Investigación</span>
+              </div>
+              <div style="display:flex;gap:6px;width:360px"><span class="m-btn sm sec" style="border-color:var(--m-ink)">Logos</span><span class="m-btn sm sec">Concepto de diseño</span><span class="m-btn sm sec">Colores</span><span class="m-btn sm sec">Tipografía</span></div>
+              <span class="m-h1">Logos</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>La última pestaña queda cortada.</b> <span>«Investigación» y «Tipografía» se salen por el borde.</span></div></li>
+              <li><div><b>No se sabe que hay más.</b> <span>Sin flecha ni desvanecido: parece un error de diseño.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone"><div class="m-screen white" style="min-height:240px">
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--m-niebla);border:1px solid var(--m-line);border-radius:999px;padding:2px">
+                <span class="m-btn sm" style="background:#fff;padding:0">Visual</span><span class="m-btn sm" style="color:var(--m-graphite);padding:0">Esencia</span><span class="m-btn sm" style="color:var(--m-graphite);padding:0">Cerebro</span><span class="m-btn sm" style="color:var(--m-graphite);padding:0">Estudio</span>
+              </div>
+              <div style="position:relative;overflow:hidden"><div style="display:flex;gap:6px;width:360px"><span class="m-btn sm sec" style="border-color:var(--m-ink)">Logos</span><span class="m-btn sm sec">Concepto</span><span class="m-btn sm sec">Colores</span><span class="m-btn sm sec">Tipografía</span></div><span style="position:absolute;right:0;top:0;bottom:0;width:48px;background:linear-gradient(90deg,transparent,#fff)"></span></div>
+              <span class="m-h1">Logos</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Las pestañas de sección caben enteras.</b> <span>4 partes iguales; los nombres largos se acortan en el celular («Investigación» → «Estudio» o un nombre corto que elijas).</span></div></li>
+              <li><div><b>Las anclas avisan que hay más.</b> <span>Un desvanecido al borde y la elegida siempre a la vista; textos cortos («Concepto»).</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #37 #39 cuenta y ⋯ -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#37 y #39 · JER-5 · Lección 02</span>
+        <h3>Menú de cuenta, menús ⋯ y avisos con la misma regla de íconos</h3>
+        <div class="row"><span class="pill baja">Baja</span><span class="pill">S</span><span class="pill">Cuenta · Archivos · Pedidos · Avisos · computador y celular</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="min-height:240px">
+            <div class="codebox">
+              <div class="r"><code>Cuenta</code><span>ícono 24 · texto 17/25,5 · separación 16</span></div>
+              <div class="r"><code>Menú ⋯</code><span>ícono 16 · texto 14/18 · separación 12</span></div>
+              <div class="r"><code>Avisos</code><span>ícono 14 · texto 13/18 · separación 4</span></div>
+              <div class="r"><code>Selector</code><span>logo 19–28 · texto 14/18 · separación 12</span></div>
+              <div class="r"><code>Barra lateral</code><span>ícono 20 · texto 14/14 · separación 12</span></div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul><li><div><b>Cinco reglas distintas para lo mismo.</b> <span>Cada menú eligió su tamaño de ícono, su interlineado y su separación.</span></div></li></ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="min-height:240px">
+            <div class="codebox">
+              <div class="r"><code>Menús y barra lateral</code><span>ícono 20 · texto 14/20 · separación 8</span></div>
+              <div class="r"><code>Menú de cuenta (grande)</code><span>ícono 24 · texto 17/24 · separación 12</span></div>
+              <div class="r"><code>Enlaces pequeños</code><span>ícono 16 · texto 13/16 · separación 6</span></div>
+              <div class="r"><code>.menu-row</code><span>una sola clase que lo aplica</span></div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Tres tamaños, siempre ícono = interlineado.</b> <span>20/20 en menús, 24/24 en el menú de cuenta, 16/16 en enlaces chicos.</span></div></li>
+              <li><div><b>Una sola clase para las filas de menú.</b> <span>Así un menú nuevo nace bien; encaja con el paso 4 (tokens y componentes).</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
   </section>
 
   <!-- ===================== DECISIONES ===================== -->

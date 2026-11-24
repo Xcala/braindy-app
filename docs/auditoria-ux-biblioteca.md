@@ -111,7 +111,7 @@ Criterio de cada lección: la lista «Revisa…» de su ficha en la Biblioteca U
 
 | Lección | Tema | Estado | Hallazgos |
 |---|---|---|---|
-| L01 | Menú móvil en una columna | ✅ | — |
+| L01 | Menú móvil en una columna | 🟡 | #35, #38 |
 | L02 | Íconos al tamaño del interlineado | 🟡 | #22 |
 | L03 | Tokens con nombre de función | ❌ | #20 |
 | L04 | Formularios: color solo donde se decide | 🟡 | #23 |
@@ -365,3 +365,31 @@ Criterio de cada lección: la lista «Revisa…» de su ficha en la Biblioteca U
 
 5. **Medir el uso:** ¿agregamos analítica de producto propia (qué secciones se abren y cuánto), para decidir las pestañas con datos y no a ojo?
 6. **Propuesta pública:** ¿mostramos logos de clientes (en gris) cerca de «Aceptar»? ¿Y repensamos las 3 opciones con un rol claro cada una (entrada, mejor oferta, comparación)?
+
+---
+
+## Parte 3 · Lecciones 01 y 02 en todos los menús (24 nov 2026)
+
+Revisados a 1440 y 375 px: barra lateral (cliente y admin), pestañas del admin en el celular, barra inferior, selector de marca, menú de cuenta, sub-pestañas de sección, menús ⋯ y avisos.
+
+| Menú | Dónde | L01 | L02 | Hallazgo |
+|---|---|---|---|---|
+| Barra lateral del cliente | Computador | ✅ 5 ítems | ❌ texto 14/14, ícono 20, 12 px; subpáginas 13/13 | #22, #36 |
+| Barra lateral del admin | Computador | ❌ 10 ítems sin grupos | ❌ | #9, #22 |
+| Pestañas del admin | Celular | ❌ 10 pestañas con scroll lateral | — | #9, decisión 1 |
+| Barra inferior | Celular | ✅ | ✅ ícono 22 sobre 11/14 | — |
+| Selector de marca | Los dos | ❌ grupos a 2 px (igual que dentro); grupo con fila de marca; falta «Todas» | ❌ logos 19–28 px con 14/18 y 12 px; círculos vacíos | #35 |
+| Menú de cuenta | Los dos | ✅ | ~ ícono 24 con 17/25,5 y 16 px | #37 |
+| Sub-pestañas (Marca, Entregas, anclas) | Celular | ❌ «Investigación» y «Tipografía» cortadas en el borde | — | #38 |
+| Menús ⋯ (Archivos, pedidos) | Los dos | ✅ | ❌ ícono 16 con 14/18 y 12 px | #39 |
+| Avisos | Los dos | ✅ | ~ «Ver todas» ícono 14 con 13/18 | #39 |
+
+| # | Regla | Dónde | Qué se ve | Gravedad | Esfuerzo |
+|---|---|---|---|---|---|
+| 35 | NAV-1, JER-4, JER-5 (L01, L02) | Selector de marca · `brands/BrandMenu.tsx`, `.menu-item` en `bd-app.css:147-149` | Grupos sin aire entre ellos; el grupo es una fila más; logos desparejos y círculos vacíos | Media | S |
+| 36 | JER-4, JER-5 (L01, L02) | Barra lateral · `app/sidebar.css:17-30` | Amplía #22: subpáginas 13/13 con sangría propia; 4 px entre secciones y 2 px entre subpáginas | Baja | S |
+| 37 | JER-5 (L02) | Menú de cuenta · `bd-app.css:532-537` | Ícono 24 con 17/25,5 y 16 px | Baja | S |
+| 38 | NAV-1 (L01) | Sub-pestañas en el celular · `.seg-scroll`, `.anchors` | Última pestaña cortada sin señal de que hay más | Media | S |
+| 39 | JER-5 (L02) | Menús ⋯ y avisos · `assets/FileMenu.tsx:58`, `components/Notifications.tsx` | Cinco reglas de ícono distintas; propuesta: una clase `.menu-row` con 20/20/8, 24/24/12 y 16/16/6 | Baja | S |
+
+Ruta: #35–#39 entran al paso 2 (esfuerzo S). L01 pasa de ✅ a 🟡 (#35, #38).
