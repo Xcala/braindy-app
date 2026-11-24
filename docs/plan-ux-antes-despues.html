@@ -1,0 +1,1181 @@
+<title>Plan UX de Braindy App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: misma estructura que la Biblioteca UX. Índice de pasos arriba; cada arreglo repite
+   encabezado → antes / después (maqueta + qué cambia). Las maquetas usan el estilo real de Braindy App. */
+:root {
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --fg: #141824;
+  --muted: #5b6172;
+  --line: #dde0e9;
+  --accent: #2f4de0;
+  --accent-soft: #e6eafc;
+  --bad: #c2362f;
+  --bad-soft: #fbe9e7;
+  --good: #1d8a4e;
+  --good-soft: #e3f4ea;
+  --warn: #8a5a00;
+  --warn-soft: #fff3d1;
+  --stage: #e8eaf0;
+  --font-display: "Red Hat Display", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Red Hat Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  /* Maquetas: pantallas de Braindy App en modo claro, siempre con su propio fondo y texto. */
+  --m-azul: #2F4DE0; --m-ink: #0B1220; --m-graphite: #5C6375; --m-niebla: #F4F6FB; --m-hielo: #EAF0FF;
+  --m-line: #E3E7F0; --m-line-strong: #C9D0DE; --m-white: #FFFFFF; --m-danger: #C0262D; --m-danger-bg: #FDE9E9;
+  --m-success: #0E7A4E; --m-success-bg: #E4F5EC; --m-warning: #8A5A00; --m-warning-bg: #FFF3D1;
+  --m-marketer: #8B5CF6; --m-marketer-ink: #6236D8; --m-yellow: #F5B301;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10131a; --surface: #191d26; --fg: #eceef4; --muted: #a2a8b8; --line: #2c3140;
+    --accent: #8fa0ff; --accent-soft: #232a4a; --bad: #ff8a80; --bad-soft: #3a1f1d;
+    --good: #6fd49b; --good-soft: #17301f; --warn: #f5c04a; --warn-soft: #2b2210; --stage: #222734; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10131a; --surface: #191d26; --fg: #eceef4; --muted: #a2a8b8; --line: #2c3140;
+  --accent: #8fa0ff; --accent-soft: #232a4a; --bad: #ff8a80; --bad-soft: #3a1f1d;
+  --good: #6fd49b; --good-soft: #17301f; --warn: #f5c04a; --warn-soft: #2b2210; --stage: #222734; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 80px; display: flex; flex-direction: column; gap: 64px; }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2.2rem, 5.5vw, 3.4rem); font-weight: 900; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -0.02em; }
+h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+h4 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+code { font: 500 0.88em var(--font-mono); background: var(--accent-soft); color: var(--fg); padding: 1px 5px; border-radius: 5px; }
+.eyebrow { font: 500 12px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); max-width: 64ch; }
+
+/* Portada */
+.intro { display: flex; flex-direction: column; gap: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.pill { font: 700 12px/1 var(--font-body); padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.pill.alta { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.pill.media { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.pill.baja { background: var(--stage); color: var(--muted); border-color: transparent; }
+.pill.dec { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.index { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
+.index a { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.index a:hover { border-color: var(--accent); }
+.index .num { font: 900 1.7rem/1 var(--font-display); color: var(--accent); text-align: center; }
+.index b { display: block; font-weight: 700; line-height: 1.3; }
+.index small { color: var(--muted); font-size: 13px; }
+
+/* Paso */
+.step { display: flex; flex-direction: column; gap: 40px; padding-top: 44px; border-top: 2px solid var(--fg); scroll-margin-top: 16px; }
+.step-head { display: flex; flex-direction: column; gap: 10px; }
+.fix { display: flex; flex-direction: column; gap: 18px; }
+.fix-head { display: flex; flex-direction: column; gap: 8px; }
+.fix-head .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.side { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.stage { background: var(--stage); padding: 24px 16px; display: flex; justify-content: center; align-items: center; min-height: 300px; overflow: hidden; }
+.side .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.verdict { display: inline-flex; align-items: center; gap: 8px; font: 700 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; padding: 7px 10px; border-radius: 8px; align-self: flex-start; }
+.bad .verdict { background: var(--bad-soft); color: var(--bad); }
+.good .verdict { background: var(--good-soft); color: var(--good); }
+.side ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.side li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: 15px; line-height: 1.5; }
+.side li::before { font-weight: 700; }
+.bad li::before { content: "✕"; color: var(--bad); }
+.good li::before { content: "✓"; color: var(--good); }
+.side li span { color: var(--muted); }
+.note { font-size: 14px; color: var(--muted); background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; max-width: 70ch; }
+.note b { color: var(--fg); }
+.more { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.more ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.more li span { color: var(--muted); }
+@media (max-width: 780px) { .versus { grid-template-columns: 1fr; } }
+
+/* Código (paso 4) */
+.codebox { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+.codebox .r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 500 13px/1.4 var(--font-mono); }
+.codebox .r code { background: var(--surface); padding: 6px 9px; font-size: 12.5px; }
+.codebox .r span { color: var(--muted); font: 400 13px/1.4 var(--font-body); }
+
+/* Decisiones */
+.decisions { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.decision { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.decision .q { font: 700 1.05rem/1.35 var(--font-display); }
+.decision .opts { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+
+/* ============ Maquetas de Braindy App (siempre claras) ============ */
+.phone { width: 300px; max-width: 100%; background: var(--m-white); color: var(--m-ink); border-radius: 30px; border: 8px solid #0B1220; overflow: hidden; font: 500 13px/1.35 "Red Hat Text", system-ui, sans-serif; box-shadow: 0 18px 40px rgba(11,18,32,.18); position: relative; }
+.desk { width: 100%; max-width: 440px; background: var(--m-white); color: var(--m-ink); border-radius: 14px; border: 1px solid var(--m-line-strong); overflow: hidden; font: 500 12.5px/1.35 "Red Hat Text", system-ui, sans-serif; box-shadow: 0 14px 30px rgba(11,18,32,.12); }
+.m-screen { background: var(--m-niebla); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 380px; }
+.m-screen.white { background: var(--m-white); }
+.m-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--m-white); border-bottom: 1px solid var(--m-line); }
+.m-top .brand { display: flex; align-items: center; gap: 6px; border: 1px solid var(--m-line); border-radius: 999px; padding: 3px 10px 3px 3px; font-weight: 700; font-size: 12px; }
+.m-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--m-hielo); color: var(--m-azul); display: grid; place-items: center; font: 900 10px/1 "Red Hat Display", sans-serif; flex: none; }
+.m-grow { flex: 1; min-width: 0; }
+.m-avatar { width: 26px; height: 26px; border-radius: 50%; background: #c8b49c; flex: none; }
+.m-h1 { font: 900 20px/1.15 "Red Hat Display", sans-serif; letter-spacing: -.01em; }
+.m-h2 { font: 700 15px/1.2 "Red Hat Display", sans-serif; }
+.m-label { font: 700 9.5px/1.3 "Red Hat Text", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--m-graphite); }
+.m-mute { color: var(--m-graphite); }
+.m-xs { font-size: 11px; }
+.m-card { background: var(--m-white); border: 1px solid var(--m-line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; font: 700 12.5px/1 "Red Hat Text", sans-serif; border: 1px solid transparent; white-space: nowrap; }
+.m-btn.sm { height: 28px; padding: 0 11px; font-size: 11.5px; }
+.m-btn.pri { background: var(--m-azul); color: #fff; }
+.m-btn.sec { background: var(--m-white); color: var(--m-ink); border-color: var(--m-line-strong); }
+.m-btn.ghost { background: transparent; color: var(--m-azul); padding: 0 6px; }
+.m-btn.danger { background: var(--m-danger); color: #fff; }
+.m-btn.icon { width: 30px; padding: 0; }
+.m-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font: 700 10.5px/1 "Red Hat Text", sans-serif; background: var(--m-niebla); color: var(--m-graphite); border: 1px solid var(--m-line); white-space: nowrap; }
+.m-row { display: flex; align-items: center; gap: 8px; }
+.m-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.m-between { justify-content: space-between; }
+.m-trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-seg { display: inline-flex; background: var(--m-niebla); border: 1px solid var(--m-line); border-radius: 999px; padding: 2px; gap: 2px; }
+.m-seg span { padding: 5px 10px; border-radius: 999px; font: 700 10.5px/1 "Red Hat Text", sans-serif; color: var(--m-graphite); white-space: nowrap; }
+.m-seg span.on { background: var(--m-white); color: var(--m-ink); box-shadow: 0 1px 2px rgba(11,18,32,.12); }
+.m-bnav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--m-line); background: var(--m-white); padding: 6px 0 10px; }
+.m-bnav span { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 700 9.5px/1 "Red Hat Text", sans-serif; color: var(--m-graphite); }
+.m-bnav span i { width: 16px; height: 16px; border: 1.8px solid currentColor; border-radius: 5px; display: block; }
+.m-bnav span.on { color: var(--m-azul); }
+.m-x { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; color: var(--m-ink); border: 1px solid var(--m-line); background: var(--m-white); flex: none; }
+.m-site { background: linear-gradient(160deg, #13206b, #1f3596); color: #fff; padding: 18px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 150px; }
+.m-site b { font: 900 19px/1.1 "Red Hat Display", sans-serif; }
+.m-site .cta { align-self: flex-start; background: #F59E0B; color: #1b1300; border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 11px; }
+.m-panel { padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--m-white); }
+.m-bar { height: 7px; border-radius: 999px; background: var(--m-niebla); overflow: hidden; display: flex; gap: 3px; }
+.m-bar i { display: block; height: 100%; border-radius: 999px; }
+.m-toast { position: absolute; left: 12px; right: 12px; bottom: 58px; background: rgba(11,18,32,.9); color: #fff; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.m-toast b { color: #b9c5ff; }
+.m-menu { position: absolute; right: 18px; bottom: 92px; background: var(--m-white); border: 1px solid var(--m-line); border-radius: 12px; box-shadow: 0 12px 28px rgba(11,18,32,.16); padding: 4px; display: flex; flex-direction: column; min-width: 140px; z-index: 2; }
+.m-menu span { padding: 8px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; }
+.m-menu span.danger { color: var(--m-danger); }
+.m-trow { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(11,18,32,.06); }
+.m-trow:first-of-type { border-top: 0; }
+.m-logo { width: 24px; height: 24px; border-radius: 50%; background: var(--m-white); border: 1px solid var(--m-line); display: grid; place-items: center; font: 900 9px/1 "Red Hat Display", sans-serif; color: var(--m-azul); }
+.m-red { color: #C0362C; font-weight: 700; }
+.m-scrim { position: absolute; inset: 0; background: rgba(6,13,30,.48); display: grid; place-items: center; padding: 14px; }
+.m-native { background: #f1f1f1; color: #111; border-radius: 6px; border: 1px solid #bbb; box-shadow: 0 8px 18px rgba(0,0,0,.25); padding: 14px; width: 100%; font: 400 12px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px; }
+.m-native .btns { display: flex; justify-content: flex-end; gap: 8px; }
+.m-native .btns span { border: 1px solid #888; background: #fff; border-radius: 3px; padding: 4px 12px; }
+.m-native .btns span.def { background: #0a64d8; color: #fff; border-color: #0a64d8; }
+.m-modal { background: var(--m-white); border-radius: 20px; padding: 16px; width: 100%; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 40px rgba(11,18,32,.25); }
+.m-input { height: 32px; border: 1px solid var(--m-line-strong); border-radius: 10px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; color: var(--m-ink); background: var(--m-white); font-size: 12px; }
+.m-progress { position: relative; overflow: hidden; }
+.m-progress i { position: absolute; left: 0; top: 0; bottom: 0; width: 64%; background: rgba(255,255,255,.22); }
+.m-col-h { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 10px; font: 700 11px/1 "Red Hat Text", sans-serif; }
+.m-side { display: grid; grid-template-columns: 148px minmax(0, 1fr); min-height: 300px; }
+.m-sbar { border-right: 1px solid var(--m-line); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; background: #fafbfd; }
+.m-sbar span { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; color: var(--m-graphite); }
+.m-sbar span i { width: 12px; height: 12px; border: 1.6px solid currentColor; border-radius: 4px; flex: none; }
+.m-sbar span.on { background: var(--m-hielo); color: var(--m-azul); }
+.m-sbar .grp { font: 700 8.5px/1 "Red Hat Text", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--m-graphite); padding: 10px 8px 4px; }
+.m-sbar .cnt { margin-left: auto; background: #FDE9E9; color: #A51F25; border-radius: 999px; padding: 2px 6px; font-size: 9.5px; }
+.m-switch { width: 30px; height: 18px; border-radius: 999px; background: var(--m-success); position: relative; flex: none; }
+.m-switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.m-check { display: grid; grid-template-columns: 14px minmax(0,1fr); gap: 6px; font-size: 11px; }
+.m-check.no { color: #9aa1b2; text-decoration: line-through; }
+.measure { outline: 1.5px dashed #E5484D; outline-offset: -1px; }
+.measure-g { outline: 1.5px dashed #1d8a4e; outline-offset: -1px; }
+.tagnum { font: 700 10px/1 var(--font-mono); padding: 4px 6px; border-radius: 6px; background: #E5484D; color: #fff; }
+.tagnum.g { background: #1d8a4e; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+
+  <!-- ===================== PORTADA ===================== -->
+  <section class="intro">
+    <span class="eyebrow">Braindy App · Auditoría con la Biblioteca UX · 24 nov 2026</span>
+    <h1>Plan UX de Braindy App</h1>
+    <p class="lede">Lo que se va a cambiar en la app, en el mismo formato de las lecciones: cómo se ve hoy, cómo quedará y qué lección lo pide. Las maquetas son dibujos de la app hechos con su estilo real; los datos son de ejemplo («Marca Demo»). Nada de esto está implementado todavía: espera tu aprobación.</p>
+    <div class="legend" aria-label="Leyenda">
+      <span class="pill alta">Gravedad alta</span><span class="pill media">Gravedad media</span><span class="pill baja">Gravedad baja</span><span class="pill dec">Decisión tuya</span>
+      <span class="pill">S = minutos · M = un componente · L = estructura</span>
+    </div>
+    <nav class="index" aria-label="Pasos del plan">
+      <a href="#paso-1"><span class="num">1</span><span><b>Lo urgente y rápido</b><small>4 arreglos · gravedad alta</small></span></a>
+      <a href="#paso-2"><span class="num">2</span><span><b>Arreglos rápidos</b><small>10 con maqueta + 6 menores</small></span></a>
+      <a href="#paso-3"><span class="num">3</span><span><b>Componentes</b><small>7 arreglos · un componente cada uno</small></span></a>
+      <a href="#paso-4"><span class="num">4</span><span><b>Sistema de diseño</b><small>Tokens, botón, movimiento</small></span></a>
+      <a href="#decisiones"><span class="num">?</span><span><b>Tus decisiones</b><small>6 preguntas abiertas</small></span></a>
+    </nav>
+    <p class="note"><b>De dónde sale.</b> 34 hallazgos: 21 de la auditoría con las 33 reglas y 13 del análisis lección por lección. El detalle técnico de cada uno (archivo y línea) está en <code>docs/auditoria-ux-biblioteca.md</code>. Cada paso se puede revisar solo, en el celular (375 px) y en el computador (1440 px).</p>
+  </section>
+
+  <!-- ===================== PASO 1 ===================== -->
+  <section class="step" id="paso-1">
+    <div class="step-head">
+      <span class="eyebrow">Paso 1 · Gravedad alta · Esfuerzo S · Una tarde</span>
+      <h2>Lo urgente y rápido</h2>
+      <p class="lede">Cuatro cosas que hoy bloquean una tarea o fallan en accesibilidad. Todas se arreglan con poco código.</p>
+    </div>
+
+    <!-- #1 Visor móvil -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#1 · NAV-5 · Lección 15</span>
+        <h3>El visor del sitio se puede cerrar en el celular</h3>
+        <div class="row"><span class="pill alta">Alta</span><span class="pill">S</span><span class="pill">Mis apps › Abrir</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone">
+              <div class="m-top" style="overflow:hidden;gap:6px;white-space:nowrap">
+                <span class="m-seg"><span class="on">Computador</span><span>Tableta</span><span>Celular</span></span>
+                <span class="m-btn sm pri">Ajustes</span>
+                <span class="m-btn sm sec">Abrir en pestaña nueva ↗</span>
+                <span class="m-x">✕</span>
+              </div>
+              <div class="m-site"><span class="m-xs" style="opacity:.8">Innovación en la industria</span><b>Transformamos conocimiento en soluciones</b><span class="cta">Explorar soluciones</span></div>
+              <div class="m-panel"><div class="m-row m-between"><span class="m-h2">Ajustes del sitio</span><b>60%</b></div><div class="m-bar"><i style="width:60%;background:var(--m-success)"></i><i style="width:20%;background:var(--m-marketer)"></i></div><span class="m-xs m-mute">34 entregados · 23 por resolver</span></div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>La ✕ queda fuera de la pantalla.</b> <span>La barra mide 648 px en un celular de 375: cerrar y «Abrir en pestaña nueva» no se ven.</span></div></li>
+              <li><div><b>El nombre del sitio desaparece.</b> <span>El título queda con 0 px de ancho.</span></div></li>
+              <li><div><b>Opciones que no sirven en el celular.</b> <span>Computador / Tableta / Celular se ve aunque el código dice ocultarlo.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone">
+              <div class="m-top">
+                <div class="m-col m-grow"><b class="m-trunc">Sitio web · Marca Demo</b><span class="m-xs m-mute m-trunc">marcademo.com</span></div>
+                <span class="m-btn sm sec icon" aria-hidden="true">↗</span>
+                <span class="m-btn sm sec">Ajustes</span>
+                <span class="m-x">✕</span>
+              </div>
+              <div class="m-site"><span class="m-xs" style="opacity:.8">Innovación en la industria</span><b>Transformamos conocimiento en soluciones</b><span class="cta">Explorar soluciones</span></div>
+              <div class="m-panel"><div class="m-row m-between"><span class="m-h2">Ajustes del sitio</span><b>60%</b></div><div class="m-bar"><i style="width:60%;background:var(--m-success)"></i><i style="width:20%;background:var(--m-marketer)"></i></div><span class="m-xs m-mute">34 entregados · 23 por resolver</span></div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>La ✕ siempre a la vista.</b> <span>Arriba a la derecha, en el mismo lugar en todos los tamaños.</span></div></li>
+              <li><div><b>Se sabe qué sitio es.</b> <span>Nombre y dirección a la izquierda, cortados con «…» si no caben.</span></div></li>
+              <li><div><b>Solo lo que cabe.</b> <span>«Abrir en pestaña nueva» pasa a un ícono ↗; el selector de tamaño se oculta en el celular.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #2 Hoy móvil -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#2 · JER-3 · Lección 12</span>
+        <h3>«Hoy» del admin dice qué pedido está atrasado</h3>
+        <div class="row"><span class="pill alta">Alta</span><span class="pill">S</span><span class="pill">Admin › Hoy, en el celular</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone"><div class="m-screen">
+              <span class="m-label">martes, 24 de noviembre</span>
+              <span class="m-h1">Hoy. Lo que te necesita en todas las marcas.</span>
+              <div class="m-card" style="background:#FDECEA;border:0;gap:0">
+                <div class="m-row m-between" style="padding-bottom:6px"><span class="m-h2">Atrasado</span><b>8</b></div>
+                <div class="m-trow"><span class="m-logo">D</span><span></span><span class="m-red m-xs">Atrasada · era para sáb, 7 de nov</span></div>
+                <div class="m-trow"><span class="m-logo">P</span><span></span><span class="m-red m-xs">Atrasada · era para lun, 9 de nov</span></div>
+                <div class="m-trow"><span class="m-logo">P</span><span></span><span class="m-red m-xs">Atrasada · era para lun, 9 de nov</span></div>
+                <div class="m-trow"><span class="m-logo">Q</span><span></span><span class="m-red m-xs">Atrasada · era para vie, 20 de nov</span></div>
+              </div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>No se ve qué pedido es.</b> <span>El título y la marca quedan con 0 px: la fecha en rojo se come la fila.</span></div></li>
+              <li><div><b>Todo en rojo.</b> <span>La frase larga en rojo pesa más que el pedido.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone"><div class="m-screen">
+              <span class="m-label">martes, 24 de noviembre</span>
+              <span class="m-h1">Hoy. Lo que te necesita en todas las marcas.</span>
+              <div class="m-card" style="gap:0">
+                <div class="m-row m-between" style="padding-bottom:6px"><span class="m-h2">Atrasado</span><span class="m-chip" style="background:#FDE9E9;color:#A51F25;border:0">8</span></div>
+                <div class="m-trow" style="grid-template-columns:26px minmax(0,1fr)"><span class="m-logo">D</span><span class="m-col"><b class="m-trunc">Presentación de la propuesta</b><span class="m-xs m-mute">Demo Studio · <span class="m-red">atrasada 7 nov</span></span></span></div>
+                <div class="m-trow" style="grid-template-columns:26px minmax(0,1fr)"><span class="m-logo">P</span><span class="m-col"><b class="m-trunc">Un cambio en una página</b><span class="m-xs m-mute">Pequeña Marca · <span class="m-red">atrasada 9 nov</span></span></span></div>
+                <div class="m-trow" style="grid-template-columns:26px minmax(0,1fr)"><span class="m-logo">Q</span><span class="m-col"><b class="m-trunc">Post de lanzamiento</b><span class="m-xs m-mute">Química Demo · <span class="m-red">atrasada 20 nov</span></span></span></div>
+              </div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>El pedido primero.</b> <span>Título en negrita arriba; marca y fecha debajo, en gris.</span></div></li>
+              <li><div><b>El rojo solo en el dato.</b> <span>«atrasada 7 nov», corto, al final de la segunda línea.</span></div></li>
+              <li><div><b>Tarjeta clara.</b> <span>Sin fondo rosado: el número 8 en un chip rojo hace de alerta (ver también #11).</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #3 Eliminar tarjeta -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#3 · MOD-1 · Lección 13 · también #26 (reuniones)</span>
+        <h3>Borrar una tarjeta de Mis apps se puede deshacer</h3>
+        <div class="row"><span class="pill alta">Alta</span><span class="pill">S</span><span class="pill">Mis apps (admin) · Reuniones del cliente</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone"><div class="m-screen" style="min-height:330px">
+              <div class="m-card" style="padding:0;overflow:hidden">
+                <div style="height:92px;background:radial-gradient(120% 90% at 85% 0%, rgba(42,127,255,.9), transparent 55%), #1F3596"></div>
+                <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+                  <div class="m-row m-between"><span class="m-label" style="color:var(--m-azul)">Sitio web</span><span class="m-chip">En construcción</span></div>
+                  <b class="m-h2">Marca Demo · sitio web</b>
+                  <div class="m-row m-between"><span class="m-row"><span class="m-btn ghost sm">Abrir</span><span class="m-mute">↗</span></span><span class="m-row"><span class="m-btn ghost sm">Editar</span><span class="m-btn ghost sm" style="outline:2px solid #E5484D;outline-offset:2px;border-radius:999px">Eliminar</span></span></div>
+                </div>
+              </div>
+              <span class="m-xs m-mute" style="text-align:center">Un toque en «Eliminar» → la tarjeta desaparece. Sin aviso, sin deshacer.</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Se borra al instante.</b> <span>Un toque por error y la tarjeta (con su triage) se pierde.</span></div></li>
+              <li><div><b>Pesa igual que Editar.</b> <span>Los dos en azul, uno al lado del otro.</span></div></li>
+              <li><div><b>Igual en Reuniones del cliente (#26).</b> <span>«Eliminar» una reunión la borra sin preguntar.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone"><div class="m-screen" style="min-height:330px">
+              <div class="m-card" style="padding:0;overflow:hidden;opacity:.45">
+                <div style="height:92px;background:radial-gradient(120% 90% at 85% 0%, rgba(42,127,255,.9), transparent 55%), #1F3596"></div>
+                <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+                  <b class="m-h2">Marca Demo · sitio web</b>
+                  <div class="m-row m-between"><span class="m-btn sm sec">Abrir</span><span class="m-btn sm sec icon">⋯</span></div>
+                </div>
+              </div>
+              <div class="m-menu" style="bottom:118px"><span>Editar</span><span class="danger">Eliminar</span></div>
+              <div class="m-toast"><span>Tarjeta eliminada</span><b>Deshacer</b></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Deshacer durante unos segundos.</b> <span>El mismo aviso que ya usa Archivar marca.</span></div></li>
+              <li><div><b>Eliminar en rojo y aparte.</b> <span>Editar y Eliminar pasan a un menú ⋯; Eliminar va en rojo.</span></div></li>
+              <li><div><b>Lo mismo en reuniones.</b> <span>Borrar una reunión también ofrece Deshacer.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #4 Contraste -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#4 · COL-4 · Lección 05</span>
+        <h3>El estado «Pendiente de decisión» se lee bien</h3>
+        <div class="row"><span class="pill alta">Alta</span><span class="pill">S</span><span class="pill">Ajustes del sitio</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="min-height:220px">
+            <div class="desk" style="max-width:320px"><div class="m-panel" style="gap:10px">
+              <div class="m-card"><div class="m-row"><span class="m-label" style="letter-spacing:.04em">L03</span><b>Cambio de dominio</b></div>
+                <span style="align-self:flex-start;height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;font:700 11px/1 'Red Hat Text',sans-serif;color:#8B5CF6;background:color-mix(in srgb,#8B5CF6 13%,#fff)">Pendiente de decisión</span></div>
+              <span class="tagnum" style="align-self:flex-start">≈ 3.6 : 1 · no pasa (mínimo 4.5 : 1)</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Morado claro sobre morado claro.</b> <span>Texto de 11 px con contraste ≈ 3.6:1.</span></div></li>
+              <li><div><b>Es el estado que pide acción.</b> <span>Justo el que el cliente tiene que ver.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="min-height:220px">
+            <div class="desk" style="max-width:320px"><div class="m-panel" style="gap:10px">
+              <div class="m-card"><div class="m-row"><span class="m-label" style="letter-spacing:.04em">L03</span><b>Cambio de dominio</b></div>
+                <span style="align-self:flex-start;height:24px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;font:700 12px/1 'Red Hat Text',sans-serif;color:#6236D8;background:color-mix(in srgb,#8B5CF6 13%,#fff)">Pendiente de decisión</span></div>
+              <span class="tagnum g" style="align-self:flex-start">≈ 5.9 : 1 · pasa AA</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Texto en el morado oscuro.</b> <span>El tono «ink» que ya existe en la paleta, a 12 px.</span></div></li>
+              <li><div><b>Mismo chip, mismo lugar.</b> <span>Solo cambia el color del texto. El color de fondo se revisa en la decisión 2.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================== PASO 2 ===================== -->
+  <section class="step" id="paso-2">
+    <div class="step-head">
+      <span class="eyebrow">Paso 2 · Gravedad media · Esfuerzo S</span>
+      <h2>Arreglos rápidos</h2>
+      <p class="lede">Pantallas vacías que dicen qué hacer, confirmaciones propias, un solo color fuerte por grupo y cargas que muestran avance.</p>
+    </div>
+
+    <!-- #5 #6 vacíos -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#5 y #6 · EST-1 · Lección 23</span>
+        <h3>Las pantallas vacías traen el siguiente paso</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">S</span><span class="pill">Inicio · Mis apps</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone"><div class="m-screen">
+              <span class="m-h2">En producción</span>
+              <span class="m-xs m-mute">Las entregas se realizan en 48 horas hábiles desde la hora de la solicitud.</span>
+              <div class="m-card" style="text-align:center;padding:18px 14px"><span class="m-mute">Nada en producción ahora. Pide algo y empieza a correr el reloj.</span></div>
+              <div class="m-card"><span class="m-h2">Siguiente reunión</span><span class="m-xs m-mute">Todavía no hay reunión agendada.</span></div>
+              <div class="m-card"><span class="m-mute">Cuando publiquemos tu sitio web o una app, aparece aquí.</span></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Dicen qué falta, pero no dejan hacer nada.</b> <span>«Pide algo» sin botón para pedir; «no hay reunión» sin botón para agendar.</span></div></li>
+              <li><div><b>Texto centrado.</b> <span>Cada línea arranca en un punto distinto (#17).</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone"><div class="m-screen">
+              <span class="m-h2">En producción</span>
+              <span class="m-xs m-mute">Las entregas se realizan en 48 horas hábiles desde la hora de la solicitud.</span>
+              <div class="m-card"><span>Nada en producción ahora.</span><span class="m-xs m-mute">Cuando pidas algo, aquí ves el reloj de 48 horas.</span><span class="m-btn sm pri" style="align-self:flex-start">+ Hacer un pedido</span></div>
+              <div class="m-card"><span class="m-h2">Siguiente reunión</span><span class="m-xs m-mute">Todavía no hay reunión agendada.</span><span class="m-btn sm sec" style="align-self:flex-start">Agendar con Nico</span></div>
+              <div class="m-card"><b>Tu sitio y tus apps viven aquí.</b><span class="m-xs m-mute">Cuando publiquemos uno, lo abres y pides ajustes desde esta página.</span><span class="m-btn sm sec" style="align-self:flex-start">Pedir un sitio o una app</span></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Cada vacío con su acción.</b> <span>Pedir, Agendar (el agendador que ya existe) y Pedir un sitio.</span></div></li>
+              <li><div><b>Una línea dice para qué sirve la sección.</b> <span>Alineado a la izquierda.</span></div></li>
+              <li><div><b>Un solo primario.</b> <span>«Hacer un pedido» es el fuerte; los demás, secundarios.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>«Pedir un sitio o una app» depende de la decisión 4.</b> Si prefieres que Mis apps sea solo informativa, queda la línea que explica la sección, sin botón.</p>
+    </article>
+
+    <!-- #7 #25 Modal -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#7 y #25 · MOD-1 · Lección 13</span>
+        <h3>Confirmaciones de Braindy, no del navegador</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">S</span><span class="pill">Quitar documento de Mi marca · Quitar plan · todos los modales</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone" style="min-height:330px"><div class="m-screen" style="min-height:330px"></div>
+              <div class="m-scrim" style="background:rgba(0,0,0,.25)">
+                <div class="m-native"><b>app.braindy.co dice</b><span>¿Quitar este documento de Mi marca? El archivo sigue en Archivos.</span><div class="btns"><span class="def">Aceptar</span><span>Cancelar</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Ventana del navegador.</b> <span>Se ve distinta a la app y dice «app.braindy.co dice».</span></div></li>
+              <li><div><b>«Aceptar», no la acción.</b> <span>El botón no dice qué pasa.</span></div></li>
+              <li><div><b>Los modales propios no tienen ✕ (#25).</b> <span>Solo se sale con Cancelar o Escape.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone" style="min-height:330px"><div class="m-screen" style="min-height:330px"></div>
+              <div class="m-scrim">
+                <div class="m-modal">
+                  <div class="m-row m-between" style="align-items:flex-start"><span class="m-h2">¿Quitar documento de Mi marca?</span><span class="m-x" style="width:26px;height:26px;font-size:12px">✕</span></div>
+                  <span class="m-mute m-xs">«Manual de marca 2026» sale de Mi marca. El archivo sigue en Archivos.</span>
+                  <div class="m-row" style="justify-content:flex-end"><span class="m-btn sm sec">Cancelar</span><span class="m-btn sm danger">Quitar</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Modal de Braindy.</b> <span>El mismo de Archivos y Marcas, que ya está bien hecho.</span></div></li>
+              <li><div><b>Título con verbo y objeto.</b> <span>«¿Quitar documento…?»; el texto nombra el archivo.</span></div></li>
+              <li><div><b>Cancelar primero; la acción en rojo y con su nombre.</b> <span>Y ✕ arriba a la derecha en todos los modales.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #23 chips elegidos -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#23 · JER-1 y COL-2 · Lecciones 04 y 07</span>
+        <h3>Lo elegido se marca suave; el azul fuerte queda para enviar</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">S</span><span class="pill">Pedir · Agendar · Calendario · Accesos</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone"><div class="m-screen white">
+              <span class="m-h2">Nuevo pedido</span>
+              <div class="m-input" style="height:56px;align-items:flex-start;padding-top:8px"><span class="m-mute">Un post para el lanzamiento…</span></div>
+              <span class="m-label">Tipo exacto</span>
+              <div class="m-row" style="flex-wrap:wrap;gap:6px"><span class="m-btn sm pri">Branding</span><span class="m-btn sm sec">Web</span><span class="m-btn sm sec">Redes</span><span class="m-btn sm sec">Video</span></div>
+              <span class="m-label">¿Cuándo?</span>
+              <div class="m-row" style="gap:6px"><span class="m-btn sm pri">Cuando puedan</span><span class="m-btn sm sec">Elegir fecha</span></div>
+              <span class="m-btn pri" style="margin-top:6px">Enviar pedido</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Tres azules rellenos en una pantalla.</b> <span>La opción elegida se pinta igual que el botón Enviar.</span></div></li>
+              <li><div><b>No se sabe qué presionar.</b> <span>Lo elegido compite con la acción que importa.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone"><div class="m-screen white">
+              <span class="m-h2">Nuevo pedido</span>
+              <div class="m-input" style="height:56px;align-items:flex-start;padding-top:8px"><span class="m-mute">Un post para el lanzamiento…</span></div>
+              <span class="m-label">Tipo exacto</span>
+              <div class="m-row" style="flex-wrap:wrap;gap:6px"><span class="m-btn sm" style="background:var(--m-hielo);color:var(--m-azul);border-color:var(--m-azul)">✓ Branding</span><span class="m-btn sm sec">Web</span><span class="m-btn sm sec">Redes</span><span class="m-btn sm sec">Video</span></div>
+              <span class="m-label">¿Cuándo?</span>
+              <div class="m-row" style="gap:6px"><span class="m-btn sm" style="background:var(--m-hielo);color:var(--m-azul);border-color:var(--m-azul)">✓ Cuando puedan</span><span class="m-btn sm sec">Elegir fecha</span></div>
+              <span class="m-btn pri" style="margin-top:6px">Enviar pedido</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Elegido = fondo suave + borde + ✓.</b> <span>Se distingue sin gritar.</span></div></li>
+              <li><div><b>Un solo azul relleno: Enviar.</b> <span>Igual en Agendar (hora elegida) y en los filtros de Calendario y Accesos.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #30 pedidos móvil -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#30 · EST-1 · Lección 23</span>
+        <h3>Pedidos en el celular abre en lista, con lo pendiente arriba</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">S</span><span class="pill">Pedidos, en el celular</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone"><div class="m-screen" style="min-height:400px">
+              <div class="m-row m-between"><span class="m-h1">Pedidos.</span><span class="m-btn sm pri">+ Nuevo pedido</span></div>
+              <div class="m-row" style="gap:6px"><span class="m-seg"><span>Lista</span><span class="on">Tablero</span><span>Calendario</span></span></div>
+              <span class="m-xs m-mute">Arrastra una tarjeta a otra columna para cambiar su estado.</span>
+              <div class="m-card" style="background:#EEF1F7;border:0;min-height:170px"><div class="m-row m-between"><b style="color:var(--m-azul)">● En producción</b><span class="m-mute">0</span></div></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Lo primero que se ve es una columna vacía.</b> <span>Lo que espera al cliente queda más a la derecha, fuera de la pantalla.</span></div></li>
+              <li><div><b>Una instrucción que no sirve con el dedo.</b> <span>«Arrastra una tarjeta…» en un celular.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone"><div class="m-screen" style="min-height:400px">
+              <div class="m-row m-between"><span class="m-h1">Pedidos.</span><span class="m-btn sm pri">+ Nuevo pedido</span></div>
+              <div class="m-row" style="gap:6px"><span class="m-seg"><span class="on">Lista</span><span>Tablero</span><span>Calendario</span></span></div>
+              <span class="m-label">Por aprobar · 1</span>
+              <div class="m-card"><b>Video de lanzamiento del logo</b><span class="m-xs m-mute">Versión 2 · entregada el 31 oct</span><span class="m-btn sm sec" style="align-self:flex-start">Revisar</span></div>
+              <span class="m-label">Aprobados · 1</span>
+              <div class="m-card"><b>Propuesta de contenido web</b><span class="m-xs m-mute">Aprobada el 5 nov</span></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>En el celular abre en Lista.</b> <span>El tablero sigue a un toque.</span></div></li>
+              <li><div><b>Lo que espera al cliente, arriba.</b> <span>«Por aprobar» primero, con su botón Revisar.</span></div></li>
+              <li><div><b>Sin el consejo de arrastrar.</b> <span>Solo aparece en el computador.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #34 subida -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#34 · EST-2 · Lección 24</span>
+        <h3>Subir adjuntos muestra cuánto falta</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">S</span><span class="pill">Pedir con archivos</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="min-height:200px">
+            <div class="desk" style="max-width:320px"><div class="m-panel">
+              <div class="m-row m-between"><span class="m-xs">fotos-producto.zip</span><span class="m-xs m-mute">84 MB</span></div>
+              <div class="m-row m-between"><span class="m-xs">guion-video.pdf</span><span class="m-xs m-mute">2 MB</span></div>
+              <span class="m-btn pri" style="opacity:.55">Subiendo archivos…</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Solo «Subiendo archivos…».</b> <span>Con 84 MB parece trabado y la persona recarga o se va.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="min-height:200px">
+            <div class="desk" style="max-width:320px"><div class="m-panel">
+              <div class="m-row m-between"><span class="m-xs">fotos-producto.zip</span><span class="m-xs m-mute">84 MB</span></div>
+              <div class="m-row m-between"><span class="m-xs">guion-video.pdf</span><span class="m-xs" style="color:var(--m-success)">✓ listo</span></div>
+              <span class="m-btn pri m-progress"><i></i>Subiendo 1 de 2 · 64 %</span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Barra con porcentaje dentro del botón.</b> <span>Como ya lo hacen las versiones y Archivos.</span></div></li>
+              <li><div><b>Cada archivo dice si terminó.</b> <span>«✓ listo» al lado del nombre.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #15 desplegables -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#15 · FOR-1 · Lección 10</span>
+        <h3>Opciones cortas a la vista, sin desplegable</h3>
+        <div class="row"><span class="pill baja">Baja</span><span class="pill">S</span><span class="pill">Formulario de tarjeta · Avisos de WhatsApp</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="min-height:200px">
+            <div class="desk" style="max-width:320px"><div class="m-panel" style="gap:10px">
+              <span class="m-label">Estado</span><div class="m-input"><span>En vivo</span><span class="m-mute">▾</span></div>
+              <span class="m-label">Tipo</span><div class="m-input"><span>Sitio web</span><span class="m-mute">▾</span></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul><li><div><b>Dos y tres opciones escondidas.</b> <span>Hay que abrir la lista para ver que solo hay «En vivo» y «En construcción».</span></div></li></ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="min-height:200px">
+            <div class="desk" style="max-width:320px"><div class="m-panel" style="gap:10px">
+              <span class="m-xs" style="font-weight:700">¿El sitio ya está publicado?</span><span class="m-seg"><span class="on">En vivo</span><span>En construcción</span></span>
+              <span class="m-xs" style="font-weight:700">¿Qué es?</span><span class="m-seg"><span class="on">Sitio web</span><span>App</span><span>Panel</span></span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul><li><div><b>Botones segmentados.</b> <span>Todas las opciones a la vista, un toque para elegir. Etiquetas como preguntas.</span></div></li></ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #22 íconos -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#22 · JER-5 · Lección 02</span>
+        <h3>Íconos y texto con la misma medida en la barra lateral</h3>
+        <div class="row"><span class="pill baja">Baja</span><span class="pill">S</span><span class="pill">Barra lateral · barra inferior</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="min-height:200px">
+            <div class="desk" style="max-width:260px;padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div class="m-row" style="gap:12px"><span class="measure" style="width:20px;height:20px;border-radius:5px;border:2px solid var(--m-graphite)"></span><span class="measure" style="font:700 14px/14px 'Red Hat Text',sans-serif;color:var(--m-graphite)">Pedidos</span></div>
+              <div class="m-row" style="gap:6px;flex-wrap:wrap"><span class="tagnum">texto 14 / interlineado 14</span><span class="tagnum">ícono 20</span><span class="tagnum">separación 12</span></div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul><li><div><b>El ícono no sale del texto.</b> <span>Interlineado de 14 px con ícono de 20 px y 12 px de separación; en otras listas, íconos de 14 y 16 px mezclados.</span></div></li></ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="min-height:200px">
+            <div class="desk" style="max-width:260px;padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div class="m-row" style="gap:8px"><span class="measure-g" style="width:20px;height:20px;border-radius:5px;border:2px solid var(--m-graphite)"></span><span class="measure-g" style="font:700 14px/20px 'Red Hat Text',sans-serif;color:var(--m-graphite)">Pedidos</span></div>
+              <div class="m-row" style="gap:6px;flex-wrap:wrap"><span class="tagnum g">texto 14 / interlineado 20</span><span class="tagnum g">ícono 20</span><span class="tagnum g">separación 8</span></div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul><li><div><b>Ícono = interlineado.</b> <span>20 × 20 junto a texto de 14/20, a 8 px. Un solo tamaño de ícono por lista.</span></div></li></ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="more">
+      <h4>También en el paso 2 (sin maqueta: cambian poco a la vista)</h4>
+      <ul>
+        <li><b>#8 · Chevrons del menú de cuenta más oscuros.</b> <span>Hoy gris claro (≈ 2.5:1); pasan a ≥ 3:1.</span></li>
+        <li><b>#16 · Login en español completo.</b> <span>El ejemplo del correo dice «you@yourcompany.com»; pasa a «tu@tuempresa.com».</span></li>
+        <li><b>#17 · Textos de apoyo a la izquierda.</b> <span>Login y vacíos de Inicio.</span></li>
+        <li><b>#18 · Borrar una animación sin uso.</b> <span>El cursor que parpadea en <code>index.css</code>.</span></li>
+        <li><b>#28 · Los skeletons respetan «reducir movimiento».</b> <span>El brillo se apaga para quien lo pide.</span></li>
+        <li><b>#26 · Deshacer al borrar una reunión.</b> <span>Va junto al #3.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== PASO 3 ===================== -->
+  <section class="step" id="paso-3">
+    <div class="step-head">
+      <span class="eyebrow">Paso 3 · Gravedad media · Esfuerzo M</span>
+      <h2>Componentes</h2>
+      <p class="lede">Cada arreglo rehace un componente: la barra del admin, las tablas en el celular, las tarjetas y los colores de estado.</p>
+    </div>
+
+    <!-- #9 barra admin -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#9 · NAV-4 · Lección 06</span>
+        <h3>La barra del admin, agrupada y con avisos</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">M</span><span class="pill">Admin, en el computador</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="desk"><div class="m-side">
+              <div class="m-sbar">
+                <span class="on"><i></i>Hoy</span><span><i></i>Estudio</span><span><i></i>Marcas</span><span><i></i>Propuestas</span><span><i></i>Onboarding</span><span><i></i>Facturación</span><span><i></i>Costos IA</span><span><i></i>Equipo</span><span><i></i>WhatsApp</span><span><i></i>Criterio</span>
+              </div>
+              <div class="m-screen white" style="min-height:0"><span class="m-h1" style="font-size:16px">Hoy.</span><div class="m-card" style="height:60px"></div><div class="m-card" style="height:60px"></div></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Diez ítems iguales, sin grupos.</b> <span>Hay que leerlos todos para encontrar uno.</span></div></li>
+              <li><div><b>Sin avisos.</b> <span>Hoy no dice cuántos pedidos atrasados hay.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="desk"><div class="m-side">
+              <div class="m-sbar">
+                <span class="grp">Trabajo</span><span class="on"><i></i>Hoy<b class="cnt">8</b></span><span><i></i>Estudio</span><span><i></i>Marcas</span>
+                <span class="grp">Ventas</span><span><i></i>Propuestas</span><span><i></i>Onboarding</span><span><i></i>Facturación<b class="cnt">2</b></span><span><i></i>Costos IA</span>
+                <span class="grp">Equipo</span><span><i></i>Equipo</span><span><i></i>WhatsApp</span><span><i></i>Criterio</span>
+              </div>
+              <div class="m-screen white" style="min-height:0"><span class="m-h1" style="font-size:16px">Hoy.</span><div class="m-card" style="height:60px"></div><div class="m-card" style="height:60px"></div></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Tres grupos con etiqueta.</b> <span>Trabajo, Ventas y Equipo.</span></div></li>
+              <li><div><b>Contadores a la derecha.</b> <span>Atrasados en Hoy y pagos por confirmar en Facturación.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>En el celular depende de la decisión 1.</b> Propuesta: Hoy, Marcas y WhatsApp abajo, como el cliente, y el resto en el menú de cuenta.</p>
+    </article>
+
+    <!-- #10 marcas móvil -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#10 · JER-3 · Lección 12</span>
+        <h3>Marcas en el celular: tarjetas, no tabla</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">M</span><span class="pill">Admin › Marcas, en el celular</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="phone"><div class="m-screen white" style="min-height:330px;overflow:hidden">
+              <span class="m-h1">Marcas. 37 activas de 62.</span>
+              <div style="width:520px;display:grid;grid-template-columns:120px 70px 120px 120px 90px;gap:6px;font-size:11px">
+                <span class="m-label">Marca</span><span class="m-label">Tipo</span><span class="m-label">Salud</span><span class="m-label">Ciudad</span><span class="m-label">Estado</span>
+                <span class="m-row"><span class="m-logo">B</span><b class="m-trunc">Banco Fa…</b></span><span class="m-chip">Marca</span><span class="m-chip" style="background:var(--m-success-bg);color:var(--m-success);border:0">✓ Al día</span><span>Bogotá</span><span class="m-switch"></span>
+                <span class="m-row"><span class="m-logo">B</span><b class="m-trunc">Blacky…</b></span><span class="m-chip">Marca</span><span class="m-chip">Sin pedidos</span><span>Medellín</span><span class="m-switch"></span>
+                <span class="m-row"><span class="m-logo">C</span><b class="m-trunc">Caobo…</b></span><span class="m-chip">Grupo</span><span>—</span><span>Bogotá</span><span class="m-switch"></span>
+              </div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Tabla de 920 px en un celular de 375.</b> <span>Hay que deslizar de lado; salud y estado quedan fuera.</span></div></li>
+              <li><div><b>Nombres cortados.</b> <span>«Banco Fa…», «Blacky…».</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="phone"><div class="m-screen" style="min-height:330px">
+              <span class="m-h1">Marcas. 37 activas de 62.</span>
+              <div class="m-card"><div class="m-row m-between"><span class="m-row"><span class="m-logo">B</span><b>Banco Familiar</b></span><span class="m-switch"></span></div><div class="m-row" style="gap:6px"><span class="m-chip" style="background:var(--m-success-bg);color:var(--m-success);border:0">✓ Al día</span><span class="m-xs m-mute">3 abiertos · Bogotá</span></div></div>
+              <div class="m-card"><div class="m-row m-between"><span class="m-row"><span class="m-logo">B</span><b>Blacky Mode</b></span><span class="m-switch"></span></div><div class="m-row" style="gap:6px"><span class="m-chip">Sin pedidos</span><span class="m-xs m-mute">Medellín</span></div></div>
+              <div class="m-card"><div class="m-row m-between"><span class="m-row"><span class="m-logo">C</span><b>Caobos</b></span><span class="m-chip">Grupo · 3 marcas ›</span></div></div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Una tarjeta por marca.</b> <span>Nombre completo, salud e interruptor en la misma vista.</span></div></li>
+              <li><div><b>Los grupos se abren.</b> <span>«Grupo · 3 marcas ›» lleva a sus marcas. En el computador sigue la tabla.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #12 tarjeta mis apps -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#12 · JER-3 · Lección 12</span>
+        <h3>La tarjeta de Mis apps muestra el sitio y una sola acción fuerte</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">M</span><span class="pill">Mis apps</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="desk" style="max-width:300px">
+              <div style="height:130px;background:radial-gradient(120% 90% at 85% 0%, rgba(42,127,255,.9), transparent 55%), radial-gradient(90% 80% at 0% 100%, rgba(6,182,212,.6), transparent 60%), #1F3596"></div>
+              <div class="m-panel">
+                <div class="m-row m-between"><span class="m-label" style="color:var(--m-azul)">Sitio web</span><span class="m-chip">En construcción</span></div>
+                <b class="m-h2">Marca Demo · sitio web</b>
+                <span class="m-xs m-mute">Sitio nuevo en Firebase Hosting, cerrado a buscadores hasta…</span>
+                <div class="m-card" style="background:var(--m-niebla)"><div class="m-row m-between"><b class="m-xs">Ajustes del sitio</b><b>60%</b></div><div class="m-bar"><i style="width:60%;background:var(--m-success)"></i></div></div>
+                <div class="m-row m-between"><span class="m-row"><span class="m-btn ghost sm">Abrir</span><span>↗</span></span><span class="m-row"><span class="m-btn ghost sm">Editar</span><span class="m-btn ghost sm">Eliminar</span></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Portada que no dice nada.</b> <span>Un degradado genérico ocupa el 40 % de la tarjeta.</span></div></li>
+              <li><div><b>Cuatro enlaces del mismo peso.</b> <span>Abrir, ↗, Editar y Eliminar.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="desk" style="max-width:300px">
+              <div style="height:104px;background:#0f1b5c;padding:10px;display:flex;flex-direction:column;gap:5px">
+                <div style="display:flex;justify-content:space-between"><span style="width:40px;height:6px;background:#fff;border-radius:3px;opacity:.85"></span><span style="width:60px;height:6px;background:#fff;border-radius:3px;opacity:.4"></span></div>
+                <span style="width:80%;height:10px;background:#fff;border-radius:3px;margin-top:10px"></span><span style="width:60%;height:10px;background:#fff;border-radius:3px"></span>
+                <span style="width:54px;height:12px;background:#F59E0B;border-radius:4px;margin-top:6px"></span>
+              </div>
+              <div class="m-panel">
+                <div class="m-row m-between"><b class="m-h2">Marca Demo · sitio web</b><span class="m-chip">En construcción</span></div>
+                <div class="m-row m-between"><span class="m-xs m-mute">Ajustes: 34 de 57 entregados</span><b class="m-xs">60%</b></div>
+                <div class="m-bar"><i style="width:60%;background:var(--m-success)"></i></div>
+                <div class="m-row m-between"><span class="m-btn sm pri">Abrir y pedir ajustes</span><span class="m-btn sm sec icon">⋯</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Una captura real del sitio.</b> <span>Más baja; si no hay captura, una franja corta con el dominio.</span></div></li>
+              <li><div><b>Título, estado y avance juntos.</b> <span>La descripción larga pasa al visor.</span></div></li>
+              <li><div><b>Un solo botón fuerte.</b> <span>«Abrir y pedir ajustes»; lo demás en ⋯.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #13 búsqueda -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#13 · EST-3 · Lección 23</span>
+        <h3>La búsqueda sin resultados ofrece una salida</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">M</span><span class="pill">Buscador Ctrl K</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="min-height:220px">
+            <div class="desk" style="max-width:340px"><div class="m-panel"><div class="m-input"><span>logp</span><span class="m-mute">Esc</span></div><span class="m-xs m-mute" style="padding:6px">Sin resultados</span></div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul><li><div><b>Un callejón sin salida.</b> <span>Un error de tipeo y la persona no sabe qué hacer.</span></div></li></ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="min-height:220px">
+            <div class="desk" style="max-width:340px"><div class="m-panel">
+              <div class="m-input"><span>logp</span><span class="m-mute">Esc</span></div>
+              <span class="m-xs" style="padding:4px 6px">No encontramos «logp». ¿Quisiste decir <b style="color:var(--m-azul)">logo</b>?</span>
+              <span class="m-label" style="padding:0 6px">También puedes</span>
+              <span class="m-row m-xs" style="padding:4px 6px"><b>+ Hacer un pedido</b></span>
+              <span class="m-row m-xs" style="padding:4px 6px"><b>Ver todos los archivos</b></span>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Sugiere el término parecido.</b> <span>Con un toque busca «logo».</span></div></li>
+              <li><div><b>Dos salidas.</b> <span>Pedirlo, o ver todos los archivos.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- #11 + #24 colores -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#11 y #24 · COL-1 y COL-2 · Lección 05</span>
+        <h3>Un solo acento de color por pantalla</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">M</span><span class="pill">Tablero de Pedidos · Admin › Hoy · Ajustes del sitio</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="desk"><div class="m-screen white" style="min-height:0">
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+                <div class="m-col" style="background:#EEF1F7;border-radius:10px;padding:6px;min-height:150px"><span class="m-col-h" style="color:var(--m-azul)">● Producción</span></div>
+                <div class="m-col" style="background:#FFF7E3;border-radius:10px;padding:6px"><span class="m-col-h" style="color:#8A5A00">● Por aprobar</span><div class="m-card" style="padding:7px;border-color:#F5D98A"><b class="m-xs">Video logo</b><span class="m-chip" style="height:18px;font-size:9px;background:#F2F5FF;color:var(--m-azul);border:0">#branding</span><span class="m-chip" style="height:18px;font-size:9px;background:#FFF4E5;color:#8A4B00;border:0">Faltan datos</span></div></div>
+                <div class="m-col" style="background:#EEF1F7;border-radius:10px;padding:6px"><span class="m-col-h" style="color:var(--m-success)">● Aprobada</span><div class="m-card" style="padding:7px"><b class="m-xs">Web</b><span class="m-xs m-red">Atrasada</span></div></div>
+                <div class="m-col" style="background:#EEF1F7;border-radius:10px;padding:6px"><span class="m-col-h" style="background:var(--m-ink);color:#fff">Publicada</span></div>
+              </div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Seis señales de color en una vista.</b> <span>Azul, amarillo, verde, negro, naranja y rojo.</span></div></li>
+              <li><div><b>Hoy usa bloques de color.</b> <span>Tarjetas rosadas y crema (#11).</span></div></li>
+              <li><div><b>Los colores de los Brains como estados.</b> <span>Morado = «decisión», azul = «en curso» en Ajustes del sitio.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="desk"><div class="m-screen white" style="min-height:0">
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+                <div class="m-col" style="background:var(--m-niebla);border-radius:10px;padding:6px;min-height:150px"><span class="m-col-h" style="color:var(--m-graphite)">Producción · 0</span></div>
+                <div class="m-col" style="background:var(--m-hielo);border-radius:10px;padding:6px"><span class="m-col-h" style="color:var(--m-azul)">Por aprobar · 1</span><div class="m-card" style="padding:7px"><b class="m-xs">Video logo</b><span class="m-xs m-mute">#branding · faltan datos</span></div></div>
+                <div class="m-col" style="background:var(--m-niebla);border-radius:10px;padding:6px"><span class="m-col-h" style="color:var(--m-graphite)">Aprobada · 1</span><div class="m-card" style="padding:7px"><b class="m-xs">Web</b><span class="m-xs m-red">Atrasada</span></div></div>
+                <div class="m-col" style="background:var(--m-niebla);border-radius:10px;padding:6px"><span class="m-col-h" style="color:var(--m-graphite)">Publicada · 0</span></div>
+              </div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Columnas neutras.</b> <span>Solo «Por aprobar» lleva el azul de la marca: es lo que el cliente tiene que hacer.</span></div></li>
+              <li><div><b>El rojo solo para lo atrasado.</b> <span>Etiquetas y «faltan datos» en gris.</span></div></li>
+              <li><div><b>Hoy en superficie clara.</b> <span>El color va en el número, no en toda la tarjeta.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Los estados de Ajustes del sitio dependen de la decisión 2:</b> si los colores de los Brains quedan solo para los Brains, los estados pasan a verde (entregado), ámbar (te necesita) y gris (en curso).</p>
+    </article>
+
+    <!-- #33 propuesta -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#33 · ECO-4 · Lección 22</span>
+        <h3>Las tres opciones de la propuesta se comparan de un vistazo</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">M</span><span class="pill dec">Decisión 6</span><span class="pill">Propuesta pública</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage">
+            <div class="desk"><div class="m-screen white" style="min-height:0">
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+                <div class="m-card" style="padding:8px"><b class="m-xs">Lanzamiento</b><span class="m-label" style="font-size:8px">Marca</span><div class="m-row" style="flex-wrap:wrap;gap:3px"><span class="m-chip" style="height:18px;font-size:8.5px">Logo</span><span class="m-chip" style="height:18px;font-size:8.5px">Paleta</span></div><span class="m-label" style="font-size:8px">Web</span><div class="m-row" style="flex-wrap:wrap;gap:3px"><span class="m-chip" style="height:18px;font-size:8.5px">Landing</span></div></div>
+                <div class="m-card" style="padding:8px;border-color:var(--m-azul);box-shadow:0 0 0 1px var(--m-azul)"><b class="m-xs">Transformación</b><span class="m-label" style="font-size:8px">Marca</span><div class="m-row" style="flex-wrap:wrap;gap:3px"><span class="m-chip" style="height:18px;font-size:8.5px">Manual</span><span class="m-chip" style="height:18px;font-size:8.5px">Logo</span><span class="m-chip" style="height:18px;font-size:8.5px">Voz</span></div><span class="m-label" style="font-size:8px">Web</span><div class="m-row" style="flex-wrap:wrap;gap:3px"><span class="m-chip" style="height:18px;font-size:8.5px">Sitio 5 págs</span></div></div>
+                <div class="m-card" style="padding:8px"><b class="m-xs">Continuidad</b><span class="m-label" style="font-size:8px">Mes a mes</span><div class="m-row" style="flex-wrap:wrap;gap:3px"><span class="m-chip" style="height:18px;font-size:8.5px">Redes</span><span class="m-chip" style="height:18px;font-size:8.5px">Ajustes</span></div></div>
+              </div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Chips en un orden distinto en cada opción.</b> <span>Para comparar hay que leer las tres y recordar.</span></div></li>
+              <li><div><b>No se ve qué no trae cada una.</b> <span>Solo aparece lo incluido.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage">
+            <div class="desk"><div class="m-screen white" style="min-height:0">
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+                <div class="m-card" style="padding:8px"><b class="m-xs">Lanzamiento</b><span class="m-check">✓<span>Logo y paleta</span></span><span class="m-check no">✕<span>Manual de marca</span></span><span class="m-check">✓<span>Landing</span></span><span class="m-check no">✕<span>Sitio completo</span></span><span class="m-btn sm sec" style="margin-top:4px">Elegir</span></div>
+                <div class="m-card" style="padding:8px;border-color:var(--m-azul);box-shadow:0 0 0 1px var(--m-azul)"><span class="m-chip" style="height:18px;font-size:8.5px;background:var(--m-hielo);color:var(--m-azul);border:0;align-self:flex-start">Recomendada</span><b class="m-xs">Transformación</b><span class="m-check">✓<span>Logo y paleta</span></span><span class="m-check">✓<span>Manual de marca</span></span><span class="m-check">✓<span>Landing</span></span><span class="m-check">✓<span>Sitio completo</span></span><span class="m-btn sm pri" style="margin-top:4px">Elegir</span></div>
+                <div class="m-card" style="padding:8px"><b class="m-xs">Continuidad</b><span class="m-check">✓<span>Logo y paleta</span></span><span class="m-check no">✕<span>Manual de marca</span></span><span class="m-check no">✕<span>Landing</span></span><span class="m-check">✓<span>Ajustes mes a mes</span></span><span class="m-btn sm sec" style="margin-top:4px">Elegir</span></div>
+              </div>
+            </div></div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>La misma lista, en el mismo orden, en las tres.</b> <span>✓ lo que trae; tachado lo que no.</span></div></li>
+              <li><div><b>La recomendada sigue destacada.</b> <span>Etiqueta, borde y el único botón primario (ya está así hoy).</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Contenido de ejemplo.</b> Lo que trae cada opción y el papel de cada una (entrada, mejor oferta, comparación) es la decisión 6; la maqueta solo muestra la forma.</p>
+    </article>
+  </section>
+
+  <!-- ===================== PASO 4 ===================== -->
+  <section class="step" id="paso-4">
+    <div class="step-head">
+      <span class="eyebrow">Paso 4 · Esfuerzo L · Sistema de diseño</span>
+      <h2>La base, para que los arreglos no se repitan</h2>
+      <p class="lede">Casi no cambia lo que se ve. Cambia cómo está construido: cambiar un color o un botón toca un solo lugar, y el modo oscuro deja de pelear con cada componente.</p>
+    </div>
+
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#14 y #20 · SIS-1 y SIS-2 · Lecciones 03 y 08</span>
+        <h3>Colores con nombre de función, en capas</h3>
+        <div class="row"><span class="pill baja">Baja</span><span class="pill">L</span><span class="pill">Toda la app</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="min-height:240px"><div class="codebox">
+            <div class="r"><code>--azul</code><span>¿fondo, borde o texto?</span></div>
+            <div class="r"><code>--niebla</code> <code>--hielo</code><span>nombres de color</span></div>
+            <div class="r"><code>#C0362C</code> <code>#C0262D</code><span>dos rojos de error</span></div>
+            <div class="r"><code>--sx-decision: var(--marketer)</code><span>estado = color de un Brain</span></div>
+            <div class="r"><code>314 hex</code><span>sueltos en 57 componentes</span></div>
+          </div></div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul>
+              <li><div><b>Nombres por color y hex sueltos.</b> <span>El modo oscuro pisa ~40 componentes a mano con <code>!important</code>.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="min-height:240px"><div class="codebox">
+            <div class="r"><code>--blue-500</code> <code>--grey-100…900</code><span>primitivos</span></div>
+            <div class="r"><code>--color-bg</code> <code>--color-bg-surface</code><span>pantalla y tarjetas</span></div>
+            <div class="r"><code>--color-text-secondary</code><span>texto de apoyo</span></div>
+            <div class="r"><code>--color-status-critical</code><span>un solo rojo</span></div>
+            <div class="r"><code>--color-brain-marketer</code><span>solo para el Brain</span></div>
+          </div></div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul>
+              <li><div><b>Primitivos → semánticos → componentes.</b> <span>Los componentes solo usan semánticos.</span></div></li>
+              <li><div><b>Modo oscuro en un solo lugar.</b> <span>Se cambian los valores de los semánticos, no cada componente.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#21 · SIS-3 · Lección 14</span>
+        <h3>Un solo componente de botón</h3>
+        <div class="row"><span class="pill baja">Baja</span><span class="pill">L</span><span class="pill">Toda la app</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="min-height:220px"><div class="codebox">
+            <div class="r"><code>.btn-primary</code> <code>.btn-ghost</code> <code>.btn-wa</code></div>
+            <div class="r"><code>.btn-white</code> <code>.btn-outline-light</code> <code>.btn-danger</code></div>
+            <div class="r"><code>style={{ color: 'var(--azul)', background: 'none' }}</code><span>× 11</span></div>
+            <div class="r"><code>.spanel-textbtn</code><span>otra más</span></div>
+          </div></div>
+          <div class="body">
+            <span class="verdict">✕ Hoy</span>
+            <ul><li><div><b>Variantes hermanas y estilos a mano.</b> <span>Por eso un chip elegido termina pintado como botón primario (#23).</span></div></li></ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="min-height:220px"><div class="codebox">
+            <div class="r"><code>&lt;Button variant="primary"&gt;</code><span>primary · secondary · tertiary</span></div>
+            <div class="r"><code>tone="critical"</code><span>neutral · critical</span></div>
+            <div class="r"><code>size="sm"</code><span>sm · md · lg</span></div>
+            <div class="r"><code>&lt;Chip selected&gt;</code><span>lo elegido, aparte</span></div>
+          </div></div>
+          <div class="body">
+            <span class="verdict">✓ Después</span>
+            <ul><li><div><b>Tres props y un componente de chip.</b> <span>Cada botón sale de combinarlas; los mismos nombres en el diseño y en el código.</span></div></li></ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="more">
+      <h4>También en el paso 4</h4>
+      <ul>
+        <li><b>#27 · Transiciones con motivo (L15).</b> <span>Pestañas y filtros: solo se anima el contenido. De lista a detalle: entra desde la derecha y vuelve en sentido contrario. Tarjeta de Mis apps: crece hasta ser el visor.</span></li>
+        <li><b>#19 · Modales con jerarquía de movimiento (L11).</b> <span>El fondo se oscurece y desenfoca, el modal entra con escala y los botones con un fundido corto. Todo respeta «reducir movimiento».</span></li>
+        <li><b>#29 · Degradados en HSL (L16).</b> <span>Las portadas y escenarios salen de una sola variable con el mismo tono y cuatro paradas.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== DECISIONES ===================== -->
+  <section class="step" id="decisiones">
+    <div class="step-head">
+      <span class="eyebrow">Antes de implementar</span>
+      <h2>Tus decisiones</h2>
+      <p class="lede">El paso 1 no depende de ninguna. Las otras cambian partes de los pasos 2 y 3.</p>
+    </div>
+    <div class="decisions">
+      <div class="decision"><span class="eyebrow">1 · Afecta #9</span><p class="q">Admin en el celular: ¿las 10 secciones, o Hoy, Marcas y WhatsApp abajo y el resto en el menú?</p></div>
+      <div class="decision"><span class="eyebrow">2 · Afecta #4, #11</span><p class="q">¿Los colores de los Brains quedan solo para los Brains, y los estados usan su propia paleta?</p><div class="opts">Hoy el morado es a la vez Marketer y «Pendiente de decisión».</div></div>
+      <div class="decision"><span class="eyebrow">3 · Inicio</span><p class="q">¿Subimos lo que espera al cliente (entregas por aprobar, producción) por encima del estudio?</p><div class="opts">A 1440 px el estudio ocupa todo el primer pantallazo.</div></div>
+      <div class="decision"><span class="eyebrow">4 · Afecta #6</span><p class="q">Mis apps vacía: ¿botón «Pedir un sitio o una app», o solo informativa?</p></div>
+      <div class="decision"><span class="eyebrow">5 · Lección 18</span><p class="q">¿Medimos qué secciones se usan, con analítica propia, para decidir las pestañas con datos?</p></div>
+      <div class="decision"><span class="eyebrow">6 · Afecta #33</span><p class="q">Propuesta pública: ¿logos de clientes en gris cerca de «Aceptar»? ¿Y un papel claro para cada una de las 3 opciones?</p></div>
+    </div>
+  </section>
+
+  <footer>Plan hecho con la Biblioteca UX de Braindy (24 lecciones de Memorisely, Levi y Katerina Smith). Maquetas con datos de ejemplo, dibujadas con los colores y la tipografía de Braindy App. Detalle técnico: <code>docs/auditoria-ux-biblioteca.md</code>.</footer>
+</div>
