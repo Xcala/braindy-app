@@ -96,3 +96,272 @@ Cada paso se puede verificar solo, a 375 px y a 1440 px.
 - Las reglas sirvieron: de 21 hallazgos, 13 se confirmaron en la vista y 4 son de gravedad Alta y esfuerzo S.
 - Lo más valioso vino de mirar a 375 px (#1, #2, #10). Ahí fallan las reglas de jerarquía y de camino de vuelta, más que en el código.
 - Huecos de la biblioteca para apps: falta una regla de **«tablas y filas en celular»** (#2, #10) y una de **«borrar sin red»**: MOD-1 cubre el texto del modal, pero no la falta de confirmación ni de Deshacer (#3).
+
+---
+
+# Parte 2 · Análisis lección por lección (L01–L24)
+
+Pedido de Nicolas: revisar la app contra **cada una** de las 24 lecciones, para que no se escape nada. Esta parte se suma a los hallazgos #1–#21. Los nuevos siguen la numeración desde #22.
+
+Criterio de cada lección: la lista «Revisa…» de su ficha en la Biblioteca UX. Pantallas nuevas revisadas: Pedidos (tablero, a 1440 y 375 px), detalle de un pedido (375 px), formulario Pedir, Calendario, Accesos, Agendar reunión y la propuesta pública.
+
+**Estados:** ✅ cumple · 🟡 cumple en parte · ❌ no cumple · — no aplica.
+
+## Resumen
+
+| Lección | Tema | Estado | Hallazgos |
+|---|---|---|---|
+| L01 | Menú móvil en una columna | ✅ | — |
+| L02 | Íconos al tamaño del interlineado | 🟡 | #22 |
+| L03 | Tokens con nombre de función | ❌ | #20 |
+| L04 | Formularios: color solo donde se decide | 🟡 | #23 |
+| L05 | Menos colores | 🟡 | #11, #24 |
+| L06 | Barra lateral: navegación primero | 🟡 | #9 |
+| L07 | Un solo botón primario | 🟡 | #23 |
+| L08 | Tokens en capas | ❌ | #14 |
+| L09 | La barra de pestañas solo navega | ✅ | — |
+| L10 | Sin exceso de desplegables | 🟡 | #15 |
+| L11 | Jerarquía de movimiento | 🟡 | #19 |
+| L12 | Jerarquía en tarjetas | 🟡 | #2, #10, #12 |
+| L13 | Modales sin «¿Estás seguro?» | 🟡 | #3, #7, #25, #26 |
+| L14 | Componentes como código | ❌ | #21 |
+| L15 | Tres transiciones | 🟡 | #1, #18, #27, #28 |
+| L16 | Degradados limpios | 🟡 | #29 |
+| L17 | Deja de centrar el texto | ✅ casi | #17 |
+| L18 | Pestañas a la vista | 🟡 | #9, #31 |
+| L19 | Carrito que se desliza | — | — |
+| L20 | Tallas en botones | — | — |
+| L21 | Logos de confianza en gris | — | #32 (oportunidad) |
+| L22 | Tres planes y un señuelo | 🟡 | #33 |
+| L23 | La pantalla vacía es la primera impresión | 🟡 | #5, #6, #13, #30 |
+| L24 | Skeleton, spinner, barra o nada | 🟡 | #28, #34 |
+
+**Balance:** 3 lecciones se cumplen, 15 se cumplen en parte, 3 no se cumplen y 3 no aplican. Las tres que no se cumplen (L03, L08, L14) son del sistema de diseño: es el fondo que hace que los demás arreglos no se repitan.
+
+## Detalle por lección
+
+### L01 · Menú móvil en una columna ✅
+- **Ya está:** el menú de cuenta en el celular es una sola columna, con grupos con etiqueta («Grupo Alternativas», «Más de tu marca», «Cuenta»). La foto se vuelve ✕ en el mismo lugar y las filas miden más de 44 px.
+- **Por mejorar:** nada.
+
+### L02 · Íconos al tamaño del interlineado 🟡
+- **Ya está:** en la barra lateral, los íconos van en una caja fija de 20 × 20 alineada a una línea guía.
+- **#22 (nuevo):**
+  - La barra lateral usa texto de 14 px con interlineado 1 (14 px) junto a íconos de 20 px, y 12 px de separación (la lección pide 20 px de interlineado y 8 px).
+  - La barra inferior pone íconos de 22 px junto a texto de 11/14.
+  - En el código conviven íconos de 14 y 16 px en listas parecidas (26 y 27 usos).
+  - Archivos: `app/sidebar.css:17-23`, `styles/bd-app.css:71-73`.
+  - **Baja · S.**
+
+### L03 · Tokens con nombre de función ❌
+- **Ya está:** hay variables en `:root`.
+- **Por mejorar:**
+  - Los nombres son de color: `--azul`, `--rosa`, `--niebla`, `--hielo`, `--graphite`.
+  - No hay capas `bg`, `bg-surface` y `bg-fill`, ni tokens propios para texto, ícono y borde.
+  - El modo oscuro tiene que pisar cada componente a mano: `bd-app.css:582` es una lista de ~40 selectores con `!important`. Es justo el síntoma que la lección predice.
+  - Ver #20.
+
+### L04 · Formularios: color solo donde se decide 🟡
+- **Ya está:**
+  - En Pedir, la decisión clave va primero: se elige el tipo de pedido y eso arma las preguntas.
+  - Las preguntas son chips y la fecha se elige con chips («cuando puedan», «elegir fecha»).
+- **#23 (nuevo):**
+  - Las opciones elegidas se pintan como **botón primario azul relleno**.
+  - Pasa en la categoría del formulario Pedir (`requests/ask/AskCompose.tsx:145`), junto al botón Enviar, también primario.
+  - También en la hora elegida al agendar (`home/BookMeeting.tsx:73`), junto a «Agendar», primario (`:77`).
+  - Y en los filtros de red del Calendario (`pages/Calendar.tsx:60-61`) y las columnas de Accesos (`pages/Accesses.tsx:59`).
+  - El color de marca compite con la acción real.
+  - Arreglo: estado elegido con fondo suave y borde (como `.seg .is-on`) y el azul relleno solo en el botón de enviar.
+  - **Media · S.**
+
+### L05 · Menos colores 🟡
+- **Ya está:** la navegación es neutra, sin botón de color en la barra inferior, y la paleta base es azul + neutros.
+- **Por mejorar:**
+  - #11: bloques de color en Hoy, y colores de los Brains usados como estados.
+  - **#24 (nuevo):**
+    - El tablero de Pedidos junta seis señales de color en una vista: encabezados de columna en azul, amarillo, verde y negro; la columna «Por aprobar» en crema con borde amarillo; etiquetas `#tag` en azul; el chip «faltan datos» en naranja (`#FFF4E5`/`#8A4B00`); y las fechas atrasadas en rojo.
+    - Archivo: `requests/RequestsBoard.tsx:11-27, 63, 77`.
+    - Arreglo: columnas neutras con un punto de color chico y un solo acento: «Por aprobar», que es lo que necesita al cliente.
+    - **Media · M.** Visto a 1440 px.
+
+### L06 · Barra lateral: navegación primero 🟡
+- **Ya está (cliente):** la navegación va arriba, Aprende, Apps de terceros, Mi plan y Ajustes van juntos abajo, todo está alineado a la izquierda, con hover y estado activo, y el contador está en la fila de su ítem, a la derecha, con buen contraste.
+- **Por mejorar:**
+  - #9: el admin tiene 10 ítems planos.
+  - La lección pide el buscador a todo el ancho de la barra; aquí vive en el encabezado con Ctrl K. Está bien así y no hace falta cambiarlo.
+
+### L07 · Un solo botón primario 🟡
+- **Ya está:**
+  - En el login, Google va como secundario y hay un solo primario.
+  - En la revisión de una versión, «Aprobar» es primario y «Pedir cambios» es secundario.
+  - En la propuesta pública, solo el plan recomendado lleva primario.
+- **Por mejorar:**
+  - #23: chips elegidos en primario junto al primario real.
+  - La parte de «Registrarse como primario» no aplica, porque las cuentas se crean por invitación.
+
+### L08 · Tokens en capas ❌
+- **Ya está:** hay una paleta corta de primitivos.
+- **Por mejorar:**
+  - #14: 314 hex sueltos y dos rojos de error.
+  - No existe la capa semántica: los componentes usan primitivos o hex directo.
+
+### L09 · La barra de pestañas solo navega ✅
+- **Ya está:** «Pedir» tiene el mismo estilo que las demás pestañas (`.bnav .fab{top:0}`). Todas tienen ícono y etiqueta, el estado activo se nota y lleva la sección correcta (en el detalle de un pedido, «Pedir» queda activo).
+- **Por mejorar:** nada.
+
+### L10 · Sin exceso de desplegables 🟡
+- **Ya está:** el formulario Pedir usa chips y deja claro si se elige una o varias («· varias»).
+- **Por mejorar:** #15 (desplegables de 2 y 3 opciones).
+- El estado de cada ajuste del sitio (5 opciones, en la fila) puede seguir como desplegable: es una edición rápida dentro de una lista.
+
+### L11 · Jerarquía de movimiento 🟡
+- **Ya está:** el menú de cuenta entra con desplazamiento y respeta «reducir movimiento».
+- **Por mejorar:**
+  - #19: los modales, el visor del sitio y el buscador Ctrl K aparecen de golpe.
+  - La lección pide fondo oscurecido y desenfocado, el protagonista con escala, los controles con fundido simple y esconder la barra inferior mientras está abierto.
+  - El visor del sitio ya tapa la barra inferior, eso cumple.
+
+### L12 · Jerarquía en tarjetas 🟡
+- **Ya está:** las tarjetas de Pedidos tienen el título con peso, los datos secundarios en gris y un solo botón primario («Revisar»).
+- **Por mejorar:**
+  - #2 (filas de Hoy sin título en celular).
+  - #10 (tabla de Marcas en celular).
+  - #12 (portada de Mis apps sin información y 4 enlaces del mismo peso).
+
+### L13 · Modales sin «¿Estás seguro?» 🟡
+- **Ya está:** los textos son muy buenos. Todos los títulos llevan verbo y objeto («¿Mover "X" a la papelera?», «¿Archivar X?») y dicen si se puede deshacer («Puedes recuperarlos durante 30 días», «No se puede deshacer»). Ninguno dice «¿Estás seguro?».
+- **Por mejorar:**
+  - #3 y #7, ya listados.
+  - **#25 (nuevo):** `ConfirmDialog` no tiene **✕ para cerrar** arriba a la derecha. Solo se sale con Cancelar, Escape o tocando fuera. Archivo: `components/ConfirmDialog.tsx:31-37`. **Baja · S.**
+  - **#26 (nuevo):** «Eliminar» una reunión del cliente (admin, Inicio) la borra al instante, sin confirmar ni deshacer: es el mismo caso que #3. Archivo: `home/HomeMeetings.tsx:64`. **Media · S.**
+
+### L14 · Componentes como código ❌
+- **Por mejorar:** #21 (no hay componente `Button`: 10 clases hermanas y 11 botones de texto con estilos en línea). Los chips elegidos que se pintan como botón primario (#23) son un síntoma de lo mismo.
+
+### L15 · Tres transiciones 🟡
+- **Ya está:**
+  - Hay camino de vuelta con migas de pan en el detalle de un pedido.
+  - Casi todo respeta «reducir movimiento».
+- **Por mejorar:**
+  - #1: el visor del sitio no tiene una salida visible en el celular.
+  - #18: la animación del cursor sin «reducir movimiento».
+  - **#27 (nuevo):**
+    - Ninguna transición tiene motivo, porque no hay ninguna.
+    - Pasar de la lista al detalle (drill) es un corte seco.
+    - Abrir una tarjeta de Mis apps no hace crecer la tarjeta hasta el visor (continuidad).
+    - Las pestañas del panel de ajustes cambian sin animar el contenido (contexto).
+    - No se usa View Transitions.
+    - **Baja · M.**
+  - **#28 (nuevo):** el brillo de los skeletons (`.skel`, `bd-app.css:231`) no se apaga con «reducir movimiento». **Baja · S.**
+
+### L16 · Degradados limpios 🟡
+- **#29 (nuevo):**
+  - Hay 53 degradados y ninguno está escrito en `hsl()`.
+  - Los de las portadas de Mis apps mezclan tonos distintos (azul con cian, azul con morado) en dos paradas (`links/LinkGrid.tsx:11-17`).
+  - En la vista se ven limpios porque son radiales sobre un fondo oscuro, pero no salen de una variable que dé variantes.
+  - Prioridad baja: aplica solo a portadas y escenarios.
+  - **Baja · M.**
+
+### L17 · Deja de centrar el texto ✅ casi
+- **Ya está:** solo hay 8 usos de texto centrado, casi todos en elementos cortos (idioma, visor de imágenes, diagrama de Gantt).
+- **Por mejorar:** #17 (dos textos de apoyo del login y los vacíos de Inicio).
+
+### L18 · Pestañas a la vista 🟡
+- **Ya está:** en el celular del cliente, lo diario va en la barra fija de abajo y lo demás en el menú de cuenta.
+- **Por mejorar:**
+  - #9: el admin en el celular usa 10 pestañas con desplazamiento lateral.
+  - **#31 (nuevo):**
+    - **No hay medición de uso**: no hay analítica de producto en la app.
+    - La lección pide números de antes y después.
+    - Sin ellos no se sabe qué pestañas se usan a diario (por ejemplo, si «Resultados» merece pestaña).
+    - Es una decisión de producto: analítica de uso propia, sin cookies de terceros.
+
+### L19 · Carrito que se desliza — no aplica
+- Braindy no tiene carrito. La idea de fondo («no sacar a la persona de lo que está haciendo») ya se cumple: Pedir se abre encima (`?new=1`) y el visor del sitio se abre sobre Mis apps.
+
+### L20 · Tallas en botones — no aplica
+- No hay variantes de producto. La idea equivalente (opciones a la vista) ya se cumple en Pedir con chips, y en Agendar con horas en botones.
+
+### L21 · Logos de confianza en gris — no aplica hoy (oportunidad)
+- **#32 (oportunidad):**
+  - La propuesta pública (`/p/:token`) muestra resultados en números y el caso iPark, pero **no muestra logos de clientes** cerca de «Aceptar».
+  - Si se agregan, que vayan en gris, sin enlaces y debajo del botón.
+  - Es una decisión de producto o ventas.
+
+### L22 · Tres planes y un señuelo 🟡
+- **Ya está:** la propuesta pública tiene 3 opciones (Lanzamiento, Transformación, Continuidad). La recomendada lleva etiqueta, borde azul y el único botón primario.
+- **#33 (nuevo):**
+  - Lo que trae cada opción va como chips agrupados, no como una lista alineada con ✓ y ✗ en el mismo orden: comparar cuesta.
+  - Tampoco está pensado el rol de cada plan: ¿hay uno de comparación?
+  - Es una decisión de negocio.
+  - Archivo: `proposals/public/Sections.tsx:139-165`.
+  - **Media · M.**
+
+### L23 · La pantalla vacía es la primera impresión 🟡
+- **Ya está:**
+  - Hay recorridos guiados (Inicio, Pedir, Cuenta, detalle de pedido) y una incorporación en 3 pasos.
+  - «Pedidos vacío» sí tiene botón.
+  - Hoy en cero dice «Todo al día aquí».
+- **Por mejorar:**
+  - #5, #6 y #13, ya listados.
+  - **#30 (nuevo):**
+    - Pedidos en el celular abre en **Tablero**, y la primera columna que se ve es «En producción · 0», vacía.
+    - Encima aparece «Arrastra una tarjeta a otra columna», una instrucción que no sirve con el dedo.
+    - Arreglo: en el celular, abrir en Lista o empezar por la columna con contenido, y ocultar el consejo de arrastrar.
+    - **Media · S.** Visto a 375 px.
+
+### L24 · Skeleton, spinner, barra o nada 🟡
+- **Ya está:**
+  - Hay skeletons en páginas y bloques.
+  - Las subidas de versiones, de archivos y de propuestas muestran barra de progreso.
+  - Hay interfaz optimista en Lanzamientos.
+  - No hay spinners de pantalla completa.
+- **Por mejorar:**
+  - #28: el brillo del skeleton no respeta «reducir movimiento».
+  - **#34 (nuevo):**
+    - Al enviar un pedido con adjuntos, el botón solo dice «Subiendo archivos…», sin porcentaje.
+    - Se ve trabado en archivos grandes.
+    - Archivo: `requests/ask/AskCompose.tsx:170`.
+    - **Media · S.**
+
+## Hallazgos nuevos (#22–#34)
+
+| # | Regla (lección) | Página / componente | Qué se ve | Gravedad | Esfuerzo | Visto |
+|---|---|---|---|---|---|---|
+| 22 | JER-5 (L02) | Barra lateral y barra inferior · `app/sidebar.css:17-23`, `bd-app.css:71-73` | Interlineado 1 junto a íconos de 20 px, 12 px de separación; íconos de 14 y 16 px mezclados | Baja | S | ✓ |
+| 23 | JER-1 / COL-2 (L04, L07) | Pedir, Agendar, Calendario, Accesos · `AskCompose.tsx:145`, `BookMeeting.tsx:73-77`, `Calendar.tsx:60-61`, `Accesses.tsx:59` | Chips y horas elegidas en azul primario junto al botón de enviar | Media | S | código |
+| 24 | COL-1 (L05) | Pedidos, tablero · `RequestsBoard.tsx:11-27, 63, 77` | Seis señales de color en una vista | Media | M | ✓ |
+| 25 | MOD-1 (L13) | `ConfirmDialog.tsx:31-37` | Sin ✕ para cerrar | Baja | S | código |
+| 26 | MOD-1 (L13) | Reuniones del cliente (admin) · `HomeMeetings.tsx:64` | «Eliminar» borra al instante | Media | S | código |
+| 27 | MOV-1 (L15) | Toda la app | Sin transiciones de contexto, drill ni continuidad | Baja | M | ✓ |
+| 28 | MOV-3 (L15, L24) | `.skel` · `bd-app.css:231` | El brillo del skeleton no respeta «reducir movimiento» | Baja | S | código |
+| 29 | COL-5 (L16) | Portadas de Mis apps · `LinkGrid.tsx:11-17` | Degradados de dos tonos, ninguno en HSL | Baja | M | código |
+| 30 | EST-1 (L23) | Pedidos en el celular | Abre en un tablero con la columna vacía primero y el consejo de arrastrar | Media | S | ✓ |
+| 31 | NAV-2 (L18) | Toda la app | No hay medición de uso | Decisión | M | código |
+| 32 | COL-3 (L21) | Propuesta pública | Sin logos de clientes cerca de «Aceptar» (oportunidad) | Decisión | S | código |
+| 33 | ECO-4 (L22) | Propuesta pública · `Sections.tsx:139-165` | Opciones difíciles de comparar; rol de cada plan sin definir | Media | M | código |
+| 34 | EST-2 (L24) | Pedir con adjuntos · `AskCompose.tsx:170` | «Subiendo archivos…» sin porcentaje | Media | S | código |
+
+## Cómo cambia la ruta
+
+- **Paso 1 (Alta S):** sin cambios. Lo de la parte 2 no tiene nada de gravedad Alta.
+- **Paso 2 (Media S), se agregan:**
+  - Chips elegidos en estilo suave, no primario (#23).
+  - Deshacer al borrar una reunión (#26).
+  - Pedidos en el celular abre en Lista y sin el consejo de arrastrar (#30).
+  - Porcentaje al subir adjuntos (#34).
+  - ✕ en `ConfirmDialog` (#25).
+  - Skeleton con «reducir movimiento» (#28).
+  - Interlineado de la barra lateral (#22).
+- **Paso 3 (Media M), se agregan:**
+  - Tablero de Pedidos con un solo acento de color (#24).
+  - Comparación de opciones de la propuesta con ✓ y ✗ (#33).
+- **Paso 4 (L), se agregan:**
+  - Transiciones con motivo (#27).
+  - Degradados en HSL (#29).
+  - Los dos van junto a los tokens y el componente `Button`.
+
+## Decisiones nuevas para Nicolas
+
+5. **Medir el uso:** ¿agregamos analítica de producto propia (qué secciones se abren y cuánto), para decidir las pestañas con datos y no a ojo?
+6. **Propuesta pública:** ¿mostramos logos de clientes (en gris) cerca de «Aceptar»? ¿Y repensamos las 3 opciones con un rol claro cada una (entrada, mejor oferta, comparación)?
