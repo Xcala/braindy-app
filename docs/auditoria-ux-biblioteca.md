@@ -416,3 +416,16 @@ Ruta: #35–#39 entran al paso 2 (esfuerzo S). L01 pasa de ✅ a 🟡 (#35, #38)
 6. Propuesta: **sí**, logos de clientes en gris cerca de «Aceptar» y un papel claro por opción.
 
 Paso 1 + #40 implementados en la rama `claude/ux-paso1` (e2bc087), sin desplegar. #2 ya estaba resuelto en main.
+
+## Estado al 24 nov 2026 · todo el plan en staging
+
+Rama `claude/ux-paso1` (commit final tras b263174 / 96f2bbe), publicada en **braindy-app-staging.web.app**. Producción, reglas de Firestore y la API siguen sin tocar.
+
+- **Paso 1 + #40:** visor en una fila, Eliminar con Deshacer, estados con paleta propia, una sola navegación en el celular.
+- **Paso 2:** confirmaciones propias con ✕ (#7, #25); modales con movimiento y skeleton quieto con «reducir movimiento» (#19, #28); `--mute` (#8); cursor sin uso fuera (#18); vacíos con acción en Inicio y Mis apps (#5, #6, decisión 4); login en ES y a la izquierda (#16, #17); controles segmentados (#15); opción elegida con fondo suave y ✓ (#23); Pedidos en Lista en el celular (#30); % de subida (#34).
+- **Menús (#9, #22, #35–#39):** barra del admin en Trabajo / Ventas / Equipo con atrasados en Hoy; selector de marca por grupos; regla única de íconos `.menu-row`; pestañas con desvanecido y «Estudio» corto.
+- **Paso 3 (#10–#13, #24, #33, decisión 6):** Marcas en tarjetas en el celular; Hoy neutro; tarjeta de Mis apps con un solo botón (también cierra #29: sin degradados); Ctrl K con «¿Quisiste decir…?»; tablero neutro; opciones de la propuesta comparables; fila de logos grises lista pero oculta (faltan los logos).
+- **Paso 4:** tokens por rol (`styles/semantic.css`, #20), `Button` y `.btn-text` (#21), transición entre páginas (#27), un solo rojo (#14).
+- **Decisión 5 · Uso propio:** página Admin › Uso + `POST /v1/usage` + reglas `pageViews`. Solo cuenta cuando se suban reglas y API.
+
+Pendiente: subir reglas + API + web a producción con el «sube» de Nicolas; logos de clientes para la propuesta; migrar los demás botones de texto en línea a `.btn-text`.
