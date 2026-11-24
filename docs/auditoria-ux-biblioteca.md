@@ -405,4 +405,4 @@ Ruta: #35–#39 entran al paso 2 (esfuerzo S). L01 pasa de ✅ a 🟡 (#35, #38)
   - Se quita ☰ en el celular; en el computador la barra lateral sigue igual.
   - Las páginas de cada sección van como pestañas arriba.
   - «Más» junta solo lo que no es diario (Aprende, Wishlist, Plan, Equipo, idioma, salir) y es la misma hoja que abre la foto de la cuenta: una columna con grupos.
-- **Sin verificar en pantalla:** revisado en el código de main. El navegador de revisión no tiene sesión en app.braindy.co, así que se confirma a 375 px antes de implementar.
+- **Verificado en app.braindy.co a 375 px (24 nov):** ☰ 7 ítems, barra 4 (Inicio, Marca, Pedir, Más), «Más» 18 (repite Inicio y Pedidos), foto 13 («Volver a admin» dos veces). Aprende en 3 menús, Mi plan en 2. Además un botón flotante «Acciones rápidas»: se queda solo si son atajos de acción y no repite «Pedir».
