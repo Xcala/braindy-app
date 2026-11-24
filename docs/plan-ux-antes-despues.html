@@ -230,7 +230,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       <a href="#paso-2"><span class="num">2</span><span><b>Arreglos rápidos</b><small>10 con maqueta + 6 menores</small></span></a>
       <a href="#paso-3"><span class="num">3</span><span><b>Componentes</b><small>7 arreglos · un componente cada uno</small></span></a>
       <a href="#paso-4"><span class="num">4</span><span><b>Sistema de diseño</b><small>Tokens, botón, movimiento</small></span></a>
-      <a href="#menus"><span class="num">≡</span><span><b>Todos los menús</b><small>Lecciones 01 y 02 · computador y celular</small></span></a>
+      <a href="#menus"><span class="num">≡</span><span><b>Todos los menús</b><small>Lecciones 01, 02 y 18 · computador y celular</small></span></a>
       <a href="#decisiones"><span class="num">?</span><span><b>Tus decisiones</b><small>6 preguntas abiertas</small></span></a>
     </nav>
     <p class="note"><b>De dónde sale.</b> 34 hallazgos: 21 de la auditoría con las 33 reglas y 13 del análisis lección por lección. El detalle técnico de cada uno (archivo y línea) está en <code>docs/auditoria-ux-biblioteca.md</code>. Cada paso se puede revisar solo, en el celular (375 px) y en el computador (1440 px).</p>
@@ -1403,6 +1403,90 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
           </div>
         </div>
       </div>
+    </article>
+    <!-- #40 navegación móvil: una sola -->
+    <article class="fix">
+      <div class="fix-head">
+        <span class="eyebrow">#40 · NAV-1 y NAV-2 · Lecciones 01 y 18</span>
+        <h3>En el celular, una sola navegación: la barra inferior</h3>
+        <div class="row"><span class="pill media">Media</span><span class="pill">M</span><span class="pill">Toda la app · celular</span></div>
+      </div>
+      <div class="versus">
+        <div class="side bad">
+          <div class="stage" style="gap:10px;flex-wrap:wrap;align-items:flex-start">
+            <!-- 1. menú lateral -->
+            <div class="phone" style="zoom:.5;border-width:10px">
+              <div style="display:grid;grid-template-columns:200px 1fr;min-height:600px">
+                <div class="m-sbar" style="padding:18px 10px;gap:4px">
+                  <span class="on"><i></i>Inicio</span><span><i></i>Pedidos</span><span><i></i>Mi marca</span><span><i></i>Resultados</span>
+                  <span class="grp" style="margin-top:14px">Abajo</span><span><i></i>Aprende</span><span><i></i>Wishlist</span><span><i></i>Cuenta</span>
+                </div>
+                <div style="background:var(--m-niebla);border-left:1px solid var(--m-line);box-shadow:-8px 0 20px rgba(11,18,32,.12)"></div>
+              </div>
+            </div>
+            <!-- 2. barra inferior -->
+            <div class="phone" style="zoom:.5;border-width:10px">
+              <div class="m-top"><span class="m-btn sm sec icon">☰</span><span class="brand"><span class="m-dot">MD</span>Marca Demo</span><span class="m-grow"></span><span class="m-avatar"></span></div>
+              <div class="m-screen" style="min-height:486px"><span class="m-h1">Hola, Ana.</span><div class="m-card" style="height:90px"></div><div class="m-card" style="height:90px"></div></div>
+              <div class="m-bnav" style="grid-template-columns:repeat(5,1fr)"><span class="on"><i></i>Inicio</span><span><i></i>Marca</span><span><i></i>Pedir</span><span><i></i>Resultados</span><span><i></i>Más</span></div>
+            </div>
+            <!-- 3. hoja Más -->
+            <div class="phone" style="zoom:.5;border-width:10px">
+              <div class="m-top"><b>Braindy</b><span class="m-grow"></span><span class="m-x">✕</span></div>
+              <div class="m-screen white" style="min-height:560px">
+                <span class="m-h1">Más</span>
+                <span class="m-label">Mi marca</span>
+                <div class="m-card" style="gap:0;padding:4px 12px"><span style="padding:8px 0">Kit de marca</span><span style="padding:8px 0">Entregas</span><span style="padding:8px 0">Calendario</span><span style="padding:8px 0">Biblioteca</span><span style="padding:8px 0">Sitios</span><span style="padding:8px 0">…</span></div>
+                <span class="m-label">Aprende</span>
+                <div class="m-card" style="gap:0;padding:4px 12px"><span style="padding:8px 0">Lecciones</span><span style="padding:8px 0">Recursos</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✕ Hoy · 3 menús + la foto</span>
+            <ul>
+              <li><div><b>☰ menú lateral.</b> <span>Empuja la app a la derecha y muestra las mismas 4 secciones que ya están abajo.</span></div></li>
+              <li><div><b>Barra inferior.</b> <span>Inicio, Marca, Pedir, Resultados y Más.</span></div></li>
+              <li><div><b>«Más».</b> <span>Otra hoja con todas las páginas, otra vez.</span></div></li>
+              <li><div><b>Y la foto de la cuenta.</b> <span>Un cuarto menú con Plan, Facturación, Equipo…</span></div></li>
+              <li><div><b>Resultado:</b> <span>cuatro lugares para buscar lo mismo y no se sabe cuál es «el» menú.</span></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="side good">
+          <div class="stage" style="gap:10px;align-items:flex-start">
+            <div class="phone" style="zoom:.62;border-width:10px">
+              <div class="m-top"><span class="brand"><span class="m-dot">MD</span>Marca Demo</span><span class="m-grow"></span><span class="m-avatar"></span></div>
+              <div class="m-screen" style="min-height:486px">
+                <span class="m-h1">Mi marca</span>
+                <div style="display:flex;gap:6px;overflow:hidden"><span class="m-btn sm" style="background:var(--m-hielo);color:var(--m-azul)">Kit</span><span class="m-btn sm sec">Entregas</span><span class="m-btn sm sec">Calendario</span><span class="m-btn sm sec">Biblioteca</span></div>
+                <div class="m-card" style="height:110px"></div><div class="m-card" style="height:90px"></div>
+              </div>
+              <div class="m-bnav" style="grid-template-columns:repeat(5,1fr)"><span><i></i>Inicio</span><span class="on"><i></i>Marca</span><span><i></i>Pedir</span><span><i></i>Resultados</span><span><i></i>Más</span></div>
+            </div>
+            <div class="phone" style="zoom:.62;border-width:10px">
+              <div class="m-top"><b>Más</b><span class="m-grow"></span><span class="m-x">✕</span></div>
+              <div class="m-screen white" style="min-height:560px;gap:14px">
+                <div class="m-row"><span class="m-avatar" style="width:36px;height:36px"></span><span class="m-col"><b>Ana Demo</b><span class="m-xs m-mute">Marca Demo</span></span></div>
+                <div class="col" style="display:flex;flex-direction:column;gap:4px"><span class="m-label">Aprende</span><div class="m-card" style="gap:0;padding:2px 12px"><span style="padding:9px 0">Lecciones</span><span style="padding:9px 0;border-top:1px solid var(--m-line)">Recursos</span></div></div>
+                <div class="col" style="display:flex;flex-direction:column;gap:4px"><span class="m-label">Tu marca</span><div class="m-card" style="gap:0;padding:2px 12px"><span style="padding:9px 0">Wishlist</span><span style="padding:9px 0;border-top:1px solid var(--m-line)">Plan y facturación</span><span style="padding:9px 0;border-top:1px solid var(--m-line)">Equipo y avisos</span></div></div>
+                <div class="col" style="display:flex;flex-direction:column;gap:4px"><span class="m-label">Cuenta</span><div class="m-card" style="gap:0;padding:2px 12px"><span style="padding:9px 0">Idioma y apariencia</span><span style="padding:9px 0;border-top:1px solid var(--m-line);color:var(--m-danger)">Cerrar sesión</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="body">
+            <span class="verdict">✓ Después · un menú y una lista</span>
+            <ul>
+              <li><div><b>La barra inferior es el único menú.</b> <span>Inicio, Marca, Pedir y Resultados, al alcance del pulgar (lección 18).</span></div></li>
+              <li><div><b>Sin ☰ ni menú lateral en el celular.</b> <span>Repetía lo de abajo. En el computador la barra lateral sigue igual.</span></div></li>
+              <li><div><b>Las páginas de cada sección, arriba, como pestañas.</b> <span>Kit, Entregas, Calendario… ya no se repiten en «Más».</span></div></li>
+              <li><div><b>«Más» junta lo que no es diario.</b> <span>Aprende, Wishlist, Plan, Equipo, idioma y salir. Es el mismo contenido del menú de la cuenta: la foto de arriba abre esta misma hoja.</span></div></li>
+              <li><div><b>Una columna con grupos (lección 01).</b> <span>Etiqueta gris, poco espacio dentro del grupo, más entre grupos, filas de 44 px.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Por qué la barra inferior y no el menú lateral.</b> Lo diario debe verse sin abrir nada y quedar donde llega el pulgar; el menú lateral esconde todo detrás de un toque y se abre arriba, lejos de la mano. <b>Ojo:</b> esto se revisó en el código publicado (main), no en pantalla, porque el navegador de revisión no tiene sesión en app.braindy.co. Se confirma a 375 px antes de implementar.</p>
     </article>
   </section>
 

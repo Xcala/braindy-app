@@ -393,3 +393,16 @@ Revisados a 1440 y 375 px: barra lateral (cliente y admin), pestañas del admin 
 | 39 | JER-5 (L02) | Menús ⋯ y avisos · `assets/FileMenu.tsx:58`, `components/Notifications.tsx` | Cinco reglas de ícono distintas; propuesta: una clase `.menu-row` con 20/20/8, 24/24/12 y 16/16/6 | Baja | S |
 
 Ruta: #35–#39 entran al paso 2 (esfuerzo S). L01 pasa de ✅ a 🟡 (#35, #38).
+
+### #40 · Una sola navegación en el celular (NAV-1, NAV-2 · L01, L18) · Media · M
+- **Hoy (main, publicado):** en el celular hay cuatro menús que se pisan.
+  - ☰ menú lateral (`PushDrawer.tsx`): empuja la app y repite las 4 secciones.
+  - Barra inferior (`BottomNav.tsx`): Inicio, Marca, Pedir, Resultados y Más.
+  - Hoja «Más» (`MoreSheet.tsx`): todas las páginas otra vez.
+  - Menú de la cuenta (`AccountSheet.tsx`): Plan, Facturación, Equipo.
+- **Arreglo:**
+  - La barra inferior es el único menú.
+  - Se quita ☰ en el celular; en el computador la barra lateral sigue igual.
+  - Las páginas de cada sección van como pestañas arriba.
+  - «Más» junta solo lo que no es diario (Aprende, Wishlist, Plan, Equipo, idioma, salir) y es la misma hoja que abre la foto de la cuenta: una columna con grupos.
+- **Sin verificar en pantalla:** revisado en el código de main. El navegador de revisión no tiene sesión en app.braindy.co, así que se confirma a 375 px antes de implementar.
