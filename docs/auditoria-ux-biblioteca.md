@@ -406,3 +406,13 @@ Ruta: #35–#39 entran al paso 2 (esfuerzo S). L01 pasa de ✅ a 🟡 (#35, #38)
   - Las páginas de cada sección van como pestañas arriba.
   - «Más» junta solo lo que no es diario (Aprende, Wishlist, Plan, Equipo, idioma, salir) y es la misma hoja que abre la foto de la cuenta: una columna con grupos.
 - **Verificado en app.braindy.co a 375 px (24 nov):** ☰ 7 ítems, barra 4 (Inicio, Marca, Pedir, Más), «Más» 18 (repite Inicio y Pedidos), foto 13 («Volver a admin» dos veces). Aprende en 3 menús, Mi plan en 2. Además un botón flotante «Acciones rápidas»: se queda solo si son atajos de acción y no repite «Pedir».
+
+## Decisiones de Nicolas (24 nov 2026)
+1. Admin en el celular: **sí**, Hoy, Marcas y WhatsApp abajo; el resto en Más. Hecho en `claude/ux-paso1`.
+2. Colores de los Brains solo para los Brains: **sí**. Los estados de Ajustes del sitio ya usan paleta propia (`claude/ux-paso1`).
+3. Subir lo que espera al cliente por encima del estudio: **no**. El estudio se queda arriba.
+4. Mis apps vacía: **sí**, botón «Pedir un sitio o una app».
+5. Analítica propia de uso: **sí** (pendiente).
+6. Propuesta: **sí**, logos de clientes en gris cerca de «Aceptar» y un papel claro por opción.
+
+Paso 1 + #40 implementados en la rama `claude/ux-paso1` (e2bc087), sin desplegar. #2 ya estaba resuelto en main.
