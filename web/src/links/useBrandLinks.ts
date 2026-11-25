@@ -7,9 +7,9 @@ export type LinkSection = 'apps' | 'research';
 export type LinkKind = 'web' | 'app' | 'dashboard' | 'research' | 'marketmap';
 export interface BrandLink {
   id: string; section: LinkSection; kind: LinkKind; title: string; url: string;
-  description?: string; status?: 'live' | 'building'; ogImage?: string | null; /** Whether the site lets the app show it inside (null or missing: not checked yet). */ embeddable?: boolean | null; createdAt?: Timestamp; updatedAt?: Timestamp;
+  description?: string; status?: 'live' | 'building'; /** Where the owners edit this site (e.g. https://site.com/admin/editor). Shows the «Edit site» button. */ editorUrl?: string; ogImage?: string | null; /** Whether the site lets the app show it inside (null or missing: not checked yet). */ embeddable?: boolean | null; createdAt?: Timestamp; updatedAt?: Timestamp;
 }
-export type LinkInput = Pick<BrandLink, 'kind' | 'title' | 'url' | 'description' | 'status'>;
+export type LinkInput = Pick<BrandLink, 'kind' | 'title' | 'url' | 'description' | 'status' | 'editorUrl'>;
 
 /** Links of one section of a brand (My apps or My research), newest first. */
 export function useBrandLinks(brandId: string | undefined, section: LinkSection) {
@@ -30,8 +30,9 @@ export function useBrandLinks(brandId: string | undefined, section: LinkSection)
 const clean = (l: LinkInput) => ({
   kind: l.kind, title: l.title.trim().slice(0, 120), url: l.url.trim().slice(0, 1000),
   description: (l.description ?? '').trim().slice(0, 300), status: l.status ?? 'live',
+  editorUrl: isHttps(l.editorUrl ?? '') ? (l.editorUrl ?? '').trim().slice(0, 1000) : '',
 });
-export const isHttps = (url: string) => /^https:\/\/[^\s]+\.[^\s]+/.test(url.trim());
+export function isHttps(url: string) { return /^https:\/\/[^\s]+\.[^\s]+/.test(url.trim()); }
 
 // Admin only (rules enforce it).
 // After each save the backend reads the page's Open Graph image for the card (best effort, in the background).

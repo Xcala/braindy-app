@@ -54,6 +54,7 @@ export function LinkViewer({ brandId, link, links, onClose }: { brandId: string;
           </div>
         )}
         {hasPanel && <button type="button" className="btn btn-secondary btn-sm lview-panel-btn" aria-pressed={panel} aria-controls="site-panel" onClick={() => setPanel((p) => !p)}>{t('sp.toggle')}</button>}
+        {link.editorUrl && <a href={link.editorUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">{t('links.editSite')} ↗</a>}
         <a href={link.url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">{t('lv.newTab')} ↗</a>
         <button ref={close} type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t('lb.close')}>✕</button>
       </div>

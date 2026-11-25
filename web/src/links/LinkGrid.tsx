@@ -56,6 +56,7 @@ export function LinkGrid({ brandId, section, links }: { brandId: string; section
                 <span className="row g12">
                   <button type="button" className="t-sm w7" style={{ color: 'var(--azul)', background: 'none', border: 0, padding: 0, cursor: 'pointer' }} onClick={() => setViewing(l)}>{t('links.open')}</button>
                   <a href={l.url} target="_blank" rel="noreferrer" className="t-sm" style={{ color: 'var(--graphite)' }} title={t('lv.newTab')} aria-label={`${t('lv.newTab')}: ${l.title}`}>↗</a>
+                  {section === 'apps' && l.editorUrl && <a href={l.editorUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">{t('links.editSite')} ↗</a>}
                 </span>
                 {isAdmin && (
                   <span className="row g8">
@@ -75,10 +76,11 @@ export function LinkGrid({ brandId, section, links }: { brandId: string; section
 
 function LinkForm({ brandId, section, link, onClose }: { brandId: string; section: LinkSection; link?: BrandLink; onClose: () => void }) {
   const { t } = useI18n();
-  const [v, setV] = useState<LinkInput>({ kind: link?.kind ?? KINDS[section][0], title: link?.title ?? '', url: link?.url ?? '', description: link?.description ?? '', status: link?.status ?? 'live' });
+  const [v, setV] = useState<LinkInput>({ kind: link?.kind ?? KINDS[section][0], title: link?.title ?? '', url: link?.url ?? '', description: link?.description ?? '', status: link?.status ?? 'live', editorUrl: link?.editorUrl ?? '' });
   const [busy, setBusy] = useState(false);
   const set = (k: keyof LinkInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV({ ...v, [k]: e.target.value });
   const badUrl = v.url.trim() !== '' && !isHttps(v.url);
+  const badEditor = (v.editorUrl ?? '').trim() !== '' && !isHttps(v.editorUrl ?? '');
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -96,8 +98,13 @@ function LinkForm({ brandId, section, link, onClose }: { brandId: string; sectio
       <label className="col g4"><span className="label">{t('links.status')}</span>
         <select className="input" value={v.status} onChange={set('status')}><option value="live">{t('links.status.live')}</option><option value="building">{t('links.status.building')}</option></select></label>
       <label className="col g4 sm:col-span-2"><span className="label">{t('links.description')}</span><input className="input" value={v.description} onChange={set('description')} maxLength={300} /></label>
+      {section === 'apps' && (
+        <label className="col g4 sm:col-span-2"><span className="label">{t('links.editorUrl')}</span><input className="input" value={v.editorUrl ?? ''} onChange={set('editorUrl')} type="url" placeholder="https://" />
+          <span className="t-xs t-mute">{t('links.editorHint')}</span>
+          {badEditor && <span className="t-xs" style={{ color: 'var(--danger, #C0362C)' }}>{t('links.badUrl')}</span>}</label>
+      )}
       <div className="row g8 sm:col-span-2">
-        <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !v.title.trim() || !isHttps(v.url)}>{t('links.save')}</button>
+        <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !v.title.trim() || !isHttps(v.url) || badEditor}>{t('links.save')}</button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>{t('links.cancel')}</button>
       </div>
     </form>
