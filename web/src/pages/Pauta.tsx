@@ -40,7 +40,7 @@ export function Pauta() {
         </div>
       )}
       {!loading && list.length === 0 && <div className="card t-mute">{t('pa.empty')}</div>}
-      {shown.map((c) => <CampaignCard key={c.id} brandId={current.id} c={c} urls={urls} results={!!current.resultsOn} />)}
+      {shown.map((c) => <CampaignCard key={c.id} brandId={current.id} c={c} urls={urls} />)}
       <p className="t-xs t-mute">{t('pa.note')}</p>
     </div>
   );
