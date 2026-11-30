@@ -2,13 +2,13 @@ import { useI18n } from '../i18n/I18nProvider';
 import type { ScopedRequest } from '../requests/useBrandsRequests';
 import { TalkToNico } from './TalkToNico';
 import { HomeAsk } from './HomeAsk';
+import { HomeStudio } from './HomeStudio';
 
 /**
  * Home hero: one line (date + what needs you, or "anything is possible"), "Talk to Nick" with every way to reach him,
- * and the ask box. The studio scene left Home on 2026-11-24 (Nicolas: the ask box and what waits for approval must show
- * together on the first screen); it lives in its own page.
+ * the ask box and, under it, the studio with him and his Brains (left Home 2026-11-24, back 2026-11-30 at Nicolas' request).
  */
-export function HomeHero({ brandName, needsYou }: { brandName: string; needsYou: ScopedRequest[] }) {
+export function HomeHero({ brandName, needsYou, open }: { brandName: string; needsYou: ScopedRequest[]; open: ScopedRequest[] }) {
   const { t, lang } = useI18n();
   const today = new Date().toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -26,6 +26,7 @@ export function HomeHero({ brandName, needsYou }: { brandName: string; needsYou:
         <TalkToNico brandName={brandName} />
       </div>
       <div data-tour="home-ask"><HomeAsk /></div>
+      <div data-tour="home-brains"><HomeStudio requests={open} /></div>
     </section>
   );
 }

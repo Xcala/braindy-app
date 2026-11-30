@@ -52,7 +52,7 @@ export function Home() {
       )}
       {current.onboarding?.step === 'live' && <LiveBanner liveAt={current.onboarding.liveAt} />}
       <NextMeetingTop brandId={current.id} brandName={current.name} />
-      <HomeHero brandName={current.name} needsYou={needsYou} />
+      <HomeHero brandName={current.name} needsYou={needsYou} open={all} />
       {/* Right under the ask box: both on the first screen (2026-11-24). */}
       <HomeDelivered items={needsYou} />
       {current.kind === 'brand' && <HomeBrainLoop brandId={current.id} />}
