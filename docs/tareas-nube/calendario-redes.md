@@ -78,13 +78,17 @@ Report in Spanish and keep it short:
 
 PART 2b: Ads (Meta Ads through Metricool)
 
-Brands with ads: Milohas 6370556 → milohas (Meta ad account act_1523906969113691, USD, connected on 2026-11-10). A brand is added here only when Nicolas connects its ad account in Metricool.
+Brands with ads:
+- Milohas 6370556 → milohas (Meta ad account act_1523906969113691, USD, connected on 2026-11-10).
+- Blacky Meals 8027998 → blacky-meals (Meta ad account act_1005590731877736, COP, connected on 2026-11-21; first ads on 2026-11-24).
+
+A brand is added here only when Nicolas connects its ad account in Metricool.
 
 For each brand with ads:
-1. **History.** Already loaded for Milohas (ads-6370556). For a new ad brand, read the evolution connector from 1 June 2026 to today in 30-day pieces and send everything, and say in the report that its history was loaded. If every value comes back zero, send nothing and say so in the report.
+1. **History.** Already loaded for Milohas (ads-6370556) and Blacky Meals (ads-8027998). For a new ad brand, read the evolution connector from 1 June 2026 to today in 30-day pieces and send everything, and say in the report that its history was loaded. If every value comes back zero, send nothing and say so in the report.
 2. **Daily numbers.** getAnalyticsDataByMetrics on network metaAds, connector evolution, for the last 10 days: FAEV01 impressions, FAEV02 reach, FAEV04 spent, FAEV05 clicks, FAEV10 conversions value. Each row → { d, impressions, reach, spend, clicks, convValue }.
 3. **Campaigns.** getAnalyticsDataByMetrics on connector campaigns with FACA06 id, FACA05 name, FACA07 objective, FACA13 spent, FACA10 impressions, FACA12 reach, FACA14 clicks, FACA156 results, FACA157 results label, once per period: last 30 days, last 90 days, this month, last month, last 365 days. Each row → { id, name, objective, spend, impressions, reach, clicks, results, resultLabel } (resultLabel in Spanish and lowercase, e.g. "visitas al perfil", "vistas de la página de destino"). Keep only campaigns with spend or impressions in that period.
-4. Call braindy_ad_stats_sync with brandId, platform "meta", account, currency "USD", daily and campaigns { "30": [...], "90": [...], "month": [...], "lastMonth": [...], "365": [...] }.
+4. Call braindy_ad_stats_sync with brandId, platform "meta", account, the brand's currency from the list above, daily and campaigns { "30": [...], "90": [...], "month": [...], "lastMonth": [...], "365": [...] }.
 Report: for each brand, days updated and campaigns per period.
 
 PART 3: Website (Google Analytics)

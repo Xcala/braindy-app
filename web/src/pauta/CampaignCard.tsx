@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { AdCard } from './AdCard';
-import { Numbers } from './Numbers';
 import { PlatformBadge, platformOf } from './platforms';
-import { useCampaignStats, type AdCampaign } from './usePauta';
+import type { AdCampaign } from './usePauta';
 
-/** One campaign: platform, state in client words, dates and budget, its numbers, then its ads. Ended ones start folded. */
-export function CampaignCard({ brandId, c, urls, results }: { brandId: string; c: AdCampaign; urls: Record<string, string>; results: boolean }) {
+/** One campaign: platform, state in client words, dates and budget, then its ads. Ended ones start folded.
+ *  No numbers here (Nicolas, 29 nov 2026): they live in Results › Ads, so this screen only shows the pieces. */
+export function CampaignCard({ brandId, c, urls }: { brandId: string; c: AdCampaign; urls: Record<string, string> }) {
   const { t, lang } = useI18n();
   const locale = lang === 'es' ? 'es-CO' : 'en-US';
-  const stats = useCampaignStats(brandId, c.id, results);
   const [open, setOpen] = useState(c.state !== 'ended');
   const day = (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
   const dates = c.start ? (c.end ? `${day(c.start)} – ${day(c.end)}` : t('pa.since', { day: day(c.start) })) : '';
@@ -26,7 +25,6 @@ export function CampaignCard({ brandId, c, urls, results }: { brandId: string; c
         </div>
         <span className={`pa-state is-${c.state}`}>{t(`pa.st.${c.state}`)}</span>
       </header>
-      {stats?.totals && <Numbers n={stats.totals} currency={c.currency || 'USD'} />}
       {c.ads.length > 0 && (
         <button type="button" className="btn btn-ghost btn-sm self-start" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {t(open ? 'pa.hideAds' : 'pa.showAds', { n: c.ads.length })}
@@ -34,7 +32,7 @@ export function CampaignCard({ brandId, c, urls, results }: { brandId: string; c
       )}
       {open && (
         <div className="pa-ads">
-          {c.ads.map((a) => <AdCard key={a.id} brandId={brandId} ad={a} urls={urls} numbers={stats?.ads[a.id]} currency={c.currency || 'USD'} />)}
+          {c.ads.map((a) => <AdCard key={a.id} brandId={brandId} ad={a} urls={urls} currency={c.currency || 'USD'} />)}
         </div>
       )}
     </section>
