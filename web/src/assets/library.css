@@ -33,4 +33,3 @@
 .lib-tag:hover { color: var(--azul); text-decoration: underline; }
 @media (max-width: 479px) { .lib-name { font-size: 0.75rem; } .lib-tag { display: none; } }
 
-.lib-views { align-self: flex-start; }

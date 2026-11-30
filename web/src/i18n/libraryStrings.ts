@@ -24,7 +24,10 @@ export const libraryEn = {
   'lib.count': '{n} files',
   'lib.more': 'Show more',
   'lib.empty': 'No files match. Try another filter or search.',
-  'lib.openFolder': 'Open its folder',
+  'lib.openFolder': 'See only this folder',
+  'lib.retry': 'Try again',
+  'lib.manageFolders': 'Manage folders',
+  'lib.backToAll': 'Back to all files',
   'lib.undated': 'No date',
 };
 export const libraryEs: Record<keyof typeof libraryEn, string> = {
@@ -52,6 +55,9 @@ export const libraryEs: Record<keyof typeof libraryEn, string> = {
   'lib.count': '{n} archivos',
   'lib.more': 'Ver más',
   'lib.empty': 'Ningún archivo coincide. Prueba otro filtro o búsqueda.',
-  'lib.openFolder': 'Abrir su carpeta',
+  'lib.openFolder': 'Ver solo esta carpeta',
+  'lib.retry': 'Intentar de nuevo',
+  'lib.manageFolders': 'Administrar carpetas',
+  'lib.backToAll': 'Volver a todos los archivos',
   'lib.undated': 'Sin fecha',
 };
