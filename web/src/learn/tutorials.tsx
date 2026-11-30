@@ -63,6 +63,6 @@ export function HowLink({ row = false }: { row?: boolean }) {
   const best = (x: Lesson) => Math.max(0, ...(x.paths ?? []).map(score));
   const l = list.filter((x) => x.kind === 'section' && x.status === 'published' && best(x) > 0).sort((a, b) => best(b) - best(a))[0];
   if (!l || pathname.startsWith('/learn')) return null;
-  const link = <Link to={`/learn/${l.id}`} className="chip chip-plain t-sm" title={l.title[lang]}>▶ {t('tut.how')} · {t('cr.minutes', { n: l.minutes })}</Link>;
+  const link = <Link to={`/learn/${l.id}`} className="chip chip-plain t-sm" title={l.title[lang]}>▶ {t('tut.how')}<span className="how-min"> · {t('cr.minutes', { n: l.minutes })}</span></Link>;
   return row ? <div className="row" style={{ justifyContent: 'flex-end', marginBottom: '0.5rem' }}>{link}</div> : link;
 }
