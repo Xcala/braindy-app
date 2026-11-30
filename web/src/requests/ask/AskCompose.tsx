@@ -18,6 +18,7 @@ import type { Seed } from './AskStart';
 import { useRequests } from '../useRequests';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { findDuplicate } from './duplicate';
+import { titleLine } from '../../lib/titleLine';
 import type { BrandRequest } from '../types';
 
 type When = '' | 'today' | 'thisWeek' | 'nextWeek' | 'noRush' | 'pick';
@@ -66,7 +67,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
   });
   const addLink = () => { const v = link.trim(); if (/^https?:\/\//i.test(v)) { setLinks((l) => [...l, v].slice(0, 10)); setLink(''); } };
   const format = answers.format?.[0] ?? detail.type ?? '';
-  const firstLine = text.trim().split('\n')[0].slice(0, 80);
+  const firstLine = titleLine(text);
   const summary = [
     format || intent?.label[lang] || t('as.aRequest'),
     answers.where?.length ? t('as.sumWhere', { where: answers.where.join(', ') }) : '',

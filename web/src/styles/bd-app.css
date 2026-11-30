@@ -753,7 +753,10 @@ html[data-theme="dark"] .trk-next{background:#22305A}
 .sf-v strong{color:var(--ink);font-weight:700}
 
 /* Today rows on phones: the title gets the full line, the due note goes under it. */
-@media (max-width:639px){.today-row{grid-template-columns:2rem minmax(0,1fr)!important;padding:0.75rem 1rem!important}.today-row .today-note{grid-column:2}}
+.today-row{grid-template-columns:2rem minmax(0,1fr) auto;align-items:start;padding-top:0.75rem;padding-bottom:0.75rem}.today-row .today-chev{font-size:1.25rem;line-height:1;align-self:center}
+.today-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.today-count{text-decoration:none;background:var(--col);color:var(--ink)}.today-count:hover{filter:brightness(.96)}
+@media (max-width:639px){.today-row{padding:0.75rem 1rem!important}}
 /* Admin · AI health: calls per day, failed share on top (2px surface gap). */
 .aih-days{display:flex;align-items:flex-end;gap:0.375rem;height:8.75rem;overflow-x:auto;padding-bottom:2px}
 .aih-day{flex:1 0 1.125rem;max-width:2.5rem;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0.375rem}
