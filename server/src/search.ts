@@ -7,21 +7,24 @@ import { db } from './firebase.js';
 import { brandAccess, fileFilter } from './access.js';
 import type { AuthEnv } from './auth.js';
 
-type Row = { id: string; title: string; folder: string; contentType: string; size: number; mtimeMs?: number; key: string; seen: string; snap: FirebaseFirestore.DocumentSnapshot };
+type Row = { id: string; title: string; folder: string; contentType: string; size: number; mtimeMs?: number; addedMs?: number; key: string; seen: string; snap: FirebaseFirestore.DocumentSnapshot };
 const TTL_MS = 5 * 60 * 1000;
 const LIMIT = 30;
 const cache = new Map<string, { at: number; rows: Row[] }>();
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-async function rowsOf(brandId: string): Promise<Row[]> {
+const tsMs = (v: unknown) => (v && typeof (v as { toMillis?: () => number }).toMillis === 'function' ? (v as { toMillis: () => number }).toMillis() : undefined);
+
+export type FileRow = Row;
+export async function rowsOf(brandId: string): Promise<Row[]> {
   const hit = cache.get(brandId);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.rows;
-  const s = await db.collection(`brands/${brandId}/assets`).select('title', 'folder', 'contentType', 'status', 'source', 'size', 'mtimeMs', 'ai').get();
+  const s = await db.collection(`brands/${brandId}/assets`).select('title', 'folder', 'contentType', 'status', 'source', 'size', 'mtimeMs', 'ai', 'uploadedAt', 'importedAt').get();
   const rows = s.docs.filter((d) => d.get('status') !== 'uploading').map((d) => {
     const title = String(d.get('title') ?? ''), folder = String(d.get('folder') ?? '');
     const ai = (d.get('ai') ?? {}) as { summary?: string; tags?: string[]; text?: string };
     const seen = norm([ai.summary, ...(ai.tags ?? []), ai.text].filter(Boolean).join(' '));
-    return { id: d.id, title, folder, contentType: String(d.get('contentType') ?? ''), size: Number(d.get('size') ?? 0), mtimeMs: d.get('mtimeMs') as number | undefined, key: norm(`${title} ${folder}`), seen, snap: d };
+    return { id: d.id, title, folder, contentType: String(d.get('contentType') ?? ''), size: Number(d.get('size') ?? 0), mtimeMs: d.get('mtimeMs') as number | undefined, addedMs: tsMs(d.get('uploadedAt')) ?? tsMs(d.get('importedAt')), key: norm(`${title} ${folder}`), seen, snap: d };
   });
   cache.set(brandId, { at: Date.now(), rows });
   return rows;
