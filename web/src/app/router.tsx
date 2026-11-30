@@ -8,6 +8,7 @@ import { EnterLink } from '../pages/EnterLink';
 import { MyBrand } from '../pages/MyBrand';
 import { BrandBrain } from '../pages/BrandBrain';
 import { MyAssets } from '../pages/MyAssets';
+import { DeliveriesToFiles } from '../assets/DeliveriesToFiles';
 import { MyApps } from '../pages/MyApps';
 import { Calendar } from '../pages/Calendar';
 import { Pauta } from '../pages/Pauta';
@@ -70,7 +71,8 @@ export const router = createBrowserRouter([
           { path: 'brand/brain', element: <BrandBrain /> },
           { path: 'brand/:view', element: <MyBrand /> },
           { path: 'assets', element: <MyAssets /> },
-          { path: 'deliveries', element: <MyAssets deliveries /> },
+          // Deliveries and Library are one page since 2026-11-29: approved deliveries are a filter of Files.
+          { path: 'deliveries', element: <DeliveriesToFiles /> },
           { path: 'apps', element: <MyApps /> },
           { path: 'calendar', element: <Calendar /> },
           { path: 'pauta', element: <Pauta /> },

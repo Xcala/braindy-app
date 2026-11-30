@@ -15,10 +15,9 @@ export const NAV: NavGroup[] = [
   { label: 'nav.orders', short: 'nav.askShort', pages: [{ to: '/requests', label: 'nav.orders' }] },
   { label: 'nav.brand', short: 'nav.brandShort', pages: [
     { to: '/brand/visual', label: 'sub.kit' },
-    { to: '/deliveries', label: 'sub.deliveries' },
+    { to: '/assets', label: 'sub.library' },
     { to: '/calendar', label: 'sub.socialCal' },
     { to: '/pauta', label: 'sub.pauta' },
-    { to: '/assets', label: 'sub.library' },
     { to: '/apps', label: 'sub.sites' },
     { to: '/brand', label: 'sub.essence' },
     { to: '/brand/brain', label: 'sub.brain' },

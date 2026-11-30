@@ -10,13 +10,12 @@ import { VersionBar } from '../brands/versions/VersionBar';
 import { useVersionView } from '../brands/versions/versionView';
 import { useI18n } from '../i18n/I18nProvider';
 import { ShareLinks } from '../share/ShareLinks';
-import { DeliveriesGallery } from '../assets/DeliveriesGallery';
 import { AllFiles } from '../assets/AllFiles';
 import '../accesses/apps.css';
 
 /** My brand › Library: every file of the brand in one view, newest first, with filters (2026-11-29: no browsing by folders).
- * NickMark keeps the folder tools (share with the client, rename, trash) behind «Administrar carpetas». › Deliveries: what was delivered and approved. */
-export function MyAssets({ deliveries = false }: { deliveries?: boolean }) {
+ * NickMark keeps the folder tools (share with the client, rename, trash) behind «Administrar carpetas». */
+export function MyAssets() {
   const { current } = useBrands();
   const { t } = useI18n();
   const [params] = useSearchParams();
@@ -30,14 +29,12 @@ export function MyAssets({ deliveries = false }: { deliveries?: boolean }) {
 
   return (
     <div className="col g32">
-      <PageHeader title={t(deliveries ? 'sub.deliveries' : 'sub.library')} sub={t(deliveries ? 'assets.deliveriesTagline' : 'assets.tagline')}
-        actions={!deliveries && <>{isAdmin && <ShareLinks brandId={current.id} />}{toggle}<UploadButton brandId={current.id} onDone={() => setBump((n) => n + 1)} /></>} />
+      <PageHeader title={t('sub.library')} sub={t('assets.tagline')}
+        actions={<>{isAdmin && <ShareLinks brandId={current.id} />}{toggle}<UploadButton brandId={current.id} onDone={() => setBump((n) => n + 1)} /></>} />
       <VersionBar brand={current} versions={versions} viewing={ver} onView={setVer} work />
-      {deliveries
-        ? <DeliveriesGallery brandId={current.id} brandName={current.name} startPath={params.get('folder') ?? undefined} />
-        : manage
+      {manage
           ? <FileExplorer brandId={current.id} brandName={current.name} hideApproved />
-          : <AllFiles brandId={current.id} version={bump} startFolder={params.get('folder') ?? ''} openId={params.get('file') ?? undefined} />}
+          : <AllFiles brandId={current.id} version={bump} startFolder={params.get('folder') ?? ''} startOnly={params.get('only') ?? ''} openId={params.get('file') ?? undefined} />}
     </div>
   );
 }

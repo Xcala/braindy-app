@@ -25,10 +25,10 @@ const LOCAL: Record<Exclude<Only, ''>, (f: FileItem) => boolean> = {
 
 /** Files › «Todo»: every file of the brand in one grid, newest first, by month; folders are a filter, not a place to enter. */
 /** startFolder / openId come from a link (search, chat, a delivery): filter to that folder and show that file. */
-export function AllFiles({ brandId, version = 0, startFolder = '', openId }: { brandId: string; version?: number; startFolder?: string; openId?: string }) {
+export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '', openId }: { brandId: string; version?: number; startFolder?: string; startOnly?: string; openId?: string }) {
   const { t, lang } = useI18n();
   const [q, setQ] = useState('');
-  const [only, setOnly] = useState<Only>('');
+  const [only, setOnly] = useState<Only>(() => (CHIPS.includes(startOnly as Only) ? (startOnly as Only) : ''));
   const [folder, setFolder] = useState(startFolder);
   const [retry, setRetry] = useState(0);
   const [preview, setPreview] = useState<FileItem | null>(null);

@@ -47,7 +47,7 @@ export function CompanyCard({ brand, requests, go }: { brand: Brand; requests: S
           <b>{approve.length}</b><span>{t('gh.sApprove')}</span>
         </button>
         <button type="button" className="cc-stat" onClick={() => go('/requests')}><b>{prod.length}</b><span>{t('gh.sProd')}</span></button>
-        <button type="button" className="cc-stat" onClick={() => go('/deliveries')}><b>{done}</b><span>{t('gh.sDone')}</span></button>
+        <button type="button" className="cc-stat" onClick={() => go('/assets?only=approved')}><b>{done}</b><span>{t('gh.sDone')}</span></button>
       </div>
 
       {top && (

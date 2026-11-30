@@ -56,7 +56,7 @@ function repeatedCopies(files: FileItem[]) {
 }
 
 /** startPath/openId come from a search result: open that folder and show that file. */
-/** hideApproved: Library leaves out the approved-deliveries folder at the root (it has its own tab, Deliveries). */
+/** hideApproved: the folder manager leaves out the approved-deliveries folder at the root (it is filled only by approvals). */
 export function FileExplorer({ brandId, brandName, startPath = '', openId, hideApproved = false }: { brandId: string; brandName: string; startPath?: string; openId?: string; hideApproved?: boolean }) {
   const { t } = useI18n();
   const [path, setPath] = useOpenFolder(brandId);
