@@ -1,6 +1,4 @@
-import { Link } from 'react-router';
 import { useI18n } from '../i18n/I18nProvider';
-import { Icon } from '../components/Icon';
 import { useBrands, type Brand } from './BrandProvider';
 import { isHex } from './identity/useCopy';
 
@@ -36,9 +34,6 @@ export function BrandHero({ brand, logo, essence, tags, accent }: {
           )}
           {tags.map((tag) => <span key={tag} className="chip chip-plain glass-clear" style={{ color: '#fff' }}>{tag}</span>)}
         </div>
-      </div>
-      <div className="col g12 flex-none">
-        <Link className="btn btn-white" to="/assets"><Icon name="folder" />{t('brand.openFiles')}</Link>
       </div>
     </section>
   );
