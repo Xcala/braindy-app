@@ -46,12 +46,15 @@ export function ResultsView({ brandId, social, web, search, ads = [], sales = []
 
   return (
     <section className="col g16" aria-label={t('rep.title')}>
-      <div className="row between g12 wrap">
+      {/* Rows, top to bottom (Nicolas 2026-11-30): the dates, then the period and «Update ads» side by side, then the tabs. */}
+      <div className="col g12">
         {sale ? <p className="t-sm t-mute">{sourceName(sale.source)}</p> : <p className="t-sm t-mute">{t('soc.sub', { from: day(range.from), to: day(range.to) })}{updated ? ` · ${t('soc.updated', { d: updated.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) })}` : ''}</p>}
-        {cur === 'ads' && brandId && <span className="print:hidden"><SyncButton brandId={brandId} kind="ads" /></span>}
-        {!sale && <select className="input print:hidden" style={{ width: 'auto' }} value={period} onChange={(e) => setPeriod(e.target.value as Period)} aria-label={t('soc.period')}>
-          {PERIODS.map((p) => <option key={p} value={p}>{label(p)}</option>)}
-        </select>}
+        {(!sale || cur === 'ads') && <div className="res-tools row g8 wrap items-center print:hidden">
+          {!sale && <select className="input" style={{ width: 'auto' }} value={period} onChange={(e) => setPeriod(e.target.value as Period)} aria-label={t('soc.period')}>
+            {PERIODS.map((p) => <option key={p} value={p}>{label(p)}</option>)}
+          </select>}
+          {cur === 'ads' && brandId && <SyncButton brandId={brandId} kind="ads" inline />}
+        </div>}
       </div>
 
       {tabs.length > 1 && (
