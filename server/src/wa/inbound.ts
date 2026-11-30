@@ -13,6 +13,7 @@ import { storeMedia, type InMedia } from './media.js';
 import { queueWork } from '../autopilot.js';
 import { replyWithLoginLink } from '../accessLinks.js';
 import { intentOf, isSmallTalk } from './intent.js';
+import { titleLine } from '../lib/titleLine.js';
 
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
 const FOLLOW_UP_MS = 15 * 60_000;
@@ -77,7 +78,7 @@ function partsOf(m: WaMsg): { text: string; media: InMedia[]; choice: string } {
   };
 }
 
-const firstLine = (t: string) => t.split('\n')[0].trim().slice(0, 80);
+const firstLine = (t: string) => titleLine(t);
 
 // A contact marked silent (set by hand in waContacts) still files requests and comments, but gets no automatic reply.
 const silent = async (phone: string) => (await contactRef(phone).get()).get('silent') === true;
