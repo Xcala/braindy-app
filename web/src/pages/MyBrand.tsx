@@ -24,6 +24,7 @@ import type { StringKey } from '../i18n/strings';
 import { useBrandVersions } from '../brands/versions/useBrandVersions';
 import { NewVersionButton, VersionBar } from '../brands/versions/VersionBar';
 import { PageHeader } from '../components/PageHeader';
+import { Icon } from '../components/Icon';
 import { useVersionView } from '../brands/versions/versionView';
 
 type Identity = {
@@ -46,6 +47,7 @@ export function MyBrand() {
   const canAsk = useCanApprove(current?.id);
   const isAdmin = useAuth().profile?.role === 'admin';
   const [editing, setEditing] = useState(false);
+  const [more, setMore] = useState(false);
   // Rebranded brands: an earlier version opens read-only in place of the live Mi marca.
   const versions = useBrandVersions(current?.id).list;
   const [ver, setVer] = useVersionView(current?.id, versions.map((v) => v.id));
@@ -85,7 +87,12 @@ export function MyBrand() {
   return (
     <div className="col g48 brandpage">
       <PageHeader title={t(view === 'essence' ? 'sub.essence' : 'sub.kit')} sub={t(view === 'essence' ? 'ph.essence' : 'ph.kit')}
-        actions={isAdmin && !old && <><NewVersionButton brand={current} /><button type="button" className="btn btn-primary" onClick={() => setEditing(true)}>{t('be.open')}</button></>} />
+        actions={isAdmin && !old && <>
+          <button type="button" className="btn btn-primary" onClick={() => setEditing(true)}>{t('be.open')}</button>
+          <button type="button" className="btn btn-secondary btn-icon" aria-expanded={more} aria-label={t('files.more')} title={t('files.more')} onClick={() => setMore((m) => !m)}><Icon name="more" /></button>
+        </>} />
+      {/* One button (Edit); the rarely used «New brand version» sits under «⋯», as in Library. */}
+      {isAdmin && !old && more && <div className="row g8 wrap"><NewVersionButton brand={current} /></div>}
       <VersionBar brand={current} versions={versions} viewing={ver} onView={setVer} />
       {view === 'essence' && <BrandHero brand={shown} logo={id.logos?.primary ?? shown.logoUrl ?? undefined}
         essence={voice?.essence?.title} tags={(voice?.archetype ?? []).slice(0, 3)} accent={colors[0]?.hex} />}
