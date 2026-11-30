@@ -23,8 +23,8 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
       <AuthProvider>
-        <RouterProvider router={router} />
         <PwaBar />
+        <RouterProvider router={router} />
       </AuthProvider>
     </I18nProvider>
   </StrictMode>,
