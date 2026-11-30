@@ -242,11 +242,11 @@ service cloud.firestore {
         allow read: if canReadBrand(brandId);
         allow write: if false;
       }
-      // «Update» on the calendar (2026-11-24): anyone who sees the brand asks for the latest from Metricool; the worker on
+      // «Update» on the calendar (2026-11-24) and «Update ads» in Results (2026-11-30): anyone who sees the brand asks for the latest from Metricool; the worker on
       // NickMark's PC (admin SDK) does it and writes the outcome.
       match /syncRequests/{kind} {
         allow read: if canReadBrand(brandId);
-        allow create, update: if kind == 'social' && canReadBrand(brandId)
+        allow create, update: if kind in ['social', 'ads'] && canReadBrand(brandId)
           && request.resource.data.keys().hasOnly(['at', 'by', 'state'])
           && request.resource.data.at == request.time && request.resource.data.by == uid() && request.resource.data.state == 'queued';
       }

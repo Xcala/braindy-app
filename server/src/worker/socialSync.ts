@@ -8,6 +8,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
+import { ADS_TOOLS, adsPrompt } from './adsSyncPrompt.js';
 
 const HOME = join(process.env.BRAINDY_WORKER_DIR ?? join(homedir(), 'braindy-worker'), 'social');
 const MAX_MS = 20 * 60 * 1000;
@@ -30,11 +31,11 @@ Solo lees Metricool: nunca crees, cambies, programes ni borres nada en Metricool
 4. Termina con una sola línea: "RESULTADO: listo — N publicaciones" o "RESULTADO: fallo — motivo corto en español".`;
 }
 
-function runClaude(text: string, logFile: string): Promise<{ code: number | null; tail: string }> {
+function runClaude(text: string, logFile: string, tools: string[]): Promise<{ code: number | null; tail: string }> {
   return new Promise((resolve) => {
     const log = createWriteStream(logFile);
     let tail = '';
-    const args = ['-p', '--permission-mode', 'dontAsk', '--allowedTools', TOOLS.join(','), '--output-format', 'text'];
+    const args = ['-p', '--permission-mode', 'dontAsk', '--allowedTools', tools.join(','), '--output-format', 'text'];
     const p = spawn('claude', args, { cwd: HOME, shell: true });
     const keep = (d: Buffer) => { log.write(d); tail = (tail + d.toString()).slice(-3000); };
     p.stdout.on('data', keep); p.stderr.on('data', keep);
@@ -44,7 +45,7 @@ function runClaude(text: string, logFile: string): Promise<{ code: number | null
   });
 }
 
-async function runOne(ref: FirebaseFirestore.DocumentReference, brandId: string) {
+async function runOne(ref: FirebaseFirestore.DocumentReference, brandId: string, kind: string) {
   const claimed = await db.runTransaction(async (tx) => {
     const d = await tx.get(ref);
     if (d.get('state') !== 'queued') return false;
@@ -57,9 +58,19 @@ async function runOne(ref: FirebaseFirestore.DocumentReference, brandId: string)
     await ref.update({ state: 'failed', doneAt: FieldValue.serverTimestamp(), summary: 'La marca no está conectada a Metricool.' });
     return;
   }
-  const logFile = join(HOME, `${new Date().toISOString().replace(/[:.]/g, '-')}-${brandId}.log`);
-  console.log(`social: ${brandId} (${metricoolBrand})`);
-  const { code, tail } = await runClaude(prompt(brandId, metricoolBrand), logFile);
+  let text = prompt(brandId, metricoolBrand), tools = TOOLS;
+  if (kind === 'ads') {
+    const meta = (await db.doc(`brands/${brandId}/adStats/meta`).get()).data();
+    if (!meta?.account) {
+      await ref.update({ state: 'failed', doneAt: FieldValue.serverTimestamp(), summary: 'La marca no tiene anuncios de Meta conectados.' });
+      return;
+    }
+    text = adsPrompt(brandId, metricoolBrand, String(meta.account), String(meta.currency ?? 'USD'));
+    tools = ADS_TOOLS;
+  }
+  const logFile = join(HOME, `${new Date().toISOString().replace(/[:.]/g, '-')}-${kind}-${brandId}.log`);
+  console.log(`${kind}: ${brandId} (${metricoolBrand})`);
+  const { code, tail } = await runClaude(text, logFile, tools);
   const result = /RESULTADO:\s*(listo|fallo)([^\n]*)/i.exec(tail);
   const ok = code === 0 && result?.[1]?.toLowerCase() === 'listo';
   await ref.update({
@@ -82,12 +93,12 @@ export function watchSocialSync(fail: (e: unknown) => void) {
         const all = await db.collectionGroup('syncRequests').get();
         for (const d of all.docs) {
           const brandId = d.ref.parent.parent?.id;
-          if (d.id !== 'social' || !brandId) continue;
+          if (!['social', 'ads'].includes(d.id) || !brandId) continue;
           const started = d.get('startedAt') as Timestamp | undefined;
           if (d.get('state') === 'running' && started && Date.now() - started.toMillis() > MAX_MS + 5 * 60_000) {
             await d.ref.update({ state: 'failed', doneAt: FieldValue.serverTimestamp(), summary: 'Se interrumpió.' });
           }
-          if (d.get('state') === 'queued') await runOne(d.ref, brandId).catch((e) => console.error('social failed', brandId, e));
+          if (d.get('state') === 'queued') await runOne(d.ref, brandId, d.id).catch((e) => console.error(`${d.id} failed`, brandId, e));
         }
       } while (again);
     } finally { busy = false; }

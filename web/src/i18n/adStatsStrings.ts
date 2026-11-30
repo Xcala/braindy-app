@@ -1,6 +1,6 @@
 /** Results › Ads (Meta, Google, TikTok via Metricool) and Results › Sales (DoorDash and other sales portals). View only. */
 export const adStatsEn = {
-  'ads.tab': 'Ads', 'ads.meta': 'Meta Ads', 'ads.google': 'Google Ads', 'ads.tiktok': 'TikTok Ads',
+  'ads.tab': 'Ads', 'ads.sync': 'Update ads', 'ads.meta': 'Meta Ads', 'ads.google': 'Google Ads', 'ads.tiktok': 'TikTok Ads',
   'ads.k.spend': 'Invested', 'ads.k.results': 'Results', 'ads.k.cpr': 'Cost per result', 'ads.k.reach': 'People reached',
   'ads.k.impressions': 'Times shown', 'ads.k.clicks': 'Clicks', 'ads.k.ctr': 'Click rate', 'ads.k.cpc': 'Cost per click',
   'ads.h.spend': 'What the ads cost in the period', 'ads.h.results': 'What each campaign was set to get', 'ads.h.cpr': 'Invested ÷ results',
@@ -27,7 +27,7 @@ export const adStatsEn = {
   'sales.costs': 'How the costs add up', 'sales.insights': 'Conclusions',
 };
 export const adStatsEs: Record<keyof typeof adStatsEn, string> = {
-  'ads.tab': 'Anuncios', 'ads.meta': 'Meta Ads', 'ads.google': 'Google Ads', 'ads.tiktok': 'TikTok Ads',
+  'ads.tab': 'Anuncios', 'ads.sync': 'Actualizar anuncios', 'ads.meta': 'Meta Ads', 'ads.google': 'Google Ads', 'ads.tiktok': 'TikTok Ads',
   'ads.k.spend': 'Invertido', 'ads.k.results': 'Resultados', 'ads.k.cpr': 'Costo por resultado', 'ads.k.reach': 'Personas alcanzadas',
   'ads.k.impressions': 'Veces mostrado', 'ads.k.clicks': 'Clics', 'ads.k.ctr': 'Tasa de clics', 'ads.k.cpc': 'Costo por clic',
   'ads.h.spend': 'Lo que costaron los anuncios en el periodo', 'ads.h.results': 'Lo que cada campaña buscaba conseguir', 'ads.h.cpr': 'Invertido ÷ resultados',

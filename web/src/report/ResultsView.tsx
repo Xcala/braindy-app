@@ -11,6 +11,7 @@ import { WebBody, WebKpis } from './WebResults';
 import { SearchBody, SearchKpis } from './SearchResults';
 import { AdKpis, AdsBody } from './AdsResults';
 import { SalesBody } from './SalesResults';
+import { SyncButton } from '../calendar/SyncButton';
 import { sourceName, type AdStats, type SalesStats } from './useAdStats';
 
 const PERIODS: Period[] = ['30', '90', 'month', 'lastMonth', '365', 'all'];
@@ -18,7 +19,7 @@ const PERIODS: Period[] = ['30', '90', 'month', 'lastMonth', '365', 'all'];
 const realHandle = (h?: string | null) => !!h && !/^\d|urn:|^UC[\w-]{20,}$/.test(h);
 
 /** Results: one row of tabs — the summary first, then the website (Analytics + Google search), each network, the ads and each sales portal — and one period for all of them (sales go by month). */
-export function ResultsView({ social, web, search, ads = [], sales = [] }: { social: NetStats[]; web: WebStats | null; search: SearchStats | null; ads?: AdStats[]; sales?: SalesStats[] }) {
+export function ResultsView({ brandId, social, web, search, ads = [], sales = [] }: { brandId?: string; social: NetStats[]; web: WebStats | null; search: SearchStats | null; ads?: AdStats[]; sales?: SalesStats[] }) {
   const site = !!(web || search);
   const { t, lang } = useI18n();
   const locale = lang === 'es' ? 'es-CO' : 'en-US';
@@ -47,13 +48,14 @@ export function ResultsView({ social, web, search, ads = [], sales = [] }: { soc
     <section className="col g16" aria-label={t('rep.title')}>
       <div className="row between g12 wrap">
         {sale ? <p className="t-sm t-mute">{sourceName(sale.source)}</p> : <p className="t-sm t-mute">{t('soc.sub', { from: day(range.from), to: day(range.to) })}{updated ? ` · ${t('soc.updated', { d: updated.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) })}` : ''}</p>}
+        {cur === 'ads' && brandId && <span className="print:hidden"><SyncButton brandId={brandId} kind="ads" /></span>}
         {!sale && <select className="input print:hidden" style={{ width: 'auto' }} value={period} onChange={(e) => setPeriod(e.target.value as Period)} aria-label={t('soc.period')}>
           {PERIODS.map((p) => <option key={p} value={p}>{label(p)}</option>)}
         </select>}
       </div>
 
       {tabs.length > 1 && (
-        <div className="row g8 wrap" role="tablist" aria-label={t('rep.title')}>
+        <div className="res-tabs row g8" role="tablist" aria-label={t('rep.title')}>
           {tabs.map((id) => {
             const n = social.find((x) => x.network === id);
             return (

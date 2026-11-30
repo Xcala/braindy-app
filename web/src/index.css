@@ -67,6 +67,11 @@ img[src$="nicolas.jpg"] { object-position: 50% 18%; }
 .res-cols .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .res-cols .card { padding: 1rem; }
 .res-cols .h1 { font-size: 1.75rem; line-height: 1.15; }
+/* Results tabs (2026-11-30): one line that scrolls sideways instead of wrapping into four rows on phones. */
+.res-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
+.res-tabs::-webkit-scrollbar { display: none; }
+.res-tabs > * { flex: none; }
+@media (min-width: 1024px) { .res-tabs { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } }
 
 /* Home › next meeting: in a narrow card the button labels wrap inside the pill instead of spilling out */
 .hg-next .btn{white-space:normal;height:auto;min-height:2.25rem;padding-block:0.5rem;text-align:center;line-height:1.125rem}
