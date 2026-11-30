@@ -4,8 +4,8 @@ import type { FileItem } from './fileKinds';
 
 /** One-tap filters of «Todo» and the «Lo esencial» shortcuts (server/src/allFiles.ts MATCH). */
 export type Only = '' | 'image' | 'video' | 'logo' | 'doc' | 'approved' | 'team' | 'manual' | 'fonts' | 'product';
-export const CHIPS: Only[] = ['', 'image', 'video', 'logo', 'doc', 'approved', 'team'];
-export const ESSENTIALS: Only[] = ['logo', 'manual', 'fonts', 'product'];
+/** One row: what you look for most (logo, brand book, fonts, product photos) sits right after the file types. */
+export const CHIPS: Only[] = ['', 'image', 'video', 'doc', 'logo', 'manual', 'fonts', 'product', 'approved', 'team'];
 
 type Res = { total: number; files: FileItem[]; folders: Array<{ path: string; files: number }>; essentials: Record<string, number> };
 const PAGE = 60;

@@ -9,7 +9,7 @@ import { APPROVED, UPLOADS } from './folderRules';
 import { Preview } from './Preview';
 import { useThumbs } from './useThumbs';
 import { useSearchAll } from './useSearchAll';
-import { CHIPS, ESSENTIALS, useAllFiles, type Only } from './useAllFiles';
+import { CHIPS, useAllFiles, type Only } from './useAllFiles';
 import './library.css';
 
 /** Search results get the same one-tap filters here (the list itself comes filtered from the server). */
@@ -20,7 +20,6 @@ const LOCAL: Record<Exclude<Only, ''>, (f: FileItem) => boolean> = {
   logo: (f) => kindOf(f) !== 'video' && /\b(logo|logos|logotipo|isotipo|imagotipo|isologo)/.test(key(f)), manual: (f) => /(manual|brand ?book|guia de marca|lineamientos)/.test(key(f)),
   fonts: (f) => /\.(ttf|otf|woff2?)$/i.test(f.title) || /(fuente|tipografi|font)/.test(key(f)), product: (f) => kindOf(f) === 'image' && /(producto|product|empaque|packshot|bodegon)/.test(key(f)),
 };
-const ESS_ICON: Record<string, string> = { logo: 'spark', manual: 'file', fonts: 'pencil', product: 'grid' };
 
 /** Files › «Todo»: every file of the brand in one grid, newest first, by month; folders are a filter, not a place to enter. */
 export function AllFiles({ brandId, onFolder, version = 0 }: { brandId: string; onFolder: (path: string) => void; version?: number }) {
@@ -50,7 +49,6 @@ export function AllFiles({ brandId, onFolder, version = 0 }: { brandId: string; 
   }, [files, searching, locale, t]);
   const folderName = (p: string) => { const top = p.split('/')[0]; return top === UPLOADS ? t('files.uploadsName') : top === APPROVED ? t('files.approvedName') : p.slice(p.lastIndexOf('/') + 1); };
   const open = (f: FileItem) => (previewKind(f.contentType) ? setPreview(f) : download(brandId, f.id));
-  const pick = (o: Only) => setOnly((cur) => (cur === o ? '' : o));
 
   return (
     <section className="card lib col g20" aria-label={t('lib.viewAll')}>
@@ -58,20 +56,6 @@ export function AllFiles({ brandId, onFolder, version = 0 }: { brandId: string; 
         <Icon name="search" size={20} />
         <input id="lib-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.search')} aria-label={t('files.search')} />
       </label>
-
-      {!q && (
-        <div className="col g8">
-          <p className="label">{t('lib.essentials')}</p>
-          <div className="lib-ess">
-            {ESSENTIALS.map((e) => (
-              <button key={e} type="button" className={`lib-e lib-e-${e}${only === e ? ' is-on' : ''}`} aria-pressed={only === e} onClick={() => pick(e)}>
-                <span className="lib-e-ico"><Icon name={ESS_ICON[e] as 'file'} size={18} /></span>
-                <span className="col" style={{ minWidth: 0 }}><b>{t(`lib.e.${e}` as StringKey)}</b><small>{t('lib.count', { n: String(res?.essentials?.[e] ?? '–') })}</small></span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="lib-chips" role="group" aria-label={t('files.filter')}>
         {CHIPS.map((c) => (

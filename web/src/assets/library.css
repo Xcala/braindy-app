@@ -6,19 +6,6 @@
 .lib-search:focus-within { border-color: var(--azul); box-shadow: 0 0 0 3px var(--hielo); }
 .lib-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 500 1rem/1.2 var(--f-text); color: var(--ink); }
 
-.lib-ess { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.625rem; }
-@media (max-width: 719px) { .lib-ess { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.lib-e { display: flex; align-items: center; gap: 0.625rem; padding: 0.75rem; border-radius: var(--r-md); border: 1px solid var(--line);
-  background: var(--niebla); cursor: pointer; text-align: left; color: var(--ink); min-width: 0; }
-.lib-e:hover { border-color: var(--ink); }
-.lib-e.is-on { border-color: var(--azul); background: var(--hielo); }
-.lib-e b { font-size: 0.875rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lib-e small { font-size: 0.75rem; color: var(--graphite); }
-.lib-e-ico { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; display: grid; place-items: center; color: #fff; }
-.lib-e-logo .lib-e-ico { background: #2A7FFF; }
-.lib-e-manual .lib-e-ico { background: #8B5CF6; }
-.lib-e-fonts .lib-e-ico { background: #0891B2; }
-.lib-e-product .lib-e-ico { background: #D97706; }
 
 .lib-chips { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; align-items: center; }
 .lib-chips::-webkit-scrollbar { display: none; }
