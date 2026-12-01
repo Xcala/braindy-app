@@ -75,6 +75,14 @@ jobs:
           test "$N" = "1"
       - name: Publish
         run: npx --yes firebase-tools@15 deploy --only "hosting:$TARGET" --project "$PROJECT" --non-interactive
+      # 2026-12-01 (Nicolas): the public demo (demo.braindy.co, made-up brand Aurora Café) goes out with every production «sube».
+      - name: Demo build and publish
+        if: env.TARGET == 'production'
+        run: |
+          npx --prefix web vite build web --mode demo
+          npx --yes firebase-tools@15 deploy --only hosting:demo --project "$PROJECT" --non-interactive
+        env:
+          VITE_RELEASE: ${{ github.sha }}
       - name: Live check
         run: |
           case "$TARGET" in production) U=https://app.braindy.co ;; *) U=https://braindy-app-staging.web.app ;; esac

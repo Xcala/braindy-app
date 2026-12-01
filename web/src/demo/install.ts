@@ -1,11 +1,14 @@
 // Demo build only (main.tsx loads it before the app): every call to the Braindy server is answered by api.ts.
 import { demoApi } from './api';
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://api.demo.invalid';
+// The API base can be empty (built in GitHub): then calls go to /v1/… on the page's own address.
+const API_URL = import.meta.env.VITE_API_URL || '';
 const real = window.fetch.bind(window);
 window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-  if (url.startsWith(API_URL)) return demoApi(url.slice(API_URL.length), init);
+  if (API_URL && url.startsWith(API_URL)) return demoApi(url.slice(API_URL.length), init);
+  const u = new URL(url, location.href);
+  if (u.origin === location.origin && u.pathname.startsWith('/v1/')) return demoApi(u.pathname + u.search, init);
   return real(input, init);
 };
 
