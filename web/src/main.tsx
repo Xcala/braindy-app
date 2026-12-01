@@ -11,6 +11,8 @@ import { installPwa } from './pwa/pwa';
 import { PwaBar } from './pwa/PwaBar';
 import './tour/tour.css';
 import './index.css';
+// Demo build only: answer the server from the made-up brand (src/demo). Dropped from the real build.
+if (import.meta.env.VITE_DEMO === '1') await import('./demo/install');
 
 installErrorReporting();
 installExternalLinks();
