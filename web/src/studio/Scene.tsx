@@ -130,7 +130,7 @@ export function Scene({ seats, items, toSignCount, brandView = false, city, bran
               <div key={id} className="sd-bubble" style={pct(SEATS[id].bub)}>
                 <div className="who"><i style={{ background: st === 'away' ? '#5A6280' : SEATS[id].c }} />{SEAT_NAME[id]}</div>
                 <div className="st">{t(stateKey(st))}</div>
-                <div>{st === 'away' ? away?.back : v.now ? (brandView ? v.now.title : `${v.now.title} · ${brand(v.now.brandId)}`) : idle(id)[0]}</div>
+                <div className="say">{st === 'away' ? away?.back : v.now ? (brandView ? v.now.title : `${v.now.title} · ${brand(v.now.brandId)}`) : idle(id)[0]}</div>
               </div>
             );
           })}
