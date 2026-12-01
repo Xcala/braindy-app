@@ -1,4 +1,3 @@
-import { useAuth } from '../auth/AuthProvider';
 import { useTour } from '../tour/useTour';
 import { homeSteps } from '../tour/steps';
 import { Link } from 'react-router';
@@ -17,6 +16,7 @@ import { HomeThisMonth } from '../home/HomeThisMonth';
 import { HomeBrainLoop } from '../brain/BrainLoop';
 import { useLessons } from '../criterio/useCriterio';
 import { GroupHome } from '../brands/GroupHome';
+import { HomeTourOffer } from '../home/HomeTourOffer';
 
 /**
  * Home, by hierarchy: the studio with what was launched (4 columns: studio 3, launches 1), what was delivered
@@ -28,12 +28,12 @@ export function Home() {
   const { t, lang } = useI18n();
   const scope = current ? [current.id, ...brands.filter((b) => b.groupId && (b.groupId === current.id || brands.find((p) => p.id === b.groupId)?.groupId === current.id)).map((b) => b.id)] : [];
   const all = useBrandsRequests(scope);
-  const { profile } = useAuth();
   // The tour offers the how-to videos too: the overview in this person's language, else the Learn shelf.
   const tutorials = useLessons().list.filter((l) => l.kind && l.status === 'published' && l.videos?.[lang]);
   const overview = tutorials.find((l) => l.kind === 'general');
   const videos = overview ? `/learn/${overview.id}` : tutorials.length ? '/learn' : undefined;
-  useTour('home', () => homeSteps(lang, videos), !!current, profile?.role !== 'admin');
+  // Offered by a card, never launched on arrival (2026-12-01); also from «?» Guía and Account.
+  useTour('home', () => homeSteps(lang, videos), !!current, false);
   if (!current) return <p className="t-mute">{t('brand.none')}</p>;
   // A group's Home is its companies; requests, brand and files live inside each one (2026-11-20).
   if (current.kind === 'group') return <GroupHome group={current} />;
@@ -51,6 +51,7 @@ export function Home() {
         </Link>
       )}
       {current.onboarding?.step === 'live' && <LiveBanner liveAt={current.onboarding.liveAt} />}
+      <HomeTourOffer />
       <NextMeetingTop brandId={current.id} brandName={current.name} />
       <HomeHero brandName={current.name} needsYou={needsYou} open={all} />
       {/* Right under the ask box: both on the first screen (2026-11-24). */}

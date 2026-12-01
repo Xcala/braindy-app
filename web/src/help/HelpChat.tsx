@@ -23,6 +23,7 @@ import { CanDo } from './CanDo';
 import { useKeyboardFit } from './useKeyboardFit';
 import { markStep } from './firstSteps';
 import { useChatTour } from './useChatTour';
+import { CHAT_TOUR } from '../tour/guide';
 import type { AttachedFile } from '../requests/types';
 import './help.css';
 
@@ -48,12 +49,10 @@ const load = (brandId: string): Saved => { try { return JSON.parse(sessionStorag
 const save = (brandId: string, s: Saved) => { try { sessionStorage.setItem(KEY(brandId), JSON.stringify(s)); } catch { /* private mode: the chat just isn't kept */ } };
 
 const BRAINS = ['researcher', 'marketer', 'creator', 'builder'] as const;
-const INTRO = 'bd-help-intro';
 const DESK = '(min-width: 768px)';
 // 2026-11-23: on computers the chat opens with the app, unless it was closed in this visit. Phones start closed, as before.
 const SHUT = 'bd-help-shut';
 const startOpen = () => { try { return window.matchMedia(DESK).matches && sessionStorage.getItem(SHUT) !== '1'; } catch { return false; } };
-const introSeen = () => { try { return localStorage.getItem(INTRO) === '1'; } catch { return true; } };
 
 /** The AI assistant: a chat that knows how Braindy works and hands off to Nick when it can't help. On computers it docks as a
  * tinted panel on the left that pushes the app (open with the app; closing it lasts the visit); on phones it is a bottom sheet. */
@@ -79,25 +78,23 @@ export function HelpChat() {
   // A question coming from outside the panel (Home's box, a push alert's ?asistente=): asked in a new chat once the brand is ready.
   const [pending, setPending] = useState<{ q: string; brand?: string } | null>(null);
   const askRef = useRef<(q: string, files?: AttachedFile[], fresh?: boolean) => void>(() => undefined);
-  const [intro, setIntro] = useState(() => !introSeen());
-  const dismissIntro = () => { setIntro(false); try { localStorage.setItem(INTRO, '1'); } catch { /* private mode */ } };
   const input = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const brandId = current?.id ?? '';
   // The corner button is a menu now (QuickDial): Ask Braindy is one of its actions.
   const [dial, setDial] = useState(false);
   const closeDial = useCallback(() => setDial(false), []);
-  const openAi = useCallback(() => { setIntro(false); try { localStorage.setItem(INTRO, '1'); } catch { /* private mode */ } setOpen(true); }, [setOpen]);
+  const openAi = useCallback(() => setOpen(true), [setOpen]);
   useEffect(() => { setDial(false); }, [pathname]);
   useEffect(() => {
     const mq = window.matchMedia(DESK);
     const on = () => setDesk(mq.matches);
     mq.addEventListener('change', on);
-    const toggle = () => { setIntro(false); setOpen((o) => !o); };
-    const fromOutside = (e: Event) => { const q = (e as CustomEvent<string>).detail; if (q?.trim()) { setIntro(false); setHist(false); setOpen(true); setPending({ q: q.trim().slice(0, 1500) }); } };
+    const toggle = () => { setOpen((o) => !o); };
+    const fromOutside = (e: Event) => { const q = (e as CustomEvent<string>).detail; if (q?.trim()) { setHist(false); setOpen(true); setPending({ q: q.trim().slice(0, 1500) }); } };
     window.addEventListener('bd-help-toggle', toggle);
     window.addEventListener('bd-help-ask', fromOutside);
-    const show = () => { setIntro(false); setHist(false); setOpen(true); };
+    const show = () => { setHist(false); setOpen(true); };
     window.addEventListener('bd-help-open', show);
     return () => { mq.removeEventListener('change', on); window.removeEventListener('bd-help-toggle', toggle); window.removeEventListener('bd-help-ask', fromOutside); window.removeEventListener('bd-help-open', show); };
   }, [setOpen]);
@@ -114,7 +111,7 @@ export function HelpChat() {
   useEffect(() => { if (brandId) { setS(load(brandId)); setHist(false); } }, [brandId]);
   useDueReminders(brandId, (due) => {
     setS((prev) => { const next = { ...prev, msgs: [...prev.msgs, ...due.map((d): Msg => ({ role: 'assistant', content: t('help.remDue', { text: d.text }) }))] }; save(brandId, next); return next; });
-    setIntro(false); setHist(false); setOpen(true);
+    setHist(false); setOpen(true);
   });
   useEffect(() => {
     const p = new URLSearchParams(search);
@@ -123,13 +120,22 @@ export function HelpChat() {
     // An alert says what to ask (aprobar:<requestId>) and for which brand; the question is written in the person's language.
     const [kind, id] = a.split(':');
     const q = kind === 'aprobar' && id && /^[\w-]{4,60}$/.test(id) ? t('help.askApprove', { id }) : a.slice(0, 300);
-    if (q.trim()) { setIntro(false); setHist(false); setOpen(true); setPending({ q, brand: p.get('brand') ?? undefined }); }
+    if (q.trim()) { setHist(false); setOpen(true); setPending({ q, brand: p.get('brand') ?? undefined }); }
     const rest = new URLSearchParams(search); rest.delete('asistente');
     navigate({ pathname, search: rest.toString() ? `?${rest}` : '' }, { replace: true });
   }, [search, pathname, navigate, setOpen, t]);
   useEffect(() => { if (pending && brandId && !busy && (!pending.brand || pending.brand === brandId)) { askRef.current(pending.q, [], true); setPending(null); } }, [pending, brandId, busy]);
   useEffect(() => { if (open && !quiet.current) input.current?.focus(); quiet.current = false; }, [open]);
-  useChatTour(open && !hist && s.msgs.length === 0 && !!current);
+  // 2026-12-01: the chat's 3 steps wait until the person taps the box (not when the panel opens by itself); Guía replays them.
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => { if ((e.target as Element | null)?.closest?.('.help-form')) setTouched(true); };
+    const replay = () => { setHist(false); setOpen(true); };
+    document.addEventListener('focusin', onFocus);
+    window.addEventListener(CHAT_TOUR, replay);
+    return () => { document.removeEventListener('focusin', onFocus); window.removeEventListener(CHAT_TOUR, replay); };
+  }, [setOpen]);
+  useChatTour(touched && open && !hist && s.msgs.length === 0 && !!current, open && !hist && !!current);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [s.msgs.length, busy, open, live]);
   useEffect(() => {
     if (!open) return;
@@ -187,20 +193,8 @@ export function HelpChat() {
 
   return (
     <>
-      {/* Never over a piece being reviewed: the intro would cover «Approve» and «Request changes». */}
-      {!open && !dial && intro && !/^\/requests\/[^/]+/.test(pathname) && (
-        <aside className="help-intro" aria-labelledby="help-intro-t">
-          <span className="help-ai ai-tag">{t('help.introTag')}</span>
-          <b id="help-intro-t">{t('help.introTitle')}</b>
-          <p>{t('help.introText')}</p>
-          <div className="row">
-            <button type="button" className="go" onClick={() => { dismissIntro(); setOpen(true); }}>{t('help.introGo')}</button>
-            <button type="button" className="later" onClick={dismissIntro}>{t('help.introLater')}</button>
-          </div>
-        </aside>
-      )}
       {(!open || docked) && (
-        <button type="button" className={`help-fab${dial ? ' is-open' : ''}`} onPointerMove={followPointer} onClick={() => { dismissIntro(); setDial((d) => !d); }}
+        <button type="button" className={`help-fab${dial ? ' is-open' : ''}`} onPointerMove={followPointer} onClick={() => setDial((d) => !d)}
           aria-expanded={dial} aria-label={t(dial ? 'dial.close' : 'dial.label')} title={t(dial ? 'dial.close' : 'dial.label')}>
           <span className="help-core"><svg className="qd-plus" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
         </button>

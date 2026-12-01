@@ -53,3 +53,5 @@
 .plan-editor-rule { border: 0; border-top: 1px solid var(--border); margin: 0; }
 @keyframes bd-slide-in { from { transform: translateX(2rem); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .plan-editor { animation: none; } }
+.gd-dot{position:absolute;top:6px;right:6px;width:0.5rem;height:0.5rem;border-radius:50%;background:#2A7FFF;box-shadow:0 0 0 2px #fff}
+html[data-theme="dark"] .gd-dot{box-shadow:0 0 0 2px #0B1020}

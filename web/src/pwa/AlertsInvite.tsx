@@ -4,11 +4,15 @@ import { useI18n } from '../i18n/I18nProvider';
 import { enablePush, pushState, type PushState } from './push';
 import { usePwa } from './pwa';
 import { alertsSettled } from './popupQueue';
+import { ALERTS_READY_EVENT, alertsReady } from '../tour/guide';
 
 const DISMISS = 'bd-alerts-later';
 const later = () => { try { return Number(localStorage.getItem(DISMISS)) > Date.now(); } catch { return false; } };
 
-/** On opening Braindy: a pop-up inviting the person to turn alerts on, once the new-version notice is out of the way. */
+/**
+ * A pop-up inviting the person to turn alerts on. Since 2026-12-01 not on arrival: after their first approval or request
+ * («Shall I tell you when the next piece arrives?»), once the new-version notice is out of the way.
+ */
 export function AlertsInvite() {
   const { t, lang } = useI18n();
   const { update } = usePwa();
@@ -16,6 +20,12 @@ export function AlertsInvite() {
   const [can, setCan] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [moment, setMoment] = useState(alertsReady);
+  useEffect(() => {
+    const on = () => setMoment(true);
+    window.addEventListener(ALERTS_READY_EVENT, on);
+    return () => window.removeEventListener(ALERTS_READY_EVENT, on);
+  }, []);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,10 +34,10 @@ export function AlertsInvite() {
   }, []);
   // A new version reloads the page first; then, after a breath, the invitation.
   useEffect(() => {
-    if (!can || update || open || pathname.startsWith('/alerts')) return;
-    const id = window.setTimeout(() => setOpen(true), 1200);
+    if (!can || !moment || update || open || pathname.startsWith('/alerts')) return;
+    const id = window.setTimeout(() => setOpen(true), 2500);
     return () => window.clearTimeout(id);
-  }, [can, update, open, pathname]);
+  }, [can, moment, update, open, pathname]);
   useEffect(() => {
     if (!open) return;
     box.current?.querySelector<HTMLElement>('.btn-primary')?.focus();

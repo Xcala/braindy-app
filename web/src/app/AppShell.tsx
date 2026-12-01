@@ -19,7 +19,7 @@ import { ADMIN_TABS, AdminBottomNav } from './AdminBottomNav';
 import { HelpChat } from '../help/HelpChat';
 import { IdeasPanel } from '../wishes/IdeasPanel';
 import { AlertsInvite } from '../pwa/AlertsInvite';
-import { AssistantIntro } from '../help/AssistantIntro';
+import { GuideMenu } from '../components/GuideMenu';
 import { usePageViews } from '../lib/usage';
 import { ShareThisPage } from './ShareThisPage';
 import './shell.css';
@@ -74,6 +74,7 @@ export function AppShell() {
           {isAdmin && import.meta.env.DEV && <span className="hidden md:inline-flex"><ApiStatus /></span>}
           <ShareThisPage />
           <CommandK />
+          {!adminSpace && <GuideMenu />}
           <Notifications />
           <AccountMenu />
         </header>
@@ -83,7 +84,7 @@ export function AppShell() {
         </main>
         {adminSpace ? <AdminBottomNav /> : <BottomNav />}
         </div>
-        {!adminSpace && <><IdeasPanel /><HelpChat /><AssistantIntro /></>}
+        {!adminSpace && <><IdeasPanel /><HelpChat /></>}
         <AlertsInvite />
         <DrawerScrim />
       </div>
