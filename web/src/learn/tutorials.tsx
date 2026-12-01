@@ -50,7 +50,8 @@ export function HowItWorks() {
   return <HowLink row />;
 }
 /** Pages that carry their own header (PageHeader), with this link inside it. */
-export const HEADER_PAGES = ['/brand', '/deliveries', '/assets', '/apps', '/research'];
+/** '/home' puts it under the studio itself (2026-11-30). */
+export const HEADER_PAGES = ['/home', '/brand', '/deliveries', '/assets', '/apps', '/research'];
 
 /** The «▶ How it works · 1 min» link for the current page, or nothing when it has no video. */
 export function HowLink({ row = false }: { row?: boolean }) {

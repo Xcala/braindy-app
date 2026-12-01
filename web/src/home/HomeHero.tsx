@@ -3,10 +3,11 @@ import type { ScopedRequest } from '../requests/useBrandsRequests';
 import { TalkToNico } from './TalkToNico';
 import { HomeAsk } from './HomeAsk';
 import { HomeStudio } from './HomeStudio';
+import { HowLink } from '../learn/tutorials';
 
 /**
  * Home hero: one line (date + what needs you, or "anything is possible"), "Talk to Nick" with every way to reach him,
- * the ask box and, under it, the studio with him and his Brains (left Home 2026-11-24, back 2026-11-30 at Nicolas' request).
+ * and the ask box. The studio with him and his Brains comes first, above «How it works» (left Home 2026-11-24, back 2026-11-30 on top, at Nicolas' request).
  */
 export function HomeHero({ brandName, needsYou, open }: { brandName: string; needsYou: ScopedRequest[]; open: ScopedRequest[] }) {
   const { t, lang } = useI18n();
@@ -14,6 +15,8 @@ export function HomeHero({ brandName, needsYou, open }: { brandName: string; nee
 
   return (
     <section className="col g16" aria-labelledby="h-home">
+      <div data-tour="home-brains"><HomeStudio requests={open} /></div>
+      <HowLink row />
       <div className="row between g16 wrap" data-tour="home-needs">
         <div className="col g4 min-w-0">
           <p className="label">{today} · {brandName}</p>
@@ -26,7 +29,6 @@ export function HomeHero({ brandName, needsYou, open }: { brandName: string; nee
         <TalkToNico brandName={brandName} />
       </div>
       <div data-tour="home-ask"><HomeAsk /></div>
-      <div data-tour="home-brains"><HomeStudio requests={open} /></div>
     </section>
   );
 }
