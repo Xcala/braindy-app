@@ -11,6 +11,7 @@ import { AiAlert } from '../../costs/AiAlert';
 import { ReleaseCard, ReleaseLine, useRelease } from './ReleaseCard';
 import { BrandGroups, Capped, TodayRow, daysSince } from './TodayParts';
 import { dayLabel, daysFrom } from '../../lib/dates';
+import '../../wrap/wrap.css';
 
 type Pay = { brandId: string; kind: 'transfer' | 'past_due' };
 type Key = 'late' | 'toReview' | 'dueSoon' | 'waitingClient' | 'billing';
@@ -81,6 +82,12 @@ export function AdminToday() {
         )}
       </div>
       <AiAlert />
+      {new Date() < new Date(2027, 0, 1) && (
+        <Link to="/admin/wrap" className="card row between g16 wr-offer" style={{ textDecoration: 'none' }}>
+          <span className="col"><span className="w7">{t('wra.title')}</span><span className="t-sm t-mute">{t('wra.lede')}</span></span>
+          <span className="btn btn-primary btn-sm">{t('wra.see')}</span>
+        </Link>
+      )}
       {release.needsYou && <ReleaseCard r={release} />}
       {loading ? <div className="skel" style={{ height: '15rem' }} /> : (
         <>

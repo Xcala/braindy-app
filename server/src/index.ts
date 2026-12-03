@@ -57,6 +57,7 @@ import { push } from './push/routes.js';
 import { events } from './push/events.js';
 import { pageViews } from './pageViews.js';
 import { adminInvoicing, invoicing, publicInvoicing } from './invoicing/routes.js';
+import { wrap, adminWrap } from './wrap/routes.js';
 
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
   .split(',')
@@ -195,6 +196,8 @@ app.use('/v1/usage', rateLimit('usage', 30, 60_000));
 app.route('/v1', pageViews);
 app.route('/v1', invoicing);
 app.route('/v1/admin', adminInvoicing);
+app.route('/v1', wrap);
+app.route('/v1/admin', adminWrap);
 
 const port = Number(process.env.PORT ?? 8787);
 serve({ fetch: app.fetch, port }, () => console.log(`braindy-api listening on :${port}`));

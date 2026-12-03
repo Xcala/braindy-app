@@ -9,6 +9,7 @@ import { useToast } from './Toaster';
 import { Icon } from './Icon';
 import { tourVisto } from '../tour/engine.js';
 import { CHAT_TOUR, GUIDE_CLOSED, markNewsSeen, newsUnseen } from '../tour/guide';
+import { useWrap, wrapSeason } from '../wrap/useWrap';
 
 /**
  * «?» Guía in the top bar (2026-12-01): every tour, what is new and the videos, always within reach. A guide closed
@@ -24,6 +25,7 @@ export function GuideMenu() {
   const [dot, setDot] = useState(newsUnseen);
   const [review, setReview] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const wrap = useWrap(wrapSeason() ? current?.id : null);
 
   useEffect(() => {
     const on = () => toast({ text: t('gd.closed'), ms: 4000 });
@@ -80,6 +82,12 @@ export function GuideMenu() {
             </button>
           ))}
           <p className="label" style={{ padding: '0.75rem 0.75rem 2px' }}>{t('gd.news')}</p>
+          {wrap.state === 'ok' && (
+            <Link to="/wrap" onClick={() => setOpen(false)} className="notif-item" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <span className="notif-dot" aria-hidden="true" style={{ background: 'linear-gradient(135deg,#2A7FFF,#8B5CF6,#FF5C8A)' }} />
+              <span className="col grow" style={{ minWidth: 0 }}><span className="t-sm w7">{t('wr.news')}</span><span className="t-xs t-mute">{t('wr.newsSub')}</span></span>
+            </Link>
+          )}
           <button type="button" className="notif-item w-full text-left" style={{ background: 'none', border: 0 }} onClick={() => { setOpen(false); window.dispatchEvent(new Event('bd-help-open')); }}>
             <span className="notif-dot is-production" aria-hidden="true" />
             <span className="col grow" style={{ minWidth: 0 }}><span className="t-sm w7">{t('gd.n1')}</span><span className="t-xs t-mute">{t('gd.n1Sub')}</span></span>

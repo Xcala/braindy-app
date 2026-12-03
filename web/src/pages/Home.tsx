@@ -17,6 +17,7 @@ import { HomeBrainLoop } from '../brain/BrainLoop';
 import { useLessons } from '../criterio/useCriterio';
 import { GroupHome } from '../brands/GroupHome';
 import { HomeTourOffer } from '../home/HomeTourOffer';
+import { WrapOffer } from '../wrap/WrapOffer';
 
 /**
  * Home, by hierarchy: the studio with what was launched (4 columns: studio 3, launches 1), what was delivered
@@ -51,6 +52,7 @@ export function Home() {
         </Link>
       )}
       {current.onboarding?.step === 'live' && <LiveBanner liveAt={current.onboarding.liveAt} />}
+      <WrapOffer />
       <HomeTourOffer />
       <NextMeetingTop brandId={current.id} brandName={current.name} />
       <HomeHero brandName={current.name} needsYou={needsYou} open={all} />

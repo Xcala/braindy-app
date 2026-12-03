@@ -1,0 +1,98 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useBrands } from '../brands/BrandProvider';
+import { useAuth } from '../auth/AuthProvider';
+import { useI18n } from '../i18n/I18nProvider';
+import { useToast } from '../components/Toaster';
+import { api } from '../lib/api';
+import { buildCards } from './cards';
+import { shareImage, shareOrSave } from './share';
+import { useWrap, type Wrap, type WrapData } from './useWrap';
+import './wrap.css';
+
+const DUR = 6000;
+
+/**
+ * Brain Wrap 2026 (2026-12-03): the brand's year as full-screen story cards. Tap right / left (or the arrows), hold to
+ * pause, Esc to close. Opened only when the person asks (Home card or «?» Guía), never on arrival.
+ * ?brand=<id> lets NickMark preview any brand; ?me=1 is his own year.
+ */
+export function WrapPage() {
+  const [q] = useSearchParams();
+  const { current, brands } = useBrands();
+  const { profile } = useAuth();
+  const admin = profile?.role === 'admin';
+  const brandId = (admin && q.get('brand')) || current?.id;
+  const me = admin && q.get('me') === '1';
+  const brandState = useWrap(me ? null : brandId);
+  const [mine, setMine] = useState<Wrap | null>(null);
+  useEffect(() => {
+    if (!me) return;
+    api<{ brands: number; requests: number; delivered: number; months: number[]; categories: WrapData['categories']; brain: WrapData['brain'] }>('/v1/admin/wrap/me')
+      .then((m) => setMine({ note: '', released: true, data: { year: 2026, brandId: '', brandName: 'NicoMarca', welcome: false, requests: m.requests, months: m.months, categories: m.categories,
+        pieces: { delivered: m.delivered, firstTry: null }, brain: m.brain, word: null, hour: null, style: null, results: null, piece: null, brands: m.brands } as WrapData & { brands: number } }))
+      .catch(() => setMine(null));
+  }, [me]);
+  const wrap = me ? mine : brandState.state === 'ok' ? brandState.wrap : null;
+  const loading = me ? !mine : brandState.state === 'loading';
+  const logoUrl = brands.find((b) => b.id === brandId)?.logoUrl ?? null;
+
+  const { t, lang } = useI18n();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const close = useCallback(() => navigate(admin && (q.get('brand') || me) ? '/admin/wrap' : '/home'), [navigate, admin, q, me]);
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [p, setP] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+
+  const share = useCallback(async () => {
+    if (!wrap) return;
+    const blob = await shareImage(wrap.data, { title: `${t('wr.name')}`, asked: t('wr.shareAsked'), pieces: t('wr.sharePieces'), brain: t('wr.shareBrain'), word: t('wr.shareWord'), sign: `${t('wr.sign1')} ${lang === 'es' ? 'NicoMarca' : 'NickMark'} · braindy.co` });
+    if (blob && (await shareOrSave(blob, `brain-wrap-2026-${wrap.data.brandName.replace(/\W+/g, '-').toLowerCase()}.png`)) === 'saved') toast({ text: t('wr.shared'), ms: 3000 });
+  }, [wrap, t, lang, toast]);
+
+  const cards = useMemo(() => (wrap ? buildCards(wrap.data, { t, lang, note: wrap.note, logoUrl: me ? null : logoUrl, onShare: () => { void share(); }, onNext: () => navigate('/wishlist'), onAgain: () => setI(0),
+    me: me ? { brands: (wrap.data as WrapData & { brands?: number }).brands ?? 0 } : undefined }) : []), [wrap, t, lang, logoUrl, share, navigate, me]);
+  const n = cards.length;
+  const go = useCallback((d: number) => { setP(0); setI((x) => Math.max(0, Math.min(n - 1, x + d))); }, [n]);
+
+  // Progress: the last card stays put (its buttons need time).
+  useEffect(() => {
+    if (!n || paused || i === n - 1) return;
+    let raf = 0; const t0 = performance.now() - p * DUR;
+    const tick = (now: number) => { const v = (now - t0) / DUR; if (v >= 1) { go(1); return; } setP(v); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, paused, n]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Escape') close(); else if (e.key === ' ') { e.preventDefault(); setPaused((v) => !v); } };
+    window.addEventListener('keydown', k); box.current?.focus();
+    return () => window.removeEventListener('keydown', k);
+  }, [go, close]);
+
+  const c = cards[i];
+  return (
+    <div className="wr-overlay" role="dialog" aria-modal="true" aria-label={t('wr.name')}>
+      <div ref={box} tabIndex={-1} className="wr-story" style={{ background: c?.bg ?? '#0B1220', color: c?.fg ?? '#fff' }}
+        onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerCancel={() => setPaused(false)}>
+        <div className="wr-bars" aria-hidden="true">{cards.map((x, k) => <i key={x.id}><b style={{ width: k < i ? '100%' : k === i ? `${(i === n - 1 ? 1 : p) * 100}%` : 0 }} /></i>)}</div>
+        <div className="wr-top">
+          <span className="wr-tag">{t('wr.name')}</span>
+          {wrap && !wrap.released && <span className="wr-tag is-soft">{t('wr.preview')}</span>}
+          <span className="grow" />
+          <button type="button" className="wr-ic" onClick={() => setPaused((v) => !v)} aria-label={paused ? t('wr.play') : t('wr.pause')}>{paused ? '▶' : '❚❚'}</button>
+          <button type="button" className="wr-ic" onClick={close} aria-label={t('wr.close')}>✕</button>
+        </div>
+        {loading ? <p className="wr-wait">{t('wr.loading')}</p> : !c ? <p className="wr-wait">{t('wr.none')}</p> : (
+          <div key={c.id} className="wr-card" aria-live="polite">{c.body}</div>
+        )}
+        {n > 0 && <>
+          <button type="button" className="wr-tap is-l" onClick={() => go(-1)} aria-label={t('wr.prev')} disabled={i === 0} />
+          {i < n - 1 && <button type="button" className="wr-tap is-r" onClick={() => go(1)} aria-label={t('wr.next')} />}
+        </>}
+      </div>
+    </div>
+  );
+}

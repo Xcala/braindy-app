@@ -46,6 +46,8 @@ import { Connect } from '../pages/Connect';
 import { Account } from '../pages/Account';
 import { Alerts } from '../pwa/Alerts';
 import { OpenFile } from '../pages/OpenFile';
+import { WrapPage } from '../wrap/WrapPage';
+import { AdminWrap } from '../wrap/AdminWrap';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <Login />, errorElement: <RouteError /> },
@@ -66,6 +68,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Landing /> },
           { path: 'home', element: <Home /> },
+          { path: 'wrap', element: <WrapPage /> },
           { path: 'brand', element: <MyBrand /> },
           { path: 'brand/docs', element: <Navigate to="/brand/visual" replace /> },
           { path: 'brand/brain', element: <BrandBrain /> },
@@ -110,6 +113,7 @@ export const router = createBrowserRouter([
               { path: 'admin/costs', element: <AdminCosts /> },
               { path: 'admin/ai', element: <AdminAiHealth /> },
               { path: 'admin/usage', element: <AdminUsage /> },
+              { path: 'admin/wrap', element: <AdminWrap /> },
             ],
           },
         ],

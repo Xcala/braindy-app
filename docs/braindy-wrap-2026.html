@@ -1,0 +1,370 @@
+<title>Tu 2026 en Braindy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+/* Layout: plan page in Braindy's own look; the star is a phone-sized story player (tap through the 12 cards),
+   then how it arrives, the data behind each card, the rules, the build steps and the open decisions. */
+:root {
+  --bg: #f4f6fb; --surface: #ffffff; --fg: #0b1220; --muted: #5c6375; --line: #e3e7f0; --accent: #2f4de0; --accent-soft: #eaf0ff;
+  --good: #0e7a4e; --good-soft: #e4f5ec;
+  /* The four Brains: the wrap's palette, same in both themes */
+  --researcher: #F5B301; --marketer: #8B5CF6; --creator: #06B6D4; --builder: #2A7FFF; --ink: #0B1220; --rose: #FF5C8A; --lime: #B8F35A;
+  --f-display: "Red Hat Display", "Segoe UI", system-ui, sans-serif;
+  --f-text: "Red Hat Text", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d111a; --surface: #161b27; --fg: #eceef4; --muted: #a2a8b8; --line: #2a3040; --accent: #8fa0ff; --accent-soft: #212a4a; --good: #6fd49b; --good-soft: #17301f; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0d111a; --surface: #161b27; --fg: #eceef4; --muted: #a2a8b8; --line: #2a3040; --accent: #8fa0ff; --accent-soft: #212a4a; --good: #6fd49b; --good-soft: #17301f; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--f-text); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 40px 80px; display: flex; flex-direction: column; gap: 64px; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 300; letter-spacing: -0.02em; }
+h1 b { font-weight: 900; }
+h2 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); font-weight: 900; letter-spacing: -0.015em; }
+h3 { font-size: 1.1rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font: 700 12px/1.3 var(--f-text); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); max-width: 62ch; }
+.lede b, .muted b { color: var(--fg); }
+section { display: flex; flex-direction: column; gap: 20px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Hero: text left, player right */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; }
+.hero .copy { display: flex; flex-direction: column; gap: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 700 12px/1 var(--f-text); padding: 8px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.chip.y { background: var(--researcher); color: #1b1300; border-color: transparent; }
+.chip.p { background: var(--marketer); color: #fff; border-color: transparent; }
+.chip.c { background: var(--creator); color: #00262c; border-color: transparent; }
+.chip.b { background: var(--builder); color: #fff; border-color: transparent; }
+.howto { font-size: 14px; color: var(--muted); }
+@media (max-width: 820px) { .hero { grid-template-columns: 1fr; justify-items: center; } .hero .copy { justify-self: stretch; } }
+
+/* ===== Story player (always vivid, same in both themes) ===== */
+.player { width: 340px; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 34px; overflow: hidden; position: relative; background: var(--ink); box-shadow: 0 30px 60px rgba(11,18,32,.28); user-select: none; border: 8px solid var(--ink); }
+.bars { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 5; }
+.bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; }
+.bars i b { display: block; height: 100%; width: 0; background: #fff; }
+.bars i.done b { width: 100%; }
+.who { position: absolute; top: 24px; left: 14px; right: 14px; display: flex; align-items: center; gap: 8px; z-index: 5; font: 700 12px/1 var(--f-text); color: #fff; }
+.who .logo { width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #7a3f12; display: grid; place-items: center; font: 900 10px/1 var(--f-display); }
+.who .grow { flex: 1; }
+.who button { all: unset; cursor: pointer; padding: 2px 6px; opacity: .85; }
+.slide { position: absolute; inset: 0; padding: 70px 24px 28px; display: flex; flex-direction: column; justify-content: center; gap: 14px; color: #fff; opacity: 0; visibility: hidden; transition: opacity .35s ease; overflow: hidden; }
+.slide.on { opacity: 1; visibility: visible; }
+.slide .k { font: 700 11px/1.3 var(--f-text); letter-spacing: .14em; text-transform: uppercase; opacity: .85; position: relative; }
+.slide .big { font: 900 clamp(3.2rem, 18vw, 4.6rem)/0.9 var(--f-display); letter-spacing: -0.04em; position: relative; }
+.slide .mid { font: 900 2rem/1.02 var(--f-display); letter-spacing: -0.02em; position: relative; }
+.slide .t { font: 500 1.05rem/1.35 var(--f-text); position: relative; max-width: 26ch; }
+.slide .s { font: 500 .82rem/1.4 var(--f-text); opacity: .85; position: relative; }
+.slide .light { font-weight: 300; }
+.shape { position: absolute; border-radius: 50%; pointer-events: none; }
+.spin { animation: spin 18s linear infinite; }
+.float { animation: float 6s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes float { 50% { transform: translateY(-14px); } }
+.rank { display: flex; flex-direction: column; gap: 10px; position: relative; }
+.rank div { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 10px; font: 700 1.05rem/1.2 var(--f-display); }
+.rank span:first-child { font: 900 1.5rem/1 var(--f-display); }
+.rank em { font-style: normal; font: 500 .85rem/1 var(--f-text); opacity: .85; }
+.months { display: flex; align-items: flex-end; gap: 5px; height: 120px; position: relative; }
+.months i { flex: 1; border-radius: 6px 6px 2px 2px; background: rgba(255,255,255,.35); }
+.months i.top { background: #fff; }
+.mlab { display: flex; gap: 5px; font: 700 9px/1 var(--f-text); opacity: .8; position: relative; }
+.mlab span { flex: 1; text-align: center; }
+.brain { width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 76px; position: relative; align-self: center; }
+.piece { width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; position: relative; overflow: hidden; background: radial-gradient(circle at 70% 30%, #e9a66b, #7a3f12 60%, #2b1305); display: flex; align-items: flex-end; padding: 14px; font: 900 1.2rem/1 var(--f-display); }
+.share { display: flex; gap: 8px; position: relative; flex-wrap: wrap; }
+.share span { background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 16px; font: 700 .85rem/1 var(--f-text); }
+.share span.o { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
+.sign { font: 300 1.05rem/1.2 var(--f-display); position: relative; }
+.sign b { font-weight: 900; }
+.tap { position: absolute; top: 60px; bottom: 0; width: 40%; z-index: 4; cursor: pointer; background: none; border: 0; }
+.tap.l { left: 0; } .tap.r { right: 0; width: 60%; }
+.ctrls { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.ctrls button { font: 700 13px/1 var(--f-text); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.ex { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+/* Cards grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card .n { font: 900 13px/1 var(--f-display); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.card p { font-size: 14px; color: var(--muted); }
+.card p b { color: var(--fg); }
+.src { font: 700 11px/1.3 var(--f-text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--line); }
+
+/* Arrival flow */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.flow .card { gap: 6px; }
+.flow .when { font: 700 12px/1 var(--f-text); color: var(--accent); }
+@media (max-width: 820px) { .flow { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .flow { grid-template-columns: 1fr; } }
+.mock { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mock .go { background: var(--accent); color: #fff; border-radius: 999px; padding: 6px 11px; font-weight: 700; font-size: 12px; }
+
+/* Rules + steps */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+ul.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+ul.list li { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 8px; font-size: 15px; }
+ul.list.yes li::before { content: "✓"; color: var(--good); font-weight: 700; }
+ul.list.no li::before { content: "✕"; color: #c0262d; font-weight: 700; }
+ul.list li span { color: var(--muted); }
+.steps { display: flex; flex-direction: column; gap: 10px; }
+.step { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.step .num { font: 900 1.5rem/1 var(--f-display); color: var(--accent); text-align: center; }
+.step p { font-size: 14px; color: var(--muted); }
+.step .size { font: 700 12px/1 var(--f-text); padding: 6px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.dec { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.dec .card { border-color: var(--accent); }
+.dec .q { font: 700 1.02rem/1.35 var(--f-display); }
+.rec { font-size: 13px; color: var(--muted); }
+.rec b { color: var(--good); }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .spin, .float { animation: none; } .slide { transition: none; } }
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="copy">
+    <span class="eyebrow">Plan · 3 dic 2026 · Para cada cliente que entre esta semana</span>
+    <h1>Tu <b>2026</b> en Br<b>ai</b>ndy</h1>
+    <p class="lede">Un resumen del año de cada marca, en tarjetas a pantalla completa que se pasan con un toque, como las historias. Colores fuertes, números grandes y una frase por tarjeta. Cada tarjeta sale de datos que <b>ya tenemos</b> en la app; si a una marca le falta un dato, esa tarjeta no aparece.</p>
+    <div class="chips"><span class="chip y">Researcher</span><span class="chip p">Marketer</span><span class="chip c">Creator</span><span class="chip b">Builder</span><span class="chip">12 tarjetas · ~60 s</span></div>
+    <p class="howto">Toca la derecha del teléfono para avanzar y la izquierda para volver. También sirven las flechas del teclado. Los números son de ejemplo, con la marca de la demo, Aurora Café.</p>
+  </div>
+  <div>
+    <div class="player" id="player" tabindex="0" aria-roledescription="historia" aria-label="Ejemplo del resumen del año de Aurora Café">
+      <div class="bars" id="bars"></div>
+      <div class="who"><span class="logo">AC</span><span class="grow">Aurora Café · 2026</span><button type="button" id="pp" aria-label="Pausar">❚❚</button></div>
+
+      <!-- 1 Portada -->
+      <div class="slide" style="background:var(--builder)">
+        <span class="shape spin" style="width:260px;height:260px;right:-90px;top:60px;border:28px solid rgba(255,255,255,.18)"></span>
+        <span class="shape float" style="width:90px;height:90px;left:-20px;bottom:120px;background:var(--researcher)"></span>
+        <span class="k">Aurora Café</span>
+        <span class="big">Tu<br>2026</span>
+        <span class="t">Un año de marca, en un minuto.</span>
+        <span class="sign">Lo hizo <b>NicoMarca</b>.<br>Sus Br<b>ai</b>ns lo aceleraron.</span>
+      </div>
+      <!-- 2 Pedidos -->
+      <div class="slide" style="background:var(--researcher);color:#1b1300">
+        <span class="shape float" style="width:220px;height:220px;right:-70px;bottom:-40px;background:#fff;opacity:.35"></span>
+        <span class="k">Este año pediste</span>
+        <span class="big">47</span>
+        <span class="mid">cosas.</span>
+        <span class="t">Casi una por semana. Y ninguna se quedó sin respuesta.</span>
+      </div>
+      <!-- 3 Mes -->
+      <div class="slide" style="background:var(--marketer)">
+        <span class="k">Tu mes más intenso</span>
+        <span class="mid">Octubre.<br><span class="light">9 pedidos.</span></span>
+        <div class="months" aria-hidden="true"><i style="height:20%"></i><i style="height:28%"></i><i style="height:35%"></i><i style="height:30%"></i><i style="height:42%"></i><i style="height:38%"></i><i style="height:25%"></i><i style="height:48%"></i><i style="height:60%"></i><i class="top" style="height:100%"></i><i style="height:70%"></i><i style="height:40%"></i></div>
+        <div class="mlab" aria-hidden="true"><span>E</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+        <span class="s">La temporada de lanzamientos se notó.</span>
+      </div>
+      <!-- 4 Categorías -->
+      <div class="slide" style="background:var(--creator);color:#00262c">
+        <span class="shape spin" style="width:180px;height:180px;left:-60px;top:80px;border:22px dashed rgba(255,255,255,.4)"></span>
+        <span class="k">Lo que más pediste</span>
+        <div class="rank">
+          <div><span>1</span><span>Redes sociales</span><em>21</em></div>
+          <div><span>2</span><span>Diseño</span><em>14</em></div>
+          <div><span>3</span><span>Sitio web</span><em>6</em></div>
+          <div><span>4</span><span>Video</span><em>4</em></div>
+        </div>
+        <span class="t">Tu marca habló todas las semanas.</span>
+      </div>
+      <!-- 5 Piezas -->
+      <div class="slide" style="background:var(--ink)">
+        <span class="shape float" style="width:140px;height:140px;right:-30px;top:90px;background:var(--lime)"></span>
+        <span class="k">Piezas entregadas</span>
+        <span class="big">128</span>
+        <span class="t"><b>7 de cada 10</b> las aprobaste a la primera.</span>
+        <span class="s">Las demás, con tus comentarios, quedaron mejor.</span>
+      </div>
+      <!-- 6 Brain -->
+      <div class="slide" style="background:var(--creator);color:#00262c">
+        <span class="k">El Brain que más trabajó con NicoMarca en tu marca</span>
+        <span class="brain float" aria-hidden="true">🎨</span>
+        <span class="mid">Creator</span>
+        <span class="t">Estuvo en 31 de tus pedidos: diseño, motion y naming.</span>
+      </div>
+      <!-- 7 Palabra -->
+      <div class="slide" style="background:var(--rose)">
+        <span class="shape spin" style="width:300px;height:300px;right:-140px;bottom:-120px;border:34px solid rgba(255,255,255,.2)"></span>
+        <span class="k">Tu palabra del año</span>
+        <span class="mid">«más cálido»</span>
+        <span class="t">La escribiste 12 veces en tus comentarios. Y se nota en tu marca.</span>
+      </div>
+      <!-- 8 Hora -->
+      <div class="slide" style="background:var(--researcher);color:#1b1300">
+        <span class="k">Pides a las</span>
+        <span class="big">7:40</span>
+        <span class="mid light">a. m.</span>
+        <span class="t">Antes de abrir el café. Tu día de pedir: lunes.</span>
+      </div>
+      <!-- 9 Estilo -->
+      <div class="slide" style="background:var(--builder)">
+        <span class="shape float" style="width:120px;height:120px;left:-30px;top:110px;background:var(--rose)"></span>
+        <span class="k">Tu estilo de trabajo</span>
+        <span class="mid">Decides rápido.</span>
+        <span class="t">Apruebas en 1,4 días, en promedio. Así las piezas salen a tiempo.</span>
+        <span class="s">Hay 4 estilos: decides rápido, cuidas cada detalle, planeas con tiempo, pides de todo un poco.</span>
+      </div>
+      <!-- 10 Resultados -->
+      <div class="slide" style="background:var(--marketer)">
+        <span class="k">Lo que logró tu marca</span>
+        <span class="big">86 mil</span>
+        <span class="t">personas vieron tus redes este año.</span>
+        <span class="s">Y tu sitio recibió un 38 % más de visitas que en 2025.</span>
+      </div>
+      <!-- 11 Pieza del año -->
+      <div class="slide" style="background:var(--ink)">
+        <span class="k">La pieza del año</span>
+        <div class="piece"><span>Lanzamiento cold brew de panela</span></div>
+        <span class="t">La que más conversamos: 14 comentarios y 3 versiones.</span>
+      </div>
+      <!-- 12 Cierre -->
+      <div class="slide" style="background:var(--builder)">
+        <span class="shape spin" style="width:240px;height:240px;left:-90px;top:70px;border:26px solid rgba(255,255,255,.18)"></span>
+        <span class="k">Gracias por este año</span>
+        <span class="t">«Aurora Café, 2027 empieza con tu carta nueva. Ya la tengo en la cabeza.»</span>
+        <span class="sign">— <b>NicoMarca</b></span>
+        <div class="share"><span>Compartir mi año</span><span class="o">Qué viene en 2027</span></div>
+      </div>
+
+      <button type="button" class="tap l" id="prev" aria-label="Tarjeta anterior"></button>
+      <button type="button" class="tap r" id="next" aria-label="Tarjeta siguiente"></button>
+    </div>
+    <div class="ctrls"><button type="button" id="bprev">‹ Anterior</button><button type="button" id="bnext">Siguiente ›</button></div>
+    <p class="ex">Ejemplo con datos inventados</p>
+  </div>
+</header>
+
+<section>
+  <span class="eyebrow">Las 12 tarjetas</span>
+  <h2>Qué dice cada una y de dónde sale</h2>
+  <p class="lede">Ninguna tarjeta compara una marca con otra ni da puntos o medallas: cada una cuenta el año de esa marca. El autor siempre es NicoMarca, y los Brains aparecen trabajando con él, nunca solos.</p>
+  <div class="grid">
+    <div class="card"><span class="n" style="background:var(--builder)">1</span><h3>Portada</h3><p>Logo y nombre de la marca, «Tu 2026» y la firma <b>«Lo hizo NicoMarca. Sus Brains lo aceleraron.»</b></p><span class="src">Mi marca</span></div>
+    <div class="card"><span class="n" style="background:var(--researcher);color:#1b1300">2</span><h3>Cuántas cosas pediste</h3><p>Total de pedidos del año y una frase según el ritmo: <b>«casi una por semana»</b>.</p><span class="src">Pedidos</span></div>
+    <div class="card"><span class="n" style="background:var(--marketer)">3</span><h3>Tu mes más intenso</h3><p>Barras de los 12 meses, con el mes más alto resaltado.</p><span class="src">Pedidos · fecha</span></div>
+    <div class="card"><span class="n" style="background:var(--creator);color:#00262c">4</span><h3>Lo que más pediste</h3><p>Las 4 categorías más pedidas, con su número.</p><span class="src">Pedidos · categoría</span></div>
+    <div class="card"><span class="n" style="background:var(--ink)">5</span><h3>Piezas entregadas</h3><p>Total de versiones entregadas y cuántas se <b>aprobaron a la primera</b>.</p><span class="src">Versiones · aprobaciones</span></div>
+    <div class="card"><span class="n" style="background:var(--creator);color:#00262c">6</span><h3>Tu Brain del año</h3><p>El Brain que más pasos hizo con NicoMarca para la marca, con su avatar y su color a pantalla completa.</p><span class="src">Pasos de los Brains</span></div>
+    <div class="card"><span class="n" style="background:var(--rose)">7</span><h3>Tu palabra del año</h3><p>La palabra o frase corta que la marca más repitió en sus comentarios, sin contar las palabras comunes.</p><span class="src">Comentarios</span></div>
+    <div class="card"><span class="n" style="background:var(--researcher);color:#1b1300">8</span><h3>Tu hora de pedir</h3><p>La hora y el día de la semana en que más pide la marca.</p><span class="src">Pedidos · hora</span></div>
+    <div class="card"><span class="n" style="background:var(--builder)">9</span><h3>Tu estilo de trabajo</h3><p>Uno de 4 estilos según cómo trabaja: <b>decides rápido, cuidas cada detalle, planeas con tiempo, pides de todo un poco</b>. Ninguno es mejor que otro.</p><span class="src">Aprobaciones · comentarios · fechas</span></div>
+    <div class="card"><span class="n" style="background:var(--marketer)">10</span><h3>Lo que logró tu marca</h3><p>Alcance en redes y visitas al sitio. Solo para las marcas que tienen Resultados conectados.</p><span class="src">Metricool · GA4</span></div>
+    <div class="card"><span class="n" style="background:var(--ink)">11</span><h3>La pieza del año</h3><p>La pieza con más conversación, con su imagen real.</p><span class="src">Versiones · comentarios</span></div>
+    <div class="card"><span class="n" style="background:var(--builder)">12</span><h3>Cierre</h3><p>Una nota corta de NicoMarca para esa marca, un botón para <b>compartir</b> una imagen del año y otro para ver qué viene en 2027.</p><span class="src">Tu nota · Wishlist</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Cómo le llega a cada persona</span>
+  <h2>Sin ventanas al entrar</h2>
+  <p class="lede">Sigue la regla de las guías del 1 dic: <b>nada se abre solo</b>. El resumen se ofrece y la persona decide cuándo verlo.</p>
+  <div class="flow">
+    <div class="card"><span class="when">Al entrar esta semana</span><h3>Una tarjeta en Inicio</h3><div class="mock"><b>Tu 2026 en Braindy está listo</b><span class="go">Verlo</span></div><p>Con los colores de los Brains, arriba de todo.</p></div>
+    <div class="card"><span class="when">Siempre</span><h3>En «?» Guía › Novedades</h3><p>Con el punto de novedad. Si dice «Ahora no», lo encuentra ahí.</p></div>
+    <div class="card"><span class="when">Al tocar «Verlo»</span><h3>Pantalla completa</h3><p>Las tarjetas de su marca. Si tiene varias marcas, elige cuál ver primero.</p></div>
+    <div class="card"><span class="when">Al final</span><h3>Compartir</h3><p>Una imagen vertical para historias, con lo mejor del año y su logo.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Reglas</span>
+  <h2>Qué sí y qué no</h2>
+  <div class="two">
+    <div class="card"><h3>Sí</h3><ul class="list yes">
+      <li><div><b>Solo datos de esa marca.</b> <span>Cada persona ve únicamente las marcas que ya ve en la app.</span></div></li>
+      <li><div><b>Se salta lo que falte.</b> <span>Mínimo 5 tarjetas. Una marca con menos de 2 meses recibe la versión «Bienvenida»: lo que llevamos y lo que viene.</span></div></li>
+      <li><div><b>Se calcula en el servidor y una sola vez.</b> <span>Queda guardado; abrirlo es instantáneo.</span></div></li>
+      <li><div><b>En español e inglés.</b> <span>Según el idioma de cada persona.</span></div></li>
+      <li><div><b>Tú lo ves primero.</b> <span>Revisas el de cada marca antes de que salga.</span></div></li>
+    </ul></div>
+    <div class="card"><h3>No</h3><ul class="list no">
+      <li><div><b>Nada de plata.</b> <span>Ni pagos, ni facturas, ni ventas de DoorDash.</span></div></li>
+      <li><div><b>Nada de comparar marcas.</b> <span>Ni puestos, ni puntos, ni «estás en el 1 % de…».</span></div></li>
+      <li><div><b>Nada que avergüence.</b> <span>Ni pedidos atrasados, ni cancelados, ni cuántas veces se pidió un cambio.</span></div></li>
+      <li><div><b>Nada de IA en el navegador.</b> <span>Si una frase se escribe con IA, se escribe en el servidor.</span></div></li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Extra · solo para ti</span>
+  <h2>Tu año como NicoMarca</h2>
+  <p class="lede">El mismo formato, para tu cuenta de admin: marcas atendidas, piezas entregadas en todas las marcas, el Brain que más te acompañó, tu mes más intenso y el pedido más largo del año. Sirve como pieza para tus redes y para la página de Braindy.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Cómo se construye</span>
+  <h2>5 pasos, de 2 a 3 días</h2>
+  <div class="steps">
+    <div class="step"><span class="num">1</span><div><h3>Calcular el año de cada marca</h3><p>Un proceso en el servidor que cuenta pedidos, piezas, Brains, palabras y resultados, y guarda el resumen. Primero en modo prueba, con un informe de lo que saldría por marca.</p></div><span class="size">1 día</span></div>
+    <div class="step"><span class="num">2</span><div><h3>El reproductor de historias</h3><p>Pantalla completa, barras arriba, toque o flechas, pausa al mantener presionado, sin animación si la persona la tiene apagada.</p></div><span class="size">½ día</span></div>
+    <div class="step"><span class="num">3</span><div><h3>Las 12 tarjetas</h3><p>Cada una es una pieza pequeña con sus colores, que se salta si no tiene datos.</p></div><span class="size">½ día</span></div>
+    <div class="step"><span class="num">4</span><div><h3>La imagen para compartir</h3><p>Vertical, 1080 × 1920, generada en el navegador a partir de los números ya calculados.</p></div><span class="size">½ día</span></div>
+    <div class="step"><span class="num">5</span><div><h3>La tarjeta en Inicio y en «?» Guía</h3><p>Visible hasta el 31 de diciembre. Después queda en Aprende como «Tu 2026».</p></div><span class="size">2 h</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Tus decisiones</span>
+  <h2>5 preguntas antes de empezar</h2>
+  <div class="dec">
+    <div class="card"><span class="eyebrow">W-1 · Nombre</span><p class="q">¿Cómo se llama?</p><p class="rec">«Tu 2026 en Braindy», «Braindy Wrap» o «Tu año de marca». <b>Recomendado: «Tu 2026 en Braindy»</b>; se entiende en los dos idiomas.</p></div>
+    <div class="card"><span class="eyebrow">W-2 · Resultados</span><p class="q">¿Mostramos alcance en redes y visitas al sitio?</p><p class="rec">Solo existe para las marcas con Resultados conectados. <b>Recomendado: sí, cuando el número es bueno</b>; si bajó, la tarjeta no sale.</p></div>
+    <div class="card"><span class="eyebrow">W-3 · Tu nota</span><p class="q">¿Escribes tú una frase por marca para el cierre?</p><p class="rec">Te dejo un borrador por marca para que lo edites. <b>Recomendado: sí</b>; es lo que lo vuelve personal.</p></div>
+    <div class="card"><span class="eyebrow">W-4 · Compartir</span><p class="q">¿La imagen para compartir muestra números?</p><p class="rec"><b>Recomendado: sí, solo los bonitos</b>: pedidos, piezas, Brain del año y palabra del año.</p></div>
+    <div class="card"><span class="eyebrow">W-5 · Fechas</span><p class="q">¿Hasta qué día cuenta y cuándo sale?</p><p class="rec"><b>Recomendado:</b> cuenta del 1 de enero al día en que se calcula y sale el lunes 7 de diciembre, después de que revises cada marca.</p></div>
+  </div>
+</section>
+
+<footer>Plan para Braindy App · Lo hace NicoMarca. Sus Brains lo aceleran. · Las tarjetas del ejemplo usan la marca inventada de la demo.</footer>
+</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('#player .slide')];
+  const bars = document.getElementById('bars');
+  const player = document.getElementById('player');
+  const pp = document.getElementById('pp');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUR = 5500;
+  let i = 0, t0 = performance.now(), paused = reduce, elapsed = 0;
+  slides.forEach(() => { const b = document.createElement('i'); b.appendChild(document.createElement('b')); bars.appendChild(b); });
+  const bs = [...bars.children];
+  function show(n) {
+    i = (n + slides.length) % slides.length; elapsed = 0; t0 = performance.now();
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    bs.forEach((b, k) => { b.classList.toggle('done', k < i); b.firstChild.style.width = k < i ? '100%' : '0'; });
+  }
+  function tick(now) {
+    if (!paused) {
+      const p = Math.min(1, (elapsed + now - t0) / DUR);
+      bs[i].firstChild.style.width = (p * 100) + '%';
+      if (p >= 1) show(i + 1);
+    }
+    requestAnimationFrame(tick);
+  }
+  function setPaused(v) {
+    if (v && !paused) elapsed += performance.now() - t0;
+    if (!v && paused) t0 = performance.now();
+    paused = v; pp.textContent = v ? '▶' : '❚❚'; pp.setAttribute('aria-label', v ? 'Reproducir' : 'Pausar');
+  }
+  document.getElementById('next').onclick = document.getElementById('bnext').onclick = () => show(i + 1);
+  document.getElementById('prev').onclick = document.getElementById('bprev').onclick = () => show(i - 1);
+  pp.onclick = () => setPaused(!paused);
+  player.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); if (e.key === ' ') { e.preventDefault(); setPaused(!paused); } });
+  show(0); setPaused(reduce); requestAnimationFrame(tick);
+})();
+</script>
