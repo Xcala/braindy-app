@@ -76,7 +76,7 @@ export function VersionViewer({ brandId, requestId, versions, current, onPick, f
 
   return (
     <div className="col min-w-0 vw-stage">
-      <div className="vw-bar">
+      <div className={`vw-bar${versions.length > 5 ? ' is-many' : ''}`}>
         <div className="seg vw-tabs" role="tablist" aria-label={t('req.versions')}>
           {versions.map((v) => {
             const st = state(v);
