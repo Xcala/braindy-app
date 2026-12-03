@@ -24,7 +24,7 @@ export type WrapState = { state: 'loading' } | { state: 'none' } | { state: 'ok'
 
 const cache = new Map<string, Wrap | null>();
 
-/** The brand's Brain Wrap; «none» until NickMark publishes it (admins always get it) or when the brand had no requests. */
+/** The brand's Braindy Wrap; «none» until NickMark publishes it (admins always get it) or when the brand had no requests. */
 export function useWrap(brandId: string | null | undefined): WrapState {
   const [s, setS] = useState<WrapState>(() => {
     const c = brandId ? cache.get(brandId) : undefined;

@@ -1,4 +1,4 @@
-// «Brain Wrap 2026» (2026-12-03, Nicolas: W1 name with «Brain», W2–W5 yes, the whole year): one brand's year in numbers,
+// «Braindy Wrap 2026» (2026-12-03, Nicolas: W1 renamed «Braindy Wrap» on 12-03, W2–W5 yes, the whole year): one brand's year in numbers,
 // computed server-side from what the app already keeps and stored in brands/{id}/wrap/{year} (clients read it through
 // the API only). Nothing about money, delays, cancellations or comparisons with other brands. Cards without data are left out.
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';

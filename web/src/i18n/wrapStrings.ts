@@ -1,8 +1,8 @@
-/** Brain Wrap 2026: the brand's year in story cards (2026-12-03). {vars} are filled by the cards. */
+/** Braindy Wrap 2026: the brand's year in story cards (2026-12-03). {vars} are filled by the cards. */
 export const wrapEn = {
-  'wr.name': 'Brain Wrap 2026', 'wr.close': 'Close', 'wr.pause': 'Pause', 'wr.play': 'Play', 'wr.prev': 'Previous card', 'wr.next': 'Next card',
-  'wr.loading': 'Putting your year together…', 'wr.none': 'Your Brain Wrap is not ready yet.', 'wr.preview': 'Preview · only you see it until you publish it',
-  'wr.offerTitle': 'Your Brain Wrap 2026 is ready', 'wr.offerSub': 'Your brand\'s year in one minute.', 'wr.offerGo': 'See it',
+  'wr.name': 'Braindy Wrap 2026', 'wr.close': 'Close', 'wr.pause': 'Pause', 'wr.play': 'Play', 'wr.prev': 'Previous card', 'wr.next': 'Next card',
+  'wr.loading': 'Putting your year together…', 'wr.none': 'Your Braindy Wrap is not ready yet.', 'wr.preview': 'Preview · only you see it until you publish it',
+  'wr.offerTitle': 'Your Braindy Wrap 2026 is ready', 'wr.offerSub': 'Your brand\'s year in one minute.', 'wr.offerGo': 'See it',
   'wr.cover': 'Your 2026', 'wr.coverSub': 'A year of brand, in one minute.', 'wr.sign1': 'Made by', 'wr.sign2': 'Powered by his Brains.',
   'wr.welcomeCover': 'Our first steps', 'wr.welcomeSub': 'We just started. This is what we did together and what comes next.',
   'wr.askedK': 'This year you asked for', 'wr.things': 'things.', 'wr.thing': 'thing.',
@@ -23,13 +23,13 @@ export const wrapEn = {
   'wr.sessionsAlso': 'And your website had {n} visits.',
   'wr.pieceK': 'Piece of the year', 'wr.pieceSub': 'The one we talked about most: {c} comments and {v} versions.',
   'wr.endK': 'Thanks for this year', 'wr.share': 'Share my year', 'wr.next2027': 'What comes in 2027', 'wr.again': 'Watch again',
-  'wr.shareTitle': 'My Brain Wrap 2026', 'wr.shared': 'Image saved',
+  'wr.shareTitle': 'My Braindy Wrap 2026', 'wr.shared': 'Image saved',
   'wr.shareAsked': 'requests', 'wr.sharePieces': 'pieces', 'wr.shareBrain': 'Brain of the year', 'wr.shareWord': 'Word of the year',
-  'wr.news': 'Brain Wrap 2026', 'wr.newsSub': 'Your brand\'s year in one minute, until 31 Dec.',
+  'wr.news': 'Braindy Wrap 2026', 'wr.newsSub': 'Your brand\'s year in one minute, until 31 Dec.',
   'wr.days': 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
   'wr.months': 'J,F,M,A,M,J,J,A,S,O,N,D', 'wr.monthNames': 'January,February,March,April,May,June,July,August,September,October,November,December',
   // Admin review
-  'wra.title': 'Brain Wrap 2026', 'wra.lede': 'Each brand\'s year. Check it, write your closing line and publish it; the client sees it only after you publish.',
+  'wra.title': 'Braindy Wrap 2026', 'wra.lede': 'Each brand\'s year. Check it, write your closing line and publish it; the client sees it only after you publish.',
   'wra.computeAll': 'Recompute all', 'wra.computing': 'Computing…', 'wra.mine': 'My year as NickMark', 'wra.see': 'Preview', 'wra.publish': 'Publish', 'wra.published': 'Published', 'wra.unpublish': 'Hide',
   'wra.note': 'Your closing line', 'wra.draft': 'Draft it for me', 'wra.save': 'Save', 'wra.saved': 'Saved', 'wra.requests': '{n} requests', 'wra.welcome': 'Welcome version', 'wra.empty': 'No requests this year: not offered',
   'wra.notComputed': 'Not computed yet', 'wra.publishAll': 'Publish all with a line',
@@ -37,9 +37,9 @@ export const wrapEn = {
 };
 
 export const wrapEs: Record<keyof typeof wrapEn, string> = {
-  'wr.name': 'Brain Wrap 2026', 'wr.close': 'Cerrar', 'wr.pause': 'Pausar', 'wr.play': 'Reproducir', 'wr.prev': 'Tarjeta anterior', 'wr.next': 'Tarjeta siguiente',
-  'wr.loading': 'Armando tu año…', 'wr.none': 'Tu Brain Wrap todavía no está listo.', 'wr.preview': 'Vista previa · solo tú lo ves hasta que lo publiques',
-  'wr.offerTitle': 'Tu Brain Wrap 2026 está listo', 'wr.offerSub': 'El año de tu marca en un minuto.', 'wr.offerGo': 'Verlo',
+  'wr.name': 'Braindy Wrap 2026', 'wr.close': 'Cerrar', 'wr.pause': 'Pausar', 'wr.play': 'Reproducir', 'wr.prev': 'Tarjeta anterior', 'wr.next': 'Tarjeta siguiente',
+  'wr.loading': 'Armando tu año…', 'wr.none': 'Tu Braindy Wrap todavía no está listo.', 'wr.preview': 'Vista previa · solo tú lo ves hasta que lo publiques',
+  'wr.offerTitle': 'Tu Braindy Wrap 2026 está listo', 'wr.offerSub': 'El año de tu marca en un minuto.', 'wr.offerGo': 'Verlo',
   'wr.cover': 'Tu 2026', 'wr.coverSub': 'Un año de marca, en un minuto.', 'wr.sign1': 'Lo hizo', 'wr.sign2': 'Sus Brains lo aceleraron.',
   'wr.welcomeCover': 'Nuestros primeros pasos', 'wr.welcomeSub': 'Apenas empezamos. Esto es lo que hicimos juntos y lo que viene.',
   'wr.askedK': 'Este año pediste', 'wr.things': 'cosas.', 'wr.thing': 'cosa.',
@@ -60,12 +60,12 @@ export const wrapEs: Record<keyof typeof wrapEn, string> = {
   'wr.sessionsAlso': 'Y tu sitio recibió {n} visitas.',
   'wr.pieceK': 'La pieza del año', 'wr.pieceSub': 'La que más conversamos: {c} comentarios y {v} versiones.',
   'wr.endK': 'Gracias por este año', 'wr.share': 'Compartir mi año', 'wr.next2027': 'Qué viene en 2027', 'wr.again': 'Ver de nuevo',
-  'wr.shareTitle': 'Mi Brain Wrap 2026', 'wr.shared': 'Imagen guardada',
+  'wr.shareTitle': 'Mi Braindy Wrap 2026', 'wr.shared': 'Imagen guardada',
   'wr.shareAsked': 'pedidos', 'wr.sharePieces': 'piezas', 'wr.shareBrain': 'Brain del año', 'wr.shareWord': 'Palabra del año',
-  'wr.news': 'Brain Wrap 2026', 'wr.newsSub': 'El año de tu marca en un minuto, hasta el 31 de diciembre.',
+  'wr.news': 'Braindy Wrap 2026', 'wr.newsSub': 'El año de tu marca en un minuto, hasta el 31 de diciembre.',
   'wr.days': 'domingo,lunes,martes,miércoles,jueves,viernes,sábado',
   'wr.months': 'E,F,M,A,M,J,J,A,S,O,N,D', 'wr.monthNames': 'Enero,Febrero,Marzo,Abril,Mayo,Junio,Julio,Agosto,Septiembre,Octubre,Noviembre,Diciembre',
-  'wra.title': 'Brain Wrap 2026', 'wra.lede': 'El año de cada marca. Revísalo, escribe tu frase de cierre y publícalo; el cliente solo lo ve cuando lo publicas.',
+  'wra.title': 'Braindy Wrap 2026', 'wra.lede': 'El año de cada marca. Revísalo, escribe tu frase de cierre y publícalo; el cliente solo lo ve cuando lo publicas.',
   'wra.computeAll': 'Recalcular todas', 'wra.computing': 'Calculando…', 'wra.mine': 'Mi año como NicoMarca', 'wra.see': 'Ver', 'wra.publish': 'Publicar', 'wra.published': 'Publicado', 'wra.unpublish': 'Ocultar',
   'wra.note': 'Tu frase de cierre', 'wra.draft': 'Escríbela por mí', 'wra.save': 'Guardar', 'wra.saved': 'Guardado', 'wra.requests': '{n} pedidos', 'wra.welcome': 'Versión bienvenida', 'wra.empty': 'Sin pedidos este año: no se ofrece',
   'wra.notComputed': 'Aún sin calcular', 'wra.publishAll': 'Publicar todas las que tienen frase',

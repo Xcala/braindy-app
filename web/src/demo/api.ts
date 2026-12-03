@@ -32,7 +32,7 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
   }
   if (/\/trash$/.test(p) && method === 'GET') return ok({ days: 30, files: [] });
 
-  // Brain Wrap 2026: the made-up brand's year, as in the plan.
+  // Braindy Wrap 2026: the made-up brand's year, as in the plan.
   if (/^\/brands\/[^/]+\/wrap$/.test(p)) return ok({ released: true, note: 'Aurora Café, 2027 empieza con tu carta nueva. Ya la tengo en la cabeza.', data: { year: 2026, brandId: DEMO_BRAND, brandName: 'Aurora Café', welcome: false,
     requests: 47, months: [2, 3, 4, 3, 5, 4, 2, 5, 6, 9, 3, 1], categories: [{ id: 'social', n: 21 }, { id: 'graphic', n: 14 }, { id: 'web', n: 6 }, { id: 'multimedia', n: 4 }],
     pieces: { delivered: 128, firstTry: 7 }, brain: { id: 'creator', requests: 31 }, word: { text: 'más cálido', n: 12 }, hour: { h: 7, m: 40, weekday: 1 },

@@ -5,17 +5,17 @@ import { findCategory } from '../requests/taxonomy';
 import { versionFileUrl } from '../requests/api';
 import { brainName } from '../components/BrainStack';
 import type { WrapData } from './useWrap';
+import { C, CatBars, Count, MESH, Meter, MonthBars, type Mood } from './parts';
 
-/** The Brains' colors are the wrap's palette; ink on yellow and cyan, white on the rest. */
-export const C = { researcher: '#F5B301', marketer: '#8B5CF6', creator: '#06B6D4', builder: '#2A7FFF', ink: '#0B1220', rose: '#FF5C8A', lime: '#B8F35A' };
-const FG: Record<string, string> = { [C.researcher]: '#1B1300', [C.creator]: '#00262C' };
 export interface Card { id: string; bg: string; fg: string; body: ReactNode }
 type T = (k: StringKey, v?: Record<string, string | number>) => string;
 type Ctx = { t: T; lang: Lang; note: string; logoUrl: string | null; onShare: () => void; onNext: () => void; onAgain: () => void; /** NickMark's own year: brands served. */ me?: { brands: number } };
 
 const nf = (lang: Lang, n: number) => new Intl.NumberFormat(lang === 'es' ? 'es-CO' : 'en-US', { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
-const card = (id: string, bg: string, body: ReactNode): Card => ({ id, bg, fg: FG[bg] ?? '#FFFFFF', body });
-const Shape = ({ kind, s }: { kind: 'ring' | 'dot' | 'dash'; s: React.CSSProperties }) => <span aria-hidden="true" className={`wr-shape is-${kind}`} style={s} />;
+const card = (id: string, mood: Mood, body: ReactNode): Card => ({ id, bg: MESH[mood].bg, fg: MESH[mood].fg, body });
+const BRAIN_MOOD: Record<string, Mood> = { researcher: 'gold', marketer: 'violet', creator: 'cyan', builder: 'blue' };
+/** Soft glass shapes floating over the mesh. */
+const Shape = ({ kind, s }: { kind: 'ring' | 'orb' | 'dash'; s: React.CSSProperties }) => <span aria-hidden="true" className={`wr-shape is-${kind}`} style={s} />;
 
 function PieceImage({ brandId, requestId, versionId, title }: { brandId: string; requestId: string; versionId: string; title: string }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -26,28 +26,29 @@ function PieceImage({ brandId, requestId, versionId, title }: { brandId: string;
 export function buildCards(d: WrapData, x: Ctx): Card[] {
   const { t, lang } = x;
   const cards: Card[] = [];
+  const num = (n: number) => nf(lang, n);
   const sign = <span className="wr-sign">{t('wr.sign1')} <b>{lang === 'es' ? 'NicoMarca' : 'NickMark'}</b>.<br />{t('wr.sign2')}</span>;
 
-  cards.push(card('cover', C.builder, <>
+  cards.push(card('cover', 'night', <>
     <Shape kind="ring" s={{ width: 260, height: 260, right: -90, top: 60 }} />
-    <Shape kind="dot" s={{ width: 90, height: 90, left: -20, bottom: 130, background: C.researcher }} />
+    <Shape kind="orb" s={{ width: 110, height: 110, left: -24, bottom: 120, background: C.researcher }} />
     {x.logoUrl ? <img className="wr-logo" src={x.logoUrl} alt="" /> : <span className="wr-k">{d.brandName}</span>}
-    <span className="wr-big">{x.me ? t('wr.meCover') : d.welcome ? t('wr.welcomeCover') : <>{t('wr.cover').split(' ')[0]}<br />{d.year}</>}</span>
+    <span className="wr-big">{x.me ? t('wr.meCover') : d.welcome ? t('wr.welcomeCover') : <>{t('wr.cover').split(' ')[0]}<br /><span className="wr-grad">{d.year}</span></>}</span>
     <span className="wr-t">{d.welcome ? t('wr.welcomeSub') : t('wr.coverSub')}</span>
     {sign}
   </>));
 
-  if (x.me) cards.push(card('brands', C.rose, <>
+  if (x.me) cards.push(card('brands', 'dusk', <>
     <span className="wr-k">{t('wr.meK')}</span>
-    <span className="wr-huge">{x.me.brands}</span>
+    <span className="wr-huge"><Count to={x.me.brands} /></span>
     <span className="wr-mid">{t('wr.meBrands')}</span>
   </>));
 
   const perWeek = d.requests / 48;
-  if (!x.me) cards.push(card('asked', C.researcher, <>
-    <Shape kind="dot" s={{ width: 220, height: 220, right: -70, bottom: -40, background: '#fff', opacity: 0.35 }} />
+  if (!x.me) cards.push(card('asked', 'gold', <>
+    <Shape kind="orb" s={{ width: 220, height: 220, right: -70, bottom: -40, background: '#fff', opacity: 0.3 }} />
     <span className="wr-k">{t('wr.askedK')}</span>
-    <span className="wr-huge">{d.requests}</span>
+    <span className="wr-huge"><Count to={d.requests} /></span>
     <span className="wr-mid">{t(d.requests === 1 ? 'wr.thing' : 'wr.things')}</span>
     <span className="wr-t">{t(perWeek > 1.2 ? 'wr.pace.many' : perWeek >= 0.7 ? 'wr.pace.week' : d.requests > 12 ? 'wr.pace.month' : 'wr.pace.few')}</span>
   </>));
@@ -55,46 +56,45 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
   const max = Math.max(...d.months);
   if (!d.welcome && max >= 2) {
     const top = d.months.indexOf(max);
-    cards.push(card('month', C.marketer, <>
+    cards.push(card('month', 'violet', <>
       <span className="wr-k">{t('wr.monthK')}</span>
       <span className="wr-mid">{t('wr.monthNames').split(',')[top]}.<br /><span className="wr-light">{t('wr.monthN', { n: max })}</span></span>
-      <div className="wr-months" aria-hidden="true">{d.months.map((n, i) => <i key={i} className={i === top ? 'is-top' : ''} style={{ height: `${Math.max(6, (n / max) * 100)}%` }} />)}</div>
-      <div className="wr-mlab" aria-hidden="true">{t('wr.months').split(',').map((m, i) => <span key={i}>{m}</span>)}</div>
+      <MonthBars months={d.months} labels={t('wr.months').split(',')} top={top} />
     </>));
   }
 
-  if (d.categories.length >= 2) cards.push(card('cats', C.creator, <>
-    <Shape kind="dash" s={{ width: 180, height: 180, left: -60, top: 80 }} />
+  if (d.categories.length >= 2) cards.push(card('cats', 'cyan', <>
+    <Shape kind="dash" s={{ width: 180, height: 180, right: -70, top: 70 }} />
     <span className="wr-k">{t('wr.catK')}</span>
-    <ol className="wr-rank">{d.categories.map((c, i) => <li key={c.id}><span>{i + 1}</span><span>{findCategory(c.id)?.label[lang] ?? c.id}</span><em>{c.n}</em></li>)}</ol>
+    <CatBars rows={d.categories.map((c) => ({ label: findCategory(c.id)?.label[lang] ?? c.id, n: c.n }))} />
     <span className="wr-t">{t('wr.catSub')}</span>
   </>));
 
-  if (d.pieces && d.pieces.delivered >= 2) cards.push(card('pieces', C.ink, <>
-    <Shape kind="dot" s={{ width: 140, height: 140, right: -30, top: 90, background: C.lime }} />
+  if (d.pieces && d.pieces.delivered >= 2) cards.push(card('pieces', 'night', <>
+    <Shape kind="orb" s={{ width: 150, height: 150, right: -36, top: 90, background: C.creator }} />
     <span className="wr-k">{t('wr.piecesK')}</span>
-    <span className="wr-huge">{d.pieces.delivered}</span>
-    {d.pieces.firstTry !== null ? <span className="wr-t">{t('wr.firstTry', { n: d.pieces.firstTry })}</span> : null}
+    <span className="wr-huge"><Count to={d.pieces.delivered} fmt={num} /></span>
+    {d.pieces.firstTry !== null ? <><Meter n={d.pieces.firstTry} /><span className="wr-t">{t('wr.firstTry', { n: d.pieces.firstTry })}</span></> : null}
     {d.pieces.firstTry !== null && d.pieces.firstTry < 10 ? <span className="wr-s">{t('wr.piecesSub')}</span> : null}
   </>));
 
-  if (d.brain) cards.push(card('brain', C[d.brain.id], <>
+  if (d.brain) cards.push(card('brain', BRAIN_MOOD[d.brain.id] ?? 'blue', <>
     <span className="wr-k">{t('wr.brainK')}</span>
     <img className="wr-brain" src={`/brand/brains/${d.brain.id}.png`} alt="" />
     <span className="wr-mid">{brainName(d.brain.id)}</span>
     <span className="wr-t">{t('wr.brainSub', { n: d.brain.requests, what: t(`wr.what.${d.brain.id}` as StringKey) })}</span>
   </>));
 
-  if (d.word) cards.push(card('word', C.rose, <>
+  if (d.word) cards.push(card('word', 'dusk', <>
     <Shape kind="ring" s={{ width: 300, height: 300, right: -140, bottom: -120 }} />
     <span className="wr-k">{t('wr.wordK')}</span>
-    <span className="wr-mid">«{d.word.text}»</span>
+    <span className="wr-mid wr-word">«{d.word.text}»</span>
     <span className="wr-t">{t('wr.wordSub', { n: d.word.n })}</span>
   </>));
 
   if (d.hour) {
     const h12 = `${d.hour.h % 12 || 12}:${String(d.hour.m).padStart(2, '0')}`;
-    cards.push(card('hour', C.researcher, <>
+    cards.push(card('hour', 'gold', <>
       <span className="wr-k">{t('wr.hourK')}</span>
       <span className="wr-huge">{h12}</span>
       <span className="wr-mid wr-light">{d.hour.h < 12 ? (lang === 'es' ? 'a. m.' : 'a.m.') : (lang === 'es' ? 'p. m.' : 'p.m.')}</span>
@@ -105,8 +105,8 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
   if (d.style) {
     const k = d.style.key;
     const sub = k === 'fast' && d.style.value < 1 ? t('wr.style.fastNow') : t(`wr.style.${k}Sub` as StringKey, { v: String(d.style.value).replace('.', lang === 'es' ? ',' : '.') });
-    cards.push(card('style', C.builder, <>
-      <Shape kind="dot" s={{ width: 120, height: 120, left: -30, top: 110, background: C.rose }} />
+    cards.push(card('style', 'blue', <>
+      <Shape kind="orb" s={{ width: 130, height: 130, left: -34, top: 110, background: C.marketer }} />
       <span className="wr-k">{t('wr.styleK')}</span>
       <span className="wr-mid">{t(`wr.style.${k}` as StringKey)}</span>
       <span className="wr-t">{sub}</span>
@@ -115,21 +115,21 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
 
   if (d.results) {
     const main = d.results.reach ? d.results.reach : d.results.sessions;
-    cards.push(card('results', C.marketer, <>
+    cards.push(card('results', 'violet', <>
       <span className="wr-k">{t('wr.resultsK')}</span>
-      <span className="wr-huge">{nf(lang, main)}</span>
+      <span className="wr-huge"><Count to={main} fmt={num} ms={1800} /></span>
       <span className="wr-t">{t(d.results.reach ? 'wr.reach' : 'wr.sessions')}</span>
-      {d.results.reach && d.results.sessions ? <span className="wr-s">{t('wr.sessionsAlso', { n: nf(lang, d.results.sessions) })}</span> : null}
+      {d.results.reach && d.results.sessions ? <span className="wr-s">{t('wr.sessionsAlso', { n: num(d.results.sessions) })}</span> : null}
     </>));
   }
 
-  if (d.piece) cards.push(card('piece', C.ink, <>
+  if (d.piece) cards.push(card('piece', 'night', <>
     <span className="wr-k">{t('wr.pieceK')}</span>
     <PieceImage brandId={d.brandId} requestId={d.piece.requestId} versionId={d.piece.versionId} title={d.piece.title} />
     <span className="wr-t">{t('wr.pieceSub', { c: d.piece.comments, v: d.piece.versions })}</span>
   </>));
 
-  cards.push(card('end', C.builder, <>
+  cards.push(card('end', 'blue', <>
     <Shape kind="ring" s={{ width: 240, height: 240, left: -90, top: 70 }} />
     <span className="wr-k">{t('wr.endK')}</span>
     {x.note ? <><span className="wr-t wr-quote">«{x.note}»</span><span className="wr-sign">— <b>{lang === 'es' ? 'NicoMarca' : 'NickMark'}</b></span></> : sign}

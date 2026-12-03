@@ -7,7 +7,7 @@ import { forgetWrap } from './useWrap';
 
 type Row = { brandId: string; name: string; computed: boolean; requests: number; welcome: boolean; released: boolean; note: string; noteDraft: string };
 
-/** NickMark reviews each brand's Brain Wrap, writes the closing line (W3) and publishes it. Clients see it only once published. */
+/** NickMark reviews each brand's Braindy Wrap, writes the closing line (W3) and publishes it. Clients see it only once published. */
 export function AdminWrap() {
   const { t } = useI18n();
   const toast = useToast();

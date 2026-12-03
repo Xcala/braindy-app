@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import { useWrap, wrapSeason } from './useWrap';
 import './wrap.css';
 
-/** Home's card for the Brain Wrap: offered, never opened on arrival (same rule as the guides). Until 31 Dec. */
+/** Home's card for the Braindy Wrap: offered, never opened on arrival (same rule as the guides). Until 31 Dec. */
 export function WrapOffer() {
   const { profile } = useAuth();
   const { current } = useBrands();

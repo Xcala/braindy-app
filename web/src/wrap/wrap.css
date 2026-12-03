@@ -1,8 +1,13 @@
-/* Brain Wrap 2026: full-screen story cards in the Brains' colors. On a computer, a phone-shaped card in the middle. */
+/* Braindy Wrap 2026: full-screen story cards on Braindy's mesh gradients. On a computer, a phone-shaped card in the middle. */
 .wr-overlay { position: fixed; inset: 0; z-index: 300; background: #05070d; display: grid; place-items: center; }
-.wr-story { position: relative; width: 100%; height: 100%; overflow: hidden; outline: none; transition: background-color .45s ease, color .45s ease; touch-action: manipulation; user-select: none;
+.wr-story { position: relative; width: 100%; height: 100%; overflow: hidden; outline: none; background: #05070d; transition: color .45s ease; touch-action: manipulation; user-select: none;
   padding: calc(env(safe-area-inset-top, 0px) + 4.25rem) max(1.5rem, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 1.75rem) max(1.5rem, env(safe-area-inset-left, 0px)); }
 @media (min-width: 640px) { .wr-story { width: min(26.25rem, calc((100dvh - 3rem) * 9 / 16)); height: min(calc(100dvh - 3rem), 46.5rem); border-radius: 2rem; box-shadow: 0 2rem 4rem rgba(0,0,0,.5); } }
+/* The mesh: fades in per card, drifts slowly, and carries the brand's grain. */
+.wr-bg { position: absolute; inset: -12%; z-index: 0; animation: wr-bgin .6s ease both, wr-drift 14s ease-in-out infinite alternate; }
+.wr-bg::after { content: ""; position: absolute; inset: 0; background: url(/brand/texture.png) repeat; background-size: 45rem auto; mix-blend-mode: soft-light; opacity: .5; }
+@keyframes wr-bgin { from { opacity: 0; } }
+@keyframes wr-drift { to { transform: translate3d(-4%, 3%, 0) scale(1.06); } }
 .wr-bars { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 0.75rem); left: 0.75rem; right: 0.75rem; display: flex; gap: 0.25rem; z-index: 4; }
 .wr-bars i { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 30%, transparent); overflow: hidden; }
 .wr-bars b { display: block; height: 100%; background: currentColor; }
@@ -12,36 +17,62 @@
 .wr-tag.is-soft { opacity: .75; font-weight: 500; }
 .wr-ic { all: unset; cursor: pointer; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 50%; font-size: 0.9375rem; }
 .wr-ic:focus-visible { outline: 2px solid currentColor; }
-.wr-wait { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.125rem/1.3 var(--f-display, system-ui); padding: 2rem; text-align: center; }
-.wr-card { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 0.875rem; animation: wr-in .5s ease both; }
-@keyframes wr-in { from { opacity: 0; transform: translateY(14px); } }
+.wr-wait { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.125rem/1.3 var(--f-display, system-ui); padding: 2rem; text-align: center; z-index: 1; }
+.wr-card { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 0.875rem; }
+/* Each line of a card rises in after the one before. */
+.wr-card > * { animation: wr-in .55s cubic-bezier(.2,.8,.2,1) both; }
+.wr-card > :nth-child(2) { animation-delay: .08s; } .wr-card > :nth-child(3) { animation-delay: .16s; } .wr-card > :nth-child(4) { animation-delay: .24s; }
+.wr-card > :nth-child(5) { animation-delay: .32s; } .wr-card > :nth-child(6) { animation-delay: .4s; }
+.wr-card > .wr-shape { animation: wr-pop .8s cubic-bezier(.2,.8,.2,1) both, wr-float 7s ease-in-out .8s infinite; }
+@keyframes wr-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes wr-pop { from { opacity: 0; transform: scale(.6); } }
 .wr-k { font: 700 0.75rem/1.35 var(--f-text, system-ui); letter-spacing: .14em; text-transform: uppercase; opacity: .85; position: relative; max-width: 30ch; }
 .wr-big { font: 900 clamp(2.75rem, 14vw, 4.25rem)/0.92 var(--f-display, system-ui); letter-spacing: -0.04em; position: relative; text-wrap: balance; }
-.wr-huge { font: 900 clamp(4rem, 24vw, 6.5rem)/0.88 var(--f-display, system-ui); letter-spacing: -0.05em; position: relative; font-variant-numeric: tabular-nums; }
+.wr-huge { font: 900 clamp(4rem, 24vw, 6.5rem)/0.88 var(--f-display, system-ui); letter-spacing: -0.05em; position: relative; font-variant-numeric: tabular-nums; text-shadow: 0 0.5rem 2rem rgba(0,0,0,.12); }
 .wr-mid { font: 900 clamp(1.75rem, 8vw, 2.25rem)/1.02 var(--f-display, system-ui); letter-spacing: -0.02em; position: relative; text-wrap: balance; overflow-wrap: anywhere; }
 .wr-light { font-weight: 300; }
+/* Text filled with the Brains' gradient (on dark cards). */
+.wr-grad { background: linear-gradient(100deg, #F5B301, #06B6D4 40%, #2A7FFF 70%, #8B5CF6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wr-word { font-size: clamp(2rem, 10vw, 2.75rem); }
 .wr-t { font: 500 1.0625rem/1.38 var(--f-text, system-ui); position: relative; max-width: 28ch; }
 .wr-s { font: 500 0.8125rem/1.4 var(--f-text, system-ui); opacity: .85; position: relative; max-width: 32ch; }
 .wr-quote { font-size: 1.25rem; font-weight: 700; }
 .wr-sign { font: 300 1.0625rem/1.25 var(--f-display, system-ui); position: relative; }
 .wr-sign b { font-weight: 900; }
 .wr-logo { width: 4rem; height: 4rem; border-radius: 50%; object-fit: contain; background: #fff; padding: 0.375rem; position: relative; }
-.wr-shape { position: absolute; border-radius: 50%; pointer-events: none; animation: wr-float 7s ease-in-out infinite; }
-.wr-shape.is-ring { border: 1.75rem solid color-mix(in srgb, currentColor 18%, transparent); animation: wr-spin 22s linear infinite; }
-.wr-shape.is-dash { border: 1.375rem dashed color-mix(in srgb, #fff 45%, transparent); animation: wr-spin 22s linear infinite; }
+.wr-shape { position: absolute; border-radius: 50%; pointer-events: none; }
+.wr-shape.is-orb { filter: blur(2px); opacity: .9; box-shadow: inset -0.75rem -1rem 2rem rgba(0,0,0,.18), inset 0.75rem 0.75rem 1.5rem rgba(255,255,255,.35); }
+.wr-shape.is-ring { border: 1.75rem solid color-mix(in srgb, currentColor 16%, transparent); }
+.wr-shape.is-dash { border: 1.375rem dashed color-mix(in srgb, #fff 45%, transparent); }
 @keyframes wr-float { 50% { transform: translateY(-14px); } }
-@keyframes wr-spin { to { transform: rotate(360deg); } }
-.wr-months { display: flex; align-items: flex-end; gap: 5px; height: 8rem; position: relative; }
-.wr-months i { flex: 1; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, currentColor 35%, transparent); }
-.wr-months i.is-top { background: currentColor; }
-.wr-mlab { display: flex; gap: 5px; font: 700 0.5625rem/1 var(--f-text, system-ui); opacity: .8; position: relative; }
+/* Months: bars grow one after the other; the busiest is solid with its number on top. */
+.wr-chart { position: relative; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+.wr-months { display: flex; align-items: flex-end; gap: 5px; height: 9.5rem; position: relative; border-bottom: 1.5px solid color-mix(in srgb, currentColor 40%, transparent); }
+.wr-months i { flex: 1; position: relative; border-radius: 7px 7px 2px 2px; transform-origin: bottom; animation: wr-grow .7s cubic-bezier(.2,.9,.25,1.15) both;
+  background: linear-gradient(to top, color-mix(in srgb, currentColor 18%, transparent), color-mix(in srgb, currentColor 45%, transparent)); }
+.wr-months i.is-top { background: linear-gradient(to top, color-mix(in srgb, currentColor 75%, transparent), currentColor); box-shadow: 0 0 1.5rem color-mix(in srgb, currentColor 45%, transparent); }
+.wr-months i b { position: absolute; left: 50%; bottom: calc(100% + 0.375rem); transform: translateX(-50%); font: 900 1rem/1 var(--f-display, system-ui); animation: wr-show .4s 1.2s both; }
+@keyframes wr-grow { from { transform: scaleY(0); } }
+@keyframes wr-show { from { opacity: 0; } }
+.wr-mlab { display: flex; gap: 5px; font: 700 0.5625rem/1 var(--f-text, system-ui); opacity: .7; }
 .wr-mlab span { flex: 1; text-align: center; }
-.wr-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; position: relative; }
-.wr-rank li { display: grid; grid-template-columns: 1.75rem minmax(0,1fr) auto; align-items: center; gap: 0.625rem; font: 700 1.125rem/1.2 var(--f-display, system-ui); }
-.wr-rank li span:first-child { font: 900 1.625rem/1 var(--f-display, system-ui); }
-.wr-rank em { font: 500 0.9375rem/1 var(--f-text, system-ui); font-style: normal; opacity: .85; }
-.wr-brain { width: 10rem; height: 10rem; border-radius: 50%; object-fit: cover; align-self: center; background: color-mix(in srgb, #fff 20%, transparent); animation: wr-float 6s ease-in-out infinite; position: relative; }
-.wr-piece { width: 100%; aspect-ratio: 4 / 5; max-height: 52%; border-radius: 1.125rem; overflow: hidden; position: relative; background: #1d2433; display: flex; align-items: flex-end; }
+.wr-mlab span.is-top { opacity: 1; font-weight: 900; }
+/* Categories: bars that fill to their share. */
+.wr-bars2 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.875rem; position: relative; }
+.wr-bars2 li { display: flex; flex-direction: column; gap: 0.375rem; }
+.wr-bl { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font: 700 1rem/1.2 var(--f-display, system-ui); }
+.wr-bl em { font: 900 1.25rem/1 var(--f-display, system-ui); font-style: normal; font-variant-numeric: tabular-nums; }
+.wr-bt { display: block; height: 0.75rem; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; }
+.wr-bt i { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, currentColor 55%, transparent); transform-origin: left; animation: wr-fill .9s cubic-bezier(.2,.8,.2,1) both; }
+.wr-bt i.is-top { background: currentColor; }
+@keyframes wr-fill { from { transform: scaleX(0); } }
+/* First try out of 10. */
+.wr-meter { display: flex; gap: 0.375rem; position: relative; }
+.wr-meter i { width: 1.25rem; height: 1.25rem; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 45%, transparent); }
+.wr-meter i.is-on { background: linear-gradient(135deg, #B8F35A, #06B6D4); box-shadow: 0 0 0.75rem rgba(6,182,212,.55); animation: wr-pop .45s cubic-bezier(.2,.9,.3,1.4) both; }
+.wr-brain { width: 10rem; height: 10rem; border-radius: 50%; object-fit: cover; align-self: center; background: color-mix(in srgb, #fff 22%, transparent); box-shadow: 0 0 3rem rgba(255,255,255,.25); position: relative; }
+.wr-card > .wr-brain { animation: wr-pop .7s cubic-bezier(.2,.9,.3,1.3) .1s both, wr-float 6s ease-in-out 1s infinite; }
+.wr-piece { width: 100%; aspect-ratio: 4 / 5; max-height: 52%; border-radius: 1.125rem; overflow: hidden; position: relative; background: #1d2433; display: flex; align-items: flex-end; box-shadow: 0 1.5rem 3rem rgba(0,0,0,.35); }
 .wr-piece img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .wr-piece span { position: relative; width: 100%; padding: 2.5rem 0.875rem 0.75rem; font: 900 1.0625rem/1.15 var(--f-display, system-ui); color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
 .wr-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; position: relative; z-index: 6; }
@@ -53,10 +84,14 @@
 .wr-tap.is-l { left: 0; width: 35%; }
 .wr-tap.is-r { right: 0; width: 65%; }
 .wr-tap:disabled { cursor: default; }
-@media (prefers-reduced-motion: reduce) { .wr-card, .wr-shape, .wr-brain { animation: none; } .wr-story { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .wr-bg, .wr-card > *, .wr-card > .wr-shape, .wr-card > .wr-brain, .wr-months i, .wr-months i b, .wr-bt i, .wr-meter i.is-on { animation: none; }
+  .wr-story { transition: none; }
+}
 
-/* Home card offering it */
-.card.wr-offer, .wr-offer { border: 0; color: #fff; background: linear-gradient(115deg, #2A7FFF 0%, #8B5CF6 55%, #FF5C8A 100%); position: relative; overflow: hidden; }
+/* Home card offering it: the brand's mesh. */
+.card.wr-offer, .wr-offer { border: 0; color: #fff; position: relative; overflow: hidden;
+  background: radial-gradient(70% 120% at 0% 0%, #06B6D4 0%, transparent 70%), radial-gradient(60% 140% at 100% 100%, #8B5CF6 0%, transparent 72%), radial-gradient(40% 90% at 85% 0%, #F5B301 0%, transparent 70%), #2A7FFF; }
 .card.wr-offer::after { content: ""; position: absolute; right: -2.5rem; top: -2.5rem; width: 9rem; height: 9rem; border-radius: 50%; border: 1.25rem solid rgba(255,255,255,.18); pointer-events: none; }
-.card.wr-offer .t-mute { color: rgba(255,255,255,.85); }
+.card.wr-offer .t-mute { color: rgba(255,255,255,.88); }
 .card.wr-offer .btn-primary { background: #fff; color: #0B1220; position: relative; z-index: 1; }

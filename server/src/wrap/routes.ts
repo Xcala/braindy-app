@@ -1,4 +1,4 @@
-// Brain Wrap routes. Clients read their brand's year only once NickMark released it (he reviews each brand first).
+// Braindy Wrap routes. Clients read their brand's year only once NickMark released it (he reviews each brand first).
 // Stored in brands/{id}/wrap/{year}: { data, computedAt, note, noteDraft, released }. The note's draft is written by AI on the server.
 import { Hono, type MiddlewareHandler } from 'hono';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';

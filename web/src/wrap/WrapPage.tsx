@@ -13,7 +13,7 @@ import './wrap.css';
 const DUR = 6000;
 
 /**
- * Brain Wrap 2026 (2026-12-03): the brand's year as full-screen story cards. Tap right / left (or the arrows), hold to
+ * Braindy Wrap 2026 (2026-12-03): the brand's year as full-screen story cards. Tap right / left (or the arrows), hold to
  * pause, Esc to close. Opened only when the person asks (Home card or «?» Guía), never on arrival.
  * ?brand=<id> lets NickMark preview any brand; ?me=1 is his own year.
  */
@@ -75,8 +75,9 @@ export function WrapPage() {
   const c = cards[i];
   return (
     <div className="wr-overlay" role="dialog" aria-modal="true" aria-label={t('wr.name')}>
-      <div ref={box} tabIndex={-1} className="wr-story" style={{ background: c?.bg ?? '#0B1220', color: c?.fg ?? '#fff' }}
+      <div ref={box} tabIndex={-1} className="wr-story" style={{ color: c?.fg ?? '#fff' }}
         onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerCancel={() => setPaused(false)}>
+        {c && <div key={`bg-${c.id}`} className="wr-bg" aria-hidden="true" style={{ background: c.bg }} />}
         <div className="wr-bars" aria-hidden="true">{cards.map((x, k) => <i key={x.id}><b style={{ width: k < i ? '100%' : k === i ? `${(i === n - 1 ? 1 : p) * 100}%` : 0 }} /></i>)}</div>
         <div className="wr-top">
           <span className="wr-tag">{t('wr.name')}</span>

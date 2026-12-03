@@ -1,6 +1,6 @@
 // The image to share (W4: only the nice numbers): 1080 × 1920, drawn in the browser from the numbers already computed.
 import type { WrapData } from './useWrap';
-import { C } from './cards';
+import { C } from './parts';
 import { brainName } from '../components/BrainStack';
 
 type Labels = { title: string; asked: string; pieces: string; brain: string; word: string; sign: string };
@@ -14,15 +14,20 @@ export async function shareImage(d: WrapData, l: Labels): Promise<Blob | null> {
   await document.fonts?.load(`900 100px ${F}`).catch(() => null);
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
   const g = cv.getContext('2d'); if (!g) return null;
+  // Braindy's mesh: blue base with the Brains' colors glowing from the corners, then the brand's grain.
   g.fillStyle = C.builder; g.fillRect(0, 0, 1080, 1920);
-  // Shapes in the Brains' colors.
+  const glow = (x: number, y: number, r: number, color: string) => {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, color); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 1080, 1920);
+  };
+  glow(0, 0, 1100, C.creator); glow(1080, 1920, 1300, C.marketer); glow(1080, 120, 700, C.researcher);
+  const grain = await loadImg('/brand/texture.png');
+  if (grain) { g.globalAlpha = 0.35; g.globalCompositeOperation = 'soft-light'; g.fillStyle = g.createPattern(grain, 'repeat') ?? '#0000'; g.fillRect(0, 0, 1080, 1920); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   g.lineWidth = 70; g.strokeStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.arc(980, 360, 300, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = C.researcher; g.beginPath(); g.arc(90, 1500, 150, 0, Math.PI * 2); g.fill();
-  g.fillStyle = C.rose; g.beginPath(); g.arc(1010, 1780, 110, 0, Math.PI * 2); g.fill();
 
   g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
   g.font = `700 40px ${F}`; g.fillText(d.brandName.toUpperCase().slice(0, 34), 90, 180);
-  g.font = `900 150px ${F}`; g.fillText(l.title.split(' ').slice(0, 2).join(' '), 90, 380);
+  g.font = `900 130px ${F}`; g.fillText(l.title.split(' ').slice(0, 2).join(' '), 90, 370);
   g.font = `300 150px ${F}`; g.fillText(l.title.split(' ').slice(2).join(' '), 90, 530);
 
   const stats: Array<[string, string]> = [[String(d.requests), l.asked]];

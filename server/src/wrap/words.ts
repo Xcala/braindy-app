@@ -1,4 +1,4 @@
-// Brain Wrap: the brand's word of the year (from its own comments) and its working style. Plain counting, no AI.
+// Braindy Wrap: the brand's word of the year (from its own comments) and its working style. Plain counting, no AI.
 // Never shows something that could embarrass: negative words are left out, and a style is only named when it clearly fits.
 
 const STOP = new Set(`a al algo algun alguna algunas alguno algunos ante antes aqui asi aun bien cada casi como con cual cuando de del desde
