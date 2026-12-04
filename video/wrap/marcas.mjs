@@ -20,7 +20,7 @@ export const MARCAS = {
   'blacky-meals': { lang: 'es', volume: V(581, 394, 77, 97), wins: [], note: 'Blacky Meals, tu marca ya tiene sabor propio. En 2027 vamos por más mesas.' },
   'community-workforce-institut': { lang: 'en', volume: V(215, 152, 0, 51), wins: [], note: 'CWI, a year of building a brand people trust. In 2027 we take it further, together.' },
   'karol-franco': { lang: 'es', volume: V(487, 332, 85, 4), wins: [], note: 'Karol, tu sitio ya cuenta tu historia. En 2027 la contamos todavía mejor.' },
-  'mayo-rd': { lang: 'es', volume: V(159, 144, 1, 10), wins: [], note: 'Mayo, un año de piezas que se notan. En 2027 seguimos creciendo juntos.' },
+  'mayo-rd': { lang: 'en', volume: V(159, 144, 1, 10), wins: [], note: 'Mayo, a year of work that gets noticed. In 2027 we keep growing together.' },
   legadus: { lang: 'es', volume: V(226, 201, 0, 22), wins: [], note: 'Legadus, una marca con legado desde el primer día. En 2027 la hacemos crecer.' },
   caobos: { lang: 'es', volume: V(361, 223, 6, 18, 31),
     wins: [{ n: '530', label: 'estudiantes con citas en línea, con 36 advisors' }, { n: '38', label: 'menús de cafetería publicados' }, { n: '13', label: 'años de tu marca en 51 imágenes' }, { n: '10', label: 'conferencistas en la landing de REC 5.0' }],
