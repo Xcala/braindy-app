@@ -23,8 +23,8 @@ export const MARCAS = {
   'mayo-rd': { lang: 'en', volume: V(159, 144, 1, 10), wins: [], note: 'Mayo, a year of work that gets noticed. In 2027 we keep growing together.' },
   legadus: { lang: 'es', volume: V(226, 201, 0, 22), wins: [], note: 'Legadus, una marca con legado desde el primer día. En 2027 la hacemos crecer.' },
   caobos: { lang: 'es', volume: V(361, 223, 6, 18, 31),
-    wins: [{ n: '530', label: 'estudiantes con citas en línea, con 36 advisors' }, { n: '38', label: 'menús de cafetería publicados' }, { n: '13', label: 'años de tu marca en 51 imágenes' }, { n: '10', label: 'conferencistas en la landing de REC 5.0' }],
-    note: 'Caobos, 12 años juntos y este fue de los más bonitos. En 2027: REC, Little Koalas y más.' },
+    wins: [{ n: '3ª', label: 'página web de Caobos, hecha con nosotros' }, { n: '530', label: 'estudiantes con citas en línea, con 36 advisors' }, { n: '38', label: 'menús de cafetería publicados en tu web' }, { n: '10', label: 'conferencistas en la landing de REC 5.0' }],
+    note: 'Caobos, 12 años juntos y ya vamos en tu tercera web. En 2027: REC, Little Koalas y más.' },
   'ms-dyer': { lang: 'en', volume: V(218, 112, 62, 19), wins: [], note: 'Ms Dyer, thank you for trusting me with your brand. In 2027 we make it shine even more.' },
   taxcan: { lang: 'en', volume: V(458, 367, 0, 90), wins: [{ n: '1', label: 'new brand: logo and identity' }], note: 'Taxcan, your brand was born with us. In 2027 we put it to work.' },
 };
