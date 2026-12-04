@@ -12,6 +12,7 @@ import { SearchBody, SearchKpis } from './SearchResults';
 import { AdKpis, AdsBody } from './AdsResults';
 import { SalesBody } from './SalesResults';
 import { SyncButton } from '../calendar/SyncButton';
+import { RefreshAll } from './RefreshAll';
 import { sourceName, type AdStats, type SalesStats } from './useAdStats';
 
 const PERIODS: Period[] = ['30', '90', 'month', 'lastMonth', '365', 'all'];
@@ -48,6 +49,7 @@ export function ResultsView({ brandId, social, web, search, ads = [], sales = []
     <section className="col g16" aria-label={t('rep.title')}>
       {/* Rows, top to bottom (Nicolas 2026-11-30): the dates, then the period and «Update ads» side by side, then the tabs. */}
       <div className="col g12">
+        {brandId && <RefreshAll brandId={brandId} />}
         {sale ? <p className="t-sm t-mute">{sourceName(sale.source)}</p> : <p className="t-sm t-mute">{t('soc.sub', { from: day(range.from), to: day(range.to) })}{updated ? ` · ${t('soc.updated', { d: updated.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) })}` : ''}</p>}
         {(!sale || cur === 'ads') && <div className="res-tools row g8 wrap items-center print:hidden">
           {!sale && <select className="input" style={{ width: 'auto' }} value={period} onChange={(e) => setPeriod(e.target.value as Period)} aria-label={t('soc.period')}>
