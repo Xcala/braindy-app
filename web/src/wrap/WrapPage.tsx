@@ -28,6 +28,9 @@ export function WrapPage() {
   const brandId = (admin && q.get('brand')) || current?.id;
   const me = admin && q.get('me') === '1';
   const brandState = useWrap(me ? null : brandId);
+  // «El de todos»: NickMark's year adds the global figures, pieces and note kept on brand «braindy» (scripts/wrap/braindy.ts).
+  const all = useWrap(me ? 'braindy' : null);
+  const extra = all.state === 'ok' ? all.wrap : null;
   const [mine, setMine] = useState<Wrap | null>(null);
   useEffect(() => {
     if (!me) return;
@@ -36,7 +39,7 @@ export function WrapPage() {
         pieces: { delivered: m.delivered, firstTry: null }, brain: m.brain, word: null, hour: null, style: null, results: null, piece: null, brands: m.brands } as WrapData & { brands: number } }))
       .catch(() => setMine(null));
   }, [me]);
-  const wrap = me ? mine : brandState.state === 'ok' ? brandState.wrap : null;
+  const wrap = me ? (mine && { ...mine, note: extra?.note ?? mine.note, volume: extra?.volume, wins: extra?.wins, hits: extra?.hits }) : brandState.state === 'ok' ? brandState.wrap : null;
   const loading = me ? !mine : brandState.state === 'loading';
   // The wrap's own symbol (no text, sized to sit whole inside the circle) when NickMark set one; the brand's logo otherwise.
   const logoUrl = wrap?.logoUrl ?? brands.find((b) => b.id === brandId)?.logoUrl ?? null;
@@ -44,7 +47,7 @@ export function WrapPage() {
   const { t, lang } = useI18n();
   const toast = useToast();
   const navigate = useNavigate();
-  const close = useCallback(() => navigate(admin && (q.get('brand') || me) ? '/admin/wrap' : '/home'), [navigate, admin, q, me]);
+  const close = useCallback(() => navigate(admin && (q.get('brand') || me) && q.get('from') !== 'home' ? '/admin/wrap' : '/home'), [navigate, admin, q, me]);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [p, setP] = useState(0);
