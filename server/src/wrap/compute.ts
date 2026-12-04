@@ -58,7 +58,9 @@ export async function computeWrap(brandId: string, year = WRAP_YEAR): Promise<Wr
     db.collection(`brands/${brandId}/requests`).where('createdAt', '>=', Timestamp.fromDate(start)).where('createdAt', '<', Timestamp.fromDate(end)).get(),
     adminUids(),
   ]);
-  const reqs = reqSnap.docs.filter((d) => !d.get('cancelled'));
+  // A WhatsApp message that never became work («Gracias», a price) is chat, not a request.
+  const chat = (d: FirebaseFirestore.QueryDocumentSnapshot) => d.get('source') === 'whatsapp' && (d.get('category') ?? 'other') === 'other' && !Number(d.get('versionCount') ?? 0);
+  const reqs = reqSnap.docs.filter((d) => !d.get('cancelled') && d.get('status') !== 'cancelled' && !chat(d));
   // Too little to tell a year: the short «welcome» wrap. No requests at all: no wrap (the routes don't offer it).
   const welcome = reqs.length < 3;
 
@@ -90,7 +92,8 @@ export async function computeWrap(brandId: string, year = WRAP_YEAR): Promise<Wr
   let best: WrapData['piece'] = null; let bestScore = 0;
   for (const { r, versions, comments } of per) {
     const shown = versions.filter((v) => v.get('published') !== false);
-    delivered += shown.length;
+    // The year before the app came in as one request per week of work; its pieces are the files of that week.
+    delivered += r.get('source') === 'history' ? Number(r.get('history.files') ?? shown.length) : shown.length;
     const sorted = [...shown].sort((a, b) => Number(a.get('n') ?? 0) - Number(b.get('n') ?? 0));
     const approved = sorted.find((v) => v.get('approval.state') === 'approved');
     if (approved && !admins.has(String(approved.get('approval.by') ?? ''))) {
