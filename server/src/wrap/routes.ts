@@ -21,7 +21,8 @@ async function current(brandId: string) {
   const data = snap.get('data') && Date.now() - at < STALE ? (snap.get('data') as WrapData) : await refreshWrap(brandId);
   return { data, note: String(snap.get('note') ?? ''), released: snap.get('released') === true, volume: (snap.get('volume') as Volume | undefined) ?? null,
     wins: (snap.get('wins') as Win[] | undefined) ?? [], hits: await signHits(brandId, (snap.get('hits') as Hit[] | undefined) ?? []),
-    logoUrl: await signOne(brandId, snap.get('logo')) };
+    logoUrl: await signOne(brandId, snap.get('logo')),
+    /** «El de todos» (brand braindy): the general video and its cover. */ videoUrl: await signOne(brandId, snap.get('video')), posterUrl: await signOne(brandId, snap.get('poster')) };
 }
 
 /** The year's milestones as pieces (the site, the new logo, the video that worked best…): a small picture each, stored

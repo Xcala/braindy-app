@@ -138,3 +138,8 @@
 .wr-sum .wr-actions { position: relative; z-index: 6; }
 @keyframes wr-up { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .wr-sum-hero, .wr-sum-cols, .wr-sum-win { animation: none; } }
+
+/* NickMark's Home: the general video, full screen over the app. */
+.wr-film{position:fixed;inset:0;z-index:80;background:rgba(5,7,13,.92);display:flex;align-items:center;justify-content:center;padding:1rem}
+.wr-film video{max-height:100%;max-width:100%;aspect-ratio:9/16;border-radius:1rem;background:#000}
+.wr-film-x{position:absolute;top:1rem;right:1rem;width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.5rem;cursor:pointer}

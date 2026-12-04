@@ -2,7 +2,7 @@
 export const wrapEn = {
   'wr.name': 'Braindy Wrap 2026', 'wr.close': 'Close', 'wr.pause': 'Pause', 'wr.play': 'Play', 'wr.prev': 'Previous card', 'wr.next': 'Next card',
   'wr.loading': 'Putting your year together…', 'wr.none': 'Your Braindy Wrap is not ready yet.', 'wr.preview': 'Preview · only you see it until you publish it',
-  'wr.offerTitle': 'Your Braindy Wrap 2026 is ready', 'wr.offerSub': 'Your brand\'s year in one minute.', 'wr.offerGo': 'See it', 'wr.offerAllTitle': 'Braindy Wrap 2026: all of them', 'wr.offerAllSub': 'Your year with the 20 brands, in one minute.',
+  'wr.offerTitle': 'Your Braindy Wrap 2026 is ready', 'wr.offerSub': 'Your brand\'s year in one minute.', 'wr.offerGo': 'See it', 'wr.offerAllTitle': 'Braindy Wrap 2026: all of them', 'wr.offerVideo': 'Watch the video', 'wr.offerAllSub': 'Your year with the 20 brands, in one minute.',
   'wr.cover': 'Your 2026', 'wr.coverSub': 'A year of brand, in one minute.', 'wr.sign1': 'Made by', 'wr.sign2': 'Powered by his Brains.',
   'wr.welcomeCover': 'Our first steps', 'wr.welcomeSub': 'We just started. This is what we did together and what comes next.',
   'wr.askedK': 'This year you asked for', 'wr.things': 'things.', 'wr.thing': 'thing.',
@@ -46,7 +46,7 @@ export const wrapEn = {
 export const wrapEs: Record<keyof typeof wrapEn, string> = {
   'wr.name': 'Braindy Wrap 2026', 'wr.close': 'Cerrar', 'wr.pause': 'Pausar', 'wr.play': 'Reproducir', 'wr.prev': 'Tarjeta anterior', 'wr.next': 'Tarjeta siguiente',
   'wr.loading': 'Armando tu año…', 'wr.none': 'Tu Braindy Wrap todavía no está listo.', 'wr.preview': 'Vista previa · solo tú lo ves hasta que lo publiques',
-  'wr.offerTitle': 'Tu Braindy Wrap 2026 está listo', 'wr.offerSub': 'El año de tu marca en un minuto.', 'wr.offerGo': 'Verlo', 'wr.offerAllTitle': 'Braindy Wrap 2026: el de todos', 'wr.offerAllSub': 'Tu año con las 20 marcas, en un minuto.',
+  'wr.offerTitle': 'Tu Braindy Wrap 2026 está listo', 'wr.offerSub': 'El año de tu marca en un minuto.', 'wr.offerGo': 'Verlo', 'wr.offerAllTitle': 'Braindy Wrap 2026: el de todos', 'wr.offerVideo': 'Ver el video', 'wr.offerAllSub': 'Tu año con las 20 marcas, en un minuto.',
   'wr.cover': 'Tu 2026', 'wr.coverSub': 'Un año de marca, en un minuto.', 'wr.sign1': 'Lo hizo', 'wr.sign2': 'Sus Brains lo aceleraron.',
   'wr.welcomeCover': 'Nuestros primeros pasos', 'wr.welcomeSub': 'Apenas empezamos. Esto es lo que hicimos juntos y lo que viene.',
   'wr.askedK': 'Este año pediste', 'wr.things': 'cosas.', 'wr.thing': 'cosa.',

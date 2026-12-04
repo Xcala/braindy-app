@@ -25,7 +25,11 @@ if (process.argv.includes('--write')) {
     await bucket().file(path).save(readFileSync(new URL(h.file, HITOS)), { contentType: 'image/jpeg', resumable: false });
     out.push({ kind: h.kind, title: h.title, path });
   }
-  await db.doc(`brands/${ID}/wrap/2026`).set({ volume, wins, hits: out, note, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  // The general video (video/wrap/general.mjs) and its cover, played from NickMark's Home card.
+  const video = `brands/${ID}/wrap/2026/general.mp4`, poster = `brands/${ID}/wrap/2026/general.jpg`;
+  await bucket().file(video).save(readFileSync(new URL('../../../video/wrap/salida/braindy-general.mp4', import.meta.url)), { contentType: 'video/mp4', resumable: false });
+  await bucket().file(poster).save(readFileSync(new URL('../../../video/wrap/salida/braindy-general.jpg', import.meta.url)), { contentType: 'image/jpeg', resumable: false });
+  await db.doc(`brands/${ID}/wrap/2026`).set({ volume, wins, hits: out, note, video, poster, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
   console.log('escrito');
 } else console.log('Simulación (usa --write).');
 process.exit(0);
