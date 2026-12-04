@@ -8,6 +8,7 @@ import { logError } from '../guard.js';
 import { aiConfigured, claude } from '../ai.js';
 import type { AuthEnv } from '../auth.js';
 import { refreshWrap, WRAP_YEAR, type WrapData } from './compute.js';
+import { bucket } from '../requests.js';
 
 const STALE = 20 * 3600_000;
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -18,7 +19,23 @@ async function current(brandId: string) {
   const snap = await doc(brandId).get();
   const at = (snap.get('computedAt') as Timestamp | undefined)?.toMillis() ?? 0;
   const data = snap.get('data') && Date.now() - at < STALE ? (snap.get('data') as WrapData) : await refreshWrap(brandId);
-  return { data, note: String(snap.get('note') ?? ''), released: snap.get('released') === true, volume: (snap.get('volume') as Volume | undefined) ?? null, wins: (snap.get('wins') as Win[] | undefined) ?? [] };
+  return { data, note: String(snap.get('note') ?? ''), released: snap.get('released') === true, volume: (snap.get('volume') as Volume | undefined) ?? null,
+    wins: (snap.get('wins') as Win[] | undefined) ?? [], hits: await signHits(brandId, (snap.get('hits') as Hit[] | undefined) ?? []) };
+}
+
+/** The year's milestones as pieces (the site, the new logo, the video that worked best…): a small picture each, stored
+ *  under brands/{id}/wrap/{year}/ and served with a short-lived link. */
+type Hit = { kind: string; title: string; path: string };
+const HIT_KINDS = new Set(['web', 'logo', 'video', 'design', 'app', 'photo']);
+async function signHits(brandId: string, hits: Hit[]) {
+  const prefix = `brands/${brandId}/wrap/${WRAP_YEAR}/`;
+  const ok = hits.filter((h) => HIT_KINDS.has(h.kind) && typeof h.path === 'string' && h.path.startsWith(prefix) && !h.path.includes('..')).slice(0, 4);
+  return (await Promise.all(ok.map(async (h) => {
+    try {
+      const [url] = await bucket().file(h.path).getSignedUrl({ version: 'v4', action: 'read', expires: Date.now() + 3600_000 });
+      return { kind: h.kind, title: String(h.title ?? '').slice(0, 80), url };
+    } catch { return null; }
+  }))).filter((h) => h !== null);
 }
 
 /** What NickMark adds by hand: the volume of the year (the app only knows part of it) and the wins worth showing. */

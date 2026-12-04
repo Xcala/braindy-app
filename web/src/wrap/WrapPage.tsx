@@ -60,7 +60,7 @@ export function WrapPage() {
   }, [wrap, summary, sumL, me, logoUrl, num, toast, t]);
 
   const cards = useMemo(() => (wrap ? buildCards(wrap.data, { t, lang, note: wrap.note, logoUrl: me ? null : logoUrl, onShare: () => { void share(); }, onNext: () => navigate('/wishlist'), onAgain: () => setI(0),
-    me: me ? { brands: (wrap.data as WrapData & { brands?: number }).brands ?? 0 } : undefined, volume: wrap.volume, wins: wrap.wins,
+    me: me ? { brands: (wrap.data as WrapData & { brands?: number }).brands ?? 0 } : undefined, volume: wrap.volume, wins: wrap.wins, hits: wrap.hits,
     summary: summary ? <SummaryCard s={summary} l={sumL} num={num} logoUrl={me ? null : logoUrl} onSave={() => { void share(); }} onNext={() => navigate('/wishlist')} onAgain={() => setI(0)} /> : undefined }) : []), [wrap, t, lang, logoUrl, share, navigate, me, summary, sumL, num]);
   const n = cards.length;
   const go = useCallback((d: number) => { setP(0); setI((x) => Math.max(0, Math.min(n - 1, x + d))); }, [n]);

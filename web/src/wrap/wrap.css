@@ -107,7 +107,14 @@
 .wr-wins li { display: grid; grid-template-columns: minmax(5.5rem, auto) 1fr; align-items: center; gap: 0.875rem; animation: wr-in .5s cubic-bezier(.2,.8,.2,1) both; }
 .wr-wins b { font: 900 2rem/1 var(--f-display, system-ui); letter-spacing: -0.03em; }
 .wr-wins span { font: 600 0.9375rem/1.3 var(--f-text, system-ui); }
-@media (prefers-reduced-motion: reduce) { .wr-vt, .wr-vt i, .wr-wins li { animation: none; } }
+.wr-hits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; position: relative; }
+.wr-hits.n1 { grid-template-columns: 1fr; }
+.wr-hits.n3 li:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 8; }
+.wr-hits li { position: relative; aspect-ratio: 1 / 1.08; border-radius: 0.875rem; overflow: hidden; background: #1d2433; box-shadow: 0 1rem 2rem rgba(0,0,0,.35); animation: wr-in .5s cubic-bezier(.2,.8,.2,1) both; }
+.wr-hits img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.wr-hits span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.75rem 0.625rem 0.5rem; display: flex; flex-direction: column; gap: 0.2rem; font: 800 0.8125rem/1.15 var(--f-display, system-ui); color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.82)); }
+.wr-hits i { font: 700 0.625rem/1 var(--f-text, system-ui); font-style: normal; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) { .wr-vt, .wr-vt i, .wr-wins li, .wr-hits li { animation: none; } }
 /* Braindy's logo in the top bar, in the card's text color (mask over currentColor). */
 .wr-brandtag { display: inline-flex; align-items: center; gap: 0.4rem; }
 .wr-blogo { display: block; width: 4.75rem; height: 1.1rem; background: currentColor; -webkit-mask: url(/brand/braindy-logo.svg) left center / contain no-repeat; mask: url(/brand/braindy-logo.svg) left center / contain no-repeat; }

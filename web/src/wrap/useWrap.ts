@@ -22,7 +22,9 @@ export interface WrapData {
 /** Added by NickMark: the year's volume (the app only knows part of it) and the wins worth showing. */
 export interface WrapVolume { total: number; videos: number; social: number; designs: number; photos: number; since: string; who: string; times: number }
 export interface WrapWin { n: string; label: string }
-export interface Wrap { data: WrapData; note: string; released: boolean; volume?: WrapVolume | null; wins?: WrapWin[] }
+/** A milestone piece of the year (the site, the new logo, the video that worked best), with a short-lived picture link. */
+export interface WrapHit { kind: 'web' | 'logo' | 'video' | 'design' | 'app' | 'photo'; title: string; url: string }
+export interface Wrap { data: WrapData; note: string; released: boolean; volume?: WrapVolume | null; wins?: WrapWin[]; hits?: WrapHit[] }
 export type WrapState = { state: 'loading' } | { state: 'none' } | { state: 'ok'; wrap: Wrap };
 
 const cache = new Map<string, Wrap | null>();

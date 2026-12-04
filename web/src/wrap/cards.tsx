@@ -4,12 +4,12 @@ import type { Lang } from '../i18n/I18nProvider';
 import { findCategory } from '../requests/taxonomy';
 import { versionFileUrl } from '../requests/api';
 import { brainName } from '../components/BrainStack';
-import type { WrapData, WrapVolume, WrapWin } from './useWrap';
+import type { WrapData, WrapHit, WrapVolume, WrapWin } from './useWrap';
 import { C, CatBars, Count, MESH, Meter, MonthBars, VolumeGrid, Wins, type Mood } from './parts';
 
 export interface Card { id: string; bg: string; fg: string; body: ReactNode }
 type T = (k: StringKey, v?: Record<string, string | number>) => string;
-type Ctx = { t: T; lang: Lang; note: string; logoUrl: string | null; onShare: () => void; onNext: () => void; onAgain: () => void; /** NickMark's own year: brands served. */ me?: { brands: number }; volume?: WrapVolume | null; wins?: WrapWin[]; /** The year in one screen (Spotify-style), before the goodbye. */ summary?: ReactNode };
+type Ctx = { t: T; lang: Lang; note: string; logoUrl: string | null; onShare: () => void; onNext: () => void; onAgain: () => void; /** NickMark's own year: brands served. */ me?: { brands: number }; volume?: WrapVolume | null; wins?: WrapWin[]; hits?: WrapHit[]; /** The year in one screen (Spotify-style), before the goodbye. */ summary?: ReactNode };
 
 const nf = (lang: Lang, n: number) => new Intl.NumberFormat(lang === 'es' ? 'es-CO' : 'en-US', { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 const card = (id: string, mood: Mood, body: ReactNode): Card => ({ id, bg: MESH[mood].bg, fg: MESH[mood].fg, body });
@@ -149,6 +149,17 @@ export function buildCards(d0: WrapData, x: Ctx): Card[] {
       {d.results.reach && d.results.sessions ? <span className="wr-s">{t('wr.sessionsAlso', { n: num(d.results.sessions) })}</span> : null}
     </>));
   }
+
+  // The milestones as pieces: a small picture of each (Nicolas, 2026-12-04: not only numbers).
+  if (x.hits?.length) cards.push(card('hits', 'night', <>
+    <span className="wr-k">{t('wr.hitsK')}</span>
+    <ul className={`wr-hits n${Math.min(4, x.hits.length)}`}>
+      {x.hits.slice(0, 4).map((h, i) => <li key={h.url} style={{ animationDelay: `${0.15 + i * 0.35}s` }}>
+        <img src={h.url} alt="" loading="eager" />
+        <span><i>{t(`wr.hit.${h.kind}` as StringKey)}</i>{h.title}</span>
+      </li>)}
+    </ul>
+  </>));
 
   if (d.piece) cards.push(card('piece', 'night', <>
     <span className="wr-k">{t('wr.pieceK')}</span>

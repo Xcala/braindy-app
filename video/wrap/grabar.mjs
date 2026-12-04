@@ -23,7 +23,8 @@ function feed(id) {
   const by = {}; for (const c of categories) by[BRAIN[c.id] ?? 'creator'] = (by[BRAIN[c.id] ?? 'creator'] ?? 0) + c.n;
   const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
   const requests = r.hn + r.an;
-  return { logoUrl: logos[id], released: true, note: m.note, volume: m.volume, wins: m.wins,
+  const hits = (m.hits ?? []).map((h) => ({ kind: h.kind, title: h.title, url: `data:image/jpeg;base64,${readFileSync(join('hitos', h.file)).toString('base64')}` }));
+  return { logoUrl: logos[id], released: true, note: m.note, volume: m.volume, wins: m.wins, hits,
     data: { year: 2026, brandId: id, brandName: r.n, welcome: requests < 3, requests, months, categories, pieces: null,
       brain: top ? { id: top[0], requests: top[1] } : null, word: null, hour: null, style: null, results: null, piece: null } };
 }
