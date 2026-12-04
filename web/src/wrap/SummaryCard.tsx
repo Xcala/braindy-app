@@ -2,10 +2,10 @@ import { brainName } from '../components/BrainStack';
 import { Count } from './parts';
 import type { Summary } from './summary';
 
-type L = { k: string; pieces: string; top: string; nums: string; asked: string; month: string; brain: string; word: string; save: string; sign: string };
+type L = { k: string; pieces: string; top: string; nums: string; asked: string; month: string; brain: string; word: string; save: string; sign: string; next: string; again: string };
 
 /** The year in one screen, Spotify-style: what the share image shows, with a button to save it. */
-export function SummaryCard({ s, l, num, logoUrl, onSave }: { s: Summary; l: L; num: (n: number) => string; logoUrl: string | null; onSave: () => void }) {
+export function SummaryCard({ s, l, num, logoUrl, onSave, onNext, onAgain }: { s: Summary; l: L; num: (n: number) => string; logoUrl: string | null; onSave: () => void; onNext: () => void; onAgain: () => void }) {
   const rows: Array<[string, string]> = [[l.asked, num(s.requests)]];
   if (s.month) rows.push([l.month, s.month]);
   if (s.brain) rows.push([l.brain, brainName(s.brain)]);
@@ -23,7 +23,11 @@ export function SummaryCard({ s, l, num, logoUrl, onSave }: { s: Summary; l: L; 
       </div>
       {s.win && <p className="wr-sum-win"><b>{s.win.n}</b> {s.win.label}</p>}
       <div className="wr-sum-foot"><i className="wr-blogo" aria-hidden="true" /><span>{l.sign}</span></div>
-      <button type="button" className="wr-btn" onClick={onSave}>{l.save}</button>
+      <div className="wr-actions">
+        <button type="button" className="wr-btn" onClick={onSave}>{l.save}</button>
+        <button type="button" className="wr-btn is-ghost" onClick={onNext}>{l.next}</button>
+        <button type="button" className="wr-btn is-link" onClick={onAgain}>{l.again}</button>
+      </div>
     </div>
   );
 }

@@ -51,7 +51,7 @@ export function WrapPage() {
 
   const num = useCallback((n: number) => new Intl.NumberFormat(lang === 'es' ? 'es-CO' : 'en-US', { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n), [lang]);
   const summary = useMemo(() => (wrap ? summarize(wrap.data, { volume: wrap.volume, wins: wrap.wins, catLabel: (id) => findCategory(id)?.label[lang] ?? id, monthNames: t('wr.monthNames').split(',') }) : null), [wrap, lang, t]);
-  const sumL = useMemo(() => ({ k: t('wr.sumK'), pieces: t('wr.sumPieces'), top: t('wr.sumTop'), nums: t('wr.sumNums'), asked: t('wr.sumAsked'), month: t('wr.sumMonth'), brain: t('wr.shareBrain'), word: t('wr.shareWord'), save: t('wr.sumSave'),
+  const sumL = useMemo(() => ({ k: t('wr.sumK'), pieces: t('wr.sumPieces'), top: t('wr.sumTop'), nums: t('wr.sumNums'), asked: t('wr.sumAsked'), month: t('wr.sumMonth'), brain: t('wr.shareBrain'), word: t('wr.shareWord'), save: t('wr.sumSave'), next: t('wr.next2027'), again: t('wr.again'),
     sign: `${t('wr.sign1')} ${lang === 'es' ? 'NicoMarca' : 'NickMark'}` }), [t, lang]);
   const share = useCallback(async () => {
     if (!wrap || !summary) return;
@@ -61,7 +61,7 @@ export function WrapPage() {
 
   const cards = useMemo(() => (wrap ? buildCards(wrap.data, { t, lang, note: wrap.note, logoUrl: me ? null : logoUrl, onShare: () => { void share(); }, onNext: () => navigate('/wishlist'), onAgain: () => setI(0),
     me: me ? { brands: (wrap.data as WrapData & { brands?: number }).brands ?? 0 } : undefined, volume: wrap.volume, wins: wrap.wins,
-    summary: summary ? <SummaryCard s={summary} l={sumL} num={num} logoUrl={me ? null : logoUrl} onSave={() => { void share(); }} /> : undefined }) : []), [wrap, t, lang, logoUrl, share, navigate, me, summary, sumL, num]);
+    summary: summary ? <SummaryCard s={summary} l={sumL} num={num} logoUrl={me ? null : logoUrl} onSave={() => { void share(); }} onNext={() => navigate('/wishlist')} onAgain={() => setI(0)} /> : undefined }) : []), [wrap, t, lang, logoUrl, share, navigate, me, summary, sumL, num]);
   const n = cards.length;
   const go = useCallback((d: number) => { setP(0); setI((x) => Math.max(0, Math.min(n - 1, x + d))); }, [n]);
 

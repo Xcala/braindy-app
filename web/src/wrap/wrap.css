@@ -128,6 +128,6 @@
 .wr-sum-win { background: rgba(255,255,255,.12); border-radius: 1rem; padding: 0.7rem 0.9rem; font: 500 0.9rem/1.3 var(--f-text, system-ui); animation: wr-up .5s .45s both; }
 .wr-sum-win b { font: 900 1.4rem/1 var(--f-display, system-ui); margin-right: 0.3rem; }
 .wr-sum-foot { display: flex; align-items: center; justify-content: space-between; font: 300 0.95rem/1 var(--f-display, system-ui); }
-.wr-sum .wr-btn { align-self: flex-start; position: relative; z-index: 6; }
+.wr-sum .wr-actions { position: relative; z-index: 6; }
 @keyframes wr-up { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .wr-sum-hero, .wr-sum-cols, .wr-sum-win { animation: none; } }

@@ -154,17 +154,17 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
     <span className="wr-t">{t('wr.pieceSub', { c: d.piece.comments, v: d.piece.versions })}</span>
   </>));
 
-  if (x.summary) cards.push(card('summary', 'night', x.summary));
-
+  // The goodbye (NicoMarca's note); the summary of everything closes the story (Nicolas, 2026-12-03).
   cards.push(card('end', 'blue', <>
     <Shape kind="ring" s={{ width: 240, height: 240, left: -90, top: 70 }} />
     <span className="wr-k">{t('wr.endK')}</span>
     {x.note ? <><span className="wr-t wr-quote">«{x.note}»</span><span className="wr-sign">— <b>{lang === 'es' ? 'NicoMarca' : 'NickMark'}</b></span></> : sign}
-    <div className="wr-actions">
+    {!x.summary && <div className="wr-actions">
       <button type="button" className="wr-btn" onClick={x.onShare}>{t('wr.share')}</button>
       <button type="button" className="wr-btn is-ghost" onClick={x.onNext}>{t('wr.next2027')}</button>
       <button type="button" className="wr-btn is-link" onClick={x.onAgain}>{t('wr.again')}</button>
-    </div>
+    </div>}
   </>));
+  if (x.summary) cards.push(card('summary', 'night', x.summary));
   return cards;
 }
