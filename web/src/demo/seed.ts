@@ -15,7 +15,9 @@ const docs: Record<string, D> = {};
 const put = (p: string, d: D) => { docs[p] = d; };
 const bp = (p: string) => `brands/${B}/${p}`;
 
-put(`brands/${B}`, { name: 'Aurora Café', slug: B, kind: 'brand', groupId: null, ancestors: [], status: 'active', logoUrl: M + 'logo.png', legacyIds: {}, createdAt: ts(-120), resultsOn: true,
+// Recording the Wrap videos (video/wrap): a brand's real year can be fed in before the app loads.
+const FEED = (globalThis as { __wrapFeed?: { data: { brandName: string }; logoUrl?: string } }).__wrapFeed;
+put(`brands/${B}`, { name: FEED?.data.brandName ?? 'Aurora Café', slug: B, kind: 'brand', groupId: null, ancestors: [], status: 'active', logoUrl: FEED?.logoUrl ?? M + 'logo.png', legacyIds: {}, createdAt: ts(-120), resultsOn: true,
   onboarding: { step: 'live', contractId: 'c1', liveAt: ts(-60), signedAt: ts(-75), kickoffAt: ts(-70) } });
 put(bp('context/identity'), { logos: { primary: M + 'logo_final.png', secondary: M + 'logo_negativo.png', icon: M + 'logo_icono.png', variations: [] },
   colors: [{ hex: '#C2410C', name: 'Terracota' }, { hex: '#3B2416', name: 'Espresso' }, { hex: '#FFF4E6', name: 'Crema' }, { hex: '#7C9A6B', name: 'Salvia' }, { hex: '#F2C14E', name: 'Miel' }],

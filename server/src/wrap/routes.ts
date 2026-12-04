@@ -30,7 +30,7 @@ function cleanVolume(v: unknown): Volume | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   const out = { total: int(o.total), videos: int(o.videos), social: int(o.social), designs: int(o.designs), photos: int(o.photos),
-    since: /^d{4}-d{2}$/.test(String(o.since)) ? String(o.since) : '', who: txt(o.who, 60), times: Math.max(0, Math.min(100, Number(o.times) || 0)) };
+    since: /^\d{4}-\d{2}$/.test(String(o.since)) ? String(o.since) : '', who: txt(o.who, 60), times: Math.max(0, Math.min(100, Number(o.times) || 0)) };
   return out.total ? out : null;
 }
 const cleanWins = (v: unknown): Win[] => (Array.isArray(v) ? v : []).map((w) => ({ n: txt((w as Win)?.n, 16), label: txt((w as Win)?.label, 90) })).filter((w) => w.n && w.label).slice(0, 4);
@@ -47,7 +47,7 @@ wrap.get('/brands/:brandId/wrap', async (c) => {
   if (!released && !a.admin) return c.json({ error: 'not_ready' }, 404);
   try {
     const w = await current(brandId);
-    if (!a.admin && w.data.requests === 0) return c.json({ error: 'not_ready' }, 404);
+    if (!a.admin && w.data.requests === 0 && !w.volume) return c.json({ error: 'not_ready' }, 404);
     return c.json(w);
   }
   catch (e) { logError(e, { route: 'wrap', brandId }); return c.json({ error: 'failed' }, 500); }

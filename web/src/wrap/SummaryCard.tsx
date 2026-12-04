@@ -6,7 +6,7 @@ type L = { k: string; pieces: string; top: string; nums: string; asked: string; 
 
 /** The year in one screen, Spotify-style: what the share image shows, with a button to save it. */
 export function SummaryCard({ s, l, num, logoUrl, onSave, onNext, onAgain }: { s: Summary; l: L; num: (n: number) => string; logoUrl: string | null; onSave: () => void; onNext: () => void; onAgain: () => void }) {
-  const rows: Array<[string, string]> = [[l.asked, num(s.requests)]];
+  const rows: Array<[string, string]> = s.requests ? [[l.asked, num(s.requests)]] : [];
   if (s.month) rows.push([l.month, s.month]);
   if (s.brain) rows.push([l.brain, brainName(s.brain)]);
   if (s.word) rows.push([l.word, `«${s.word}»`]);

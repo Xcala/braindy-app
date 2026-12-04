@@ -56,7 +56,7 @@ export function WrapPage() {
   const share = useCallback(async () => {
     if (!wrap || !summary) return;
     const blob = await shareImage(summary, sumL, me ? null : logoUrl, num);
-    if (blob && (await shareOrSave(blob, `braindy-wrap-2026-${wrap.data.brandName.replace(/W+/g, '-').toLowerCase()}.png`)) === 'saved') toast({ text: t('wr.shared'), ms: 3000 });
+    if (blob && (await shareOrSave(blob, `braindy-wrap-2026-${wrap.data.brandName.replace(/\W+/g, '-').toLowerCase()}.png`)) === 'saved') toast({ text: t('wr.shared'), ms: 3000 });
   }, [wrap, summary, sumL, me, logoUrl, num, toast, t]);
 
   const cards = useMemo(() => (wrap ? buildCards(wrap.data, { t, lang, note: wrap.note, logoUrl: me ? null : logoUrl, onShare: () => { void share(); }, onNext: () => navigate('/wishlist'), onAgain: () => setI(0),

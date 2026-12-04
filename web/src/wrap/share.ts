@@ -46,7 +46,13 @@ export async function shareImage(s: Summary, l: Labels, logoUrl: string | null, 
 
   g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
   const logo = logoUrl ? await loadImg(logoUrl) : null;
-  if (logo) { const h = 120, w = Math.min(420, (logo.width / logo.height) * h); g.drawImage(logo, 90, 90, w, h); }
+  // The logo in a white circle, as on the cover (most brand marks are dark, and SVGs may have no intrinsic size).
+  if (logo) {
+    const D = 150, pad = 18, r = (logo.width || 1) / (logo.height || 1), box = D - 2 * pad;
+    const w = r >= 1 ? box : box * r, h = r >= 1 ? box / r : box;
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(90 + D / 2, 90 + D / 2, D / 2, 0, Math.PI * 2); g.fill();
+    g.drawImage(logo, 90 + (D - w) / 2, 90 + (D - h) / 2, w, h); g.fillStyle = '#fff';
+  }
   else fit(g, s.brand.toUpperCase(), 90, 170, 900, 900, 56);
   g.font = `700 36px ${F}`; g.fillText(l.k.toUpperCase(), 90, 290);
 
@@ -76,7 +82,7 @@ export async function shareImage(s: Summary, l: Labels, logoUrl: string | null, 
     });
     topEnd = yy;
   }
-  const rows: Array<[string, string]> = [[l.asked, num(s.requests)]];
+  const rows: Array<[string, string]> = s.requests ? [[l.asked, num(s.requests)]] : [];
   if (s.month) rows.push([l.month, s.month]);
   if (s.brain) rows.push([l.brain, brainName(s.brain)]);
   if (s.word) rows.push([l.word, `«${s.word}»`]);

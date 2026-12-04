@@ -33,6 +33,8 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
   if (/\/trash$/.test(p) && method === 'GET') return ok({ days: 30, files: [] });
 
   // Braindy Wrap 2026: the made-up brand's year, as in the plan.
+  const feed = (globalThis as { __wrapFeed?: unknown }).__wrapFeed;
+  if (/^\/brands\/[^/]+\/wrap$/.test(p) && feed) return ok(feed);
   if (/^\/brands\/[^/]+\/wrap$/.test(p)) return ok({ released: true,
     volume: { total: 750, videos: 90, social: 180, designs: 120, photos: 300, since: '2025-06', who: '', times: 5.3 },
     wins: [{ n: '×5', label: 'visitas a tu sitio desde que lo rehicimos' }, { n: '3,8★', label: 'en Google (antes 3,2) · 783 opiniones' }, { n: '425', label: 'reservas desde el sitio' }],

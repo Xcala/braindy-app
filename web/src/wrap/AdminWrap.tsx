@@ -23,7 +23,7 @@ export function AdminWrap() {
     forgetWrap(brandId);
     setRows((rs) => rs?.map((r) => (r.brandId === brandId ? { ...r, ...body } : r)) ?? rs);
   };
-  const publishAll = async () => { for (const r of rows ?? []) if (r.computed && r.requests > 0 && r.note && !r.released) await patch(r.brandId, { released: true }); toast({ text: t('wra.published'), ms: 2500 }); };
+  const publishAll = async () => { for (const r of rows ?? []) if (r.computed && (r.requests > 0 || r.volume) && r.note && !r.released) await patch(r.brandId, { released: true }); toast({ text: t('wra.published'), ms: 2500 }); };
 
   return (
     <div className="col g24">
@@ -48,7 +48,7 @@ function BrandRow({ r, onPatch }: { r: Row; onPatch: (id: string, b: Partial<Pic
   const toast = useToast();
   const [note, setNote] = useState(r.note || r.noteDraft);
   const [drafting, setDrafting] = useState(false);
-  const offered = r.computed && r.requests > 0;
+  const offered = r.computed && (r.requests > 0 || !!r.volume);
   const draft = async () => {
     setDrafting(true);
     try { const d = await api<{ draft: string }>(`/v1/admin/wrap/${r.brandId}/draft`, { method: 'POST', body: '{}' }); setNote(d.draft); } catch { /* keep the text */ } finally { setDrafting(false); }

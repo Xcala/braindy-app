@@ -23,8 +23,10 @@ function PieceImage({ brandId, requestId, versionId, title }: { brandId: string;
   return <div className="wr-piece">{url && <img src={url} alt="" />}<span>{title}</span></div>;
 }
 
-export function buildCards(d: WrapData, x: Ctx): Card[] {
+export function buildCards(d0: WrapData, x: Ctx): Card[] {
   const { t, lang } = x;
+  // With NickMark's volume the year is told even when few requests went through the app (no «welcome» wrap).
+  const d = x.volume?.total ? { ...d0, welcome: false } : d0;
   const cards: Card[] = [];
   const num = (n: number) => nf(lang, n);
   const sign = <span className="wr-sign">{t('wr.sign1')} <b>{lang === 'es' ? 'NicoMarca' : 'NickMark'}</b>.<br />{t('wr.sign2')}</span>;
@@ -45,7 +47,7 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
   </>));
 
   const perWeek = d.requests / 48;
-  if (!x.me) cards.push(card('asked', 'gold', <>
+  if (!x.me && d.requests > 0) cards.push(card('asked', 'gold', <>
     <Shape kind="orb" s={{ width: 220, height: 220, right: -70, bottom: -40, background: '#fff', opacity: 0.3 }} />
     <span className="wr-k">{t('wr.askedK')}</span>
     <span className="wr-huge"><Count to={d.requests} /></span>

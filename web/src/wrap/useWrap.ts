@@ -40,7 +40,7 @@ export function useWrap(brandId: string | null | undefined): WrapState {
     let on = true;
     setS({ state: 'loading' });
     api<Wrap>(`/v1/brands/${brandId}/wrap`)
-      .then((w) => { const v = w.data.requests > 0 ? w : null; cache.set(brandId, v); if (on) setS(v ? { state: 'ok', wrap: w } : { state: 'none' }); })
+      .then((w) => { const v = w.data.requests > 0 || w.volume?.total ? w : null; cache.set(brandId, v); if (on) setS(v ? { state: 'ok', wrap: w } : { state: 'none' }); })
       .catch(() => { cache.set(brandId, null); if (on) setS({ state: 'none' }); });
     return () => { on = false; };
   }, [brandId]);

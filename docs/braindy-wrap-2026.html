@@ -126,6 +126,78 @@ ul.list li span { color: var(--muted); }
 .rec b { color: var(--good); }
 footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
 @media (prefers-reduced-motion: reduce) { .spin, .float { animation: none; } .slide { transition: none; } }
+
+/* Each brand: picker + panel (what its Wrap would show today, and what is missing) */
+.picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker button { font: 700 13px/1 var(--f-text); padding: 9px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.picker button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.picker button i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.picker button i.mid { background: var(--researcher); } .picker button i.low { background: #c0262d; }
+.bpanel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: grid; grid-template-columns: 300px minmax(0,1fr); }
+@media (max-width: 760px) { .bpanel { grid-template-columns: 1fr; } }
+.bhead { color: #fff; padding: 24px; display: flex; flex-direction: column; gap: 10px; min-height: 280px; justify-content: flex-end; background: radial-gradient(70% 55% at 0% 0%, var(--creator) 0%, transparent 70%), radial-gradient(80% 60% at 100% 100%, var(--marketer) 0%, transparent 72%), radial-gradient(55% 45% at 100% 8%, var(--researcher) 0%, transparent 70%), var(--builder); }
+.bhead .k { font: 700 11px/1.3 var(--f-text); letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+.bhead .nm { font: 900 1.7rem/1.05 var(--f-display); letter-spacing: -.02em; }
+.bhead .big { font: 900 4.2rem/.9 var(--f-display); letter-spacing: -.04em; }
+.bhead .t { font: 500 1rem/1.35 var(--f-text); }
+.bbody { padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.tile { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.tile b { font: 900 1.6rem/1 var(--f-display); }
+.tile span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.bm { display: flex; align-items: flex-end; gap: 5px; height: 110px; }
+.bm div { flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; }
+.bm i { display: block; border-radius: 4px; }
+.bm .h { background: var(--creator); } .bm .a { background: var(--builder); }
+.bml { display: flex; gap: 5px; font: 700 10px/1 var(--f-text); color: var(--muted); }
+.bml span { flex: 1; text-align: center; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.cats { display: flex; flex-direction: column; gap: 6px; }
+.cats div { display: grid; grid-template-columns: 110px minmax(0,1fr) 34px; gap: 10px; align-items: center; font-size: 13px; }
+.cats em { font-style: normal; text-align: right; color: var(--muted); font-weight: 700; }
+.cats span.bar { height: 8px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; }
+.cats span.bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.todo li { font-size: 14px; } .todo li::before { content: "○"; color: var(--accent); font-weight: 700; }
+.bnote { font-size: 14px; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
+.vol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; }
+.vol div { background: rgba(255,255,255,.1); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; font: 500 .72rem/1.2 var(--f-text); }
+.vol b { font: 900 1.25rem/1 var(--f-display); }
+.vol i { display: block; height: 4px; border-radius: 2px; }
+.grad { background: linear-gradient(90deg, var(--researcher), var(--creator) 50%, var(--marketer)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wins { display: flex; flex-direction: column; gap: 12px; position: relative; }
+.wins div { display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 10px; align-items: center; font: 500 .85rem/1.25 var(--f-text); }
+.wins b { font: 900 1.7rem/1 var(--f-display); }
+.sum { display: flex; flex-direction: column; gap: 10px; position: relative; }
+.sum .hero { font: 900 3.2rem/.9 var(--f-display); letter-spacing: -.04em; }
+.sum .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: .74rem; }
+.sum .cols em { display: block; font: 700 .6rem/1.2 var(--f-text); font-style: normal; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-bottom: 4px; }
+.sum .cols ol { margin: 0; padding-left: 14px; font: 700 .78rem/1.35 var(--f-display); }
+.sum .cols dt { opacity: .8; font-size: .62rem; } .sum .cols dd { margin: 0 0 4px; font: 900 .9rem/1.1 var(--f-display); }
+.sum .win { background: rgba(255,255,255,.12); border-radius: 10px; padding: 6px 8px; font-size: .72rem; }
+.sum .win b { font: 900 1rem/1 var(--f-display); margin-right: 4px; }
+.sum .foot { display: flex; justify-content: space-between; font: 300 .78rem/1 var(--f-display); }
+.night { background: radial-gradient(70% 55% at 0% 0%, rgba(245,179,1,.55) 0%, transparent 70%), radial-gradient(80% 60% at 100% 100%, rgba(42,127,255,.6) 0%, transparent 72%), radial-gradient(55% 45% at 100% 8%, rgba(6,182,212,.45) 0%, transparent 70%), #05070D; }
+
+/* Global: all brands added up, to talk about the Wrap */
+.glob { display: grid; grid-template-columns: 340px minmax(0,1fr); gap: 28px; align-items: start; }
+@media (max-width: 820px) { .glob { grid-template-columns: 1fr; justify-items: center; } .glob > div:last-child { justify-self: stretch; } }
+.poster { width: 340px; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 28px; overflow: hidden; color: #fff; padding: 26px 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 30px 60px rgba(11,18,32,.28);
+  background: radial-gradient(70% 55% at 0% 0%, rgba(245,179,1,.55) 0%, transparent 70%), radial-gradient(80% 60% at 100% 100%, rgba(42,127,255,.7) 0%, transparent 72%), radial-gradient(55% 45% at 100% 8%, rgba(6,182,212,.5) 0%, transparent 70%), radial-gradient(60% 40% at 0% 100%, rgba(139,92,246,.55) 0%, transparent 70%), #05070D; }
+.poster .k { font: 700 10px/1.3 var(--f-text); letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.poster .bl { font: 300 1.5rem/1 var(--f-display); } .poster .bl b { font-weight: 900; }
+.poster .hero { font: 900 3.6rem/.9 var(--f-display); letter-spacing: -.04em; }
+.poster .lab { font: 500 .9rem/1.2 var(--f-text); }
+.poster .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: .72rem; }
+.poster .cols em { display: block; font: 700 .58rem/1.2 var(--f-text); font-style: normal; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-bottom: 4px; }
+.poster .cols ol { margin: 0; padding-left: 14px; font: 700 .76rem/1.4 var(--f-display); }
+.poster .cols dt { opacity: .8; font-size: .6rem; } .poster .cols dd { margin: 0 0 4px; font: 900 .95rem/1.1 var(--f-display); }
+.poster .mb { display: flex; align-items: flex-end; gap: 3px; height: 46px; } .poster .mb i { flex: 1; background: rgba(255,255,255,.35); border-radius: 3px 3px 1px 1px; } .poster .mb i.top { background: #fff; }
+.poster .foot { margin-top: auto; display: flex; justify-content: space-between; font: 300 .8rem/1 var(--f-display); } .poster .foot b { font-weight: 900; }
+.gnums { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.gnums .tile b { font-size: 1.9rem; }
+.bnames { display: flex; flex-wrap: wrap; gap: 6px; } .bnames span { font: 700 12px/1 var(--f-text); padding: 7px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); }
+.say { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
 </style>
 
 <div class="wrap">
@@ -135,13 +207,13 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <span class="eyebrow">Plan · 3 dic 2026 · Para cada cliente que entre esta semana</span>
     <h1>Tu <b>2026</b> en Br<b>ai</b>ndy</h1>
     <p class="lede">Un resumen del año de cada marca, en tarjetas a pantalla completa que se pasan con un toque, como las historias. Colores fuertes, números grandes y una frase por tarjeta. Cada tarjeta sale de datos que <b>ya tenemos</b> en la app; si a una marca le falta un dato, esa tarjeta no aparece.</p>
-    <div class="chips"><span class="chip y">Researcher</span><span class="chip p">Marketer</span><span class="chip c">Creator</span><span class="chip b">Builder</span><span class="chip">12 tarjetas · ~60 s</span></div>
+    <div class="chips"><span class="chip y">Researcher</span><span class="chip p">Marketer</span><span class="chip c">Creator</span><span class="chip b">Builder</span><span class="chip">14 tarjetas · ~75 s</span></div>
     <p class="howto">Toca la derecha del teléfono para avanzar y la izquierda para volver. También sirven las flechas del teclado. Los números son de ejemplo, con la marca de la demo, Aurora Café.</p>
   </div>
   <div>
     <div class="player" id="player" tabindex="0" aria-roledescription="historia" aria-label="Ejemplo del resumen del año de Aurora Café">
       <div class="bars" id="bars"></div>
-      <div class="who"><span class="logo">AC</span><span class="grow">Aurora Café · 2026</span><button type="button" id="pp" aria-label="Pausar">❚❚</button></div>
+      <div class="who"><span class="grow"><b style="font:900 13px/1 var(--f-display)">Br<span style="font-weight:900">ai</span>ndy</b> Wrap 2026</span><button type="button" id="pp" aria-label="Pausar">❚❚</button></div>
 
       <!-- 1 Portada -->
       <div class="slide" style="background:var(--builder)">
@@ -159,6 +231,15 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <span class="big">47</span>
         <span class="mid">cosas.</span>
         <span class="t">Casi una por semana. Y ninguna se quedó sin respuesta.</span>
+      </div>
+      <!-- Volumen -->
+      <div class="slide night">
+        <span class="shape float" style="width:110px;height:110px;right:-30px;top:70px;background:var(--marketer)"></span>
+        <span class="k">El volumen · desde junio de 2025</span>
+        <span class="big"><span class="grad">750+</span></span>
+        <span class="mid">piezas creadas.</span>
+        <div class="vol"><div><b>300+</b>fotos<i style="width:100%;background:var(--researcher)"></i></div><div><b>180+</b>piezas para redes<i style="width:60%;background:var(--marketer)"></i></div><div><b>120+</b>diseños<i style="width:40%;background:var(--creator)"></i></div><div><b>90+</b>videos<i style="width:30%;background:var(--builder)"></i></div></div>
+        <span class="t">5,3 veces lo acordado.</span>
       </div>
       <!-- 3 Mes -->
       <div class="slide" style="background:var(--marketer)">
@@ -217,12 +298,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <span class="t">Apruebas en 1,4 días, en promedio. Así las piezas salen a tiempo.</span>
         <span class="s">Hay 4 estilos: decides rápido, cuidas cada detalle, planeas con tiempo, pides de todo un poco.</span>
       </div>
-      <!-- 10 Resultados -->
+      <!-- 10 Logros -->
       <div class="slide" style="background:var(--marketer)">
         <span class="k">Lo que logró tu marca</span>
-        <span class="big">86 mil</span>
-        <span class="t">personas vieron tus redes este año.</span>
-        <span class="s">Y tu sitio recibió un 38 % más de visitas que en 2025.</span>
+        <div class="wins"><div><b>×5</b>visitas a tu sitio desde que lo rehicimos</div><div><b>3,8★</b>en Google (antes 3,2) · 783 opiniones</div><div><b>425</b>reservas desde el sitio</div><div><b>86 mil</b>personas vieron tus redes este año</div></div>
       </div>
       <!-- 11 Pieza del año -->
       <div class="slide" style="background:var(--ink)">
@@ -236,7 +315,18 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <span class="k">Gracias por este año</span>
         <span class="t">«Aurora Café, 2027 empieza con tu carta nueva. Ya la tengo en la cabeza.»</span>
         <span class="sign">— <b>NicoMarca</b></span>
-        <div class="share"><span>Compartir mi año</span><span class="o">Qué viene en 2027</span></div>
+      </div>
+      <!-- Resumen estilo Spotify -->
+      <div class="slide night">
+        <div class="sum">
+          <span class="k">Aurora Café · Mi 2026 en Braindy</span>
+          <span class="hero"><span class="grad">750+</span></span><span class="s" style="opacity:1">piezas creadas</span>
+          <div class="cols"><div><em>Lo que más pedí</em><ol><li>Redes sociales</li><li>Diseño</li><li>Sitio web</li><li>Video</li></ol></div>
+            <dl><em>Mis números</em><dt>Pedidos</dt><dd>47</dd><dt>Mes más intenso</dt><dd>Octubre</dd><dt>Brain del año</dt><dd>Creator</dd><dt>Palabra del año</dt><dd>«más cálido»</dd></dl></div>
+          <div class="win"><b>×5</b>visitas a tu sitio desde que lo rehicimos</div>
+          <div class="foot"><b style="font-weight:900">Br<span>ai</span>ndy</b><span>Lo hizo NicoMarca</span></div>
+          <div class="share"><span>Guardar mi resumen</span><span class="o">Qué viene en 2027</span></div>
+        </div>
       </div>
 
       <button type="button" class="tap l" id="prev" aria-label="Tarjeta anterior"></button>
@@ -247,23 +337,78 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   </div>
 </header>
 
+<section id="marcas">
+  <span class="eyebrow">Cada marca · datos reales al 3 de diciembre · app + Drive</span>
+  <h2>Las 20 marcas con Wrap</h2>
+  <p class="lede">Escoge una marca. Ves cuántos pedidos tendría su año: <b>los de antes de la app</b> (salen de los archivos fechados, una entrega por semana) y <b>los de la app</b>, más los <b>archivos entregados</b> que hay en tu Drive (carpeta de la marca y «Trabajo y proyectos», sin respaldos, versiones viejas ni código). Abajo, lo que falta para publicarla. El punto verde es «casi lista», el amarillo «faltan datos» y el rojo «falta casi todo».</p>
+  <div class="picker" id="picker" role="group" aria-label="Marcas"></div>
+  <div class="bpanel" id="bpanel" aria-live="polite"></div>
+</section>
+
+<section id="global">
+  <span class="eyebrow">El global · las 20 marcas sumadas · para hablar del Wrap</span>
+  <h2>El año de Braindy en una imagen</h2>
+  <p class="lede">Todas las marcas sumadas, con los mismos datos de la sección anterior: pedidos de antes de la app y en la app, y archivos entregados en tu Drive. Sirve para el anuncio del Wrap, para una charla o para un post. <b>No compara marcas entre sí</b>: es el año de NicoMarca con sus Brains.</p>
+  <div class="glob">
+    <div class="poster" role="img" aria-label="Resumen del año de Braindy: 20 marcas, 924 pedidos, más de 15.000 piezas">
+      <span class="k">Braindy Wrap 2026 · el año de NicoMarca</span>
+      <span class="bl">Br<b>ai</b>ndy <b>2026</b></span>
+      <span class="hero"><span class="grad">15.000+</span></span>
+      <span class="lab">piezas entregadas a 20 marcas</span>
+      <div class="cols">
+        <div><em>Lo que más hicimos</em><ol><li>Diseño</li><li>Marca</li><li>Redes sociales</li><li>Sitios web</li><li>Fotos y video</li></ol></div>
+        <dl><em>Los números</em><dt>Marcas</dt><dd>20</dd><dt>Pedidos entregados</dt><dd>924</dd><dt>Videos</dt><dd>2.900+</dd><dt>Meses más intensos</dt><dd>Sep y nov</dd></dl>
+      </div>
+      <div class="mb" aria-hidden="true"><i style="height:14.85148514851485%"></i><i style="height:17.326732673267326%"></i><i style="height:21.782178217821784%"></i><i style="height:43.06930693069307%"></i><i style="height:36.13861386138614%"></i><i style="height:35.148514851485146%"></i><i style="height:22.277227722772277%"></i><i style="height:29.7029702970297%"></i><i style="height:100%" class="top"></i><i style="height:31.683168316831683%"></i><i style="height:100%" class="top"></i><i style="height:5.9405940594059405%"></i></div>
+      <div class="foot"><span>Br<b>ai</b>ndy</span><span>Lo hizo <b>NicoMarca</b>. Sus Br<b>ai</b>ns lo aceleraron.</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="gnums">
+        <div class="tile"><b>20</b><span>marcas con Wrap</span></div>
+        <div class="tile"><b>924</b><span>pedidos entregados (633 antes de la app, 291 en la app)</span></div>
+        <div class="tile"><b>15.000+</b><span>piezas entregadas, sin contar cargas masivas</span></div>
+        <div class="tile"><b>24.300</b><span>archivos de 2026 en tu Drive, todo incluido</span></div>
+        <div class="tile"><b>15.100</b><span>imágenes</span></div>
+        <div class="tile"><b>2.900</b><span>videos</span></div>
+        <div class="tile"><b>2.400</b><span>diseños y PDF</span></div>
+        <div class="tile"><b>2</b><span>meses pico: septiembre y noviembre (202 pedidos cada uno)</span></div>
+      </div>
+      <div><h3>Lo que más se hizo (pedidos)</h3><div class="cats" style="margin-top:8px">
+        <div><span>Diseño</span><span class="bar"><i style="width:100%"></i></span><em>265</em></div>
+        <div><span>Marca</span><span class="bar"><i style="width:76%"></i></span><em>201</em></div>
+        <div><span>Redes sociales</span><span class="bar"><i style="width:72%"></i></span><em>191</em></div>
+        <div><span>Sitios web</span><span class="bar"><i style="width:47%"></i></span><em>125</em></div>
+        <div><span>Fotos y video</span><span class="bar"><i style="width:32%"></i></span><em>84</em></div>
+      </div></div>
+      <div><h3>Las 20 marcas</h3><div class="bnames" style="margin-top:8px"><span>Hacienda Parrilla Bar</span><span>Puerta del Sol</span><span>Casa en el Aire</span><span>Quimiolab</span><span>Sanuteam</span><span>Milohas</span><span>Revista Level</span><span>Grupo Alternativas</span><span>Muvify</span><span>Marco Polo Education</span><span>PequeLoop</span><span>EquiPark</span><span>Blacky Meals</span><span>CWI</span><span>Karol Franco</span><span>Mayo RD</span><span>Legadus</span><span>Caobos</span><span>Ms Dyer</span><span>Taxcan</span></div></div>
+      <div><h3>Para decirlo</h3><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <p class="say">«En 2026 entregamos más de <b>15.000 piezas</b> a <b>20 marcas</b>: <b>924 pedidos</b>, casi 3.000 videos. Lo hizo NicoMarca; sus Brains lo aceleraron.»</p>
+        <p class="say">«Este diciembre, cada marca recibe su <b>Braindy Wrap 2026</b>: su año en un minuto, con todo lo que hicimos juntos.»</p>
+      </div></div>
+      <p class="muted" style="font-size:13px"><b>Cómo se contó:</b> «15.000+» deja por fuera dos cargas masivas que no son piezas entregadas una a una: ~4.200 fotos en crudo de la sesión de Milohas y ~4.600 fotos que entraron de golpe a Sanuteam en noviembre. Con ellas, el Drive suma ~24.300 archivos. Caobos ya suma su Drive y su balance documentado (sep–dic).</p>
+    </div>
+  </div>
+</section>
+
 <section>
-  <span class="eyebrow">Las 12 tarjetas</span>
+  <span class="eyebrow">Las 14 tarjetas</span>
   <h2>Qué dice cada una y de dónde sale</h2>
   <p class="lede">Ninguna tarjeta compara una marca con otra ni da puntos o medallas: cada una cuenta el año de esa marca. El autor siempre es NicoMarca, y los Brains aparecen trabajando con él, nunca solos.</p>
   <div class="grid">
     <div class="card"><span class="n" style="background:var(--builder)">1</span><h3>Portada</h3><p>Logo y nombre de la marca, «Tu 2026» y la firma <b>«Lo hizo NicoMarca. Sus Brains lo aceleraron.»</b></p><span class="src">Mi marca</span></div>
     <div class="card"><span class="n" style="background:var(--researcher);color:#1b1300">2</span><h3>Cuántas cosas pediste</h3><p>Total de pedidos del año y una frase según el ritmo: <b>«casi una por semana»</b>.</p><span class="src">Pedidos</span></div>
-    <div class="card"><span class="n" style="background:var(--marketer)">3</span><h3>Tu mes más intenso</h3><p>Barras de los 12 meses, con el mes más alto resaltado.</p><span class="src">Pedidos · fecha</span></div>
-    <div class="card"><span class="n" style="background:var(--creator);color:#00262c">4</span><h3>Lo que más pediste</h3><p>Las 4 categorías más pedidas, con su número.</p><span class="src">Pedidos · categoría</span></div>
-    <div class="card"><span class="n" style="background:var(--ink)">5</span><h3>Piezas entregadas</h3><p>Total de versiones entregadas y cuántas se <b>aprobaron a la primera</b>.</p><span class="src">Versiones · aprobaciones</span></div>
-    <div class="card"><span class="n" style="background:var(--creator);color:#00262c">6</span><h3>Tu Brain del año</h3><p>El Brain que más pasos hizo con NicoMarca para la marca, con su avatar y su color a pantalla completa.</p><span class="src">Pasos de los Brains</span></div>
-    <div class="card"><span class="n" style="background:var(--rose)">7</span><h3>Tu palabra del año</h3><p>La palabra o frase corta que la marca más repitió en sus comentarios, sin contar las palabras comunes.</p><span class="src">Comentarios</span></div>
-    <div class="card"><span class="n" style="background:var(--researcher);color:#1b1300">8</span><h3>Tu hora de pedir</h3><p>La hora y el día de la semana en que más pide la marca.</p><span class="src">Pedidos · hora</span></div>
-    <div class="card"><span class="n" style="background:var(--builder)">9</span><h3>Tu estilo de trabajo</h3><p>Uno de 4 estilos según cómo trabaja: <b>decides rápido, cuidas cada detalle, planeas con tiempo, pides de todo un poco</b>. Ninguno es mejor que otro.</p><span class="src">Aprobaciones · comentarios · fechas</span></div>
-    <div class="card"><span class="n" style="background:var(--marketer)">10</span><h3>Lo que logró tu marca</h3><p>Alcance en redes y visitas al sitio. Solo para las marcas que tienen Resultados conectados.</p><span class="src">Metricool · GA4</span></div>
-    <div class="card"><span class="n" style="background:var(--ink)">11</span><h3>La pieza del año</h3><p>La pieza con más conversación, con su imagen real.</p><span class="src">Versiones · comentarios</span></div>
-    <div class="card"><span class="n" style="background:var(--builder)">12</span><h3>Cierre</h3><p>Una nota corta de NicoMarca para esa marca, un botón para <b>compartir</b> una imagen del año y otro para ver qué viene en 2027.</p><span class="src">Tu nota · Wishlist</span></div>
+    <div class="card"><span class="n" style="background:var(--ink)">3</span><h3>El volumen</h3><p>Las piezas creadas en el año, contando: <b>fotos, piezas para redes, diseños y videos</b>, desde cuándo y cuántas veces lo acordado. Si la marca tiene más trabajo que lo que ve la app, esta reemplaza a «Piezas entregadas».</p><span class="src">Lo escribe NickMark · Drive e informes</span></div>
+    <div class="card"><span class="n" style="background:var(--marketer)">4</span><h3>Tu mes más intenso</h3><p>Barras de los 12 meses, con el mes más alto resaltado.</p><span class="src">Pedidos · fecha</span></div>
+    <div class="card"><span class="n" style="background:var(--creator);color:#00262c">5</span><h3>Lo que más pediste</h3><p>Las 4 categorías más pedidas, con su número.</p><span class="src">Pedidos · categoría</span></div>
+    <div class="card"><span class="n" style="background:var(--ink)">6</span><h3>Piezas entregadas</h3><p>Total de versiones entregadas y cuántas se <b>aprobaron a la primera</b>.</p><span class="src">Versiones · aprobaciones</span></div>
+    <div class="card"><span class="n" style="background:var(--creator);color:#00262c">7</span><h3>Tu Brain del año</h3><p>El Brain que más pasos hizo con NicoMarca para la marca, con su avatar y su color a pantalla completa.</p><span class="src">Pasos de los Brains</span></div>
+    <div class="card"><span class="n" style="background:var(--rose)">8</span><h3>Tu palabra del año</h3><p>La palabra o frase corta que la marca más repitió en sus comentarios, sin contar las palabras comunes.</p><span class="src">Comentarios</span></div>
+    <div class="card"><span class="n" style="background:var(--researcher);color:#1b1300">9</span><h3>Tu hora de pedir</h3><p>La hora y el día de la semana en que más pide la marca.</p><span class="src">Pedidos · hora</span></div>
+    <div class="card"><span class="n" style="background:var(--builder)">10</span><h3>Tu estilo de trabajo</h3><p>Uno de 4 estilos según cómo trabaja: <b>decides rápido, cuidas cada detalle, planeas con tiempo, pides de todo un poco</b>. Ninguno es mejor que otro.</p><span class="src">Aprobaciones · comentarios · fechas</span></div>
+    <div class="card"><span class="n" style="background:var(--marketer)">11</span><h3>Lo que logró tu marca</h3><p>Hasta 4 logros con su número (<b>×5 visitas, 3,8★ en Google, 425 reservas</b>) más el alcance en redes. Sin logros, muestra alcance y visitas si son buenos.</p><span class="src">Metricool · GA4</span></div>
+    <div class="card"><span class="n" style="background:var(--ink)">12</span><h3>La pieza del año</h3><p>La pieza con más conversación, con su imagen real.</p><span class="src">Versiones · comentarios</span></div>
+    <div class="card"><span class="n" style="background:var(--builder)">13</span><h3>Cierre</h3><p>Una nota corta de NicoMarca para esa marca, firmada. Justo después viene el resumen, que cierra la historia con los botones de <b>guardar</b>, <b>qué viene en 2027</b> y <b>ver de nuevo</b>.</p><span class="src">Tu nota · Wishlist</span></div>
+    <div class="card"><span class="n" style="background:var(--ink)">14</span><h3>Tu resumen · la última</h3><p>Todo el año en una pantalla, como Spotify: piezas, lo que más pidió, sus números, el logro mayor y el logo de Braindy. <b>Es la misma imagen que se guarda y se comparte.</b></p><span class="src">Todas las anteriores</span></div>
   </div>
 </section>
 
@@ -311,7 +456,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="steps">
     <div class="step"><span class="num">1</span><div><h3>Calcular el año de cada marca</h3><p>Un proceso en el servidor que cuenta pedidos, piezas, Brains, palabras y resultados, y guarda el resumen. Primero en modo prueba, con un informe de lo que saldría por marca.</p></div><span class="size">1 día</span></div>
     <div class="step"><span class="num">2</span><div><h3>El reproductor de historias</h3><p>Pantalla completa, barras arriba, toque o flechas, pausa al mantener presionado, sin animación si la persona la tiene apagada.</p></div><span class="size">½ día</span></div>
-    <div class="step"><span class="num">3</span><div><h3>Las 12 tarjetas</h3><p>Cada una es una pieza pequeña con sus colores, que se salta si no tiene datos.</p></div><span class="size">½ día</span></div>
+    <div class="step"><span class="num">3</span><div><h3>Las 14 tarjetas</h3><p>Cada una es una pieza pequeña con sus colores, que se salta si no tiene datos.</p></div><span class="size">½ día</span></div>
     <div class="step"><span class="num">4</span><div><h3>La imagen para compartir</h3><p>Vertical, 1080 × 1920, generada en el navegador a partir de los números ya calculados.</p></div><span class="size">½ día</span></div>
     <div class="step"><span class="num">5</span><div><h3>La tarjeta en Inicio y en «?» Guía</h3><p>Visible hasta el 31 de diciembre. Después queda en Aprende como «Tu 2026».</p></div><span class="size">2 h</span></div>
   </div>
@@ -325,6 +470,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <div class="card"><span class="eyebrow">W-2 · Resultados</span><p class="q">¿Mostramos alcance en redes y visitas al sitio?</p><p class="rec"><b>Decidido: sí, solo cuando el número es bueno</b> (alcance ≥ 1.000, visitas ≥ 300).</p></div>
     <div class="card"><span class="eyebrow">W-3 · Tu nota</span><p class="q">¿Escribes tú una frase por marca para el cierre?</p><p class="rec"><b>Decidido: sí.</b> En Admin › Braindy Wrap, «Escríbela por mí» deja un borrador que editas.</p></div>
     <div class="card"><span class="eyebrow">W-4 · Compartir</span><p class="q">¿La imagen para compartir muestra números?</p><p class="rec"><b>Decidido: sí, solo los bonitos</b>: pedidos, piezas, Brain del año y palabra del año.</p></div>
+    <div class="card"><span class="eyebrow">W-6 · Volumen</span><p class="q">¿Cómo mostramos todo lo que se hizo antes de la app?</p><p class="rec"><b>Decidido: como pedidos entregados, semana a semana</b>, más el volumen de piezas que escribe NickMark. Taxcan y Ms Dyer cuentan también su trabajo de 2025.</p></div>
+    <div class="card"><span class="eyebrow">W-7 · Resumen</span><p class="q">¿Hay una imagen con todo el año?</p><p class="rec"><b>Decidido: sí, como Spotify, y es la última tarjeta.</b> Una pantalla de resumen que se guarda como imagen, con el logo de la marca y el de Braindy.</p></div>
+    <div class="card"><span class="eyebrow">W-8 · Marcas</span><p class="q">¿A quiénes les llega?</p><p class="rec"><b>Decidido: 20 marcas</b>: las 17 con año de trabajo, más Caobos, Ms Dyer y Taxcan. Tinyroots queda fuera (decisión de Nicolas, 3 dic).</p></div>
     <div class="card"><span class="eyebrow">W-5 · Fechas</span><p class="q">¿Hasta qué día cuenta y cuándo sale?</p><p class="rec"><b>Decidido: todo el año.</b> Se recalcula cada 20 h hasta el 31; sale cuando publicas cada marca (plan: lunes 7).</p></div>
   </div>
 </section>
@@ -366,5 +514,46 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   pp.onclick = () => setPaused(!paused);
   player.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); if (e.key === ' ') { e.preventDefault(); setPaused(!paused); } });
   show(0); setPaused(reduce); requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(() => {
+  const B = [{"id":"hacienda-parrilla-bar","n":"Hacienda Parrilla Bar","a":[0,0,0,0,0,0,0,0,0,0,8,0],"h":[12,9,12,14,7,9,2,0,1,0,0,0],"an":8,"hn":66,"f":458,"c":{"graphic":20,"other":6,"social":36,"multimedia":8,"branding":3,"web":1},"v":0,"w":0,"p":0,"note":"Volumen del informe de Lady (grupo de restaurantes). Falta el hueco ago–oct. Más 182 archivos de «Restaurantes» sin repartir entre las 3.","d":{"t":803,"i":474,"v":269,"d":53,"o":7}},{"id":"puerta-del-sol","n":"Puerta del Sol","a":[0,0,0,0,0,0,0,0,0,0,9,0],"h":[4,10,3,0,3,5,1,0,2,0,0,0],"an":9,"hn":28,"f":210,"c":{"web":2,"branding":2,"graphic":16,"other":3,"social":7,"multimedia":7},"v":0,"w":0,"p":0,"note":"Logros del informe: web ×6, 425 reservas, 91 socios, 122 llamadas de Marisol.","d":{"t":342,"i":120,"v":131,"d":38,"o":53}},{"id":"casa-en-el-aire","n":"Casa en el Aire","a":[0,0,0,0,0,0,0,0,0,0,1,0],"h":[3,4,10,7,2,3,0,0,4,0,0,0],"an":1,"hn":33,"f":100,"c":{"graphic":13,"social":14,"multimedia":5,"branding":2},"v":0,"w":0,"p":0,"note":"Volumen del informe de Lady (grupo de restaurantes).","d":{"t":113,"i":37,"v":56,"d":20,"o":0}},{"id":"quimiolab","n":"Quimiolab","a":[0,0,0,15,6,19,5,25,2,2,18,1],"h":[3,0,7,17,14,3,3,6,30,7,0,0],"an":93,"hn":90,"f":1224,"c":{"social":74,"web":2,"graphic":42,"ai":1,"multimedia":10,"other":16,"marketing":9,"branding":29},"v":0,"w":0,"p":0,"note":"","d":{"t":3191,"i":2232,"v":234,"d":557,"o":168}},{"id":"sanuteam","n":"Sanuteam","a":[0,0,0,0,0,0,0,0,0,0,79,6],"h":[2,2,3,2,0,2,11,7,24,10,0,0],"an":85,"hn":63,"f":417,"c":{"multimedia":10,"graphic":29,"web":56,"social":11,"branding":38,"other":4},"v":0,"w":0,"p":0,"note":"Ojo: ~4.500 fotos con fecha de noviembre (¿carga masiva?).","d":{"t":4755,"i":4322,"v":80,"d":192,"o":161}},{"id":"milohas","n":"Milohas","a":[0,0,0,0,0,0,0,0,0,0,4,0],"h":[1,1,0,14,15,15,9,16,27,7,0,0],"an":4,"hn":105,"f":2314,"c":{"multimedia":20,"branding":23,"graphic":44,"social":22},"v":0,"w":0,"p":0,"note":"Ojo: ~4.000 archivos con fecha de agosto (¿carga masiva?).","d":{"t":6007,"i":2169,"v":595,"d":199,"o":3044}},{"id":"revista-level","n":"Revista Level","a":[0,0,0,0,0,0,0,0,0,1,19,1],"h":[2,6,2,0,0,0,1,0,15,11,0,0],"an":21,"hn":37,"f":1328,"c":{"other":4,"web":11,"ai":2,"social":8,"multimedia":14,"graphic":12,"branding":7},"v":0,"w":0,"p":0,"note":"","d":{"t":3018,"i":1422,"v":1244,"d":167,"o":185}},{"id":"grupo-alternativas","n":"Grupo Alternativas","a":[0,0,0,0,0,0,0,0,0,1,2,2],"h":[0,0,0,7,9,8,6,0,10,0,0,0],"an":5,"hn":40,"f":382,"c":{"web":2,"branding":28,"graphic":15},"v":0,"w":0,"p":0,"note":"","d":{"t":1149,"i":858,"v":13,"d":252,"o":26}},{"id":"ipark","n":"Muvify","a":[0,0,0,0,0,0,0,0,0,0,1,0],"h":[0,0,1,1,0,0,0,1,21,2,0,0],"an":1,"hn":26,"f":522,"c":{"graphic":15,"branding":8,"multimedia":2,"social":1,"web":1},"v":0,"w":0,"p":0,"note":"","d":{"t":854,"i":514,"v":53,"d":237,"o":50}},{"id":"marco-polo-education","n":"Marco Polo Education","a":[0,0,0,0,0,0,0,0,0,1,5,0],"h":[0,0,0,0,0,0,0,0,12,0,0,0],"an":6,"hn":12,"f":227,"c":{"other":2,"social":4,"branding":8,"web":2,"graphic":2},"v":0,"w":0,"p":0,"note":"","d":{"t":563,"i":393,"v":4,"d":159,"o":7}},{"id":"pequeloop","n":"PequeLoop","a":[0,0,0,0,0,0,0,0,0,0,17,0],"h":[0,0,0,0,2,4,0,0,17,6,0,0],"an":17,"hn":29,"f":509,"c":{"web":27,"branding":14,"multimedia":4,"social":1},"v":0,"w":0,"p":0,"note":"","d":{"t":548,"i":372,"v":3,"d":168,"o":5}},{"id":"equipark","n":"EquiPark","a":[0,0,0,0,0,0,0,0,0,0,6,0],"h":[0,0,0,1,0,0,0,0,19,0,0,0],"an":6,"hn":20,"f":207,"c":{"web":7,"graphic":8,"branding":8,"social":3},"v":0,"w":0,"p":0,"note":"","d":{"t":291,"i":211,"v":7,"d":64,"o":9}},{"id":"blacky-meals","n":"Blacky Meals","a":[0,0,0,0,0,0,0,0,0,0,23,0],"h":[0,0,0,0,0,0,0,0,0,15,0,0],"an":23,"hn":15,"f":158,"c":{"other":5,"social":4,"graphic":11,"branding":8,"marketing":5,"web":2,"multimedia":2,"ai":1},"v":0,"w":0,"p":0,"note":"","d":{"t":581,"i":394,"v":77,"d":97,"o":13}},{"id":"community-workforce-institut","n":"Community Workforce Institut","a":[0,0,0,0,0,0,0,0,0,0,1,0],"h":[0,0,0,0,0,0,7,4,18,0,0,0],"an":1,"hn":29,"f":273,"c":{"graphic":18,"branding":10,"social":2},"v":0,"w":0,"p":0,"note":"","d":{"t":215,"i":152,"v":0,"d":51,"o":12}},{"id":"karol-franco","n":"Karol Franco","a":[0,0,0,0,0,0,0,0,0,0,8,2],"h":[0,0,0,0,0,0,0,0,0,0,0,0],"an":10,"hn":0,"f":0,"c":{"web":6,"branding":1,"social":2,"multimedia":1},"v":0,"w":0,"p":0,"note":"Solo lo que ya pasó en la app (nov–dic).","d":{"t":487,"i":332,"v":85,"d":4,"o":66}},{"id":"mayo-rd","n":"Mayo RD","a":[0,0,0,0,0,0,0,0,0,0,1,0],"h":[3,0,0,4,9,0,0,0,0,0,0,0],"an":1,"hn":16,"f":124,"c":{"branding":5,"graphic":9,"social":2,"web":1},"v":0,"w":0,"p":0,"note":"","d":{"t":159,"i":144,"v":1,"d":10,"o":4}},{"id":"legadus","n":"Legadus","a":[0,0,0,0,0,0,0,0,0,0,0,0],"h":[0,3,6,4,6,3,0,1,0,0,0,0],"an":0,"hn":23,"f":174,"c":{"branding":7,"graphic":11,"web":5},"v":0,"w":0,"p":0,"note":"","d":{"t":226,"i":201,"v":0,"d":22,"o":3}},{"id":"caobos","n":"Caobos","a":[0,0,0,0,0,0,0,0,0,0,0,0],"h":[0,0,0,0,0,0,0,0,0,0,0,0],"an":0,"hn":0,"f":0,"c":{},"v":1,"w":1,"p":0,"note":"12 años de cliente. Fuente: su Drive de 2026 (259 archivos) + el balance documentado de los chats de trabajo (sep–dic). Sin pedidos en la app todavía; no se cuentan versiones repetidas ni el archivo histórico.","d":{"t":259,"i":223,"v":0,"d":18,"o":18},"vol":{"total":361,"parts":[["259","archivos en Drive (fotos, diseños, 6 tutoriales, 51 imágenes de su historia)"],["38","menús de cafetería publicados"],["18","platos nuevos con foto"],["31","textos para REC (10 conferencistas)"],["13","frentes del sitio actualizados"],["2","experiencias web: landing REC y Little Koalas 3D"]]},"wins":[["530","estudiantes con citas en línea, con 36 advisors"],["2","jornadas de citas sin papel (sep y nov)"],["13","años de su marca, contados en 51 imágenes"],["10","conferencistas en la landing de REC 5.0"]]},{"id":"ms-dyer","n":"Ms Dyer","a":[0,0,0,0,0,0,0,0,0,0,0,0],"h":[0,0,0,0,0,0,0,0,0,1,0,0],"an":0,"hn":1,"f":1,"c":{"multimedia":1},"v":0,"w":0,"p":0,"note":"Un solo archivo: falta saber qué se hizo. Incluye lo de 2025.","d":{"t":218,"i":112,"v":62,"d":19,"o":25}},{"id":"taxcan","n":"Taxcan","a":[0,0,0,0,0,0,0,0,0,0,0,0],"h":[0,0,0,0,0,0,0,0,0,0,0,0],"an":0,"hn":0,"f":0,"c":{},"v":0,"w":0,"p":0,"note":"Casi sin archivos de 2026: falta saber qué se hizo. Incluye el logo y la marca de 2025.","d":{"t":458,"i":367,"v":0,"d":90,"o":1}}];
+  const M = 'E F M A M J J A S O N D'.split(' ');
+  const CAT = { social: 'Redes sociales', graphic: 'Diseño', multimedia: 'Fotos y video', web: 'Sitio web', branding: 'Marca', other: 'Otros', apps: 'Apps', automation: 'Automatizaciones', strategy: 'Estrategia', content: 'Contenido' };
+  const level = (b) => (b.hn + b.an >= 20 ? '' : b.hn + b.an >= 3 ? 'mid' : 'low');
+  const nf = (n) => n.toLocaleString('es-CO');
+  const picker = document.getElementById('picker'), panel = document.getElementById('bpanel');
+  B.sort((a, b) => (b.hn + b.an) - (a.hn + a.an));
+  function show(id) {
+    const b = B.find((x) => x.id === id) || B[0];
+    [...picker.children].forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id === b.id)));
+    const tot = b.hn + b.an, mo = b.a.map((v, i) => v + b.h[i]), max = Math.max(1, ...mo);
+    const top = mo.indexOf(Math.max(...mo));
+    const cats = Object.entries(b.c).sort((x, y) => y[1] - x[1]).slice(0, 5), cmax = Math.max(1, ...cats.map((c) => c[1]));
+    const todo = [];
+    if (b.hn) todo.push('Subir su historial: <b>' + b.hn + ' pedidos</b> de antes de la app (esperan tu «escríbelo»).');
+    if (!b.v) todo.push('Escribir su <b>volumen</b> del año (fotos, redes, diseños, videos).');
+    if (!b.w) todo.push('Escribir sus <b>logros</b> (hasta 4 números).');
+    todo.push('Tu <b>nota de cierre</b> y <b>publicarla</b> en Admin › Braindy Wrap.');
+    panel.innerHTML =
+      '<div class="bhead"><span class="k">Braindy Wrap 2026</span><span class="nm">' + b.n + '</span>' +
+      (tot ? '<span class="big">' + nf(tot) + '</span><span class="t">pedidos entregados este año' + (mo[top] ? ', con <b>' + 'enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre'.split(',')[top] + '</b> como el mes más intenso.' : '.') + '</span>'
+           : b.vol ? '<span class="big">' + nf(b.vol.total) + '+</span><span class="t">piezas entregadas este año</span>' : '<span class="t">Todavía no hay datos de 2026 en la app.</span>') + '</div>' +
+      '<div class="bbody">' +
+      '<div class="tiles"><div class="tile"><b>' + nf(b.hn) + '</b><span>pedidos de antes de la app</span></div><div class="tile"><b>' + nf(b.an) + '</b><span>pedidos en la app</span></div><div class="tile"><b>' + nf(b.d ? b.d.t : b.f) + '</b><span>archivos entregados en tu Drive</span></div></div>' +
+      (b.d && b.d.t ? '<p class="muted" style="font-size:13px"><b>' + nf(b.d.i) + '</b> imágenes · <b>' + nf(b.d.v) + '</b> videos · <b>' + nf(b.d.d) + '</b> diseños y PDF · <b>' + nf(b.d.o) + '</b> documentos</p>' : '') +
+      (tot ? '<div><div class="bm" aria-hidden="true">' + mo.map((v, i) => '<div><i class="h" style="height:' + (b.h[i] / max * 100) + '%"></i><i class="a" style="height:' + (b.a[i] / max * 100) + '%"></i></div>').join('') + '</div>' +
+        '<div class="bml" aria-hidden="true">' + M.map((m) => '<span>' + m + '</span>').join('') + '</div>' +
+        '<div class="legend"><span><i style="background:var(--creator)"></i>Antes de la app</span><span><i style="background:var(--builder)"></i>En la app</span></div></div>' : '') +
+      (cats.length ? '<div class="cats">' + cats.map((c) => '<div><span>' + (CAT[c[0]] || c[0]) + '</span><span class="bar"><i style="width:' + (c[1] / cmax * 100) + '%"></i></span><em>' + c[1] + '</em></div>').join('') + '</div>' : '') +
+      (b.vol ? '<div><h3>El volumen · ' + nf(b.vol.total) + '+ piezas</h3><div class="wins" style="margin-top:8px">' + b.vol.parts.map((p) => '<div><b>' + p[0] + '</b>' + p[1] + '</div>').join('') + '</div></div>' : '') +
+      (b.wins ? '<div><h3>Logros</h3><div class="wins" style="margin-top:8px">' + b.wins.map((p) => '<div><b>' + p[0] + '</b>' + p[1] + '</div>').join('') + '</div></div>' : '') +
+      (b.note ? '<p class="bnote">' + b.note + '</p>' : '') +
+      '<div><h3>Qué falta</h3><ul class="list todo" style="margin-top:8px">' + todo.map((t) => '<li><span>' + t + '</span></li>').join('').replace(/<li>/g, '<li>') + '</ul></div>' +
+      '</div>';
+  }
+  B.forEach((b) => { const x = document.createElement('button'); x.type = 'button'; x.dataset.id = b.id; x.innerHTML = '<i class="' + level(b) + '"></i>' + b.n; x.onclick = () => show(b.id); picker.appendChild(x); });
+  show(B[0].id);
 })();
 </script>
