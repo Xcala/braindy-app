@@ -51,6 +51,9 @@ export function MyPlan() {
   const contract = contractId && contractDoc.data ? ({ id: contractId, ...contractDoc.data } as Contract) : null;
   // After signing, the live schedule (statuses move); before, the contract's Anexo 2 as sent or drafted.
   const schedule = live ?? contract?.schedule ?? null;
+  // A plan loaded only to describe the hosting (no packs, no schedule, e.g. Milohas): the hosting header shows it from
+  // what Stripe charges, the same as the brands without a plan (Nicolas, 2026-12-04). The editor still gets the real plan.
+  const shown = hosted && plan && !plan.packs?.length && !schedule ? null : plan;
   const editable = live ? 'live' : contract?.status === 'draft' ? 'draft' : null;
 
   function setRow(gi: number, ri: number, status: RowStatus) {
@@ -77,13 +80,13 @@ export function MyPlan() {
         intros={{ summary: <SummaryIntro brand={current} />, payments: <PaymentsIntro brand={current} /> }}
         payments={<PaymentsTab brand={current} />} openFold={openFold}
         apps={can('accesses') ? <Accesses embedded /> : undefined}
-        brandName={current.name} plan={plan} schedule={schedule} kickoff={kickoff}
+        brandName={current.name} plan={shown} schedule={schedule} kickoff={kickoff}
         action={admin && tab === 'summary' ? <Button size="sm" onClick={() => setEditing(true)}>✎ {t('pe.open')}</Button> : undefined}
         contract={<><ProposalCard brandId={id} brandName={current.name} />
           {/* A brand that only pays hosting has no contract to wait for: the card stays for admin, who may prepare one. */}
-          {(contract || admin || !hosted) && <ContractCard brandId={id} contract={contract} noPlan={!plan} />}
+          {(contract || admin || !hosted) && <ContractCard brandId={id} contract={contract} noPlan={!shown} />}
           {/* With a plan or a project on top, the hosting shows as its own card (without one, it is the header). */}
-          {(plan || billed) && hosted && <HostingStatus plan={billing} compact onAct={() => { setParams({ tab: 'site' }, { replace: true }); window.scrollTo({ top: 0 }); }} />}</>}
+          {(shown || billed) && hosted && <HostingStatus plan={billing} compact onAct={() => { setParams({ tab: 'site' }, { replace: true }); window.scrollTo({ top: 0 }); }} />}</>}
         onPackStatus={admin ? (i, st) => { void planApi.packStatus(id, i, st); } : undefined}
         onRowStatus={admin && editable ? setRow : undefined}
         onTick={(itemId, done) => { contractsApi.tick(id, itemId, done).catch(() => undefined); }} />
