@@ -34,6 +34,9 @@ const WINS = [['revista-level', '5.365', 'vistas en su reel más visto'], ['quim
   ['hacienda-parrilla-bar', '×5', 'visitas a su web desde que la rehicimos'], ['hacienda-parrilla-bar', '3,8★', 'en Google (antes 3,2)'], ['puerta-del-sol', '91', 'miembros en PDS Rewards'],
   ['caobos', '250+', 'imágenes en su 3ª web'], ['caobos', '120+', 'páginas de su web ajustadas'], ['caobos', '34', 'páginas internas, en español e inglés'], ['caobos', '14', 'reuniones para su 3ª web']]
   .map(([id, n, label]) => ({ name: names[id] ?? id, sym: sym(id), n, label }));
+// The last screen: everything added up.
+const SUM = [[N.brands, 'marcas'], [N.requests, 'pedidos'], [N.pieces, 'piezas creadas'], [N.meetings, 'reuniones'], [N.hours, 'horas de reunión'], [N.adjust, 'ajustes'],
+  ['10.929', 'vistas en los reels más vistos'], ['530', 'estudiantes agendan en línea'], ['425', 'reservas desde la web'], ['91', 'miembros en PDS Rewards']];
 const rows = (l) => l.map(([id, n, name]) => ({ name: name ?? names[id] ?? id, sym: sym(id), n })).sort((a, b) => b.n - a.n);
 const meet = rows(MEET), adj = rows(ADJ);
 const logo = b64('../../web/public/brand/braindy-logo-light.svg', 'image/svg+xml');
@@ -67,6 +70,9 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
 .li.in{opacity:1;transform:none}.li img{width:30px;height:30px;border-radius:50%;background:#fff}.li span{font:700 15px/1.1 'Red Hat Display'}.li b{font:900 24px/1 'Red Hat Display';letter-spacing:-.02em}
 .wins{display:flex;flex-direction:column;gap:16px}.w{opacity:0;transform:translateY(16px);transition:all .35s cubic-bezier(.2,.8,.2,1)}.w.in{opacity:1;transform:none}
 .w b{display:block;font:900 46px/1 'Red Hat Display';letter-spacing:-.03em}.w .l{display:flex;align-items:center;gap:7px;margin-top:4px;font:600 14px/1.25 'Red Hat Display';opacity:.92}.w .l img{width:20px;height:20px;border-radius:50%;background:#fff}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;margin-top:6px}.si{opacity:0;transform:translateY(12px);transition:all .3s cubic-bezier(.2,.8,.2,1)}.si.in{opacity:1;transform:none}
+.si b{display:block;font:900 34px/1 'Red Hat Display';letter-spacing:-.03em}.si span{display:block;margin-top:3px;font:600 12.5px/1.2 'Red Hat Display';opacity:.9}
+.syms.mini{grid-template-columns:repeat(10,1fr);gap:5px;margin-top:14px}
 </style></head><body><div class="bg"></div><img class="top" src="${logo}">
 <div class="scene" id="s1"><span class="k">Braindy Wrap 2026</span><span class="big">Un año,<br><span class="grad">${N.brands} marcas.</span></span><span class="t">Todo lo que hicimos juntos, en un minuto.</span><div class="syms">${syms.map((s) => `<img src="${s}">`).join('')}</div></div>
 <div class="scene" id="burst"><span class="count" id="cnt"></span><div class="card" id="card"></div></div>
@@ -81,14 +87,15 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
 <div class="row"><b class="grad cu" data-v="${N.meetings}">${N.meetings}</b><span>reuniones</span></div><div class="row"><b class="grad cu" data-v="${N.hours}">${N.hours}</b><span>horas de reunión</span></div><div class="row"><b class="grad cu" data-v="${N.adjust}">${N.adjust}</b><span>ajustes</span></div></div>
 <div class="scene" id="m1"><span class="k">Reuniones por marca</span><div class="list" id="lm"></div></div>
 <div class="scene" id="a1"><span class="k">Ajustes por marca</span><div class="list" id="la"></div></div>
+<div class="scene" id="sum"><span class="k">Tu 2026 con Braindy, en resumen</span><div class="sg">${SUM.map(([n, l]) => `<div class="si"><b class="grad" data-v="${n}">0</b><span>${l}</span></div>`).join('')}</div><div class="syms mini">${syms.map((s) => `<img class="in" src="${s}">`).join('')}</div></div>
 <div class="scene" id="s4"><span class="big">Gracias<br><span class="grad">por este año.</span></span><span class="sign">Lo hace <b>NicoMarca</b>.<br>Sus Brains lo aceleran.</span><span class="t">En 2027, más.</span></div>
 <script>
 const P=${JSON.stringify(pieces)};const T=${JSON.stringify(totals)};const V=${JSON.stringify(WINS)};const MT=${JSON.stringify(meet)};const AJ=${JSON.stringify(adj)};
 // Counts a figure up from 0 keeping its shape: «×6», «3,8★», «15.000+», «2.757».
-const cu=(el,ms=1100)=>{const s=el.dataset.v;const m=s.match(/^(\D*)([\d.,]+)(\D*)$/);if(!m){el.textContent=s;return}
-const dec=m[2].includes(','),to=parseFloat(m[2].replace(/\./g,'').replace(',','.'));const t0=performance.now();
+const cu=(el,ms=1800)=>{const s=el.dataset.v;const m=s.match(/^([^0-9]*)([0-9.,]+)([^0-9]*)$/);if(!m){el.textContent=s;return}
+const dec=m[2].includes(','),to=parseFloat(m[2].replace(/[.]/g,'').replace(',','.'));const t0=performance.now();
 const f=(v)=>m[1]+(dec?v.toFixed(1).replace('.',','):Math.round(v).toLocaleString('es-CO'))+m[3];
-const k=(now)=>{const x=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-x,3);el.textContent=f(to*e);if(x<1)requestAnimationFrame(k)};requestAnimationFrame(k)};
+el.textContent=f(0);const k=()=>{const x=Math.min(1,Math.max(0,(performance.now()-t0)/ms)),e=1-Math.pow(1-x,3);el.textContent=f(to*e);if(x<1)setTimeout(k,33)};setTimeout(k,33)};
 const fill=(id,rows)=>{document.getElementById(id).innerHTML=rows.map(r=>'<div class="li"><img src="'+r.sym+'"><span>'+r.name+'</span><b class="grad" data-v="'+r.n.toLocaleString('es-CO')+'">0</b></div>').join('')};
 const wins=(id,rows)=>{document.getElementById(id).innerHTML=rows.map(r=>'<div class="w"><b class="grad" data-v="'+r.n+'">0</b><span class="l"><img src="'+r.sym+'">'+r.name+' · '+r.label+'</span></div>').join('')};
 fill('lm',MT);fill('la',AJ);fill('l1',T.slice(0,10));fill('l2',T.slice(10));wins('v1',V.slice(0,5));wins('v2',V.slice(5,9));wins('v3',V.slice(9));
@@ -99,7 +106,7 @@ on('burst');const card=document.getElementById('card'),cnt=document.getElementBy
 for(let i=0;i<P.length;i++){const p=P[i];const k=i/(P.length-1);const d=Math.round(300-(300-85)*Math.min(1,k*2.2));
 card.innerHTML='<img class="bgi" src="'+p.img+'"><img class="p" src="'+p.img+'"><div class="chip">'+(p.sym?'<img src="'+p.sym+'">':'')+p.name+'</div>';cnt.textContent=(i+1)+' / '+P.length;await W(d)}
 await show('t1','.li',110,1700);await show('t2','.li',110,1700);await show('w1','.w',260,1500);await show('w2','.w',260,1500);await show('w3','.w',260,1500);
-on('s3');document.querySelectorAll('#s3 .cu').forEach(el=>cu(el,1600));await W(3400);on('s3b');document.querySelectorAll('#s3b .cu').forEach(el=>cu(el,1600));await W(3600);await show('m1','.li',110,1700);await show('a1','.li',110,1700);on('s4');await W(4200);window.__done=true})();
+on('s3');document.querySelectorAll('#s3 .cu').forEach(el=>cu(el,2200));await W(3800);on('s3b');document.querySelectorAll('#s3b .cu').forEach(el=>cu(el,2200));await W(3800);await show('m1','.li',110,1700);await show('a1','.li',110,1700);await show('sum','.si',140,4200);on('s4');await W(4200);window.__done=true})();
 </script></body></html>`;
 
 mkdirSync('tmp/general', { recursive: true }); mkdirSync('salida', { recursive: true });
