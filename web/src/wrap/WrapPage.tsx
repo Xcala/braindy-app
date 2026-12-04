@@ -7,6 +7,9 @@ import { useToast } from '../components/Toaster';
 import { api } from '../lib/api';
 import { buildCards } from './cards';
 import { shareImage, shareOrSave } from './share';
+import { summarize } from './summary';
+import { SummaryCard } from './SummaryCard';
+import { findCategory } from '../requests/taxonomy';
 import { useWrap, type Wrap, type WrapData } from './useWrap';
 import './wrap.css';
 
@@ -46,14 +49,19 @@ export function WrapPage() {
   const [p, setP] = useState(0);
   const box = useRef<HTMLDivElement>(null);
 
+  const num = useCallback((n: number) => new Intl.NumberFormat(lang === 'es' ? 'es-CO' : 'en-US', { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n), [lang]);
+  const summary = useMemo(() => (wrap ? summarize(wrap.data, { volume: wrap.volume, wins: wrap.wins, catLabel: (id) => findCategory(id)?.label[lang] ?? id, monthNames: t('wr.monthNames').split(',') }) : null), [wrap, lang, t]);
+  const sumL = useMemo(() => ({ k: t('wr.sumK'), pieces: t('wr.sumPieces'), top: t('wr.sumTop'), nums: t('wr.sumNums'), asked: t('wr.sumAsked'), month: t('wr.sumMonth'), brain: t('wr.shareBrain'), word: t('wr.shareWord'), save: t('wr.sumSave'),
+    sign: `${t('wr.sign1')} ${lang === 'es' ? 'NicoMarca' : 'NickMark'}` }), [t, lang]);
   const share = useCallback(async () => {
-    if (!wrap) return;
-    const blob = await shareImage(wrap.data, { title: `${t('wr.name')}`, asked: t('wr.shareAsked'), pieces: t('wr.sharePieces'), brain: t('wr.shareBrain'), word: t('wr.shareWord'), sign: `${t('wr.sign1')} ${lang === 'es' ? 'NicoMarca' : 'NickMark'} · braindy.co` });
-    if (blob && (await shareOrSave(blob, `brain-wrap-2026-${wrap.data.brandName.replace(/\W+/g, '-').toLowerCase()}.png`)) === 'saved') toast({ text: t('wr.shared'), ms: 3000 });
-  }, [wrap, t, lang, toast]);
+    if (!wrap || !summary) return;
+    const blob = await shareImage(summary, sumL, me ? null : logoUrl, num);
+    if (blob && (await shareOrSave(blob, `braindy-wrap-2026-${wrap.data.brandName.replace(/W+/g, '-').toLowerCase()}.png`)) === 'saved') toast({ text: t('wr.shared'), ms: 3000 });
+  }, [wrap, summary, sumL, me, logoUrl, num, toast, t]);
 
   const cards = useMemo(() => (wrap ? buildCards(wrap.data, { t, lang, note: wrap.note, logoUrl: me ? null : logoUrl, onShare: () => { void share(); }, onNext: () => navigate('/wishlist'), onAgain: () => setI(0),
-    me: me ? { brands: (wrap.data as WrapData & { brands?: number }).brands ?? 0 } : undefined, volume: wrap.volume, wins: wrap.wins }) : []), [wrap, t, lang, logoUrl, share, navigate, me]);
+    me: me ? { brands: (wrap.data as WrapData & { brands?: number }).brands ?? 0 } : undefined, volume: wrap.volume, wins: wrap.wins,
+    summary: summary ? <SummaryCard s={summary} l={sumL} num={num} logoUrl={me ? null : logoUrl} onSave={() => { void share(); }} /> : undefined }) : []), [wrap, t, lang, logoUrl, share, navigate, me, summary, sumL, num]);
   const n = cards.length;
   const go = useCallback((d: number) => { setP(0); setI((x) => Math.max(0, Math.min(n - 1, x + d))); }, [n]);
 

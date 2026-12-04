@@ -9,7 +9,7 @@ import { C, CatBars, Count, MESH, Meter, MonthBars, VolumeGrid, Wins, type Mood 
 
 export interface Card { id: string; bg: string; fg: string; body: ReactNode }
 type T = (k: StringKey, v?: Record<string, string | number>) => string;
-type Ctx = { t: T; lang: Lang; note: string; logoUrl: string | null; onShare: () => void; onNext: () => void; onAgain: () => void; /** NickMark's own year: brands served. */ me?: { brands: number }; volume?: WrapVolume | null; wins?: WrapWin[] };
+type Ctx = { t: T; lang: Lang; note: string; logoUrl: string | null; onShare: () => void; onNext: () => void; onAgain: () => void; /** NickMark's own year: brands served. */ me?: { brands: number }; volume?: WrapVolume | null; wins?: WrapWin[]; /** The year in one screen (Spotify-style), before the goodbye. */ summary?: ReactNode };
 
 const nf = (lang: Lang, n: number) => new Intl.NumberFormat(lang === 'es' ? 'es-CO' : 'en-US', { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 const card = (id: string, mood: Mood, body: ReactNode): Card => ({ id, bg: MESH[mood].bg, fg: MESH[mood].fg, body });
@@ -153,6 +153,8 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
     <PieceImage brandId={d.brandId} requestId={d.piece.requestId} versionId={d.piece.versionId} title={d.piece.title} />
     <span className="wr-t">{t('wr.pieceSub', { c: d.piece.comments, v: d.piece.versions })}</span>
   </>));
+
+  if (x.summary) cards.push(card('summary', 'night', x.summary));
 
   cards.push(card('end', 'blue', <>
     <Shape kind="ring" s={{ width: 240, height: 240, left: -90, top: 70 }} />
