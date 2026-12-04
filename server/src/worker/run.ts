@@ -94,11 +94,31 @@ async function downloadSource(brandId: string, from: { requestId?: string; versi
   return out;
 }
 
-function runClaude(cwd: string, prompt: string, logFile: string): Promise<{ code: number | null; tail: string }> {
+// When the default model runs out of quota, the session runs again on this one instead of failing.
+const FALLBACK_MODEL = 'opus';
+const LIMIT = /hit your .{0,40}limit|usage limit reached|limit · resets/i;
+const LOGIN = /Failed to authenticate|Please run \/login|Invalid API key|claude auth login/i;
+
+/** Windows notification on Nicolas's PC, at most once an hour per kind, so a stuck worker never goes unnoticed. */
+const lastAlert = new Map<string, number>();
+function alertPc(kind: string, title: string, body: string) {
+  if (Date.now() - (lastAlert.get(kind) ?? 0) < 60 * 60_000) return;
+  lastAlert.set(kind, Date.now());
+  const esc = (t: string) => t.replace(/[<>&'"]/g, '');
+  const ps = `[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime]>$null;`
+    + `[Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom.XmlDocument,ContentType=WindowsRuntime]>$null;`
+    + `$x=New-Object Windows.Data.Xml.Dom.XmlDocument;$x.LoadXml('<toast scenario="reminder"><visual><binding template="ToastGeneric"><text>${esc(title)}</text><text>${esc(body)}</text></binding></visual><actions><action content="OK" arguments="ok"/></actions></toast>');`
+    + `[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe').Show([Windows.UI.Notifications.ToastNotification]::new($x))`;
+  const encoded = Buffer.from(ps, 'utf16le').toString('base64');
+  try { spawn('powershell', ['-NoProfile', '-EncodedCommand', encoded], { stdio: 'ignore', windowsHide: true }).on('error', () => undefined); } catch { /* an alert never breaks the worker */ }
+  console.log(`worker: alert ${kind}: ${title}`);
+}
+
+function runClaude(cwd: string, prompt: string, logFile: string, model?: string): Promise<{ code: number | null; tail: string }> {
   return new Promise((resolve) => {
     const log = createWriteStream(logFile);
     let tail = '';
-    const p = spawn('claude', ['-p', '--permission-mode', 'bypassPermissions', '--output-format', 'text'], {
+    const p = spawn('claude', ['-p', '--permission-mode', 'bypassPermissions', '--output-format', 'text', ...(model ? ['--model', model] : [])], {
       cwd, shell: true, env: { ...process.env, BRAINDY_UID: 'autopilot' },
     });
     const keep = (d: Buffer) => { log.write(d); tail = (tail + d.toString()).slice(-4000); };
@@ -109,7 +129,7 @@ function runClaude(cwd: string, prompt: string, logFile: string): Promise<{ code
   });
 }
 
-type Outcome = 'none' | 'busy' | 'ran' | 'login';
+type Outcome = 'none' | 'busy' | 'ran' | 'login' | 'limit';
 
 async function runNext(): Promise<Outcome> {
   if (!takeLock()) { console.log('worker: another run is active'); return 'busy'; }
@@ -146,12 +166,25 @@ async function runNext(): Promise<Outcome> {
     };
     const logFile = join(HOME, 'logs', `${new Date().toISOString().replace(/[:.]/g, '-')}-${job.brandId}-${requestId}.log`);
     console.log(`worker: ${job.brandId}/${requestId} in ${cwd}`);
-    const { code, tail } = await runClaude(cwd, buildPrompt(jobData), logFile);
+    let { code, tail } = await runClaude(cwd, buildPrompt(jobData), logFile);
+    // Out of quota on the default model: run again on the fallback model before giving up.
+    if (LIMIT.test(tail)) {
+      console.log(`worker: limit reached, retrying on ${FALLBACK_MODEL}`);
+      ({ code, tail } = await runClaude(cwd, buildPrompt(jobData), logFile.replace(/\.log$/, `-${FALLBACK_MODEL}.log`), FALLBACK_MODEL));
+    }
     // Claude Code logged out on this PC: nothing was done, so the request waits for the next run.
-    if (/Failed to authenticate|Please run \/login|Invalid API key/i.test(tail)) {
+    if (LOGIN.test(tail)) {
       await job.ref.update({ 'work.state': 'queued', 'work.summary': 'Claude Code no tiene sesión iniciada en el PC (claude → /login).', 'work.log': logFile });
       console.log('worker: Claude Code needs /login');
+      alertPc('login', 'Braindy: el robot no tiene sesión de Claude', 'Los pedidos en carta blanca están en espera. Abre una terminal y escribe: claude setup-token');
       return 'login';
+    }
+    // Both models out of quota: the request waits and the worker pauses; nothing is marked failed.
+    if (LIMIT.test(tail)) {
+      await job.ref.update({ 'work.state': 'queued', 'work.summary': 'En espera: Claude llegó a su límite de uso; se retoma solo.', 'work.log': logFile });
+      console.log('worker: usage limit on every model');
+      alertPc('limit', 'Braindy: Claude llegó a su límite de uso', 'Los pedidos en carta blanca esperan y se retoman solos cada 30 minutos.');
+      return 'limit';
     }
     const result = /RESULTADO:\s*(listo|fallo)([^\n]*)/i.exec(tail);
     const ok = code === 0 && result?.[1]?.toLowerCase() === 'listo';
@@ -181,7 +214,10 @@ function watch() {
         again = false;
         let r: Outcome;
         while ((r = await runNext()) === 'ran');
-        if (r === 'login') { pausedUntil = Date.now() + 10 * 60_000; setTimeout(() => void drain(), 10 * 60_000 + 1000); break; }
+        if (r === 'login' || r === 'limit') {
+          const wait = (r === 'login' ? 10 : 30) * 60_000;
+          pausedUntil = Date.now() + wait; setTimeout(() => void drain(), wait + 1000); break;
+        }
       } while (again);
     } catch (e) { console.error('worker failed', e); } finally { busy = false; }
   };
