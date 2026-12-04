@@ -2,16 +2,13 @@
 // worker, already listening on Nicolas's PC, runs a short headless Claude Code session that may only use three tools:
 // read the brand settings and the posts in Metricool, and send them through the Braindy connector
 // (braindy_social_calendar_sync). Every other tool is refused (dontAsk). Never changes anything in Metricool.
-import { spawn } from 'node:child_process';
-import { createWriteStream, mkdirSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 import { ADS_TOOLS, adsPrompt } from './adsSyncPrompt.js';
-
-const HOME = join(process.env.BRAINDY_WORKER_DIR ?? join(homedir(), 'braindy-worker'), 'social');
-const MAX_MS = 20 * 60 * 1000;
+import { runAll } from './allSync.js';
+import { HOME, MAX_MS, runClaude } from './claudeRun.js';
 const METRICOOL = 'mcp__claude_ai_Metricool_Social_Media_Management';
 const TOOLS = [`${METRICOOL}__getBrandSettings`, `${METRICOOL}__getScheduledPosts`, 'mcp__claude_ai_Braindy_App__braindy_social_calendar_sync'];
 
@@ -31,20 +28,6 @@ Solo lees Metricool: nunca crees, cambies, programes ni borres nada en Metricool
 4. Termina con una sola línea: "RESULTADO: listo — N publicaciones" o "RESULTADO: fallo — motivo corto en español".`;
 }
 
-function runClaude(text: string, logFile: string, tools: string[]): Promise<{ code: number | null; tail: string }> {
-  return new Promise((resolve) => {
-    const log = createWriteStream(logFile);
-    let tail = '';
-    const args = ['-p', '--permission-mode', 'dontAsk', '--allowedTools', tools.join(','), '--output-format', 'text'];
-    const p = spawn('claude', args, { cwd: HOME, shell: true });
-    const keep = (d: Buffer) => { log.write(d); tail = (tail + d.toString()).slice(-3000); };
-    p.stdout.on('data', keep); p.stderr.on('data', keep);
-    const timer = setTimeout(() => p.kill(), MAX_MS);
-    p.on('close', (code) => { clearTimeout(timer); log.end(); resolve({ code, tail }); });
-    p.stdin.end(text);
-  });
-}
-
 async function runOne(ref: FirebaseFirestore.DocumentReference, brandId: string, kind: string) {
   const claimed = await db.runTransaction(async (tx) => {
     const d = await tx.get(ref);
@@ -53,6 +36,7 @@ async function runOne(ref: FirebaseFirestore.DocumentReference, brandId: string,
     return true;
   });
   if (!claimed) return;
+  if (kind === 'all') { await runAll(ref, brandId); return; }
   const metricoolBrand = String((await db.doc(`brands/${brandId}`).get()).get('metricoolBrand') ?? '');
   if (!/^\d+$/.test(metricoolBrand)) {
     await ref.update({ state: 'failed', doneAt: FieldValue.serverTimestamp(), summary: 'La marca no está conectada a Metricool.' });
@@ -93,9 +77,10 @@ export function watchSocialSync(fail: (e: unknown) => void) {
         const all = await db.collectionGroup('syncRequests').get();
         for (const d of all.docs) {
           const brandId = d.ref.parent.parent?.id;
-          if (!['social', 'ads'].includes(d.id) || !brandId) continue;
-          const started = d.get('startedAt') as Timestamp | undefined;
-          if (d.get('state') === 'running' && started && Date.now() - started.toMillis() > MAX_MS + 5 * 60_000) {
+          if (!['social', 'ads', 'all'].includes(d.id) || !brandId) continue;
+          // «all» runs several steps: it is judged by its last heartbeat, not by when it started.
+          const started = (d.id === 'all' ? d.get('beatAt') ?? d.get('startedAt') : d.get('startedAt')) as Timestamp | undefined;
+          if (d.get('state') === 'running' && started && Date.now() - started.toMillis() > (d.id === 'all' ? 30 * 60_000 : MAX_MS + 5 * 60_000)) {
             await d.ref.update({ state: 'failed', doneAt: FieldValue.serverTimestamp(), summary: 'Se interrumpió.' });
           }
           if (d.get('state') === 'queued') await runOne(d.ref, brandId, d.id).catch((e) => console.error(`${d.id} failed`, brandId, e));

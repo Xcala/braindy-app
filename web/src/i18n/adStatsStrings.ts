@@ -1,5 +1,8 @@
 /** Results › Ads (Meta, Google, TikTok via Metricool) and Results › Sales (DoorDash and other sales portals). View only. */
 export const adStatsEn = {
+  'all.btn': 'Update everything', 'all.busy': 'Updating…', 'all.hint': 'Brings the latest from every source: website, social media, ads and sales portals. It opens the portals in your signed-in Chrome and takes several minutes.',
+  'all.queued': 'Waiting for the worker on your PC…', 'all.running': 'Updating, it takes several minutes. You can leave this page.', 'all.doneAt': 'Last full update: {when}', 'all.err': 'Could not ask for the update. Try again.',
+  'all.st.waiting': 'waiting', 'all.st.running': 'in progress', 'all.st.done': 'done', 'all.st.failed': 'failed',
   'ads.tab': 'Ads', 'ads.sync': 'Update ads', 'ads.meta': 'Meta Ads', 'ads.google': 'Google Ads', 'ads.tiktok': 'TikTok Ads',
   'ads.k.spend': 'Invested', 'ads.k.results': 'Results', 'ads.k.cpr': 'Cost per result', 'ads.k.reach': 'People reached',
   'ads.k.impressions': 'Times shown', 'ads.k.clicks': 'Clicks', 'ads.k.ctr': 'Click rate', 'ads.k.cpc': 'Cost per click',
@@ -27,6 +30,9 @@ export const adStatsEn = {
   'sales.costs': 'How the costs add up', 'sales.insights': 'Conclusions',
 };
 export const adStatsEs: Record<keyof typeof adStatsEn, string> = {
+  'all.btn': 'Actualizar todo', 'all.busy': 'Actualizando…', 'all.hint': 'Trae lo último de todas las fuentes: sitio web, redes, anuncios y portales de ventas. Abre los portales en tu Chrome con la sesión iniciada y tarda varios minutos.',
+  'all.queued': 'Esperando al trabajador de tu PC…', 'all.running': 'Actualizando, tarda varios minutos. Puedes salir de esta página.', 'all.doneAt': 'Última actualización completa: {when}', 'all.err': 'No se pudo pedir la actualización. Prueba de nuevo.',
+  'all.st.waiting': 'en espera', 'all.st.running': 'en curso', 'all.st.done': 'listo', 'all.st.failed': 'falló',
   'ads.tab': 'Anuncios', 'ads.sync': 'Actualizar anuncios', 'ads.meta': 'Meta Ads', 'ads.google': 'Google Ads', 'ads.tiktok': 'TikTok Ads',
   'ads.k.spend': 'Invertido', 'ads.k.results': 'Resultados', 'ads.k.cpr': 'Costo por resultado', 'ads.k.reach': 'Personas alcanzadas',
   'ads.k.impressions': 'Veces mostrado', 'ads.k.clicks': 'Clics', 'ads.k.ctr': 'Tasa de clics', 'ads.k.cpc': 'Costo por clic',

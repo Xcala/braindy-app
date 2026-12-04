@@ -51,4 +51,10 @@ describe('Calendar «Update» request', () => {
     await assertFails(setDoc(doc(as(env, MEMBER), 'brands/brand-a/syncRequests/stats'), ask(MEMBER)));
     await assertFails(deleteDoc(doc(as(env, MEMBER), 'brands/brand-a/syncRequests/social')));
   });
+  it('«Update everything» (kind all) is for admins only: it drives signed-in portals on the PC of NickMark', async () => {
+    await assertSucceeds(setDoc(doc(as(env, ADMIN), 'brands/brand-a/syncRequests/all'), ask(ADMIN)));
+    for (const who of [OWNER, MEMBER, OUTSIDER]) await assertFails(setDoc(doc(as(env, who), 'brands/brand-a/syncRequests/all'), ask(who)));
+    await assertFails(setDoc(doc(as(env, ADMIN), 'brands/brand-a/syncRequests/all'), { ...ask(ADMIN), state: 'done' }));
+    await assertSucceeds(getDoc(doc(as(env, MEMBER), 'brands/brand-a/syncRequests/all')));
+  });
 });

@@ -88,7 +88,7 @@ export async function syncSalesStats(brandId: string, source: string, input: Sal
       promos: (m.promos ?? []).filter((x) => x.name).slice(0, 20).map((x) => ({ name: str(x.name, 120), dates: str(x.dates, 60), kind: str(x.kind, 30), ...pick(x, PROMO_KEYS) })),
     });
   }
-  const list = [...months.values()].sort((a, b) => String(a.month).localeCompare(String(b.month))).slice(-36);
+  const list = [...months.values()].sort((a, b) => String(a.month).localeCompare(String(b.month))).slice(-120);
   await ref.set({
     source: id, currency: str(input.currency ?? prev.currency ?? 'USD', 3).toUpperCase(), note: str(input.note ?? prev.note, 400),
     months: list, updatedAt: FieldValue.serverTimestamp(),
