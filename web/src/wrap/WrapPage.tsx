@@ -38,7 +38,8 @@ export function WrapPage() {
   }, [me]);
   const wrap = me ? mine : brandState.state === 'ok' ? brandState.wrap : null;
   const loading = me ? !mine : brandState.state === 'loading';
-  const logoUrl = brands.find((b) => b.id === brandId)?.logoUrl ?? null;
+  // The wrap's own symbol (no text, sized to sit whole inside the circle) when NickMark set one; the brand's logo otherwise.
+  const logoUrl = wrap?.logoUrl ?? brands.find((b) => b.id === brandId)?.logoUrl ?? null;
 
   const { t, lang } = useI18n();
   const toast = useToast();

@@ -24,7 +24,7 @@ export interface WrapVolume { total: number; videos: number; social: number; des
 export interface WrapWin { n: string; label: string }
 /** A milestone piece of the year (the site, the new logo, the video that worked best), with a short-lived picture link. */
 export interface WrapHit { kind: 'web' | 'logo' | 'video' | 'design' | 'app' | 'photo'; title: string; url: string }
-export interface Wrap { data: WrapData; note: string; released: boolean; volume?: WrapVolume | null; wins?: WrapWin[]; hits?: WrapHit[] }
+export interface Wrap { data: WrapData; note: string; released: boolean; volume?: WrapVolume | null; wins?: WrapWin[]; hits?: WrapHit[]; /** The brand's symbol for the wrap, already fitted to the circle. */ logoUrl?: string | null }
 export type WrapState = { state: 'loading' } | { state: 'none' } | { state: 'ok'; wrap: Wrap };
 
 const cache = new Map<string, Wrap | null>();

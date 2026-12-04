@@ -26,7 +26,11 @@ for (const [id, m] of Object.entries(MARCAS as Record<string, M>)) {
     await bucket().file(path).save(readFileSync(new URL(h.file, HITOS)), { contentType: 'image/jpeg', resumable: false });
     hits.push({ kind: h.kind, title: h.title, path });
   }
-  await db.doc(`brands/${id}/wrap/2026`).set({ volume: m.volume, wins: m.wins.slice(0, 4), hits, note: m.note.slice(0, 280),
+  // The symbol for the cover circle: no text, already fitted inside the circle (video/wrap/simbolos.py).
+  const sym = new URL(`../../../video/wrap/simbolos/${id}.png`, import.meta.url);
+  let logo: string | null = null;
+  try { logo = `brands/${id}/wrap/2026/logo.png`; await bucket().file(logo).save(readFileSync(sym), { contentType: 'image/png', resumable: false }); } catch { logo = null; }
+  await db.doc(`brands/${id}/wrap/2026`).set({ volume: m.volume, wins: m.wins.slice(0, 4), hits, ...(logo ? { logo } : {}), note: m.note.slice(0, 280),
     ...(release ? { released: true } : {}), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
   console.log(`   escrito · ${data.requests} pedidos en el año · ${hits.length} hitos`);
 }

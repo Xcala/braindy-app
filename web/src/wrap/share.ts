@@ -48,7 +48,7 @@ export async function shareImage(s: Summary, l: Labels, logoUrl: string | null, 
   const logo = logoUrl ? await loadImg(logoUrl) : null;
   // The logo in a white circle, as on the cover (most brand marks are dark, and SVGs may have no intrinsic size).
   if (logo) {
-    const D = 150, pad = 18, r = (logo.width || 1) / (logo.height || 1), box = D - 2 * pad;
+    const D = 150, pad = 6, r = (logo.width || 1) / (logo.height || 1), box = D - 2 * pad;
     const w = r >= 1 ? box : box * r, h = r >= 1 ? box / r : box;
     g.fillStyle = '#fff'; g.beginPath(); g.arc(90 + D / 2, 90 + D / 2, D / 2, 0, Math.PI * 2); g.fill();
     g.drawImage(logo, 90 + (D - w) / 2, 90 + (D - h) / 2, w, h); g.fillStyle = '#fff';

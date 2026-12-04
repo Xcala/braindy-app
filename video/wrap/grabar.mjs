@@ -3,7 +3,7 @@
 //   node grabar.mjs [marca1,marca2]   → salida/<marca>.mp4 (y salida/<marca>.jpg, la portada)
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { MARCAS } from './marcas.mjs';
 
@@ -24,7 +24,8 @@ function feed(id) {
   const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
   const requests = r.hn + r.an;
   const hits = (m.hits ?? []).map((h) => ({ kind: h.kind, title: h.title, url: `data:image/jpeg;base64,${readFileSync(join('hitos', h.file)).toString('base64')}` }));
-  return { logoUrl: logos[id], released: true, note: m.note, volume: m.volume, wins: m.wins, hits,
+  const sym = join('simbolos', `${id}.png`);
+  return { logoUrl: existsSync(sym) ? `data:image/png;base64,${readFileSync(sym).toString('base64')}` : logos[id], released: true, note: m.note, volume: m.volume, wins: m.wins, hits,
     data: { year: 2026, brandId: id, brandName: r.n, welcome: requests < 3, requests, months, categories, pieces: null,
       brain: top ? { id: top[0], requests: top[1] } : null, word: null, hour: null, style: null, results: null, piece: null } };
 }

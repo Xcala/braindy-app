@@ -20,13 +20,19 @@ async function current(brandId: string) {
   const at = (snap.get('computedAt') as Timestamp | undefined)?.toMillis() ?? 0;
   const data = snap.get('data') && Date.now() - at < STALE ? (snap.get('data') as WrapData) : await refreshWrap(brandId);
   return { data, note: String(snap.get('note') ?? ''), released: snap.get('released') === true, volume: (snap.get('volume') as Volume | undefined) ?? null,
-    wins: (snap.get('wins') as Win[] | undefined) ?? [], hits: await signHits(brandId, (snap.get('hits') as Hit[] | undefined) ?? []) };
+    wins: (snap.get('wins') as Win[] | undefined) ?? [], hits: await signHits(brandId, (snap.get('hits') as Hit[] | undefined) ?? []),
+    logoUrl: await signOne(brandId, snap.get('logo')) };
 }
 
 /** The year's milestones as pieces (the site, the new logo, the video that worked best…): a small picture each, stored
  *  under brands/{id}/wrap/{year}/ and served with a short-lived link. */
 type Hit = { kind: string; title: string; path: string };
 const HIT_KINDS = new Set(['web', 'logo', 'video', 'design', 'app', 'photo']);
+/** A signed link to one of the wrap's own pictures (only under brands/{id}/wrap/{year}/). */
+async function signOne(brandId: string, path: unknown) {
+  if (typeof path !== 'string' || !path.startsWith(`brands/${brandId}/wrap/${WRAP_YEAR}/`) || path.includes('..')) return null;
+  try { return (await bucket().file(path).getSignedUrl({ version: 'v4', action: 'read', expires: Date.now() + 3600_000 }))[0]; } catch { return null; }
+}
 async function signHits(brandId: string, hits: Hit[]) {
   const prefix = `brands/${brandId}/wrap/${WRAP_YEAR}/`;
   const ok = hits.filter((h) => HIT_KINDS.has(h.kind) && typeof h.path === 'string' && h.path.startsWith(prefix) && !h.path.includes('..')).slice(0, 4);
