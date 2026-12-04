@@ -3,9 +3,10 @@ import { Link } from 'react-router';
 import { api } from '../lib/api';
 import { useI18n } from '../i18n/I18nProvider';
 import { useToast } from '../components/Toaster';
-import { forgetWrap } from './useWrap';
+import { forgetWrap, type WrapVolume, type WrapWin } from './useWrap';
+import { WrapExtraForm } from './WrapExtraForm';
 
-type Row = { brandId: string; name: string; computed: boolean; requests: number; welcome: boolean; released: boolean; note: string; noteDraft: string };
+type Row = { brandId: string; name: string; computed: boolean; requests: number; welcome: boolean; released: boolean; note: string; noteDraft: string; volume: WrapVolume | null; wins: WrapWin[] };
 
 /** NickMark reviews each brand's Braindy Wrap, writes the closing line (W3) and publishes it. Clients see it only once published. */
 export function AdminWrap() {
@@ -17,7 +18,7 @@ export function AdminWrap() {
   useEffect(() => { void load(); }, [load]);
 
   const computeAll = async () => { setBusy(true); try { await api('/v1/admin/wrap/compute', { method: 'POST', body: '{}' }); forgetWrap(); await load(); } finally { setBusy(false); } };
-  const patch = async (brandId: string, body: Partial<Pick<Row, 'note' | 'released'>>) => {
+  const patch = async (brandId: string, body: Partial<Pick<Row, 'note' | 'released' | 'volume' | 'wins'>>) => {
     await api(`/v1/admin/wrap/${brandId}`, { method: 'PATCH', body: JSON.stringify(body) });
     forgetWrap(brandId);
     setRows((rs) => rs?.map((r) => (r.brandId === brandId ? { ...r, ...body } : r)) ?? rs);
@@ -42,7 +43,7 @@ export function AdminWrap() {
   );
 }
 
-function BrandRow({ r, onPatch }: { r: Row; onPatch: (id: string, b: Partial<Pick<Row, 'note' | 'released'>>) => Promise<void> }) {
+function BrandRow({ r, onPatch }: { r: Row; onPatch: (id: string, b: Partial<Pick<Row, 'note' | 'released' | 'volume' | 'wins'>>) => Promise<void> }) {
   const { t } = useI18n();
   const toast = useToast();
   const [note, setNote] = useState(r.note || r.noteDraft);
@@ -79,6 +80,7 @@ function BrandRow({ r, onPatch }: { r: Row; onPatch: (id: string, b: Partial<Pic
           <button type="button" className="btn btn-secondary btn-sm" onClick={async () => { await onPatch(r.brandId, { note: note.trim() }); toast({ text: t('wra.saved'), ms: 2000 }); }}>{t('wra.save')}</button>
         </div>
       )}
+      {offered && <WrapExtraForm volume={r.volume} wins={r.wins ?? []} onSave={async (b) => { await onPatch(r.brandId, b); toast({ text: t('wra.saved'), ms: 2000 }); }} />}
     </section>
   );
 }

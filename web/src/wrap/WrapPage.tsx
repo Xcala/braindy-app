@@ -53,7 +53,7 @@ export function WrapPage() {
   }, [wrap, t, lang, toast]);
 
   const cards = useMemo(() => (wrap ? buildCards(wrap.data, { t, lang, note: wrap.note, logoUrl: me ? null : logoUrl, onShare: () => { void share(); }, onNext: () => navigate('/wishlist'), onAgain: () => setI(0),
-    me: me ? { brands: (wrap.data as WrapData & { brands?: number }).brands ?? 0 } : undefined }) : []), [wrap, t, lang, logoUrl, share, navigate, me]);
+    me: me ? { brands: (wrap.data as WrapData & { brands?: number }).brands ?? 0 } : undefined, volume: wrap.volume, wins: wrap.wins }) : []), [wrap, t, lang, logoUrl, share, navigate, me]);
   const n = cards.length;
   const go = useCallback((d: number) => { setP(0); setI((x) => Math.max(0, Math.min(n - 1, x + d))); }, [n]);
 
@@ -80,7 +80,7 @@ export function WrapPage() {
         {c && <div key={`bg-${c.id}`} className="wr-bg" aria-hidden="true" style={{ background: c.bg }} />}
         <div className="wr-bars" aria-hidden="true">{cards.map((x, k) => <i key={x.id}><b style={{ width: k < i ? '100%' : k === i ? `${(i === n - 1 ? 1 : p) * 100}%` : 0 }} /></i>)}</div>
         <div className="wr-top">
-          <span className="wr-tag">{t('wr.name')}</span>
+          <span className="wr-tag wr-brandtag" aria-label={t('wr.name')}><i className="wr-blogo" aria-hidden="true" /><span aria-hidden="true">Wrap 2026</span></span>
           {wrap && !wrap.released && <span className="wr-tag is-soft">{t('wr.preview')}</span>}
           <span className="grow" />
           <button type="button" className="wr-ic" onClick={() => setPaused((v) => !v)} aria-label={paused ? t('wr.play') : t('wr.pause')}>{paused ? '▶' : '❚❚'}</button>

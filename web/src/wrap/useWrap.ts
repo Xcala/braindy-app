@@ -19,7 +19,10 @@ export interface WrapData {
   results: { reach: number; sessions: number } | null;
   piece: { requestId: string; versionId: string; title: string; comments: number; versions: number } | null;
 }
-export interface Wrap { data: WrapData; note: string; released: boolean }
+/** Added by NickMark: the year's volume (the app only knows part of it) and the wins worth showing. */
+export interface WrapVolume { total: number; videos: number; social: number; designs: number; photos: number; since: string; who: string; times: number }
+export interface WrapWin { n: string; label: string }
+export interface Wrap { data: WrapData; note: string; released: boolean; volume?: WrapVolume | null; wins?: WrapWin[] }
 export type WrapState = { state: 'loading' } | { state: 'none' } | { state: 'ok'; wrap: Wrap };
 
 const cache = new Map<string, Wrap | null>();

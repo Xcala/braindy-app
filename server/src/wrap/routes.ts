@@ -18,8 +18,22 @@ async function current(brandId: string) {
   const snap = await doc(brandId).get();
   const at = (snap.get('computedAt') as Timestamp | undefined)?.toMillis() ?? 0;
   const data = snap.get('data') && Date.now() - at < STALE ? (snap.get('data') as WrapData) : await refreshWrap(brandId);
-  return { data, note: String(snap.get('note') ?? ''), released: snap.get('released') === true };
+  return { data, note: String(snap.get('note') ?? ''), released: snap.get('released') === true, volume: (snap.get('volume') as Volume | undefined) ?? null, wins: (snap.get('wins') as Win[] | undefined) ?? [] };
 }
+
+/** What NickMark adds by hand: the volume of the year (the app only knows part of it) and the wins worth showing. */
+type Volume = { total: number; videos: number; social: number; designs: number; photos: number; since: string; who: string; times: number };
+type Win = { n: string; label: string };
+const int = (v: unknown) => Math.max(0, Math.min(1_000_000, Math.round(Number(v) || 0)));
+const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
+function cleanVolume(v: unknown): Volume | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  const out = { total: int(o.total), videos: int(o.videos), social: int(o.social), designs: int(o.designs), photos: int(o.photos),
+    since: /^d{4}-d{2}$/.test(String(o.since)) ? String(o.since) : '', who: txt(o.who, 60), times: Math.max(0, Math.min(100, Number(o.times) || 0)) };
+  return out.total ? out : null;
+}
+const cleanWins = (v: unknown): Win[] => (Array.isArray(v) ? v : []).map((w) => ({ n: txt((w as Win)?.n, 16), label: txt((w as Win)?.label, 90) })).filter((w) => w.n && w.label).slice(0, 4);
 
 export const wrap = new Hono<AuthEnv>();
 
@@ -57,7 +71,8 @@ adminWrap.get('/wrap', async (c) => {
     const s = await doc(b.id).get();
     const d = s.get('data') as WrapData | undefined;
     return { brandId: b.id, name: String(b.get('name') ?? b.id), computed: !!d, requests: d?.requests ?? 0, welcome: d?.welcome ?? false,
-      released: s.get('released') === true, note: String(s.get('note') ?? ''), noteDraft: String(s.get('noteDraft') ?? '') };
+      released: s.get('released') === true, note: String(s.get('note') ?? ''), noteDraft: String(s.get('noteDraft') ?? ''),
+      volume: s.get('volume') ?? null, wins: s.get('wins') ?? [] };
   }));
   return c.json({ year: WRAP_YEAR, brands: rows.sort((a, b) => b.requests - a.requests) });
 });
@@ -78,10 +93,12 @@ adminWrap.post('/wrap/compute', async (c) => {
 adminWrap.patch('/wrap/:brandId', async (c) => {
   const { brandId } = c.req.param();
   if (!ID_RE.test(brandId)) return c.json({ error: 'bad_brand' }, 400);
-  const b = await c.req.json<{ note?: unknown; released?: unknown }>().catch(() => ({} as Record<string, unknown>));
+  const b = await c.req.json<{ note?: unknown; released?: unknown; volume?: unknown; wins?: unknown }>().catch(() => ({} as Record<string, unknown>));
   const patch: Record<string, unknown> = { updatedAt: FieldValue.serverTimestamp() };
   if (typeof b.note === 'string') patch.note = b.note.trim().slice(0, 280);
   if (typeof b.released === 'boolean') patch.released = b.released;
+  if ('volume' in b) patch.volume = cleanVolume(b.volume);
+  if ('wins' in b) patch.wins = cleanWins(b.wins);
   await doc(brandId).set(patch, { merge: true });
   return c.json({ ok: true });
 });

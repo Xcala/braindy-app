@@ -80,3 +80,24 @@ export function Meter({ n }: { n: number }) {
     </span>
   );
 }
+
+/** The year's volume by kind: four tiles whose numbers count up, each with a bar to its share of the total. */
+export function VolumeGrid({ rows }: { rows: Array<{ label: string; n: number; color: string }> }) {
+  const max = Math.max(1, ...rows.map((r) => r.n));
+  return (
+    <div className="wr-vol">
+      {rows.filter((r) => r.n > 0).map((r, i) => (
+        <div key={r.label} className="wr-vt" style={{ animationDelay: `${250 + i * 120}ms` }}>
+          <b><Count to={r.n} ms={1300 + i * 150} />+</b>
+          <span>{r.label}</span>
+          <i style={{ width: `${Math.max(8, (r.n / max) * 100)}%`, background: r.color, animationDelay: `${450 + i * 120}ms` }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Wins: big number on the left, what it means on the right. */
+export function Wins({ rows }: { rows: Array<{ n: string; label: string }> }) {
+  return <ul className="wr-wins">{rows.map((w, i) => <li key={i} style={{ animationDelay: `${200 + i * 140}ms` }}><b>{w.n}</b><span>{w.label}</span></li>)}</ul>;
+}

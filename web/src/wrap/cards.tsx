@@ -4,12 +4,12 @@ import type { Lang } from '../i18n/I18nProvider';
 import { findCategory } from '../requests/taxonomy';
 import { versionFileUrl } from '../requests/api';
 import { brainName } from '../components/BrainStack';
-import type { WrapData } from './useWrap';
-import { C, CatBars, Count, MESH, Meter, MonthBars, type Mood } from './parts';
+import type { WrapData, WrapVolume, WrapWin } from './useWrap';
+import { C, CatBars, Count, MESH, Meter, MonthBars, VolumeGrid, Wins, type Mood } from './parts';
 
 export interface Card { id: string; bg: string; fg: string; body: ReactNode }
 type T = (k: StringKey, v?: Record<string, string | number>) => string;
-type Ctx = { t: T; lang: Lang; note: string; logoUrl: string | null; onShare: () => void; onNext: () => void; onAgain: () => void; /** NickMark's own year: brands served. */ me?: { brands: number } };
+type Ctx = { t: T; lang: Lang; note: string; logoUrl: string | null; onShare: () => void; onNext: () => void; onAgain: () => void; /** NickMark's own year: brands served. */ me?: { brands: number }; volume?: WrapVolume | null; wins?: WrapWin[] };
 
 const nf = (lang: Lang, n: number) => new Intl.NumberFormat(lang === 'es' ? 'es-CO' : 'en-US', { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 const card = (id: string, mood: Mood, body: ReactNode): Card => ({ id, bg: MESH[mood].bg, fg: MESH[mood].fg, body });
@@ -53,6 +53,24 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
     <span className="wr-t">{t(perWeek > 1.2 ? 'wr.pace.many' : perWeek >= 0.7 ? 'wr.pace.week' : d.requests > 12 ? 'wr.pace.month' : 'wr.pace.few')}</span>
   </>));
 
+  // The volume, as NickMark counted it (the app only knows part of the year).
+  const v = x.volume;
+  if (v && v.total > 0) {
+    const [yy, mm] = v.since.split('-');
+    const since = yy && mm ? t('wr.volSince', { month: t('wr.monthNames').split(',')[Number(mm) - 1]?.toLowerCase() ?? '', year: yy }) : '';
+    cards.push(card('volume', 'night', <>
+      <Shape kind="orb" s={{ width: 120, height: 120, right: -30, top: 70, background: C.marketer }} />
+      <span className="wr-k">{t('wr.volK')}{since ? ` · ${since}` : ''}{v.who ? ` · ${v.who}` : ''}</span>
+      <span className="wr-huge"><span className="wr-grad"><Count to={v.total} fmt={num} ms={2000} />+</span></span>
+      <span className="wr-mid">{t('wr.volMid')}</span>
+      <VolumeGrid rows={[
+        { label: t('wr.vol.photos'), n: v.photos, color: C.researcher }, { label: t('wr.vol.social'), n: v.social, color: C.marketer },
+        { label: t('wr.vol.designs'), n: v.designs, color: C.creator }, { label: t('wr.vol.videos'), n: v.videos, color: C.builder },
+      ]} />
+      {v.times > 1 ? <span className="wr-t">{t('wr.volTimes', { n: String(v.times).replace('.', lang === 'es' ? ',' : '.') })}</span> : null}
+    </>));
+  }
+
   const max = Math.max(...d.months);
   if (!d.welcome && max >= 2) {
     const top = d.months.indexOf(max);
@@ -70,7 +88,7 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
     <span className="wr-t">{t('wr.catSub')}</span>
   </>));
 
-  if (d.pieces && d.pieces.delivered >= 2) cards.push(card('pieces', 'night', <>
+  if (d.pieces && d.pieces.delivered >= 2 && !(v && v.total > d.pieces.delivered)) cards.push(card('pieces', 'night', <>
     <Shape kind="orb" s={{ width: 150, height: 150, right: -36, top: 90, background: C.creator }} />
     <span className="wr-k">{t('wr.piecesK')}</span>
     <span className="wr-huge"><Count to={d.pieces.delivered} fmt={num} /></span>
@@ -113,7 +131,14 @@ export function buildCards(d: WrapData, x: Ctx): Card[] {
     </>));
   }
 
-  if (d.results) {
+  if (x.wins?.length) {
+    const rows = [...x.wins];
+    if (d.results?.reach && rows.length < 4) rows.push({ n: num(d.results.reach), label: t('wr.reach') });
+    cards.push(card('results', 'violet', <>
+      <span className="wr-k">{t('wr.resultsK')}</span>
+      <Wins rows={rows} />
+    </>));
+  } else if (d.results) {
     const main = d.results.reach ? d.results.reach : d.results.sessions;
     cards.push(card('results', 'violet', <>
       <span className="wr-k">{t('wr.resultsK')}</span>
