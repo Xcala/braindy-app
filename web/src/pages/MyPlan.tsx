@@ -14,6 +14,9 @@ import { PlanEditor } from '../plan/PlanEditor';
 import { Button } from '../components/Button';
 import { UpgradeTab } from '../plan/UpgradeTab';
 import { ProjectHead, useLiveProject } from '../plan/ProjectHead';
+import { HostingHead, hasHosting } from '../plan/HostingHead';
+import { HostingStatus } from '../plan/HostingStatus';
+import { useBilling } from '../billing/useBilling';
 import { PaymentsIntro, SummaryIntro } from '../plan/PlanIntros';
 import { planApi, usePlan } from '../plan/usePlan';
 import { Accesses } from './Accesses';
@@ -29,18 +32,22 @@ export function MyPlan() {
   const plan = usePlan(current?.id);
   // No plan loaded: Mi plan's header comes from the project billed in cuentas, if there is one (audit C1).
   const billed = useLiveProject(plan === null ? current?.id : undefined);
+  // Website hosting paid by card in the app (2026-12-04): Mi plan shows it instead of «se está preparando».
+  const { plan: billing } = useBilling(current?.id);
   const contractId = current?.onboarding?.contractId ?? null;
   const contractDoc = useBrandDoc(current?.id, `contracts/${contractId ?? '-'}`);
   const live = useBrandDoc(current?.id, 'context/schedule').data as Schedule | null;
   const kickoff = useBrandDoc(current?.id, 'context/kickoff').data as { start: string; items: ChecklistItem[] } | null;
   const admin = profile?.role === 'admin';
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { can } = useMySections();
   const [editing, setEditing] = useState(false);
   if (!current) return <p className="t-mute">{t('brand.none')}</p>;
   if (plan === undefined || (contractId && contractDoc.loading)) return <p className="t-mute">{t('common.loading')}…</p>;
 
   const id = current.id;
+  const hosted = hasHosting(billing);
+  const editBtn = admin ? <Button size="sm" onClick={() => setEditing(true)}>✎ {t('pe.open')}</Button> : undefined;
   const contract = contractId && contractDoc.data ? ({ id: contractId, ...contractDoc.data } as Contract) : null;
   // After signing, the live schedule (statuses move); before, the contract's Anexo 2 as sent or drafted.
   const schedule = live ?? contract?.schedule ?? null;
@@ -65,13 +72,18 @@ export function MyPlan() {
   return (
     <div className="col g32">
       <PlanView tab={tab} tabs={null} site={<UpgradeTab brand={current} />}
-        project={billed ? <ProjectHead live={billed} brandName={current.name} action={admin ? <Button size="sm" onClick={() => setEditing(true)}>✎ {t('pe.open')}</Button> : undefined} /> : undefined}
+        project={billed ? <ProjectHead live={billed} brandName={current.name} action={editBtn} />
+          : hosted ? <HostingHead billing={billing} brandName={current.name} action={editBtn} /> : undefined}
         intros={{ summary: <SummaryIntro brand={current} />, payments: <PaymentsIntro brand={current} /> }}
         payments={<PaymentsTab brand={current} />} openFold={openFold}
         apps={can('accesses') ? <Accesses embedded /> : undefined}
         brandName={current.name} plan={plan} schedule={schedule} kickoff={kickoff}
         action={admin && tab === 'summary' ? <Button size="sm" onClick={() => setEditing(true)}>✎ {t('pe.open')}</Button> : undefined}
-        contract={<><ProposalCard brandId={id} brandName={current.name} /><ContractCard brandId={id} contract={contract} noPlan={!plan} /></>}
+        contract={<><ProposalCard brandId={id} brandName={current.name} />
+          {/* A brand that only pays hosting has no contract to wait for: the card stays for admin, who may prepare one. */}
+          {(contract || admin || !hosted) && <ContractCard brandId={id} contract={contract} noPlan={!plan} />}
+          {/* With a plan or a project on top, the hosting shows as its own card (without one, it is the header). */}
+          {(plan || billed) && hosted && <HostingStatus plan={billing} compact onAct={() => { setParams({ tab: 'site' }, { replace: true }); window.scrollTo({ top: 0 }); }} />}</>}
         onPackStatus={admin ? (i, st) => { void planApi.packStatus(id, i, st); } : undefined}
         onRowStatus={admin && editable ? setRow : undefined}
         onTick={(itemId, done) => { contractsApi.tick(id, itemId, done).catch(() => undefined); }} />

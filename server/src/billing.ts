@@ -7,7 +7,7 @@ import { brandAccess } from './access.js';
 import { stripe, stripeConfigured, toMinor, verifyWebhook } from './stripe.js';
 import { notify } from './notify.js';
 import { recordHostingSignup } from './hosting.js';
-import { isHostingEvent, onHostingEvent } from './hostingBrand.js';
+import { isHostingEvent, onHostingEvent, renewsAt } from './hostingBrand.js';
 import type { AuthEnv } from './auth.js';
 import { addPack } from './adjustQuota.js';
 import { onCuentaPaid } from './invoicing/card.js';
@@ -247,12 +247,12 @@ stripeWebhook.post('/stripe', async (c) => {
         status: evt.type === 'invoice.paid' ? 'paid' : 'failed', date: new Date((o.created ?? Date.now() / 1000) * 1000),
         pdfUrl: o.invoice_pdf ?? null, hostedUrl: o.hosted_invoice_url ?? null, source: 'stripe',
       }, { merge: true });
-      if (!hosting) await planRef(brandId).set({ status: evt.type === 'invoice.paid' ? 'active' : 'past_due', ...(o.period_end ? { nextChargeAt: new Date(o.period_end * 1000) } : {}) }, { merge: true });
+      if (!hosting) await planRef(brandId).set({ status: evt.type === 'invoice.paid' ? 'active' : 'past_due', ...(renewsAt(o) ? { nextChargeAt: renewsAt(o) } : {}) }, { merge: true });
     }
     if (!hosting && (evt.type === 'customer.subscription.updated' || evt.type === 'customer.subscription.deleted')) {
       await planRef(brandId).set({
         status: evt.type === 'customer.subscription.deleted' ? 'canceled' : o.status === 'past_due' ? 'past_due' : 'active',
-        ...(o.current_period_end ? { nextChargeAt: new Date(o.current_period_end * 1000) } : {}),
+        ...(renewsAt(o) ? { nextChargeAt: renewsAt(o) } : {}),
       }, { merge: true });
     }
   }
