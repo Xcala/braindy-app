@@ -82,7 +82,8 @@ export function MyPlan() {
         apps={can('accesses') ? <Accesses embedded /> : undefined}
         brandName={current.name} plan={shown} schedule={schedule} kickoff={kickoff}
         action={admin && tab === 'summary' ? <Button size="sm" onClick={() => setEditing(true)}>✎ {t('pe.open')}</Button> : undefined}
-        contract={<><ProposalCard brandId={id} brandName={current.name} />
+        proposal={<ProposalCard brandId={id} brandName={current.name} />}
+        contract={<>
           {/* A brand that only pays hosting has no contract to wait for: the card stays for admin, who may prepare one. */}
           {(contract || admin || !hosted) && <ContractCard brandId={id} contract={contract} noPlan={!shown} />}
           {/* With a plan or a project on top, the hosting shows as its own card (without one, it is the header). */}

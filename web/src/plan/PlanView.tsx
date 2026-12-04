@@ -39,6 +39,8 @@ export interface PlanViewProps {
   plan: BrandPlan | null;
   /** The contract block (status, signing, PDF), rendered right under the summary. */
   contract?: ReactNode;
+  /** The proposal that was presented: last on the summary, after what was contracted (Nicolas, 2026-12-04). */
+  proposal?: ReactNode;
   schedule: Schedule | null;
   kickoff: { start: string; items: ChecklistItem[] } | null;
   onPackStatus?: (i: number, s: PackStatus) => void;
@@ -48,7 +50,7 @@ export interface PlanViewProps {
 
 /** Mi plan: the summary header, then one tab at a time. Summary (contract + what was contracted), schedule (weeks + kickoff
  *  checklist), site and apps (maintenance, the apps it runs on, hosting) and payments. */
-export function PlanView({ tab, tabs, action, project, site, brand, payments, apps, openFold, intros, brandName, plan, contract, schedule, kickoff, onPackStatus, onRowStatus, onTick }: PlanViewProps) {
+export function PlanView({ tab, tabs, action, project, site, brand, payments, apps, openFold, intros, brandName, plan, contract, proposal, schedule, kickoff, onPackStatus, onRowStatus, onTick }: PlanViewProps) {
   const { t, lang } = useI18n();
   const p = schedule ? deliveries(schedule) : { done: 0, total: 0 };
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
@@ -120,6 +122,7 @@ export function PlanView({ tab, tabs, action, project, site, brand, payments, ap
       )}
         </Fold>
       )}
+      {tab === 'summary' && proposal}
       {tab === 'brand' && brand}
       {tab === 'site' && site}
       {tab === 'site' && plan && <CareBlock c={plan} />}
