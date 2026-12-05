@@ -5,6 +5,8 @@ export type Credits = {
   limit: number; extra: number; used: number; left: number; month: string; plan: string | null; resets: string;
   costs: { site: number; design: number; video: number };
   pack: { credits: number; price: number; currency: string };
+  /** Every refill on offer, from USD 5 (12-05); older API: only `pack`. */
+  packs?: Array<{ credits: number; price: number; currency: string }>;
   moves: Array<{ id: string; title: string; cost: number; at: number }>;
 };
 
@@ -37,9 +39,9 @@ export function useCredits(brandId?: string) {
 }
 
 /** Opens Stripe Checkout for one refill; comes back to the page it was bought from. */
-export async function buyCredits(brandId: string) {
+export async function buyCredits(brandId: string, usd?: number) {
   const back = window.location.pathname + window.location.search;
-  const r = await api<{ url: string }>(`/v1/brands/${brandId}/credits/pack`, { method: 'POST', body: JSON.stringify({ back }) });
+  const r = await api<{ url: string }>(`/v1/brands/${brandId}/credits/pack`, { method: 'POST', body: JSON.stringify({ back, usd }) });
   window.location.assign(r.url);
 }
 

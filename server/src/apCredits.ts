@@ -10,8 +10,12 @@ import { monthOf } from './usage.js';
 import { stripe, toMinor } from './stripe.js';
 import type { AuthEnv } from './auth.js';
 
-/** One refill (prices of «Planes Braindy: dos puertas»): 3,000 credits for USD 49, added to the month it is bought. */
-export const AP_PACK = { credits: 3_000, usd: 49 };
+/** Refills, added to the month they are bought. 3,000 for USD 49 is the one in «Planes Braindy: dos puertas»; Nicolas
+ *  (12-05) wants options from USD 5: small ones cost a little more per credit, big ones a little less. */
+export const AP_PACKS = [
+  { credits: 250, usd: 5 }, { credits: 800, usd: 15 }, { credits: 3_000, usd: 49 }, { credits: 6_500, usd: 99 }, { credits: 14_000, usd: 199 },
+];
+export const AP_PACK = AP_PACKS[2]!;
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
 
 const nextMonth = (month: string) => {
@@ -26,7 +30,8 @@ async function view(brandId: string) {
   const moves = snap.docs
     .map((d) => ({ id: d.id, title: String(d.get('title') ?? ''), cost: Number(d.get('apCredits')) || 0, at: d.get('createdAt')?.toMillis?.() ?? 0 }))
     .sort((a, b) => b.at - a.at).slice(0, 12);
-  return { ...c, resets: nextMonth(c.month), costs: COST, pack: { credits: AP_PACK.credits, price: AP_PACK.usd, currency: 'usd' }, moves };
+  return { ...c, resets: nextMonth(c.month), costs: COST, pack: { credits: AP_PACK.credits, price: AP_PACK.usd, currency: 'usd' },
+    packs: AP_PACKS.map((p) => ({ credits: p.credits, price: p.usd, currency: 'usd' })), moves };
 }
 
 /** Webhook: a paid refill adds its credits to the month it was bought for. */
@@ -61,14 +66,15 @@ apCredits.post('/brands/:brandId/credits/pack', async (c) => {
   if (!a.member && !a.admin) return c.json({ error: 'forbidden' }, 403);
   const cr = await creditsOf(brandId);
   if (!cr) return c.json({ error: 'no_credits' }, 400);
-  const { back } = await c.req.json<{ back?: string }>().catch(() => ({ back: '' }));
+  const { back, usd } = await c.req.json<{ back?: string; usd?: number }>().catch(() => ({ back: '', usd: undefined }));
+  const pack = AP_PACKS.find((p) => p.usd === Number(usd)) ?? AP_PACK;
   const ret = `${PUBLIC_BASE}${typeof back === 'string' && back.startsWith('/') && !back.startsWith('//') ? back : '/plan'}`;
   const sep = ret.includes('?') ? '&' : '?';
   const customer = (await db.doc(`brands/${brandId}/billing/plan`).get()).get('stripeCustomerId') as string | undefined;
-  const meta = { brandId, kind: 'ap_pack', month: cr.month, credits: String(AP_PACK.credits), by: uid };
+  const meta = { brandId, kind: 'ap_pack', month: cr.month, credits: String(pack.credits), by: uid };
   const s = await stripe<{ url: string }>('POST', 'checkout/sessions', {
     mode: 'payment', ...(customer ? { customer } : {}),
-    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: toMinor(AP_PACK.usd), product_data: { name: `Braindy · ${AP_PACK.credits.toLocaleString('es-CO')} créditos` } } }],
+    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: toMinor(pack.usd), product_data: { name: `Braindy · ${pack.credits.toLocaleString('es-CO')} créditos` } } }],
     metadata: meta, payment_intent_data: { metadata: meta },
     success_url: `${ret}${sep}credits=ok`, cancel_url: `${ret}${sep}credits=canceled`,
   });

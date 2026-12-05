@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { useI18n } from '../i18n/I18nProvider';
-import { money } from '../billing/useBilling';
-import { buyCredits, fmt, nearOut, setCredits, spentShare, useCredits, type Credits } from './useCredits';
+import { fmt, nearOut, setCredits, spentShare, useCredits, type Credits } from './useCredits';
 import { Spark } from './CreditsPill';
+import { TopUp } from './TopUp';
 import './credits.css';
 
 const PLANS = ['inicio', 'pro', 'equipo'] as const;
@@ -17,7 +17,6 @@ export function CreditsCard({ brandId }: { brandId: string }) {
   const { t, lang } = useI18n();
   const { credits, admin, set } = useCredits(brandId);
   const [params] = useSearchParams();
-  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const { hash } = useLocation();
   const box = useRef<HTMLElement>(null);
@@ -32,10 +31,6 @@ export function CreditsCard({ brandId }: { brandId: string }) {
   const red = nearOut(c);
   const paid = params.get('credits') === 'ok';
 
-  async function buy() {
-    setBusy(true); setErr('');
-    try { await buyCredits(brandId); } catch { setErr(t('cr.buyErr')); setBusy(false); }
-  }
 
   // Compact (Nicolas 2026-12-04, Plan UX CR2): balance, bar, the three costs in one line and «Top up»; movements open
   // on demand. NickMark's controls sit apart, under the card (CR5).
@@ -67,9 +62,7 @@ export function CreditsCard({ brandId }: { brandId: string }) {
               ))}</ul>
             </details>
           ) : <span />}
-          <button type="button" className="btn btn-primary btn-sm" onClick={buy} disabled={busy}>
-            {busy ? '…' : t('cr.buy', { n: fmt(c.pack.credits, lang), price: money(c.pack.price, c.pack.currency, lang) })}
-          </button>
+          <TopUp brandId={brandId} c={c} onError={() => setErr(t('cr.buyErr'))} />
         </div>
         {err && <p className="cr-err" role="alert">{err}</p>}
       </section>

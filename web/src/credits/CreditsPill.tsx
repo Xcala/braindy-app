@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { useBrands } from '../brands/BrandProvider';
 import { useI18n } from '../i18n/I18nProvider';
-import { buyCredits, fmt, nearOut, spentShare, useCredits } from './useCredits';
-import { money } from '../billing/useBilling';
+import { TopUp } from './TopUp';
+import { fmt, nearOut, spentShare, useCredits } from './useCredits';
 import './credits.css';
 
 /** Under the name in the top bar (Plan UX CR4): «3.600 créditos», red when a design no longer fits; else `fallback`. */
@@ -66,11 +65,9 @@ export function CreditsMini() {
   const { current } = useBrands();
   const { t, lang } = useI18n();
   const { credits } = useCredits(current?.id);
-  const [busy, setBusy] = useState(false);
   if (!current || !credits) return null;
   const total = credits.limit + credits.extra;
   const pct = Math.round(spentShare(credits) * 100);
-  const buy = () => { setBusy(true); buyCredits(current.id).catch(() => setBusy(false)); };
   return (
     <div className={`cr-mini${nearOut(credits) ? ' is-low' : ''}`}>
       <Link to="/plan#credits" className="cr-mini-row">
@@ -80,7 +77,7 @@ export function CreditsMini() {
       <span className="cr-bar"><span style={{ width: `${pct}%` }} /></span>
       <span className="cr-mini-sub"><span>{t('cr.spent', { n: fmt(credits.used, lang) })}</span><span>{t('cr.avail', { n: fmt(total, lang) })}</span></span>
       {credits.left < credits.costs.design && <p className="cr-mini-low">{t('cr.outMenu', { date: new Date(`${credits.resets}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'long' }) })}</p>}
-      <span className="cr-mini-buy"><span>{t('cr.needMore')}</span><button type="button" className="btn btn-primary btn-sm" onClick={buy} disabled={busy}>{t('cr.buyShort', { price: money(credits.pack.price, credits.pack.currency, lang) })}</button></span>
+      <span className="cr-mini-buy"><span>{t('cr.needMore')}</span><TopUp brandId={current.id} c={credits} small /></span>
     </div>
   );
 }
