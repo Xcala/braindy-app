@@ -1,6 +1,6 @@
 /** Carta blanca credits: the card on Mi plan, the top-bar pill and the cost line on requests (2026-12-04). */
 export const creditsEn = {
-  'cr.title': 'Braindy credits', 'cr.of': 'of {total} this month', 'cr.left': '{n} credits left',
+  'cr.title': 'Braindy credits', 'cr.see': 'See credits', 'cr.leftShort': '{n} left', 'cr.spent': 'Spent {n}', 'cr.avail': 'Of {n} this month', 'cr.needMore': 'Need more credits?', 'cr.topUp': 'Top up', 'cr.of': 'of {total} this month', 'cr.left': '{n} credits left',
   'cr.resets': 'Renews on {date}', 'cr.out': 'Not enough for a new request. New ones wait for NickMark until {date}, or top up.',
   'cr.lowSite': 'Enough only for site adjustments. Bigger requests wait for NickMark until {date}, or top up.', 'cr.extra': 'includes {n} from top-ups', 'cr.paid': 'Done: your credits were added.',
   'cr.costs': 'What each request costs', 'cr.c.site': 'Site adjustment', 'cr.c.design': 'Design or document', 'cr.c.video': 'Video',
@@ -14,7 +14,7 @@ export const creditsEn = {
 } as const;
 
 export const creditsEs: Record<keyof typeof creditsEn, string> = {
-  'cr.title': 'Créditos Braindy', 'cr.of': 'de {total} este mes', 'cr.left': 'Te quedan {n} créditos',
+  'cr.title': 'Créditos Braindy', 'cr.see': 'Ver créditos', 'cr.leftShort': '{n} disponibles', 'cr.spent': 'Usados {n}', 'cr.avail': 'De {n} este mes', 'cr.needMore': '¿Necesitas más créditos?', 'cr.topUp': 'Recargar', 'cr.of': 'de {total} este mes', 'cr.left': 'Te quedan {n} créditos',
   'cr.resets': 'Se renuevan el {date}', 'cr.out': 'No alcanzan para un pedido nuevo. Los nuevos esperan a NicoMarca hasta el {date}, o recarga.',
   'cr.lowSite': 'Solo alcanzan para ajustes del sitio. Los pedidos más grandes esperan a NicoMarca hasta el {date}, o recarga.', 'cr.extra': 'incluye {n} de recargas', 'cr.paid': 'Listo: tus créditos ya están sumados.',
   'cr.costs': 'Lo que cuesta cada pedido', 'cr.c.site': 'Ajuste del sitio', 'cr.c.design': 'Diseño o documento', 'cr.c.video': 'Video',
