@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useBrands } from '../brands/BrandProvider';
 import { useI18n } from '../i18n/I18nProvider';
-import { buyCredits, fmt, useCredits } from './useCredits';
+import { buyCredits, fmt, nearOut, spentShare, useCredits } from './useCredits';
 import { money } from '../billing/useBilling';
 import './credits.css';
 
@@ -12,7 +12,7 @@ export function CreditsSub({ fallback }: { fallback: React.ReactNode }) {
   const { t, lang } = useI18n();
   const { credits } = useCredits(current?.id);
   if (!current || !credits) return <>{fallback}</>;
-  return <span className={`cr-sub-num${credits.left < credits.costs.design ? ' is-low' : ''}`}>✦ {t('cr.leftSub', { n: fmt(credits.left, lang) })}</span>;
+  return <span className={`cr-sub-num${nearOut(credits) ? ' is-low' : ''}`}>✦ {t('cr.leftSub', { n: fmt(credits.left, lang) })}</span>;
 }
 
 /** The credits mark: a four-point spark in the four Brain colors. */
@@ -37,17 +37,16 @@ export function CostLine({ cost, left }: { cost: number; left: number }) {
 }
 
 /**
- * The balance as a ring around the account photo, the way Magnific and Higgsfield show it (Nicolas 2026-12-04): full
- * at the start of the month, it empties as requests spend credits; red when a design no longer fits. Brand space only.
+ * The balance as a ring around the account photo, the way Magnific and Higgsfield show it (Nicolas 2026-12-04): empty
+ * at the start of the month, it fills up as requests spend credits (12-05); red when nearly used up. Brand space only.
  */
 export function CreditsRing({ children }: { children: React.ReactNode }) {
   const { current } = useBrands();
   const { t, lang } = useI18n();
   const { credits } = useCredits(current?.id);
   if (!current || !credits) return <>{children}</>;
-  const total = credits.limit + credits.extra;
-  const share = total > 0 ? Math.max(0, Math.min(1, credits.left / total)) : 0;
-  const low = credits.left < credits.costs.design;
+  const share = spentShare(credits);
+  const low = nearOut(credits);
   const r = 22, len = 2 * Math.PI * r;
   return (
     <span className={`cr-ring${low ? ' is-low' : ''}`} title={t('cr.left', { n: fmt(credits.left, lang) })}>
@@ -70,10 +69,10 @@ export function CreditsMini() {
   const [busy, setBusy] = useState(false);
   if (!current || !credits) return null;
   const total = credits.limit + credits.extra;
-  const pct = total > 0 ? Math.round((credits.left / total) * 100) : 0;
+  const pct = Math.round(spentShare(credits) * 100);
   const buy = () => { setBusy(true); buyCredits(current.id).catch(() => setBusy(false)); };
   return (
-    <div className={`cr-mini${credits.left < credits.costs.design ? ' is-low' : ''}`}>
+    <div className={`cr-mini${nearOut(credits) ? ' is-low' : ''}`}>
       <Link to="/plan#credits" className="cr-mini-row">
         <Spark /><b>{t('cr.title')}</b>
         <span className="cr-mini-go">{t('cr.leftShort', { n: fmt(credits.left, lang) })} ›</span>

@@ -65,3 +65,11 @@ export const fmt = (n: number, lang: 'en' | 'es') => n.toLocaleString(lang === '
 
 /** Pieces of a campaign: 1 to 12. */
 export const piecesOf = (n?: number) => Math.max(1, Math.min(12, Math.floor(Number(n) || 1)));
+
+/** How full the month is (Nicolas 2026-12-05): bars and the photo ring fill up as credits are spent, 0 → 1. */
+export function spentShare(c: Credits) {
+  const total = c.limit + c.extra;
+  return total > 0 ? Math.max(0, Math.min(1, (total - c.left) / total)) : 1;
+}
+/** Red once the month is nearly used up: 85 % spent, or a design no longer fits. */
+export const nearOut = (c: Credits) => spentShare(c) >= 0.85 || c.left < c.costs.design;

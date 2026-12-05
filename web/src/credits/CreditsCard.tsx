@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { useI18n } from '../i18n/I18nProvider';
 import { money } from '../billing/useBilling';
-import { buyCredits, fmt, setCredits, useCredits, type Credits } from './useCredits';
+import { buyCredits, fmt, nearOut, setCredits, spentShare, useCredits, type Credits } from './useCredits';
 import { Spark } from './CreditsPill';
 import './credits.css';
 
@@ -26,9 +26,10 @@ export function CreditsCard({ brandId }: { brandId: string }) {
   if (!credits) return admin && credits === null ? <AdminStart brandId={brandId} onSet={set} /> : null;
   const c = credits;
   const total = c.limit + c.extra;
-  const pct = total > 0 ? Math.min(100, Math.round((c.left / total) * 100)) : 0;
+  const pct = Math.round(spentShare(c) * 100);
   const date = new Date(`${c.resets}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'long' });
   const low = c.left < c.costs.design;
+  const red = nearOut(c);
   const paid = params.get('credits') === 'ok';
 
   async function buy() {
@@ -40,16 +41,16 @@ export function CreditsCard({ brandId }: { brandId: string }) {
   // on demand. NickMark's controls sit apart, under the card (CR5).
   return (
     <div className="col g12">
-      <section ref={box} id="credits" className={`cr${low ? ' is-low' : ''}`} aria-labelledby="cr-h">
+      <section ref={box} id="credits" className={`cr${red ? ' is-low' : ''}`} aria-labelledby="cr-h">
         <div className="cr-top">
           <p id="cr-h" className="cr-label"><Spark /> {t('cr.title')}{c.plan && <span className="cr-plan">{t(`cr.plan.${c.plan}` as 'cr.plan.inicio')}</span>}</p>
           <p className="cr-num"><b>{fmt(c.left, lang)}</b> <span>{t('cr.of', { total: fmt(total, lang) })}</span></p>
         </div>
-        <div className="cr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={c.left} aria-label={t('cr.left', { n: fmt(c.left, lang) })}>
+        <div className="cr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={total - c.left} aria-label={t('cr.spent', { n: fmt(total - c.left, lang) })}>
           <span style={{ width: `${pct}%` }} />
         </div>
         <p className="cr-sub">
-          {!low ? t('cr.resets', { date }) : c.left >= c.costs.site ? t('cr.lowSite', { date }) : t('cr.out', { date })}
+          {t('cr.spent', { n: fmt(total - c.left, lang) })} · {!low ? t('cr.resets', { date }) : c.left >= c.costs.site ? t('cr.lowSite', { date }) : t('cr.out', { date })}
           {c.extra > 0 && <> · {t('cr.extra', { n: fmt(c.extra, lang) })}</>}
         </p>
         {paid && <p className="cr-ok" role="status">{t('cr.paid')}</p>}
