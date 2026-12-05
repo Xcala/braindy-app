@@ -3,6 +3,8 @@ import { api } from '../lib/api';
 
 export type Credits = {
   limit: number; extra: number; used: number; left: number; month: string; plan: string | null; resets: string;
+  /** 12-05: bought credits that last 3 years (bank), used after the month (planLeft) runs out; left = both. */
+  planLeft?: number; bank?: number; bankUntil?: string | null;
   costs: { site: number; design: number; video: number };
   pack: { credits: number; price: number; currency: string };
   /** Every refill on offer, from USD 5 (12-05); older API: only `pack`. */
@@ -71,7 +73,7 @@ export const piecesOf = (n?: number) => Math.max(1, Math.min(12, Math.floor(Numb
 /** How full the month is (Nicolas 2026-12-05): bars and the photo ring fill up as credits are spent, 0 → 1. */
 export function spentShare(c: Credits) {
   const total = c.limit + c.extra;
-  return total > 0 ? Math.max(0, Math.min(1, (total - c.left) / total)) : 1;
+  return total > 0 ? Math.max(0, Math.min(1, (total - (c.planLeft ?? c.left)) / total)) : 1;
 }
 /** Red once the month is nearly used up: 85 % spent, or a design no longer fits. */
-export const nearOut = (c: Credits) => spentShare(c) >= 0.85 || c.left < c.costs.design;
+export const nearOut = (c: Credits) => c.left < c.costs.design || (spentShare(c) >= 0.85 && (c.bank ?? 0) < c.costs.design);

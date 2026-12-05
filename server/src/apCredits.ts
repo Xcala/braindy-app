@@ -7,10 +7,11 @@ import { db } from './firebase.js';
 import { brandAccess } from './access.js';
 import { AUTOPILOT_PLANS, COST, creditsOf } from './autopilot.js';
 import { monthOf } from './usage.js';
+import { addLot } from './creditBank.js';
 import { stripe, toMinor } from './stripe.js';
 import type { AuthEnv } from './auth.js';
 
-/** Refills, added to the month they are bought. 3,000 for USD 49 is the one in «Planes Braindy: dos puertas»; Nicolas
+/** Refills: bought credits last 3 years (creditBank.ts). 3,000 for USD 49 is the one in «Planes Braindy: dos puertas»; Nicolas
  *  (12-05) wants options from USD 5: small ones cost a little more per credit, big ones a little less. */
 export const AP_PACKS = [
   { credits: 250, usd: 5 }, { credits: 800, usd: 15 }, { credits: 3_000, usd: 49 }, { credits: 6_500, usd: 99 }, { credits: 14_000, usd: 199 },
@@ -34,13 +35,13 @@ async function view(brandId: string) {
     packs: AP_PACKS.map((p) => ({ credits: p.credits, price: p.usd, currency: 'usd' })), moves };
 }
 
-/** Webhook: a paid refill adds its credits to the month it was bought for. */
+/** Webhook: a paid refill becomes a lot that lasts 3 years (12-05, like Magnific), used after the month runs out. */
 export async function addApPack(o: Record<string, any>) {
   const brandId = String(o.metadata?.brandId ?? ''), month = String(o.metadata?.month ?? monthOf());
   const credits = Number(o.metadata?.credits) || AP_PACK.credits;
   if (!brandId) return;
   await Promise.all([
-    db.doc(`brands/${brandId}`).set({ autopilot: { extra: { [month]: FieldValue.increment(credits) } } }, { merge: true }),
+    addLot(brandId, String(o.id), credits, (o.created ?? Date.now() / 1000) * 1000),
     db.doc(`brands/${brandId}/invoices/${o.id}`).set({
       concept: `${credits} créditos Braindy · carta blanca (${month})`, amount: (o.amount_total ?? 0) / 100, currency: o.currency,
       status: 'paid', date: new Date((o.created ?? Date.now() / 1000) * 1000), source: 'stripe',

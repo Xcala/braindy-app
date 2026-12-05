@@ -41,7 +41,6 @@ function TopUpDialog({ brandId, c, onClose, onError }: { brandId: string; c: Cre
     if (v < 1) return d === 1 ? t('tu.fitsD1S', { s }) : t('tu.fitsDS', { d, s });
     return v === 1 ? t('tu.fitsDV1', { d }) : t('tu.fitsDV', { d, v });
   };
-  const date = new Date(`${c.resets}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'long' });
   const pay = () => { setBusy(true); buyCredits(brandId, p.price, qty).catch(() => { setBusy(false); onError?.(); onClose(); }); };
   const step = (d: number) => (e: React.MouseEvent) => { e.preventDefault(); setQty((q) => Math.min(10, Math.max(1, q + d))); };
 
@@ -55,7 +54,7 @@ function TopUpDialog({ brandId, c, onClose, onError }: { brandId: string; c: Cre
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
-        <p className="tu-note"><b>{t('tu.today0')}</b> {t('tu.note', { date })}</p>
+        <p className="tu-note"><span className="tu-ico" aria-hidden="true">↻</span><span><b>{t('tu.today0')}</b> {t('tu.note')}</span></p>
         <fieldset className="tu-list">
           <legend className="sr-only">{t('cr.packs')}</legend>
           {packs.map((x, i) => (

@@ -28,6 +28,8 @@ export function CreditsCard({ brandId }: { brandId: string }) {
   const pct = Math.round(spentShare(c) * 100);
   const date = new Date(`${c.resets}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'long' });
   const low = c.left < c.costs.design;
+  const month = c.planLeft ?? c.left;
+  const until = c.bankUntil ? new Date(`${c.bankUntil}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { month: 'short', year: 'numeric' }).replace(/\./g, '') : '';
   const red = nearOut(c);
   const paid = params.get('credits') === 'ok';
 
@@ -39,14 +41,15 @@ export function CreditsCard({ brandId }: { brandId: string }) {
       <section ref={box} id="credits" className={`cr${red ? ' is-low' : ''}`} aria-labelledby="cr-h">
         <div className="cr-top">
           <p id="cr-h" className="cr-label"><Spark /> {t('cr.title')}{c.plan && <span className="cr-plan">{t(`cr.plan.${c.plan}` as 'cr.plan.inicio')}</span>}</p>
-          <p className="cr-num"><b>{fmt(c.left, lang)}</b> <span>{t('cr.of', { total: fmt(total, lang) })}</span></p>
+          <p className="cr-num"><b>{fmt(month, lang)}</b> <span>{t('cr.of', { total: fmt(total, lang) })}</span></p>
         </div>
-        <div className="cr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={total - c.left} aria-label={t('cr.spent', { n: fmt(total - c.left, lang) })}>
+        <div className="cr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={total - month} aria-label={t('cr.spent', { n: fmt(total - month, lang) })}>
           <span style={{ width: `${pct}%` }} />
         </div>
         <p className="cr-sub">
-          {t('cr.spent', { n: fmt(total - c.left, lang) })} · {!low ? t('cr.resets', { date }) : c.left >= c.costs.site ? t('cr.lowSite', { date }) : t('cr.out', { date })}
+          {t('cr.spent', { n: fmt(total - month, lang) })} · {!low ? t('cr.resets', { date }) : c.left >= c.costs.site ? t('cr.lowSite', { date }) : t('cr.out', { date })}
           {c.extra > 0 && <> · {t('cr.extra', { n: fmt(c.extra, lang) })}</>}
+          {(c.bank ?? 0) > 0 && <><br /><b className="cr-bank">↻ {t('tu.bank', { n: fmt(c.bank ?? 0, lang), date: until })}</b></>}
         </p>
         {paid && <p className="cr-ok" role="status">{t('cr.paid')}</p>}
         <p className="cr-note" aria-label={t('cr.costs')}>

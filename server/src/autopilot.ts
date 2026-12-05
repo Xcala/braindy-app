@@ -7,12 +7,14 @@
 // brand's monthly allowance (plan inicio 10,000 · pro 20,000 · equipo 30,000, or `credits` set by hand, plus
 // `extra.{YYYY-MM}` refills). Changes and follow-ups on work already paid are free. Without credits left the request
 // is not queued: it waits for Nicolas at the plan gate, as before carta blanca. No plan and no credits = no limit.
+// Bought refills (12-05) are lots that last 3 years and are used only after the month runs out (creditBank.ts).
 import { FieldValue } from 'firebase-admin/firestore';
 import type { DocumentSnapshot } from 'firebase-admin/firestore';
 import { db } from './firebase.js';
 import { logError } from './guard.js';
 import { monthOf } from './usage.js';
 import { adminUids, pushTo } from './push/send.js';
+import { bankOf, drawFromLots } from './creditBank.js';
 
 export type Autopilot = { on: boolean; publish: boolean; workspaces: Record<string, string> };
 
@@ -33,7 +35,8 @@ export function costOf(req: DocumentSnapshot): number {
   return COST.design;
 }
 
-export type Credits = { limit: number; extra: number; used: number; left: number; month: string; plan: string | null };
+/** left = planLeft + bank: everything the brand can spend now. */
+export type Credits = { limit: number; extra: number; used: number; planLeft: number; bank: number; bankUntil: string | null; left: number; month: string; plan: string | null };
 
 /** The brand's carta-blanca credits this month, or null when it has no limit. */
 export async function creditsOf(brandId: string, brand?: DocumentSnapshot): Promise<Credits | null> {
@@ -45,9 +48,12 @@ export async function creditsOf(brandId: string, brand?: DocumentSnapshot): Prom
   const month = monthOf();
   const extra = Number(b.get(`autopilot.extra.${month}`) ?? 0) || 0;
   // A brand files tens of requests a month: summing them here avoids a composite index for sum().
-  const snap = await db.collection(`brands/${brandId}/requests`).where('apMonth', '==', month).select('apCredits').get();
-  const used = snap.docs.reduce((t, d) => t + (Number(d.get('apCredits')) || 0), 0);
-  return { limit, extra, used, left: Math.max(0, limit + extra - used), month, plan };
+  const snap = await db.collection(`brands/${brandId}/requests`).where('apMonth', '==', month).select('apCredits', 'apBank').get();
+  // What came out of bought lots (apBank) does not count against the month.
+  const used = snap.docs.reduce((t, d) => t + (Number(d.get('apCredits')) || 0) - (Number(d.get('apBank')) || 0), 0);
+  const planLeft = Math.max(0, limit + extra - used);
+  const { bank, bankUntil } = await bankOf(brandId);
+  return { limit, extra, used, planLeft, bank, bankUntil, left: planLeft + bank, month, plan };
 }
 
 /** The folder for a request category: its own one, or the brand's default. */
@@ -83,8 +89,10 @@ export async function queueWork(brandId: string, requestId: string, reason: 'new
       const credits = await creditsOf(brandId);
       if (credits && !req.get('apMonth')) {
         const cost = costOf(req);
-        if (credits.left < cost) { await outOfCredits(brandId, req, cost, credits); return false; }
-        charge = { apCredits: cost, apMonth: credits.month };
+        // The month first; what it lacks comes from the bought lots, all or nothing.
+        const need = Math.max(0, cost - credits.planLeft);
+        if (credits.left < cost || !(await drawFromLots(brandId, need))) { await outOfCredits(brandId, req, cost, credits); return false; }
+        charge = { apCredits: cost, apMonth: credits.month, ...(need ? { apBank: need } : {}) };
       }
     }
     await ref.update({
