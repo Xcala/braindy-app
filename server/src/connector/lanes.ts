@@ -23,8 +23,9 @@ const ms = (v: unknown) => (v && typeof (v as { toMillis?: () => number }).toMil
 export async function laneOf(brandId: string, req: DocumentSnapshot, n: number, notes: string, o: { seen?: boolean; hold?: boolean } = {}): Promise<{ lane: Lane; why: string }> {
   if (o.hold) return { lane: 'nico', why: 'pediste revisarla' };
   if (o.seen) return { lane: 'direct', why: 'Nico ya la vio' };
-  // Carta blanca (autopilot on, Nicolas 2026-12-04): everything goes straight to the client, prices and legal included.
-  if ((await db.doc(`brands/${brandId}`).get()).get('autopilot.on') === true) return { lane: 'direct', why: 'carta blanca' };
+  // Carta blanca (Nicolas 2026-12-04): a request the autopilot took (within the brand's credits) goes straight to the
+  // client, prices and legal included. One that ran out of credits went through Nicolas and follows the rules below.
+  if (req.get('plan.approvedBy') === 'autopilot' && (await db.doc(`brands/${brandId}`).get()).get('autopilot.on') === true) return { lane: 'direct', why: 'carta blanca' };
   // A site adjustment (the flag, or its title from the site panel and the chat card) is small by definition: it goes
   // straight out, with no brand check and whatever its words say (2026-11-24: 16 of Sanuteam's were held by mistake).
   if (req.get('siteAdjust') === true || SITE_TITLE.test(String(req.get('title') ?? ''))) return { lane: 'direct', why: 'ajuste del sitio' };
