@@ -1,0 +1,119 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
+import { useI18n } from '../i18n/I18nProvider';
+import { money } from '../billing/useBilling';
+import { buyCredits, fmt, setCredits, useCredits, type Credits } from './useCredits';
+import { Spark } from './CreditsPill';
+import './credits.css';
+
+const PLANS = ['inicio', 'pro', 'equipo'] as const;
+
+/**
+ * Carta blanca credits the way Higgsfield and Magnific show them (Nicolas 2026-12-04): the balance big, one bar for the
+ * month, what each kind of request costs, this month's movements and «Top up». NickMark also changes the plan or gives
+ * credits here. Shown on top of Mi plan for brands with a credit plan.
+ */
+export function CreditsCard({ brandId }: { brandId: string }) {
+  const { t, lang } = useI18n();
+  const { credits, admin, set } = useCredits(brandId);
+  const [params] = useSearchParams();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const { hash } = useLocation();
+  const box = useRef<HTMLElement>(null);
+  // The top-bar pill links to /plan#credits: bring the card into view once it has loaded.
+  useEffect(() => { if (hash === '#credits' && credits) box.current?.scrollIntoView({ block: 'start' }); }, [hash, credits]);
+  if (!credits) return admin && credits === null ? <AdminStart brandId={brandId} onSet={set} /> : null;
+  const c = credits;
+  const total = c.limit + c.extra;
+  const pct = total > 0 ? Math.min(100, Math.round((c.left / total) * 100)) : 0;
+  const date = new Date(`${c.resets}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'long' });
+  const low = c.left < c.costs.design;
+  const paid = params.get('credits') === 'ok';
+
+  async function buy() {
+    setBusy(true); setErr('');
+    try { await buyCredits(brandId); } catch { setErr(t('cr.buyErr')); setBusy(false); }
+  }
+
+  return (
+    <section ref={box} id="credits" className={`cr${low ? ' is-low' : ''}`} aria-labelledby="cr-h">
+      <div className="cr-top">
+        <p id="cr-h" className="cr-label"><Spark /> {t('cr.title')}</p>
+        {c.plan && <span className="cr-plan">{t(`cr.plan.${c.plan}` as 'cr.plan.inicio')}</span>}
+      </div>
+      <p className="cr-big"><b>{fmt(c.left, lang)}</b> <span>{t('cr.of', { total: fmt(total, lang) })}</span></p>
+      <div className="cr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={c.left} aria-label={t('cr.left', { n: fmt(c.left, lang) })}>
+        <span style={{ width: `${pct}%` }} />
+      </div>
+      <p className="cr-sub">
+        {low ? t('cr.out', { date }) : t('cr.resets', { date })}
+        {c.extra > 0 && <> · {t('cr.extra', { n: fmt(c.extra, lang) })}</>}
+      </p>
+      {paid && <p className="cr-ok" role="status">{t('cr.paid')}</p>}
+
+      <ul className="cr-costs" aria-label={t('cr.costs')}>
+        <li><span>{t('cr.c.site')}</span><b><Spark small />{fmt(c.costs.site, lang)}</b></li>
+        <li><span>{t('cr.c.design')}</span><b><Spark small />{fmt(c.costs.design, lang)}</b></li>
+        <li><span>{t('cr.c.video')}</span><b><Spark small />{fmt(c.costs.video, lang)}</b></li>
+      </ul>
+      <p className="cr-note">{t('cr.free')}</p>
+
+      <button type="button" className="cr-buy" onClick={buy} disabled={busy}>
+        {busy ? '…' : t('cr.buy', { n: fmt(c.pack.credits, lang), price: money(c.pack.price, c.pack.currency, lang) })}
+      </button>
+      {err && <p className="cr-err" role="alert">{err}</p>}
+
+      <details className="cr-moves">
+        <summary>{t('cr.moves', { n: String(c.moves.length) })}</summary>
+        {c.moves.length === 0 ? <p className="cr-note">{t('cr.noMoves')}</p> : (
+          <ul>{c.moves.map((m) => (
+            <li key={m.id}><span className="cr-mt">{m.title || '—'}</span><span className="cr-md">{m.at ? new Date(m.at).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'short' }) : ''}</span><b>−{fmt(m.cost, lang)}</b></li>
+          ))}</ul>
+        )}
+      </details>
+      {admin && <AdminRow brandId={brandId} c={c} onSet={set} />}
+    </section>
+  );
+}
+
+function AdminRow({ brandId, c, onSet }: { brandId: string; c: Credits; onSet: (c: Credits | null) => void }) {
+  const { t } = useI18n();
+  const [gift, setGift] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function run(body: { plan?: string | null; refill?: number }) {
+    setBusy(true);
+    try { onSet(await setCredits(brandId, body)); setGift(''); } finally { setBusy(false); }
+  }
+  return (
+    <div className="cr-admin">
+      <label>{t('cr.a.plan')}
+        <select value={c.plan ?? ''} disabled={busy} onChange={(e) => void run({ plan: e.target.value || null })}>
+          {PLANS.map((p) => <option key={p} value={p}>{t(`cr.plan.${p}` as 'cr.plan.inicio')}</option>)}
+          <option value="">{t('cr.a.none')}</option>
+        </select>
+      </label>
+      <label>{t('cr.a.gift')}
+        <span className="cr-gift">
+          <input inputMode="numeric" value={gift} onChange={(e) => setGift(e.target.value.replace(/\D/g, ''))} placeholder="1000" />
+          <button type="button" disabled={busy || !Number(gift)} onClick={() => void run({ refill: Number(gift) })}>{t('cr.a.give')}</button>
+        </span>
+      </label>
+    </div>
+  );
+}
+
+/** A brand without a credit plan: NickMark can give it one here. */
+function AdminStart({ brandId, onSet }: { brandId: string; onSet: (c: Credits | null) => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="cr is-empty">
+      <p className="cr-label"><Spark /> {t('cr.title')}</p>
+      <p className="cr-sub">{t('cr.a.noPlan')}</p>
+      <div className="cr-admin">
+        {PLANS.map((p) => <button key={p} type="button" disabled={busy} onClick={async () => { setBusy(true); try { onSet(await setCredits(brandId, { plan: p })); } finally { setBusy(false); } }}>{t(`cr.plan.${p}` as 'cr.plan.inicio')}</button>)}
+      </div>
+    </section>
+  );
+}

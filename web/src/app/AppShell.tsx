@@ -21,6 +21,7 @@ import { IdeasPanel } from '../wishes/IdeasPanel';
 import { AlertsInvite } from '../pwa/AlertsInvite';
 import { GuideMenu } from '../components/GuideMenu';
 import { usePageViews } from '../lib/usage';
+import { CreditsPill } from '../credits/CreditsPill';
 import { ShareThisPage } from './ShareThisPage';
 import './shell.css';
 
@@ -72,6 +73,7 @@ export function AppShell() {
           )}
           <div className="grow" />
           {isAdmin && import.meta.env.DEV && <span className="hidden md:inline-flex"><ApiStatus /></span>}
+          {!adminSpace && <CreditsPill />}
           <ShareThisPage />
           <CommandK />
           {!adminSpace && <GuideMenu />}

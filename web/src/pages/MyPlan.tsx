@@ -21,6 +21,7 @@ import { PaymentsIntro, SummaryIntro } from '../plan/PlanIntros';
 import { planApi, usePlan } from '../plan/usePlan';
 import { Accesses } from './Accesses';
 import { useMySections } from '../team/sections';
+import { CreditsCard } from '../credits/CreditsCard';
 
 /** Mi plan: everything the client contracted in one place. What they bought, the contract (sign it here, download it
  *  signed), the schedule by week with its deliveries, the kickoff checklist, the website's hosting and maintenance, the apps the brand runs on,
@@ -74,6 +75,7 @@ export function MyPlan() {
 
   return (
     <div className="col g32">
+      {tab === 'summary' && <CreditsCard brandId={id} />}
       <PlanView tab={tab} tabs={null} site={<UpgradeTab brand={current} />}
         project={billed ? <ProjectHead live={billed} brandName={current.name} action={editBtn} />
           : hosted ? <HostingHead billing={billing} brandName={current.name} action={editBtn} /> : undefined}

@@ -10,6 +10,8 @@ import { TAXONOMY, findCategory } from '../taxonomy';
 import { AskDetails, type AskDetailValue } from '../AskDetails';
 import { AskAttachments } from '../AskAttachments';
 import { createRequest } from '../api';
+import { CostLine } from '../../credits/CreditsPill';
+import { costFor, useCredits } from '../../credits/useCredits';
 import type { AttachedFile } from '../types';
 import { LessonForCategory } from '../../criterio/LessonCards';
 import { VoiceNote } from './VoiceNote';
@@ -45,6 +47,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
   const [picked, setPicked] = useState('');
   const [noMaterial, setNoMaterial] = useState(false);
   const [more, setMore] = useState(false);
+  const { credits } = useCredits(brandId);
   const [cat, setCat] = useState(seed.category ?? intent?.category ?? '');
   const [detail, setDetail] = useState<AskDetailValue>({ sub: seed.sub ?? '', type: seed.formatType ?? '', application: {}, scene: {}, format: '', language: '' });
   const [busy, setBusy] = useState(false);
@@ -193,6 +196,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
       {error && <p className="t-sm" role="alert" style={{ color: 'var(--danger)', margin: 0 }}>{t('ask.error')}</p>}
       <div className="row between g12 wrap">
         <span className="t-xs t-mute" style={{ maxWidth: '18.75rem' }}>{missing.length ? t('as.missingNote', { what: missing.map((k) => t(`as.c.${k}`).toLowerCase()).join(', ') }) : t('as.allClear')}</span>
+        {credits && <CostLine cost={costFor(credits, { title: customTitle || autoTitle, category: cat })} left={credits.left} />}
         <button type="button" className="btn btn-primary" disabled={!ready || busy} onClick={send}>{busyFiles ? `${t('ask.uploading')}${upPct != null ? ` ${upPct}%` : ''}` : t(missing.length ? 'as.sendAnyway' : 'ask.sendSimple')}</button>
       </div>
       {dup && (

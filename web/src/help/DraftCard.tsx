@@ -13,7 +13,11 @@ const dayLabel = (iso: string, lang: string) =>
  * A request the assistant drafted. Nothing is sent until the person taps «Send request»; «Edit» lets them fix the
  * title, the text and the date first. Once sent it links to the request.
  */
+import { CostLine } from '../credits/CreditsPill';
+import { costFor, useCredits } from '../credits/useCredits';
+
 export function DraftCard({ brandId, draft, files, sentId, onSent, onClose }: { brandId: string; draft: Draft; files?: AttachedFile[]; sentId?: string; onSent: (id: string, d: Draft) => void; onClose?: () => void }) {
+  const { credits } = useCredits(brandId);
   const { t, lang } = useI18n();
   const [d, setD] = useState(draft);
   const [edit, setEdit] = useState(false);
@@ -64,6 +68,7 @@ export function DraftCard({ brandId, draft, files, sentId, onSent, onClose }: { 
       <div className="row g8">
         <button type="button" className="btn btn-primary btn-sm" disabled={busy || !d.title.trim() || !d.text.trim()} onClick={() => void send()}>{busy ? t('help.draftSending') : t('help.draftSend')}</button>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEdit((e) => !e)} aria-pressed={edit}>{edit ? t('help.draftDone') : t('help.draftEdit')}</button>
+        {credits && !sentId && <CostLine cost={costFor(credits, { title: d.title, category: d.category })} left={credits.left} />}
       </div>
     </div>
   );

@@ -26,6 +26,9 @@ export type Quota = {
 
 /** The brand's quota this month, or null when it has none (no paid hosting plan and no override: no limit). */
 export async function quotaOf(brandId: string): Promise<Quota | null> {
+  // A brand on carta blanca credits counts its site adjustments there (autopilot.ts): one balance, not two.
+  const brand = await db.doc(`brands/${brandId}`).get();
+  if (brand.get('autopilot.plan') || typeof brand.get('autopilot.credits') === 'number') return null;
   const plan = (await db.doc(`brands/${brandId}/billing/plan`).get()).data() ?? {};
   const paid = ['active', 'past_due'].includes(plan.hostingStatus) || plan.status === 'active';
   const byPlan = plan.hosting && paid ? CREDITS_BY_PLAN[plan.hosting] : undefined;
