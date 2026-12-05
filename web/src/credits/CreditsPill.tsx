@@ -3,21 +3,16 @@ import { Link } from 'react-router';
 import { useBrands } from '../brands/BrandProvider';
 import { useI18n } from '../i18n/I18nProvider';
 import { buyCredits, fmt, useCredits } from './useCredits';
+import { money } from '../billing/useBilling';
 import './credits.css';
 
-/** The balance in the top bar, like Higgsfield's: only for brands with carta blanca credits; it opens them in Mi plan. */
-export function CreditsPill() {
+/** Under the name in the top bar (Plan UX CR4): «3.600 créditos», red when a design no longer fits; else `fallback`. */
+export function CreditsSub({ fallback }: { fallback: React.ReactNode }) {
   const { current } = useBrands();
   const { t, lang } = useI18n();
   const { credits } = useCredits(current?.id);
-  if (!current || !credits) return null;
-  const low = credits.left < credits.costs.design;
-  const short = credits.left >= 10_000 ? `${fmt(Math.floor(credits.left / 100) / 10, lang)}k` : fmt(credits.left, lang);
-  return (
-    <Link to="/plan#credits" className={`cr-pill${low ? ' is-low' : ''}`} title={t('cr.left', { n: fmt(credits.left, lang) })} aria-label={t('cr.left', { n: fmt(credits.left, lang) })}>
-      <Spark /><b>{short}</b>
-    </Link>
-  );
+  if (!current || !credits) return <>{fallback}</>;
+  return <span className={`cr-sub-num${credits.left < credits.costs.design ? ' is-low' : ''}`}>✦ {t('cr.leftSub', { n: fmt(credits.left, lang) })}</span>;
 }
 
 /** The credits mark: a four-point spark in the four Brain colors. */
@@ -85,7 +80,8 @@ export function CreditsMini() {
       </Link>
       <span className="cr-bar"><span style={{ width: `${pct}%` }} /></span>
       <span className="cr-mini-sub"><span>{t('cr.spent', { n: fmt(credits.used, lang) })}</span><span>{t('cr.avail', { n: fmt(total, lang) })}</span></span>
-      <span className="cr-mini-buy"><span>{t('cr.needMore')}</span><button type="button" className="cr-mini-btn" onClick={buy} disabled={busy}>{t('cr.topUp')}</button></span>
+      {credits.left < credits.costs.design && <p className="cr-mini-low">{t('cr.outMenu', { date: new Date(`${credits.resets}T12:00:00Z`).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'long' }) })}</p>}
+      <span className="cr-mini-buy"><span>{t('cr.needMore')}</span><button type="button" className="btn btn-primary btn-sm" onClick={buy} disabled={busy}>{t('cr.buyShort', { price: money(credits.pack.price, credits.pack.currency, lang) })}</button></span>
     </div>
   );
 }

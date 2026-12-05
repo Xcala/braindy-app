@@ -70,6 +70,8 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
   });
   const addLink = () => { const v = link.trim(); if (/^https?:\/\//i.test(v)) { setLinks((l) => [...l, v].slice(0, 10)); setLink(''); } };
   const format = answers.format?.[0] ?? detail.type ?? '';
+  // A campaign pays one design per channel it goes out on (Nicolas 2026-12-04).
+  const pieces = cat === 'marketing' ? Math.max(1, answers.where?.length ?? 1) : undefined;
   const firstLine = titleLine(text);
   const summary = [
     format || intent?.label[lang] || t('as.aRequest'),
@@ -100,7 +102,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
       const { requestId } = await createRequest(brandId, {
         category: cat, subcategory: detail.sub, formatType: format, title,
         cards: { product: { text: text.trim() || summary, links, files }, application: { ...detail.application, text: lines.join('\n') }, scene: detail.scene },
-        dueDate, format: detail.format, language: detail.language,
+        dueDate, format: detail.format, language: detail.language, ...(pieces ? { pieces } : {}),
       });
       const n = dueDate ? daysFrom(dueDate) : null;
       const day = n === 0 || n === 1 ? dayLabel(dueDate, lang) : t('as.on', { day: dayLabel(dueDate, lang) });
@@ -196,7 +198,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
       {error && <p className="t-sm" role="alert" style={{ color: 'var(--danger)', margin: 0 }}>{t('ask.error')}</p>}
       <div className="row between g12 wrap">
         <span className="t-xs t-mute" style={{ maxWidth: '18.75rem' }}>{missing.length ? t('as.missingNote', { what: missing.map((k) => t(`as.c.${k}`).toLowerCase()).join(', ') }) : t('as.allClear')}</span>
-        {credits && <CostLine cost={costFor(credits, { title: customTitle || autoTitle, category: cat })} left={credits.left} />}
+        {credits && <CostLine cost={costFor(credits, { title: customTitle || autoTitle, category: cat, pieces })} left={credits.left} />}
         <button type="button" className="btn btn-primary" disabled={!ready || busy} onClick={send}>{busyFiles ? `${t('ask.uploading')}${upPct != null ? ` ${upPct}%` : ''}` : t(missing.length ? 'as.sendAnyway' : 'ask.sendSimple')}</button>
       </div>
       {dup && (

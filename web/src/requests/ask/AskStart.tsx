@@ -6,6 +6,7 @@ import { useSocialPosts } from '../../calendar/useSocialPosts';
 import { INTENTS, ideasFor, intentForCategory, type Answers } from './intents';
 import type { BrandRequest } from '../types';
 import { BrainKnows } from '../../brain/BrainLearned';
+import { fmt, useCredits, type Credits } from '../../credits/useCredits';
 
 export type Seed = { intent: string; answers: Answers; text: string; category?: string; sub?: string; formatType?: string; links?: string[] };
 
@@ -17,6 +18,7 @@ export function AskStart({ brandId, list, onPick }: { brandId: string; list: Bra
   const { t, lang } = useI18n();
   const [from, to, now] = useMemo(() => { const n = new Date(); return [new Date(+n - 60 * 864e5), new Date(+n + 14 * 864e5), n]; }, []);
   const { posts } = useSocialPosts(brandId, from, to);
+  const { credits } = useCredits(brandId);
   const ideas = ideasFor({ now, lang, postedRecently: posts.filter((p) => p.date < now).length, scheduledSoon: posts.filter((p) => p.date >= now).length });
   const delivered = list.filter((r) => (r.status === 'approved' || r.status === 'published') && !r.archived)
     .sort((a, b) => (b.updatedAt?.toMillis() ?? 0) - (a.updatedAt?.toMillis() ?? 0))
@@ -26,16 +28,30 @@ export function AskStart({ brandId, list, onPick }: { brandId: string; list: Bra
     text: t('as.repeatText', { title: r.title }), links: [`${window.location.origin}/requests/${r.id}`],
   });
 
+  // What each intent costs on carta blanca credits (Plan UX CR1): shown while choosing, not only when sending.
+  const costLabel = (id: string, c: Credits) => {
+    const n = (v: number) => fmt(v, lang);
+    if (id === 'social') return `${n(c.costs.design)} · ${t('cr.reelCost', { n: n(c.costs.video) })}`;
+    if (id === 'piece') return n(c.costs.design);
+    if (id === 'web') return t('cr.webCost', { n: n(c.costs.site) });
+    if (id === 'campaign') return t('cr.perPiece', { n: n(c.costs.design) });
+    return '';
+  };
+
   return (
     <div className="col g24">
       <BrainKnows brandId={brandId} />
       <div className="col g12" data-tour="ask-what">
-        <p className="label" style={{ margin: 0 }}>{t('as.intentsLabel')}</p>
+        <div className="row between g8" style={{ alignItems: 'center' }}>
+          <p className="label" style={{ margin: 0 }}>{t('as.intentsLabel')}</p>
+          {credits && <span className="chip chip-plain">✦ {t('cr.avail2', { n: fmt(credits.left, lang) })}</span>}
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {INTENTS.map((i) => (
             <button key={i.id} type="button" className="ask-intent" onClick={() => onPick({ intent: i.id, answers: {}, text: '' })}>
               <span className="ask-intent-ico"><Icon name={i.icon} /></span>
-              <span className="col min-w-0"><span className="w7">{i.label[lang]}</span><span className="t-xs t-mute">{i.sub[lang]}</span></span>
+              <span className="col min-w-0 grow"><span className="w7">{i.label[lang]}</span><span className="t-xs t-mute">{i.sub[lang]}</span></span>
+              {credits && costLabel(i.id, credits) && <span className="t-xs t-mute" style={{ whiteSpace: 'nowrap', alignSelf: 'flex-start' }}>✦ {costLabel(i.id, credits)}</span>}
             </button>
           ))}
         </div>

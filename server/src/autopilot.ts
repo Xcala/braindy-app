@@ -22,12 +22,14 @@ export const COST = { site: 50, design: 200, video: 1_000 } as const;
 const SITE_TITLE = /^\s*(ajuste del sitio|site adjustment)\b/i;
 const VIDEO = /\b(video|v[ií]deo|reel|reels|motion|animaci[oó]n|tiktok|short)\b/i;
 
-/** Credits one new request costs: site adjustment 50, video 1,000, anything else (design, document, report…) 200. */
+/** Credits one new request costs: site adjustment 50, video 1,000, campaign 200 per piece, anything else 200. */
 export function costOf(req: DocumentSnapshot): number {
   const title = String(req.get('title') ?? '');
   if (req.get('siteAdjust') === true || SITE_TITLE.test(title)) return COST.site;
   const text = `${title} ${req.get('subcategory') ?? ''} ${req.get('formatType') ?? ''}`;
   if (req.get('category') === 'multimedia' && VIDEO.test(text) || VIDEO.test(title)) return COST.video;
+  // A campaign costs the sum of its pieces (Nicolas 2026-12-04): one design per channel, 1 to 12.
+  if (req.get('category') === 'marketing') return COST.design * Math.max(1, Math.min(12, Math.floor(Number(req.get('pieces')) || 1)));
   return COST.design;
 }
 

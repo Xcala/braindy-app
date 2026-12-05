@@ -119,6 +119,8 @@ export async function createRequest(brandId: string, uid: string, b: Record<stri
     ...(from ? { from } : {}),
     // Site adjustments are found by this flag, so the person can give them any title.
     ...(b.siteAdjust === true ? { siteAdjust: true } : {}),
+    // A campaign says how many pieces it has (one per channel): carta blanca credits charge per piece.
+    ...(category === 'marketing' && Number(b.pieces) > 1 ? { pieces: Math.min(12, Math.floor(Number(b.pieces))) } : {}),
     title: str(b.title, 160) || str(b.formatType, 160),
     category, subcategory, formatType: str(b.formatType, 160),
     cards: { product: { ...card('product'), files: attachments(cards.product?.files) }, application: card('application'), scene: card('scene') },

@@ -75,8 +75,7 @@ export function MyPlan() {
 
   return (
     <div className="col g32">
-      {tab === 'summary' && <CreditsCard brandId={id} />}
-      <PlanView tab={tab} tabs={null} site={<UpgradeTab brand={current} />}
+      <PlanView tab={tab} tabs={null} credits={<CreditsCard brandId={id} />} site={<UpgradeTab brand={current} />}
         project={billed ? <ProjectHead live={billed} brandName={current.name} action={editBtn} />
           : hosted ? <HostingHead billing={billing} brandName={current.name} action={editBtn} /> : undefined}
         intros={{ summary: <SummaryIntro brand={current} />, payments: <PaymentsIntro brand={current} /> }}

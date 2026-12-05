@@ -36,44 +36,44 @@ export function CreditsCard({ brandId }: { brandId: string }) {
     try { await buyCredits(brandId); } catch { setErr(t('cr.buyErr')); setBusy(false); }
   }
 
+  // Compact (Nicolas 2026-12-04, Plan UX CR2): balance, bar, the three costs in one line and «Top up»; movements open
+  // on demand. NickMark's controls sit apart, under the card (CR5).
   return (
-    <section ref={box} id="credits" className={`cr${low ? ' is-low' : ''}`} aria-labelledby="cr-h">
-      <div className="cr-top">
-        <p id="cr-h" className="cr-label"><Spark /> {t('cr.title')}</p>
-        {c.plan && <span className="cr-plan">{t(`cr.plan.${c.plan}` as 'cr.plan.inicio')}</span>}
-      </div>
-      <p className="cr-big"><b>{fmt(c.left, lang)}</b> <span>{t('cr.of', { total: fmt(total, lang) })}</span></p>
-      <div className="cr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={c.left} aria-label={t('cr.left', { n: fmt(c.left, lang) })}>
-        <span style={{ width: `${pct}%` }} />
-      </div>
-      <p className="cr-sub">
-        {!low ? t('cr.resets', { date }) : c.left >= c.costs.site ? t('cr.lowSite', { date }) : t('cr.out', { date })}
-        {c.extra > 0 && <> · {t('cr.extra', { n: fmt(c.extra, lang) })}</>}
-      </p>
-      {paid && <p className="cr-ok" role="status">{t('cr.paid')}</p>}
-
-      <ul className="cr-costs" aria-label={t('cr.costs')}>
-        <li><span>{t('cr.c.site')}</span><b><Spark small />{fmt(c.costs.site, lang)}</b></li>
-        <li><span>{t('cr.c.design')}</span><b><Spark small />{fmt(c.costs.design, lang)}</b></li>
-        <li><span>{t('cr.c.video')}</span><b><Spark small />{fmt(c.costs.video, lang)}</b></li>
-      </ul>
-      <p className="cr-note">{t('cr.free')}</p>
-
-      <button type="button" className="cr-buy" onClick={buy} disabled={busy}>
-        {busy ? '…' : t('cr.buy', { n: fmt(c.pack.credits, lang), price: money(c.pack.price, c.pack.currency, lang) })}
-      </button>
-      {err && <p className="cr-err" role="alert">{err}</p>}
-
-      <details className="cr-moves">
-        <summary>{t('cr.moves', { n: String(c.moves.length) })}</summary>
-        {c.moves.length === 0 ? <p className="cr-note">{t('cr.noMoves')}</p> : (
-          <ul>{c.moves.map((m) => (
-            <li key={m.id}><span className="cr-mt">{m.title || '—'}</span><span className="cr-md">{m.at ? new Date(m.at).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'short' }) : ''}</span><b>−{fmt(m.cost, lang)}</b></li>
-          ))}</ul>
-        )}
-      </details>
+    <div className="col g12">
+      <section ref={box} id="credits" className={`cr${low ? ' is-low' : ''}`} aria-labelledby="cr-h">
+        <div className="cr-top">
+          <p id="cr-h" className="cr-label"><Spark /> {t('cr.title')}{c.plan && <span className="cr-plan">{t(`cr.plan.${c.plan}` as 'cr.plan.inicio')}</span>}</p>
+          <p className="cr-num"><b>{fmt(c.left, lang)}</b> <span>{t('cr.of', { total: fmt(total, lang) })}</span></p>
+        </div>
+        <div className="cr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={c.left} aria-label={t('cr.left', { n: fmt(c.left, lang) })}>
+          <span style={{ width: `${pct}%` }} />
+        </div>
+        <p className="cr-sub">
+          {!low ? t('cr.resets', { date }) : c.left >= c.costs.site ? t('cr.lowSite', { date }) : t('cr.out', { date })}
+          {c.extra > 0 && <> · {t('cr.extra', { n: fmt(c.extra, lang) })}</>}
+        </p>
+        {paid && <p className="cr-ok" role="status">{t('cr.paid')}</p>}
+        <p className="cr-note" aria-label={t('cr.costs')}>
+          {t('cr.c.site')} <b>{fmt(c.costs.site, lang)}</b> · {t('cr.c.design')} <b>{fmt(c.costs.design, lang)}</b> · {t('cr.c.video')} <b>{fmt(c.costs.video, lang)}</b> · {t('cr.c.campaign')}
+          <br />{t('cr.free')}
+        </p>
+        <div className="cr-foot">
+          {c.moves.length > 0 ? (
+            <details className="cr-moves">
+              <summary>{t('cr.moves', { n: String(c.moves.length) })}</summary>
+              <ul>{c.moves.map((m) => (
+                <li key={m.id}><span className="cr-mt">{m.title || '—'}</span><span className="cr-md">{m.at ? new Date(m.at).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'short' }) : ''}</span><b>−{fmt(m.cost, lang)}</b></li>
+              ))}</ul>
+            </details>
+          ) : <span />}
+          <button type="button" className="btn btn-primary btn-sm" onClick={buy} disabled={busy}>
+            {busy ? '…' : t('cr.buy', { n: fmt(c.pack.credits, lang), price: money(c.pack.price, c.pack.currency, lang) })}
+          </button>
+        </div>
+        {err && <p className="cr-err" role="alert">{err}</p>}
+      </section>
       {admin && <AdminRow brandId={brandId} c={c} onSet={set} />}
-    </section>
+    </div>
   );
 }
 
@@ -86,7 +86,8 @@ function AdminRow({ brandId, c, onSet }: { brandId: string; c: Credits; onSet: (
     try { onSet(await setCredits(brandId, body)); setGift(''); } finally { setBusy(false); }
   }
   return (
-    <div className="cr-admin">
+    <div className="cr-admin cr-admin-own">
+      <span className="label" style={{ width: '100%', margin: 0 }}>{t('cr.a.only')}</span>
       <label>{t('cr.a.plan')}
         <select value={c.plan ?? ''} disabled={busy} onChange={(e) => void run({ plan: e.target.value || null })}>
           {PLANS.map((p) => <option key={p} value={p}>{t(`cr.plan.${p}` as 'cr.plan.inicio')}</option>)}

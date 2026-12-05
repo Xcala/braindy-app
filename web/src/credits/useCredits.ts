@@ -52,11 +52,16 @@ export async function setCredits(brandId: string, body: { plan?: string | null; 
 const SITE_TITLE = /^\s*(ajuste del sitio|site adjustment)\b/i;
 const VIDEO = /\b(video|v[ií]deo|reel|reels|motion|animaci[oó]n|tiktok|short)\b/i;
 /** Same rule as the server (autopilot.ts costOf): site adjustment, video, or anything else. */
-export function costFor(c: Credits, o: { title?: string; category?: string; siteAdjust?: boolean }) {
+export function costFor(c: Credits, o: { title?: string; category?: string; siteAdjust?: boolean; pieces?: number }) {
   const title = o.title ?? '';
   if (o.siteAdjust || o.category === 'web' && SITE_TITLE.test(title) || SITE_TITLE.test(title)) return c.costs.site;
   if (VIDEO.test(title)) return c.costs.video;
+  // A campaign costs the sum of its pieces (Nicolas 2026-12-04): one design per channel.
+  if (o.category === 'marketing') return c.costs.design * piecesOf(o.pieces);
   return c.costs.design;
 }
 
 export const fmt = (n: number, lang: 'en' | 'es') => n.toLocaleString(lang === 'es' ? 'es-CO' : 'en-US');
+
+/** Pieces of a campaign: 1 to 12. */
+export const piecesOf = (n?: number) => Math.max(1, Math.min(12, Math.floor(Number(n) || 1)));

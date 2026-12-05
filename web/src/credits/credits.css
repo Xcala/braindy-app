@@ -70,3 +70,21 @@ html[data-theme="dark"] .cr-pill{background:#1d2550}
 .cr-mini-btn{border:0;border-radius:999px;padding:.375rem .875rem;font:inherit;font-weight:700;background:linear-gradient(90deg,#F5B301,#8B5CF6 40%,#06B6D4 75%,#2A7FFF);color:#fff;cursor:pointer}
 .cr-mini-btn:disabled{opacity:.6;cursor:wait}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Compact card (Plan UX CR2/CR5, 2026-12-04). */
+.cr{gap:.625rem;padding:1.125rem 1.25rem;border-radius:1.25rem}
+.cr-top{flex-wrap:wrap;align-items:baseline}
+.cr-label .cr-plan{margin-left:.25rem}
+.cr-num{margin:0;display:flex;align-items:baseline;gap:.375rem}
+.cr-num b{font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums}
+.cr-num span{font-size:.8125rem;color:rgba(255,255,255,.6)}
+.cr-note b{color:#fff;font-weight:700}
+.cr-foot{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.cr-foot .cr-moves{flex:1 1 100%;order:2}
+.cr-foot>.btn{margin-left:auto}
+.cr-admin-own{padding:.75rem 1rem;border:1px dashed var(--line-strong);border-radius:1rem;background:var(--white);color:var(--ink);margin-bottom:4.5rem}
+.cr-admin-own label{color:var(--graphite)}
+.cr-admin-own select,.cr-admin-own input{border-color:var(--line-strong);background:var(--white);color:var(--ink)}
+.cr-mini-low{margin:0;font-size:.75rem;color:#FFB4A6}
+.cr-sub-num{font-variant-numeric:tabular-nums}
+.cr-sub-num.is-low{color:#B42318}
+@media (min-width:768px){.cr-admin-own{margin-bottom:0}}

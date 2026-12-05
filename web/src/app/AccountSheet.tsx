@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
 import { AccountBody } from '../pages/Account';
-import { CreditsRing } from '../credits/CreditsPill';
+import { CreditsRing, CreditsSub } from '../credits/CreditsPill';
 
 /** Your photo opens the account menu over everything (portaled: the glass top bar would trap a fixed child); while it is open the photo turns into an X that closes it. */
 export function AccountMenu() {
@@ -43,7 +43,7 @@ export function AccountMenu() {
         {pathname.startsWith('/admin') ? avatar : <CreditsRing>{avatar}</CreditsRing>}
         <span className="hidden flex-col items-start md:flex" style={{ lineHeight: '16px' }}>
           <span className="w7" style={{ fontSize: '0.875rem', color: 'var(--ink)' }}>{profile?.name?.split(' ')[0] ?? name}</span>
-          <span className="t-xs t-mute">{profile?.role === 'admin' ? t('role.admin') : t('role.client')}</span>
+          <span className="t-xs t-mute">{pathname.startsWith('/admin') ? (profile?.role === 'admin' ? t('role.admin') : t('role.client')) : <CreditsSub fallback={profile?.role === 'admin' ? t('role.admin') : t('role.client')} />}</span>
         </span>
       </button>
       {open && createPortal(
