@@ -39,9 +39,9 @@ export function useCredits(brandId?: string) {
 }
 
 /** Opens Stripe Checkout for one refill; comes back to the page it was bought from. */
-export async function buyCredits(brandId: string, usd?: number) {
+export async function buyCredits(brandId: string, usd?: number, qty = 1) {
   const back = window.location.pathname + window.location.search;
-  const r = await api<{ url: string }>(`/v1/brands/${brandId}/credits/pack`, { method: 'POST', body: JSON.stringify({ back, usd }) });
+  const r = await api<{ url: string }>(`/v1/brands/${brandId}/credits/pack`, { method: 'POST', body: JSON.stringify({ back, usd, qty }) });
   window.location.assign(r.url);
 }
 

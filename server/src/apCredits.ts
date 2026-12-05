@@ -58,7 +58,7 @@ apCredits.get('/brands/:brandId/credits', async (c) => {
   return c.json({ credits: await view(brandId), admin: a.admin });
 });
 
-/** «Top up»: Stripe Checkout for one refill (a one-time payment); comes back to the page it was bought from. */
+/** «Top up»: Stripe Checkout for one refill (or several of the same) (a one-time payment); comes back to the page it was bought from. */
 apCredits.post('/brands/:brandId/credits/pack', async (c) => {
   const { brandId } = c.req.param();
   const uid = c.get('user').uid;
@@ -66,15 +66,17 @@ apCredits.post('/brands/:brandId/credits/pack', async (c) => {
   if (!a.member && !a.admin) return c.json({ error: 'forbidden' }, 403);
   const cr = await creditsOf(brandId);
   if (!cr) return c.json({ error: 'no_credits' }, 400);
-  const { back, usd } = await c.req.json<{ back?: string; usd?: number }>().catch(() => ({ back: '', usd: undefined }));
+  const { back, usd, qty: q } = await c.req.json<{ back?: string; usd?: number; qty?: number }>().catch(() => ({ back: '', usd: undefined, qty: 1 }));
+  // How many of the same pack (12-05, like Magnific): 1 to 10.
+  const qty = Math.min(10, Math.max(1, Math.floor(Number(q) || 1)));
   const pack = AP_PACKS.find((p) => p.usd === Number(usd)) ?? AP_PACK;
   const ret = `${PUBLIC_BASE}${typeof back === 'string' && back.startsWith('/') && !back.startsWith('//') ? back : '/plan'}`;
   const sep = ret.includes('?') ? '&' : '?';
   const customer = (await db.doc(`brands/${brandId}/billing/plan`).get()).get('stripeCustomerId') as string | undefined;
-  const meta = { brandId, kind: 'ap_pack', month: cr.month, credits: String(pack.credits), by: uid };
+  const meta = { brandId, kind: 'ap_pack', month: cr.month, credits: String(pack.credits * qty), by: uid };
   const s = await stripe<{ url: string }>('POST', 'checkout/sessions', {
     mode: 'payment', ...(customer ? { customer } : {}),
-    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: toMinor(pack.usd), product_data: { name: `Braindy · ${pack.credits.toLocaleString('es-CO')} créditos` } } }],
+    line_items: [{ quantity: qty, price_data: { currency: 'usd', unit_amount: toMinor(pack.usd), product_data: { name: `Braindy · ${pack.credits.toLocaleString('es-CO')} créditos` } } }],
     metadata: meta, payment_intent_data: { metadata: meta },
     success_url: `${ret}${sep}credits=ok`, cancel_url: `${ret}${sep}credits=canceled`,
   });
