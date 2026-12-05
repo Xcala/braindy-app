@@ -23,7 +23,7 @@ export function Plan({ p, cur, bill, mine, children }: { p: PlanCard; cur: Cur; 
       {p.badge && <span className="hp-badge">{L(p.badge)}</span>}
       <div className="hp-head">
         {mine && <span className="hp-mine">{L(T.yours)}</span>}
-        <div className="hp-name"><span className="hp-dot" aria-hidden /><h3>{p.name}</h3></div>
+        <div className="hp-name"><span className="hp-dot" aria-hidden /><h3>{L([p.name, p.nameEn ?? p.name])}</h3></div>
         <p className="hp-ideal"><b>{L(T.ideal)}</b> {L(p.ideal)}</p>
       </div>
       <div className="hp-price">
