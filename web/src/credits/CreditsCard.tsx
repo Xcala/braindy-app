@@ -47,7 +47,7 @@ export function CreditsCard({ brandId }: { brandId: string }) {
         <span style={{ width: `${pct}%` }} />
       </div>
       <p className="cr-sub">
-        {low ? t('cr.out', { date }) : t('cr.resets', { date })}
+        {!low ? t('cr.resets', { date }) : c.left >= c.costs.site ? t('cr.lowSite', { date }) : t('cr.out', { date })}
         {c.extra > 0 && <> · {t('cr.extra', { n: fmt(c.extra, lang) })}</>}
       </p>
       {paid && <p className="cr-ok" role="status">{t('cr.paid')}</p>}
