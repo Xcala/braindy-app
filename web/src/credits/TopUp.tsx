@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/I18nProvider';
 import { money } from '../billing/useBilling';
 import { buyCredits, fmt, type Credits } from './useCredits';
+import { track } from '../consent/track';
 
 /** «Top up» opens the «Buy credits» window (12-05, like Magnific). */
 export function TopUp({ brandId, c, small, onError }: { brandId: string; c: Credits; small?: boolean; onError?: () => void }) {
@@ -41,7 +42,7 @@ function TopUpDialog({ brandId, c, onClose, onError }: { brandId: string; c: Cre
     if (v < 1) return d === 1 ? t('tu.fitsD1S', { s }) : t('tu.fitsDS', { d, s });
     return v === 1 ? t('tu.fitsDV1', { d }) : t('tu.fitsDV', { d, v });
   };
-  const pay = () => { setBusy(true); buyCredits(brandId, p.price, qty).catch(() => { setBusy(false); onError?.(); onClose(); }); };
+  const pay = () => { setBusy(true); track('begin_checkout', { currency: 'USD', value: p.price * qty, item_name: 'credits' }); buyCredits(brandId, p.price, qty).catch(() => { setBusy(false); onError?.(); onClose(); }); };
   const step = (d: number) => (e: React.MouseEvent) => { e.preventDefault(); setQty((q) => Math.min(10, Math.max(1, q + d))); };
 
   // Rendered on <body>: inside the dark credits card it inherited white text.

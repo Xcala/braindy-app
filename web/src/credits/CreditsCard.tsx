@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import { fmt, nearOut, setCredits, spentShare, useCredits, type Credits } from './useCredits';
 import { Spark } from './CreditsPill';
 import { TopUp } from './TopUp';
+import { track } from '../consent/track';
 import './credits.css';
 
 const PLANS = ['inicio', 'pro', 'equipo'] as const;
@@ -22,6 +23,12 @@ export function CreditsCard({ brandId }: { brandId: string }) {
   const box = useRef<HTMLElement>(null);
   // The top-bar pill links to /plan#credits: bring the card into view once it has loaded.
   useEffect(() => { if (hash === '#credits' && credits) box.current?.scrollIntoView({ block: 'start' }); }, [hash, credits]);
+  // Back from Stripe: one purchase per return (the flag in the URL is removed only by navigation, so guard by session).
+  useEffect(() => {
+    if (params.get('credits') !== 'ok' || sessionStorage.getItem('braindy.paidSeen') === window.location.search) return;
+    sessionStorage.setItem('braindy.paidSeen', window.location.search);
+    track('purchase', { currency: 'USD', item_name: 'credits' });
+  }, [params]);
   if (!credits) return admin && credits === null ? <AdminStart brandId={brandId} onSet={set} /> : null;
   const c = credits;
   const total = c.limit + c.extra;
