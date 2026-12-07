@@ -12,7 +12,7 @@ import './ask.css';
  * "New request" as a side panel (full screen on phones): first what you want to achieve, then the details.
  * Escape or the scrim closes it; focus goes into the panel and comes back to the button that opened it.
  */
-export function AskPanel({ brandId, list, onClose, initial }: { brandId: string; list: BrandRequest[]; onClose: () => void; initial?: Seed | null }) {
+export function AskPanel({ brandId, list, onClose, initial, startCat }: { brandId: string; list: BrandRequest[]; onClose: () => void; initial?: Seed | null; startCat?: string }) {
   const { t, lang } = useI18n();
   // The month's credits on top (12-06): what is left and what was used, and the spend ring on NickMark's photo.
   const { credits } = useCredits(brandId);
@@ -43,7 +43,7 @@ export function AskPanel({ brandId, list, onClose, initial }: { brandId: string;
           <button type="button" className="fx-ibtn" onClick={onClose} aria-label={t('be.close')}><Icon name="x" size={16} /></button>
         </div>
         {seed ? <AskCompose key={JSON.stringify(seed)} brandId={brandId} seed={seed} onBack={() => setSeed(null)} />
-          : <AskStart brandId={brandId} list={list} onPick={setSeed} />}
+          : <AskStart brandId={brandId} list={list} onPick={setSeed} startCat={startCat} />}
       </div>
     </div>
   );

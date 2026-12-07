@@ -299,3 +299,11 @@ html[data-theme="dark"] .help-dbtn.is-voice,html[data-theme="dark"] .help-x.is-v
 .help-drop{position:absolute;inset:0;z-index:2;display:grid;place-items:center;border-radius:inherit;background:color-mix(in srgb,var(--azul) 10%,var(--white));color:var(--azul);font:700 0.9375rem/1.2 var(--f-text);pointer-events:none}
 .help-thumb{width:1.75rem;height:1.75rem;border-radius:0.375rem;object-fit:cover;flex:none;background:var(--line)}
 .help-fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* The catalog in the assistant (12-06): one scrolling row of groups with their price «from». */
+.cd-cat{display:flex;flex-direction:column;gap:0.5rem}
+.cd-cat-row{display:flex;gap:0.375rem;flex-wrap:wrap}
+.cd-cat-chip{display:inline-flex;align-items:baseline;gap:0.375rem;padding:0.4375rem 0.75rem;border-radius:999px;border:1px solid var(--line);background:var(--white);color:var(--ink);font-size:0.8125rem;text-decoration:none;white-space:nowrap}
+.cd-cat-chip span{color:var(--graphite);font-size:0.75rem}
+.cd-cat-chip:hover{border-color:var(--azul)}
+.cd-cat-chip:focus-visible{outline:3px solid var(--azul);outline-offset:2px}

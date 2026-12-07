@@ -20,12 +20,12 @@ export type Seed = { intent: string; answers: Answers; text: string; category?: 
  * First step of "New request": no blank box. Five intents to tap, up to three ideas made from the brand's own
  * calendar and season, and the last delivered pieces to ask for again. "Write it directly" skips all of it.
  */
-export function AskStart({ brandId, list, onPick }: { brandId: string; list: BrandRequest[]; onPick: (s: Seed) => void }) {
+export function AskStart({ brandId, list, onPick, startCat }: { brandId: string; list: BrandRequest[]; onPick: (s: Seed) => void; startCat?: string }) {
   const { t, lang } = useI18n();
   const [from, to, now] = useMemo(() => { const n = new Date(); return [new Date(+n - 60 * 864e5), new Date(+n + 14 * 864e5), n]; }, []);
   const { posts } = useSocialPosts(brandId, from, to);
   const { credits } = useCredits(brandId);
-  const [showCat, setShowCat] = useState<string | null>(null);
+  const [showCat, setShowCat] = useState<string | null>(startCat ?? null);
   const owned = useOwned(brandId, list);
   const ideas = ideasFor({ now, lang, postedRecently: posts.filter((p) => p.date < now).length, scheduledSoon: posts.filter((p) => p.date >= now).length });
   const delivered = list.filter((r) => (r.status === 'approved' || r.status === 'published') && !r.archived)

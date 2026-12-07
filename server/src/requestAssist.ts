@@ -19,6 +19,11 @@ The description: 3 to 6 short lines: what it is, what it is for, where it will l
 The title: at most 8 words, no quotes, no period.
 Answer with one JSON object only: {"title": "...", "text": "..."}.`;
 
+const CHAT = (lang: 'es' | 'en') => `You help a client of Braindy make their message to the Braindy assistant clearer before they send it.
+Write in ${lang === 'es' ? 'Spanish (Colombia), tuteo' : 'English'}. Keep their meaning, details and intent; never add facts. Keep it short (at most 3 lines).
+If they are asking for a piece of work, make it a clear request (what, for what, where, when if they said it).
+Answer with one JSON object only: {"text": "..."}.`;
+
 export const requestAssist = new Hono<AuthEnv>();
 
 requestAssist.post('/brands/:brandId/requests/assist', async (c) => {
@@ -36,8 +41,10 @@ requestAssist.post('/brands/:brandId/requests/assist', async (c) => {
     piece ? `What they picked: ${piece}` : '', clip(b.answers, 600) ? `Their answers so far: ${clip(b.answers, 600)}` : '',
     `Their title so far: ${clip(b.title, 160) || '(empty)'}`, `Their description so far: ${clip(b.text, 3000) || '(empty)'}`,
   ].filter(Boolean).join('\n\n');
+  // The assistant's box (12-06): only the message, made clearer.
+  const chat = b.mode === 'chat';
   try {
-    const out = await claudeChat(SYSTEM(lang), [{ role: 'user', content: user }], { model: MODEL, maxTokens: 700, meta: { brandId, kind: 'request_assist' } });
+    const out = await claudeChat(chat ? CHAT(lang) : SYSTEM(lang), [{ role: 'user', content: user }], { model: MODEL, maxTokens: 700, meta: { brandId, kind: 'request_assist' } });
     const j = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)) as { title?: unknown; text?: unknown };
     return c.json({ title: clip(j.title, 160), text: clip(j.text, 3000) });
   } catch {

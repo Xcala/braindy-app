@@ -51,6 +51,7 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
     costs: { site: 50, design: 200, video: 1000 }, pack: { credits: 3000, price: 49, currency: 'usd' },
     packs: [{ credits: 3000, price: 49, currency: 'usd' }], moves: [] } });
   // «Help me write it» (2026-12-06): a fixed draft, the demo has no AI.
+  if (/^\/brands\/[^/]+\/requests\/assist$/.test(p) && body.mode === 'chat') return ok({ title: '', text: `${String(body.text ?? '').trim().replace(/^./, (c) => c.toUpperCase()).replace(/[.?!]?$/, '.')} ¿Me ayudas con eso esta semana?` });
   if (/^\/brands\/[^/]+\/requests\/assist$/.test(p)) return ok({ title: 'Agente de WhatsApp para pedidos de Aurora', text: [
     'Quiero un agente que conteste el WhatsApp de Aurora Café.', 'Que tome pedidos para llevar y a domicilio, con el menú y los precios de [fecha de menú].',
     'Que diga horarios y dirección, y me avise cuando alguien tenga un reclamo.', 'Tono cálido, como hablamos en la barra.'].join('\n') });
