@@ -13,7 +13,7 @@ export type InboxNote = { id: string; brain: BrainId; brandId: string; requestId
 export type SeatState = 'working' | 'withClient' | 'toSign' | 'free';
 export interface SeatView { state: SeatState; now?: { title: string; brandId: string }; queue: WorkItem[]; notes: InboxNote[] }
 
-const BRAINS: BrainId[] = ['researcher', 'marketer', 'creator', 'builder'];
+export const BRAINS: BrainId[] = ['researcher', 'marketer', 'creator', 'builder'];
 const byDue = (a: WorkItem, b: WorkItem) => String(a.dueDate ?? '9999').localeCompare(String(b.dueDate ?? '9999'));
 
 /** What NickMark has to sign: plans to approve and versions he reviews before the client sees them. */

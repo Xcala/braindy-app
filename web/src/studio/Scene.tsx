@@ -8,7 +8,7 @@ import { CLOSEUP, SEAT_ORDER, SEATS, pct, zoomTo, type SeatId } from './geometry
 import { FocusCard, SEAT_NAME } from './FocusCard';
 import type { SeatView } from './useStudio';
 import { isSimulated, officeState, outfit, studioNow } from './officeHours';
-import { brandWork, internalWork } from './internalWork';
+import { internalWork } from './internalWork';
 import { light, lit, litCloseup } from './light';
 import { cityById, type CityPlace } from '../brands/cities';
 import './studio.css';
@@ -31,7 +31,7 @@ function useClock(lang: string, tz = 'America/Bogota') {
 }
 
 /** The studio photo with its live layer: loop video, glowing screens, bubbles, wall clock and zoom into each seat. */
-export function Scene({ seats, items, toSignCount, brandView = false, city, brandName, compact = false }: { seats: Record<SeatId, SeatView>; items: WorkItem[]; toSignCount: number; brandView?: boolean; city?: string | CityPlace | null; brandName?: string; compact?: boolean }) {
+export function Scene({ seats, items, toSignCount, brandView = false, city, compact = false }: { seats: Record<SeatId, SeatView>; items: WorkItem[]; toSignCount: number; brandView?: boolean; city?: string | CityPlace | null; brandName?: string; compact?: boolean }) {
   const { t, lang } = useI18n();
   const brands = useBrandsMaybe()?.brands ?? [];
   const brand = (id?: string) => brands.find((b) => b.id === id)?.name ?? '';
@@ -52,12 +52,13 @@ export function Scene({ seats, items, toSignCount, brandView = false, city, bran
       : t('st.onDay', { day: new Intl.DateTimeFormat(locale(lang), { weekday: 'long', timeZone: 'UTC' }).format(office.back) }) }),
     holiday: office.holiday,
   };
-  // Nobody is ever idle: without client work, a seat works on Braindy or Revista Level.
+  // NickMark's studio: nobody is ever idle (without client work a seat works on Braindy or Revista Level). A client's
+  // studio is honest (Plan UX IN2, 2026-12-06): without an open request a seat reads «ready» and says what to ask it.
   // Out of the office the studio switches to its empty-chair version (photo, loop and close-up), screen off.
   // ...and its light follows the sun in San Francisco (night files where they exist).
   const media = lit(away ? '-away' : look, clock.light);
-  const shown = (id: SeatId) => (id === 'nico' && away ? 'away' : seats[id].state === 'free' ? 'working' : seats[id].state);
-  const idle = (id: SeatId) => (brandView && brandName ? brandWork(id, lang, brandName, studioNow()) : internalWork(id, lang, studioNow()));
+  const shown = (id: SeatId) => (id === 'nico' && away ? 'away' : seats[id].state === 'free' ? (brandView ? 'free' : 'working') : seats[id].state);
+  const idle = (id: SeatId) => (brandView ? [t(`st.ask.${id}` as StringKey)] : internalWork(id, lang, studioNow()));
   const loopRef = useRef<HTMLVideoElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   // On phones, tilting pans the studio sideways too; paused while zoomed into a seat.
