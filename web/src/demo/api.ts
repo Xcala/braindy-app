@@ -50,6 +50,10 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
     month: new Date().toISOString().slice(0, 7), plan: 'pro', resets: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString().slice(0, 10),
     costs: { site: 50, design: 200, video: 1000 }, pack: { credits: 3000, price: 49, currency: 'usd' },
     packs: [{ credits: 3000, price: 49, currency: 'usd' }], moves: [] } });
+  // «Help me write it» (2026-12-06): a fixed draft, the demo has no AI.
+  if (/^\/brands\/[^/]+\/requests\/assist$/.test(p)) return ok({ title: 'Agente de WhatsApp para pedidos de Aurora', text: [
+    'Quiero un agente que conteste el WhatsApp de Aurora Café.', 'Que tome pedidos para llevar y a domicilio, con el menú y los precios de [fecha de menú].',
+    'Que diga horarios y dirección, y me avise cuando alguien tenga un reclamo.', 'Tono cálido, como hablamos en la barra.'].join('\n') });
   // Rounds of changes (2026-12-06): the demo brand has used the 3 included ones, so the next is paid.
   if (/^\/brands\/[^/]+\/requests\/[^/]+\/rounds$/.test(p)) return ok({ used: 3, included: 3, next: 200, metered: true, left: 9400, paid: [] });
   if ((m = p.match(/^\/brands\/[^/]+\/requests\/([^/]+)\/versions\/([^/]+)\/decision$/))) {

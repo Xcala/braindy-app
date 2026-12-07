@@ -15,6 +15,7 @@ import { costFor, useCredits } from '../../credits/useCredits';
 import type { AttachedFile } from '../types';
 import { LessonForCategory } from '../../criterio/LessonCards';
 import { VoiceNote } from './VoiceNote';
+import { AssistWrite } from './AssistWrite';
 import { checklist, intentById, quickDates, type Answers, type Check, type QKey } from './intents';
 import type { Seed } from './AskStart';
 import { useRequests } from '../useRequests';
@@ -126,6 +127,9 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
 
       <textarea className="input" autoFocus aria-label={t('ask.need')} data-tour="ask-what" style={{ minHeight: '7.5rem', padding: '0.875rem 1rem', resize: 'vertical', fontSize: '1rem', lineHeight: 1.5 }}
         placeholder={intent?.ph[lang] ?? t('ask.simplePh')} value={text} onChange={(e) => setText(e.target.value)} />
+      <AssistWrite brandId={brandId} piece={intent ? intent.label[lang] : seed.formatType ?? ''} catalogId={seed.catalogId}
+        answers={Object.values(answers).flat().join(', ')} title={customTitle} text={text}
+        onDraft={(d) => { setCustomTitle(d.title); setText(d.text); }} />
 
       {intent?.questions.map((x) => (
         <div key={x.key} className="col g8" role="group" aria-label={x.label[lang]}>
