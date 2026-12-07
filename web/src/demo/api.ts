@@ -45,6 +45,8 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
 
   // Requests
   if (/^\/brands\/[^/]+\/requests$/.test(p) && method === 'POST') return ok({ requestId: await newRequest(body) });
+  // Rounds of changes (2026-12-06): the demo brand has used the 3 included ones, so the next is paid.
+  if (/^\/brands\/[^/]+\/requests\/[^/]+\/rounds$/.test(p)) return ok({ used: 3, included: 3, next: 200, metered: true, left: 9400, paid: [] });
   if ((m = p.match(/^\/brands\/[^/]+\/requests\/([^/]+)\/versions\/([^/]+)\/decision$/))) {
     await decide(m[1]!, m[2]!, String(body.state), String(body.note ?? ''));
     return ok({ ok: true });

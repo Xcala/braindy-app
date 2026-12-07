@@ -17,6 +17,7 @@ import { fileApproved } from './approvedFiles.js';
 import { zipStream } from './zip.js';
 import { quotaCheck } from './adjustQuota.js';
 import { catalogItem } from './catalog.js';
+import { chargeRound } from './rounds.js';
 
 const BUCKET = process.env.FILES_BUCKET ?? 'braindy-app-files';
 export const URL_TTL_MS = 15 * 60 * 1000;
@@ -162,7 +163,8 @@ export async function decide(brandId: string, requestId: string, versionId: stri
     await fileApproved(brandId, requestId, versionId).catch((e) => console.error('fileApproved', brandId, requestId, e));
     await noticeToBrand(brandId, 'approved', requestId);
   }
-  else await queueWork(brandId, requestId, 'changes');
+  // Past the 3 included rounds the round is charged (rounds.ts); without credits it waits for NickMark.
+  else if (await chargeRound(brandId, reqRef)) await queueWork(brandId, requestId, 'changes');
   return 'ok';
 }
 

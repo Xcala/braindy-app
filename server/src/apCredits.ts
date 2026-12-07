@@ -30,6 +30,9 @@ async function view(brandId: string) {
   const snap = await db.collection(`brands/${brandId}/requests`).where('apMonth', '==', c.month).select('title', 'apCredits', 'createdAt').get();
   const moves = snap.docs
     .map((d) => ({ id: d.id, title: String(d.get('title') ?? ''), cost: Number(d.get('apCredits')) || 0, at: d.get('createdAt')?.toMillis?.() ?? 0 }))
+    // Paid rounds of changes (rounds.ts) show as their own lines.
+    .concat((await db.collection(`brands/${brandId}/creditCharges`).where('month', '==', c.month).get()).docs.filter((d) => !d.get('waived'))
+      .map((d) => ({ id: d.id, title: `${String(d.get('title') ?? '')} · ronda ${Number(d.get('round')) || ''}`, cost: Number(d.get('credits')) || 0, at: d.get('at')?.toMillis?.() ?? 0 })))
     .sort((a, b) => b.at - a.at).slice(0, 12);
   return { ...c, resets: nextMonth(c.month), costs: COST, pack: { credits: AP_PACK.credits, price: AP_PACK.usd, currency: 'usd' },
     packs: AP_PACKS.map((p) => ({ credits: p.credits, price: p.usd, currency: 'usd' })), moves };

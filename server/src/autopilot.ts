@@ -54,7 +54,10 @@ export async function creditsOf(brandId: string, brand?: DocumentSnapshot): Prom
   // A brand files tens of requests a month: summing them here avoids a composite index for sum().
   const snap = await db.collection(`brands/${brandId}/requests`).where('apMonth', '==', month).select('apCredits', 'apBank').get();
   // What came out of bought lots (apBank) does not count against the month.
-  const used = snap.docs.reduce((t, d) => t + (Number(d.get('apCredits')) || 0) - (Number(d.get('apBank')) || 0), 0);
+  const reqUsed = snap.docs.reduce((t, d) => t + (Number(d.get('apCredits')) || 0) - (Number(d.get('apBank')) || 0), 0);
+  // Paid rounds of changes (rounds.ts, from the 4th): a round given back (waived) does not count.
+  const ch = await db.collection(`brands/${brandId}/creditCharges`).where('month', '==', month).get();
+  const used = reqUsed + ch.docs.filter((d) => !d.get('waived')).reduce((t, d) => t + (Number(d.get('credits')) || 0) - (Number(d.get('bank')) || 0), 0);
   const planLeft = Math.max(0, limit + extra - used);
   const { bank, bankUntil } = await bankOf(brandId);
   return { limit, extra, used, planLeft, bank, bankUntil, left: planLeft + bank, month, plan };
