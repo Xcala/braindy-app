@@ -1,6 +1,7 @@
 /** The catalog in "New request" (2026-12-06): everything Braindy makes, with its price in credits. */
 export const catalogEn = {
   'cat.open': 'See everything we make', 'cat.openSub': 'Brand, website, web app, social, video and documents, with their price',
+  'cat.doorSub': 'Pick a piece and see its price in credits', 'cat.seeAll': 'See all', 'cat.from': 'from ✦ {n}',
   'cat.title': 'What we make', 'cat.back': 'Back', 'cat.credits': '{n} credits',
   'cat.fits': 'you can do it {n} times', 'cat.fitsOne': 'you can do it once', 'cat.short': 'needs a top-up or a Build',
   'cat.rounds': 'Every piece includes the first version and {n} rounds of changes. From the next one, each round costs 25% of the piece (at least 200). Our mistakes are never charged.',
@@ -12,6 +13,7 @@ export const catalogEn = {
 } as const;
 export const catalogEs: Record<keyof typeof catalogEn, string> = {
   'cat.open': 'Ver todo lo que hacemos', 'cat.openSub': 'Marca, sitio web, web app, redes, video y documentos, con su precio',
+  'cat.doorSub': 'Elige una pieza y mira su precio en créditos', 'cat.seeAll': 'Ver todo', 'cat.from': 'desde ✦ {n}',
   'cat.title': 'Lo que hacemos', 'cat.back': 'Volver', 'cat.credits': '{n} créditos',
   'cat.fits': 'te alcanza {n} veces', 'cat.fitsOne': 'te alcanza 1 vez', 'cat.short': 'necesitas recargar o un Build',
   'cat.rounds': 'Cada pieza incluye la primera versión y {n} rondas de cambios. Desde la siguiente, cada ronda cuesta 25 % de la pieza (mínimo 200). Nuestros errores nunca se cobran.',

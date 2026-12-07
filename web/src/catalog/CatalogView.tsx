@@ -9,10 +9,10 @@ import './catalog.css';
  * The catalog inside "New request" (Nicolas 2026-12-06): everything Braindy makes, grouped, each with its price in
  * credits and how many times the brand's balance covers it. Tapping an item opens the request already filled in.
  */
-export function CatalogView({ credits, onPick, onBack }: { credits?: Credits | null; onPick: (it: CatalogItem) => void; onBack: () => void }) {
+export function CatalogView({ credits, onPick, onBack, start = 'brand' }: { credits?: Credits | null; onPick: (it: CatalogItem) => void; onBack: () => void; start?: string }) {
   const { t, lang } = useI18n();
   const cat = useCatalog();
-  const [group, setGroup] = useState('brand');
+  const [group, setGroup] = useState(start);
   const fits = (it: CatalogItem) => {
     if (!credits) return '';
     const k = Math.floor(credits.left / it.credits);
@@ -53,5 +53,28 @@ export function CatalogView({ credits, onPick, onBack }: { credits?: Credits | n
         </>
       )}
     </div>
+  );
+}
+
+/** The catalog's door at the top of "New request" (12-06, Nicolas: it was hidden): one button per group. */
+export function CatalogDoor({ onOpen }: { onOpen: (group: string) => void }) {
+  const { t, lang } = useI18n();
+  const cat = useCatalog();
+  const from = (g: string) => Math.min(...cat.items.filter((i) => i.group === g).map((i) => i.credits));
+  return (
+    <section className="cat-door col g12" aria-labelledby="cat-door-h">
+      <div className="row between g8" style={{ alignItems: 'flex-end' }}>
+        <span className="col g4"><h3 id="cat-door-h" className="h3" style={{ margin: 0 }}>{t('cat.title')}</h3><span className="t-xs t-mute">{t('cat.doorSub')}</span></span>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpen('brand')}>{t('cat.seeAll')}<Icon name="chevronRight" size={16} /></button>
+      </div>
+      <div className="cat-door-grid">
+        {cat.groups.map((g) => (
+          <button key={g.id} type="button" className="cat-door-btn" onClick={() => onOpen(g.id)}>
+            <span className="w7">{g.name[lang]}</span>
+            <span className="t-xs t-mute">{t('cat.from', { n: fmt(from(g.id), lang) })}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -7,7 +7,7 @@ import { INTENTS, ideasFor, intentForCategory, type Answers } from './intents';
 import type { BrandRequest } from '../types';
 import { BrainKnows } from '../../brain/BrainLearned';
 import { fmt, useCredits, type Credits } from '../../credits/useCredits';
-import { CatalogView } from '../../catalog/CatalogView';
+import { CatalogDoor, CatalogView } from '../../catalog/CatalogView';
 
 export type Seed = { intent: string; answers: Answers; text: string; category?: string; sub?: string; formatType?: string; links?: string[];
   /** Picked from the catalog: its id (the server prices it) and the price shown while writing. */
@@ -22,7 +22,7 @@ export function AskStart({ brandId, list, onPick }: { brandId: string; list: Bra
   const [from, to, now] = useMemo(() => { const n = new Date(); return [new Date(+n - 60 * 864e5), new Date(+n + 14 * 864e5), n]; }, []);
   const { posts } = useSocialPosts(brandId, from, to);
   const { credits } = useCredits(brandId);
-  const [showCat, setShowCat] = useState(false);
+  const [showCat, setShowCat] = useState<string | null>(null);
   const ideas = ideasFor({ now, lang, postedRecently: posts.filter((p) => p.date < now).length, scheduledSoon: posts.filter((p) => p.date >= now).length });
   const delivered = list.filter((r) => (r.status === 'approved' || r.status === 'published') && !r.archived)
     .sort((a, b) => (b.updatedAt?.toMillis() ?? 0) - (a.updatedAt?.toMillis() ?? 0))
@@ -43,13 +43,14 @@ export function AskStart({ brandId, list, onPick }: { brandId: string; list: Bra
   };
 
   if (showCat) return (
-    <CatalogView credits={credits} onBack={() => setShowCat(false)}
+    <CatalogView credits={credits} start={showCat} onBack={() => setShowCat(null)}
       onPick={(it) => onPick({ intent: '', answers: {}, text: '', category: it.category, formatType: it.name[lang], catalogId: it.id, catalogCredits: it.credits })} />
   );
 
   return (
     <div className="col g24">
       <BrainKnows brandId={brandId} />
+      <CatalogDoor onOpen={setShowCat} />
       <div className="col g12" data-tour="ask-what">
         <div className="row between g8" style={{ alignItems: 'center' }}>
           <p className="label" style={{ margin: 0 }}>{t('as.intentsLabel')}</p>
@@ -64,11 +65,6 @@ export function AskStart({ brandId, list, onPick }: { brandId: string; list: Bra
             </button>
           ))}
         </div>
-        <button type="button" className="ask-idea" onClick={() => setShowCat(true)}>
-          <Icon name="grid" size={16} />
-          <span className="col grow min-w-0"><span className="t-sm w7">{t('cat.open')}</span><span className="t-xs t-mute">{t('cat.openSub')}</span></span>
-          <Icon name="chevronRight" size={16} />
-        </button>
       </div>
 
       <div className="col g12">
