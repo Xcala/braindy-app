@@ -13,6 +13,7 @@ export const CATALOG_GROUPS: Array<{ id: string; name: L }> = [
   { id: 'brand', name: l('Marca', 'Brand') },
   { id: 'web', name: l('Sitio web', 'Website') },
   { id: 'app', name: l('Web app', 'Web app') },
+  { id: 'agents', name: l('Agentes de IA', 'AI agents') },
   { id: 'social', name: l('Redes', 'Social') },
   { id: 'video', name: l('Video', 'Video') },
   { id: 'docs', name: l('Documentos', 'Documents') },
@@ -44,6 +45,15 @@ export const CATALOG: CatalogItem[] = [
   i('automation', 'app', 10_000, 'ai', l('Automatización', 'Automation')),
   i('app-change', 'app', 1_500, 'ai', l('Cambio grande en tu app', 'Big change in your app'), l('Una pantalla o función nueva', 'A new screen or feature')),
   i('app-adjust', 'app', 50, 'ai', l('Cambio pequeño en tu app', 'Small change in your app'), l('Lo hace un agente', 'Done by an agent')),
+  // AI agents (Nicolas 2026-12-06, «Planes Braindy: dos puertas»): setup USD 990 ≈ 62,000 credits, then running it
+  // USD 290 a month ≈ 18,000 (each extra agent USD 150 ≈ 9,400). The catalog charges the setup; the month goes on the plan.
+  i('agent-whatsapp', 'agents', 62_000, 'ai', l('Agente de ventas por WhatsApp', 'WhatsApp sales agent'), l('Responde al instante, califica quién está listo para comprar y agenda. Luego ✦ 18.000 al mes', 'Answers right away, qualifies who is ready to buy and books. Then ✦ 18,000 a month')),
+  i('agent-support', 'agents', 62_000, 'ai', l('Agente de atención', 'Customer care agent'), l('Preguntas frecuentes con tu voz, pedidos y su estado, reclamos con aviso. Luego ✦ 18.000 al mes', 'FAQs in your voice, orders and their status, complaints with an alert. Then ✦ 18,000 a month')),
+  i('agent-booking', 'agents', 62_000, 'ai', l('Agente de agendamiento', 'Booking agent'), l('Citas en tu calendario, recordatorios, cambios y cancelaciones. Luego ✦ 18.000 al mes', 'Appointments in your calendar, reminders, changes and cancellations. Then ✦ 18,000 a month')),
+  i('agent-email', 'agents', 62_000, 'ai', l('Agente de email marketing', 'Email marketing agent'), l('Escribe y envía tus correos y boletines con tu marca, y te dice qué funcionó. Luego ✦ 18.000 al mes', 'Writes and sends your emails and newsletters on brand, and tells you what worked. Then ✦ 18,000 a month')),
+  i('agent-calls', 'agents', 62_000, 'ai', l('Agente de llamadas', 'Phone call agent'), l('Contesta y hace llamadas con voz natural: confirma citas, toma pedidos, hace seguimiento. Luego ✦ 18.000 al mes', 'Answers and makes calls in a natural voice: confirms appointments, takes orders, follows up. Then ✦ 18,000 a month')),
+  i('agent-custom', 'agents', 62_000, 'ai', l('Agente a la medida', 'Custom agent'), l('Dinos qué tarea quieres quitarte de encima y lo armamos. Luego ✦ 18.000 al mes', 'Tell us which task you want off your plate and we build it. Then ✦ 18,000 a month')),
+  i('agent-extra', 'agents', 9_400, 'ai', l('Agente adicional', 'Extra agent'), l('Si ya tienes uno: cada agente más, al mes', 'If you already have one: each extra agent, a month')),
   i('post', 'social', 200, 'social', l('Post', 'Post')),
   i('story', 'social', 150, 'social', l('Historia', 'Story')),
   i('carousel', 'social', 400, 'social', l('Carrusel', 'Carousel')),

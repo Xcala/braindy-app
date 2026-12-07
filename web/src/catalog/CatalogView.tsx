@@ -17,7 +17,7 @@ export function CatalogView({ credits, onPick, onBack, start = 'brand', owned = 
   const fits = (it: CatalogItem) => {
     if (!credits) return '';
     const k = Math.floor(credits.left / it.credits);
-    return k < 1 ? t('cat.short') : k === 1 ? t('cat.fitsOne') : t('cat.fits', { n: fmt(k, lang) });
+    return k < 1 ? t(it.group === 'agents' ? 'cat.shortTop' : 'cat.short') : k === 1 ? t('cat.fitsOne') : t('cat.fits', { n: fmt(k, lang) });
   };
 
   // What the brand already has goes last, folded (12-06): first what it is missing.
@@ -61,7 +61,7 @@ export function CatalogView({ credits, onPick, onBack, start = 'brand', owned = 
             )}
             {showOwned && mine.map(item)}
           </div>
-          <p className="t-xs t-mute" style={{ margin: 0 }}>{t('cat.rounds', { n: cat.rounds })} {group === 'brand' || group === 'web' || group === 'app' ? t('cat.big') : ''}</p>
+          <p className="t-xs t-mute" style={{ margin: 0 }}>{t('cat.rounds', { n: cat.rounds })} {group === 'brand' || group === 'web' || group === 'app' || group === 'agents' ? t('cat.big') : ''}</p>
         </>
       )}
     </div>
@@ -69,7 +69,7 @@ export function CatalogView({ credits, onPick, onBack, start = 'brand', owned = 
 }
 
 /** The big pieces a brand is offered first when it lacks them, in this order. */
-const NEEDS = ['logo', 'brand-kit', 'brand-manual', 'site-5', 'social-setup', 'pwa-start'];
+const NEEDS = ['logo', 'brand-kit', 'brand-manual', 'site-5', 'social-setup', 'pwa-start', 'agent-whatsapp'];
 
 /** The catalog's door at the top of "New request" (12-06, Nicolas: it was hidden): one button per group. */
 export function CatalogDoor({ onOpen, onPick, owned }: { onOpen: (group: string) => void; onPick: (it: CatalogItem) => void; owned: Set<string> }) {
