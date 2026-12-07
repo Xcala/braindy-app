@@ -9,14 +9,34 @@ import './catalog.css';
  * The catalog inside "New request" (Nicolas 2026-12-06): everything Braindy makes, grouped, each with its price in
  * credits and how many times the brand's balance covers it. Tapping an item opens the request already filled in.
  */
-export function CatalogView({ credits, onPick, onBack, start = 'brand' }: { credits?: Credits | null; onPick: (it: CatalogItem) => void; onBack: () => void; start?: string }) {
+export function CatalogView({ credits, onPick, onBack, start = 'brand', owned = new Set<string>() }: { credits?: Credits | null; onPick: (it: CatalogItem) => void; onBack: () => void; start?: string; owned?: Set<string> }) {
   const { t, lang } = useI18n();
   const cat = useCatalog();
   const [group, setGroup] = useState(start);
+  const [showOwned, setShowOwned] = useState(false);
   const fits = (it: CatalogItem) => {
     if (!credits) return '';
     const k = Math.floor(credits.left / it.credits);
     return k < 1 ? t('cat.short') : k === 1 ? t('cat.fitsOne') : t('cat.fits', { n: fmt(k, lang) });
+  };
+
+  // What the brand already has goes last, folded (12-06): first what it is missing.
+  const inGroup = cat.items.filter((it) => it.group === group);
+  const mine = inGroup.filter((it) => owned.has(it.id));
+  const item = (it: CatalogItem) => {
+              const short = !!credits && credits.left < it.credits;
+    return (
+      <button key={it.id} type="button" className="cat-item" onClick={() => onPick(it)}>
+        <span className="col min-w-0 grow">
+          <span className="w7">{it.name[lang]}</span>
+          {it.desc[lang] && <span className="t-xs t-mute">{it.desc[lang]}</span>}
+        </span>
+        <span className="col cat-price">
+          <span className="w7">✦ {fmt(it.credits, lang)}</span>
+          {credits && <span className={`t-xs${short ? ' cat-short' : ' t-mute'}`}>{fits(it)}</span>}
+        </span>
+      </button>
+    );
   };
 
   return (
@@ -33,21 +53,13 @@ export function CatalogView({ credits, onPick, onBack, start = 'brand' }: { cred
             ))}
           </div>
           <div className="col g8">
-            {cat.items.filter((it) => it.group === group).map((it) => {
-              const short = !!credits && credits.left < it.credits;
-              return (
-                <button key={it.id} type="button" className="cat-item" onClick={() => onPick(it)}>
-                  <span className="col min-w-0 grow">
-                    <span className="w7">{it.name[lang]}</span>
-                    {it.desc[lang] && <span className="t-xs t-mute">{it.desc[lang]}</span>}
-                  </span>
-                  <span className="col cat-price">
-                    <span className="w7">✦ {fmt(it.credits, lang)}</span>
-                    {credits && <span className={`t-xs${short ? ' cat-short' : ' t-mute'}`}>{fits(it)}</span>}
-                  </span>
-                </button>
-              );
-            })}
+            {inGroup.filter((it) => !owned.has(it.id)).map(item)}
+            {mine.length > 0 && (
+              <button type="button" className="btn btn-ghost btn-sm self-start" aria-expanded={showOwned} onClick={() => setShowOwned((v) => !v)}>
+                {t(showOwned ? 'cat.ownedHide' : 'cat.ownedShow', { n: mine.length })}<Icon name="chevronDown" size={16} className={showOwned ? 'rotate-180' : ''} />
+              </button>
+            )}
+            {showOwned && mine.map(item)}
           </div>
           <p className="t-xs t-mute" style={{ margin: 0 }}>{t('cat.rounds', { n: cat.rounds })} {group === 'brand' || group === 'web' || group === 'app' ? t('cat.big') : ''}</p>
         </>
@@ -56,22 +68,40 @@ export function CatalogView({ credits, onPick, onBack, start = 'brand' }: { cred
   );
 }
 
+/** The big pieces a brand is offered first when it lacks them, in this order. */
+const NEEDS = ['logo', 'brand-kit', 'brand-manual', 'site-5', 'social-setup', 'pwa-start'];
+
 /** The catalog's door at the top of "New request" (12-06, Nicolas: it was hidden): one button per group. */
-export function CatalogDoor({ onOpen }: { onOpen: (group: string) => void }) {
+export function CatalogDoor({ onOpen, onPick, owned }: { onOpen: (group: string) => void; onPick: (it: CatalogItem) => void; owned: Set<string> }) {
   const { t, lang } = useI18n();
   const cat = useCatalog();
-  const from = (g: string) => Math.min(...cat.items.filter((i) => i.group === g).map((i) => i.credits));
+  const left = (g: string) => cat.items.filter((i) => i.group === g && !owned.has(i.id));
+  const from = (g: string) => Math.min(...left(g).map((i) => i.credits));
+  // Groups where something is missing first; the big pieces it lacks, as direct buttons (12-06).
+  const groups = [...cat.groups].sort((a, b) => Number(!left(a.id).length) - Number(!left(b.id).length));
+  const missing = NEEDS.filter((id) => !owned.has(id)).slice(0, 3).map((id) => cat.items.find((i) => i.id === id)!).filter(Boolean);
   return (
     <section className="cat-door col g12" aria-labelledby="cat-door-h">
       <div className="row between g8" style={{ alignItems: 'flex-end' }}>
         <span className="col g4"><h3 id="cat-door-h" className="h3" style={{ margin: 0 }}>{t('cat.title')}</h3><span className="t-xs t-mute">{t('cat.doorSub')}</span></span>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpen('brand')}>{t('cat.seeAll')}<Icon name="chevronRight" size={16} /></button>
       </div>
+      {missing.length > 0 && (
+        <div className="col g8">
+          <span className="t-xs w7">{t('cat.youNeed')}</span>
+          {missing.map((it) => (
+            <button key={it.id} type="button" className="cat-item" onClick={() => onPick(it)}>
+              <span className="col min-w-0 grow"><span className="w7">{it.name[lang]}</span>{it.desc[lang] && <span className="t-xs t-mute">{it.desc[lang]}</span>}</span>
+              <span className="w7 cat-price">✦ {fmt(it.credits, lang)}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="cat-door-grid">
-        {cat.groups.map((g) => (
+        {groups.map((g) => (
           <button key={g.id} type="button" className="cat-door-btn" onClick={() => onOpen(g.id)}>
             <span className="w7">{g.name[lang]}</span>
-            <span className="t-xs t-mute">{t('cat.from', { n: fmt(from(g.id), lang) })}</span>
+            <span className="t-xs t-mute">{left(g.id).length ? t('cat.from', { n: fmt(from(g.id), lang) }) : t('cat.haveAll')}</span>
           </button>
         ))}
       </div>

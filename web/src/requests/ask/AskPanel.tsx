@@ -4,6 +4,8 @@ import { Icon } from '../../components/Icon';
 import type { BrandRequest } from '../types';
 import { AskStart, type Seed } from './AskStart';
 import { AskCompose } from './AskCompose';
+import { CreditsRing } from '../../credits/CreditsPill';
+import { fmt, useCredits } from '../../credits/useCredits';
 import './ask.css';
 
 /**
@@ -11,7 +13,9 @@ import './ask.css';
  * Escape or the scrim closes it; focus goes into the panel and comes back to the button that opened it.
  */
 export function AskPanel({ brandId, list, onClose, initial }: { brandId: string; list: BrandRequest[]; onClose: () => void; initial?: Seed | null }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  // The month's credits on top (12-06): what is left and what was used, and the spend ring on NickMark's photo.
+  const { credits } = useCredits(brandId);
   const [seed, setSeed] = useState<Seed | null>(initial ?? null);
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -33,8 +37,8 @@ export function AskPanel({ brandId, list, onClose, initial }: { brandId: string;
       <div ref={panel} className="ask-panel" role="dialog" aria-modal="true" aria-labelledby="h-ask" tabIndex={-1}>
         <div className="row between g12">
           <div className="row g12">
-            <img src="/brand/proposal/nicolas-face.jpg" alt="" className="h-11 w-11 flex-none rounded-full object-cover" />
-            <span className="col"><h2 className="h3" id="h-ask" style={{ margin: 0 }}>{t('ask.simpleTitle')}</h2><span className="t-xs t-mute">{t('as.sub')}</span></span>
+            <CreditsRing><img src="/brand/proposal/nicolas-face.jpg" alt="" className="h-11 w-11 flex-none rounded-full object-cover" /></CreditsRing>
+            <span className="col">{credits && <span className="t-xs w7" style={{ color: 'var(--azul)' }}>{t('cat.headLine', { left: fmt(credits.left, lang), used: fmt(credits.used, lang) })}</span>}<h2 className="h3" id="h-ask" style={{ margin: 0 }}>{t('ask.simpleTitle')}</h2><span className="t-xs t-mute">{t('as.sub')}</span></span>
           </div>
           <button type="button" className="fx-ibtn" onClick={onClose} aria-label={t('be.close')}><Icon name="x" size={16} /></button>
         </div>

@@ -45,6 +45,11 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
 
   // Requests
   if (/^\/brands\/[^/]+\/requests$/.test(p) && method === 'POST') return ok({ requestId: await newRequest(body) });
+  // Credits (2026-12-06): the demo brand is on plan Pro, partly used, so prices, the ring and «te alcanza» show.
+  if (/^\/brands\/[^/]+\/credits$/.test(p)) return ok({ admin: false, credits: { limit: 20000, extra: 0, used: 10600, planLeft: 9400, bank: 0, bankUntil: null, left: 9400,
+    month: new Date().toISOString().slice(0, 7), plan: 'pro', resets: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString().slice(0, 10),
+    costs: { site: 50, design: 200, video: 1000 }, pack: { credits: 3000, price: 49, currency: 'usd' },
+    packs: [{ credits: 3000, price: 49, currency: 'usd' }], moves: [] } });
   // Rounds of changes (2026-12-06): the demo brand has used the 3 included ones, so the next is paid.
   if (/^\/brands\/[^/]+\/requests\/[^/]+\/rounds$/.test(p)) return ok({ used: 3, included: 3, next: 200, metered: true, left: 9400, paid: [] });
   if ((m = p.match(/^\/brands\/[^/]+\/requests\/([^/]+)\/versions\/([^/]+)\/decision$/))) {
