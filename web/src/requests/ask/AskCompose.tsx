@@ -102,7 +102,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
       const { requestId } = await createRequest(brandId, {
         category: cat, subcategory: detail.sub, formatType: format, title,
         cards: { product: { text: text.trim() || summary, links, files }, application: { ...detail.application, text: lines.join('\n') }, scene: detail.scene },
-        dueDate, format: detail.format, language: detail.language, ...(pieces ? { pieces } : {}),
+        dueDate, format: detail.format, language: detail.language, ...(pieces ? { pieces } : {}), ...(seed.catalogId ? { catalogId: seed.catalogId } : {}),
       });
       const n = dueDate ? daysFrom(dueDate) : null;
       const day = n === 0 || n === 1 ? dayLabel(dueDate, lang) : t('as.on', { day: dayLabel(dueDate, lang) });
@@ -114,7 +114,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
   return (
     <div className="col g20">
       <div className="row between g8">
-        <span className="chip chip-plain" style={{ background: 'var(--hielo)', color: 'var(--azul)' }}>{intent ? intent.label[lang] : t('as.direct')}</span>
+        <span className="chip chip-plain" style={{ background: 'var(--hielo)', color: 'var(--azul)' }}>{intent ? intent.label[lang] : seed.catalogId ? seed.formatType : t('as.direct')}</span>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}><Icon name="arrowLeft" size={16} />{t('as.change')}</button>
       </div>
 
@@ -198,7 +198,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
       {error && <p className="t-sm" role="alert" style={{ color: 'var(--danger)', margin: 0 }}>{t('ask.error')}</p>}
       <div className="row between g12 wrap">
         <span className="t-xs t-mute" style={{ maxWidth: '18.75rem' }}>{missing.length ? t('as.missingNote', { what: missing.map((k) => t(`as.c.${k}`).toLowerCase()).join(', ') }) : t('as.allClear')}</span>
-        {credits && <CostLine cost={costFor(credits, { title: customTitle || autoTitle, category: cat, pieces })} left={credits.left} />}
+        {credits && <CostLine cost={seed.catalogCredits ?? costFor(credits, { title: customTitle || autoTitle, category: cat, pieces })} left={credits.left} />}
         <button type="button" className="btn btn-primary" disabled={!ready || busy} onClick={send}>{busyFiles ? `${t('ask.uploading')}${upPct != null ? ` ${upPct}%` : ''}` : t(missing.length ? 'as.sendAnyway' : 'ask.sendSimple')}</button>
       </div>
       {dup && (

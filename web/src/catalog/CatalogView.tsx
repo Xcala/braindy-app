@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { useI18n } from '../i18n/I18nProvider';
+import { Icon } from '../components/Icon';
+import { fmt, type Credits } from '../credits/useCredits';
+import { useCatalog, type CatalogItem } from './useCatalog';
+import './catalog.css';
+
+/**
+ * The catalog inside "New request" (Nicolas 2026-12-06): everything Braindy makes, grouped, each with its price in
+ * credits and how many times the brand's balance covers it. Tapping an item opens the request already filled in.
+ */
+export function CatalogView({ credits, onPick, onBack }: { credits?: Credits | null; onPick: (it: CatalogItem) => void; onBack: () => void }) {
+  const { t, lang } = useI18n();
+  const cat = useCatalog();
+  const [group, setGroup] = useState('brand');
+  const fits = (it: CatalogItem) => {
+    if (!credits) return '';
+    const k = Math.floor(credits.left / it.credits);
+    return k < 1 ? t('cat.short') : k === 1 ? t('cat.fitsOne') : t('cat.fits', { n: fmt(k, lang) });
+  };
+
+  return (
+    <div className="col g16">
+      <div className="row between g8">
+        <h3 className="h3" style={{ margin: 0 }}>{t('cat.title')}</h3>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}><Icon name="arrowLeft" size={16} />{t('cat.back')}</button>
+      </div>
+      {(
+        <>
+          <div className="cat-groups" role="group" aria-label={t('cat.title')}>
+            {cat.groups.map((g) => (
+              <button key={g.id} type="button" className={`fx-chip${group === g.id ? ' is-on' : ''}`} aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>{g.name[lang]}</button>
+            ))}
+          </div>
+          <div className="col g8">
+            {cat.items.filter((it) => it.group === group).map((it) => {
+              const short = !!credits && credits.left < it.credits;
+              return (
+                <button key={it.id} type="button" className="cat-item" onClick={() => onPick(it)}>
+                  <span className="col min-w-0 grow">
+                    <span className="w7">{it.name[lang]}</span>
+                    {it.desc[lang] && <span className="t-xs t-mute">{it.desc[lang]}</span>}
+                  </span>
+                  <span className="col cat-price">
+                    <span className="w7">✦ {fmt(it.credits, lang)}</span>
+                    {credits && <span className={`t-xs${short ? ' cat-short' : ' t-mute'}`}>{fits(it)}</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="t-xs t-mute" style={{ margin: 0 }}>{t('cat.rounds', { n: cat.rounds })} {group === 'brand' || group === 'web' || group === 'app' ? t('cat.big') : ''}</p>
+        </>
+      )}
+    </div>
+  );
+}

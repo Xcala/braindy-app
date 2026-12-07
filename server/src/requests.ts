@@ -16,6 +16,7 @@ import type { AuthEnv } from './auth.js';
 import { fileApproved } from './approvedFiles.js';
 import { zipStream } from './zip.js';
 import { quotaCheck } from './adjustQuota.js';
+import { catalogItem } from './catalog.js';
 
 const BUCKET = process.env.FILES_BUCKET ?? 'braindy-app-files';
 export const URL_TTL_MS = 15 * 60 * 1000;
@@ -113,12 +114,15 @@ export async function createRequest(brandId: string, uid: string, b: Record<stri
   // Site adjustments count toward the brand's monthly quota (hosting plan); when it is used up, the client waits for next month or buys more.
   const quota = await quotaCheck(brandId, uid, category);
   if (quota.full) return { error: 'quota' };
+  const item = catalogItem(b.catalogId);
   const ref = db.collection(`brands/${brandId}/requests`).doc();
   await ref.set({
     ...(quota.billable ? { billable: true } : {}),
     ...(from ? { from } : {}),
+    // Picked from the catalog: the item id travels with the request and sets its price (costOf).
+    ...(item ? { catalogId: item.id } : {}),
     // Site adjustments are found by this flag, so the person can give them any title.
-    ...(b.siteAdjust === true ? { siteAdjust: true } : {}),
+    ...(b.siteAdjust === true || item?.siteAdjust ? { siteAdjust: true } : {}),
     // A campaign says how many pieces it has (one per channel): carta blanca credits charge per piece.
     ...(category === 'marketing' && Number(b.pieces) > 1 ? { pieces: Math.min(12, Math.floor(Number(b.pieces))) } : {}),
     title: str(b.title, 160) || str(b.formatType, 160),

@@ -15,6 +15,7 @@ import { logError } from './guard.js';
 import { monthOf } from './usage.js';
 import { adminUids, pushTo } from './push/send.js';
 import { bankOf, drawFromLots } from './creditBank.js';
+import { catalogItem } from './catalog.js';
 
 export type Autopilot = { on: boolean; publish: boolean; workspaces: Record<string, string> };
 
@@ -26,6 +27,9 @@ const VIDEO = /\b(video|v[ií]deo|reel|reels|motion|animaci[oó]n|tiktok|short)\
 
 /** Credits one new request costs: site adjustment 50, video 1,000, campaign 200 per piece, anything else 200. */
 export function costOf(req: DocumentSnapshot): number {
+  // A request picked from the catalog costs that item's price (Nicolas 2026-12-06).
+  const item = catalogItem(req.get('catalogId'));
+  if (item) return item.credits;
   const title = String(req.get('title') ?? '');
   if (req.get('siteAdjust') === true || SITE_TITLE.test(title)) return COST.site;
   const text = `${title} ${req.get('subcategory') ?? ''} ${req.get('formatType') ?? ''}`;

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { Icon } from '../../components/Icon';
 import { dateLabel } from '../../lib/dates';
@@ -7,8 +7,11 @@ import { INTENTS, ideasFor, intentForCategory, type Answers } from './intents';
 import type { BrandRequest } from '../types';
 import { BrainKnows } from '../../brain/BrainLearned';
 import { fmt, useCredits, type Credits } from '../../credits/useCredits';
+import { CatalogView } from '../../catalog/CatalogView';
 
-export type Seed = { intent: string; answers: Answers; text: string; category?: string; sub?: string; formatType?: string; links?: string[] };
+export type Seed = { intent: string; answers: Answers; text: string; category?: string; sub?: string; formatType?: string; links?: string[];
+  /** Picked from the catalog: its id (the server prices it) and the price shown while writing. */
+  catalogId?: string; catalogCredits?: number };
 
 /**
  * First step of "New request": no blank box. Five intents to tap, up to three ideas made from the brand's own
@@ -19,6 +22,7 @@ export function AskStart({ brandId, list, onPick }: { brandId: string; list: Bra
   const [from, to, now] = useMemo(() => { const n = new Date(); return [new Date(+n - 60 * 864e5), new Date(+n + 14 * 864e5), n]; }, []);
   const { posts } = useSocialPosts(brandId, from, to);
   const { credits } = useCredits(brandId);
+  const [showCat, setShowCat] = useState(false);
   const ideas = ideasFor({ now, lang, postedRecently: posts.filter((p) => p.date < now).length, scheduledSoon: posts.filter((p) => p.date >= now).length });
   const delivered = list.filter((r) => (r.status === 'approved' || r.status === 'published') && !r.archived)
     .sort((a, b) => (b.updatedAt?.toMillis() ?? 0) - (a.updatedAt?.toMillis() ?? 0))
@@ -38,6 +42,11 @@ export function AskStart({ brandId, list, onPick }: { brandId: string; list: Bra
     return '';
   };
 
+  if (showCat) return (
+    <CatalogView credits={credits} onBack={() => setShowCat(false)}
+      onPick={(it) => onPick({ intent: '', answers: {}, text: '', category: it.category, formatType: it.name[lang], catalogId: it.id, catalogCredits: it.credits })} />
+  );
+
   return (
     <div className="col g24">
       <BrainKnows brandId={brandId} />
@@ -55,6 +64,11 @@ export function AskStart({ brandId, list, onPick }: { brandId: string; list: Bra
             </button>
           ))}
         </div>
+        <button type="button" className="ask-idea" onClick={() => setShowCat(true)}>
+          <Icon name="grid" size={16} />
+          <span className="col grow min-w-0"><span className="t-sm w7">{t('cat.open')}</span><span className="t-xs t-mute">{t('cat.openSub')}</span></span>
+          <Icon name="chevronRight" size={16} />
+        </button>
       </div>
 
       <div className="col g12">
