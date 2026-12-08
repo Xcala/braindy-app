@@ -65,7 +65,8 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
       brandId: z.string(),
       title: z.string().describe('Card title, e.g. "Revista Level"'),
       url: z.string().describe('https URL'),
-      kind: z.enum(['web', 'app', 'dashboard', 'research', 'marketmap']).optional().describe('web = sitio web (default), app = web app, dashboard'),
+      kind: z.enum(['web', 'app', 'dashboard', 'research', 'marketmap', 'agent']).optional().describe('web = sitio web (default), app = web app, dashboard, agent = agente de IA'),
+      section: z.enum(['apps', 'research', 'agents']).optional().describe('apps = Sitios y apps (default), research = Investigación, agents = Agentes (los agentes de IA de la marca)'),
       description: z.string().optional().describe('One sentence in Spanish'),
       status: z.enum(['live', 'building']).optional().describe('live = Publicado (default), building = En construcción'),
       editorAuth: z.object({ projectId: z.string(), serviceAccount: z.string() }).optional()
@@ -74,7 +75,8 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
   }, run(async ({ brandId, ...l }) => {
     const name = await requireBrand(brandId);
     const r = await setLink(brandId, l);
-    return `${name}: enlace ${r.created ? 'agregado' : 'actualizado'} en Mis apps.\n${r.editing ? `${r.editing}\n` : ''}Ver: ${APP}/apps`;
+    const where = l.section === 'agents' ? 'Agentes' : l.section === 'research' ? 'Investigación' : 'Mis apps';
+    return `${name}: enlace ${r.created ? 'agregado' : 'actualizado'} en ${where}.\n${r.editing ? `${r.editing}\n` : ''}Ver: ${APP}/${l.section ?? 'apps'}`;
   }));
 
   server.registerTool('braindy_plan', {

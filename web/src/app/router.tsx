@@ -14,6 +14,7 @@ import { Calendar } from '../pages/Calendar';
 import { Pauta } from '../pages/Pauta';
 import { MyPlan } from '../pages/MyPlan';
 import { MyResearch } from '../pages/MyResearch';
+import { MyAgents } from '../pages/MyAgents';
 import { AdminBrands } from '../pages/admin/Brands';
 import { AdminProposals } from '../pages/admin/Proposals';
 import { ProposalDetail } from '../pages/admin/ProposalDetail';
@@ -77,6 +78,7 @@ export const router = createBrowserRouter([
           // Deliveries and Library are one page since 2026-11-29: approved deliveries are a filter of Files.
           { path: 'deliveries', element: <DeliveriesToFiles /> },
           { path: 'apps', element: <MyApps /> },
+          { path: 'agents', element: <MyAgents /> },
           { path: 'calendar', element: <Calendar /> },
           { path: 'pauta', element: <Pauta /> },
           { path: 'research', element: <MyResearch /> },

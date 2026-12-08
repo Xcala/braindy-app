@@ -4,7 +4,7 @@ import { Icon } from './Icon';
 import type { StringKey } from '../i18n/strings';
 import './cricket.css';
 
-export type CricketTab = 'cal' | 'pauta' | 'apps' | 'research' | 'files' | 'report';
+export type CricketTab = 'cal' | 'pauta' | 'apps' | 'agents' | 'research' | 'files' | 'report';
 
 /**
  * Any tab with nothing in it yet (Plan UX #pedidos-vacio, carried to every tab on 2026-12-08): the cricket, «Aquí se oyen
