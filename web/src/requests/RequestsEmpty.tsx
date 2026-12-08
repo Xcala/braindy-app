@@ -13,8 +13,7 @@ export function RequestsEmpty({ brand, onAsk }: { brand: string; onAsk: (p: { te
   const { t, lang } = useI18n();
   const [text, setText] = useState('');
   const [ph, setPh] = useState(0);
-  // A different joke each day; the example in the box changes every few seconds while it is empty.
-  const joke = t(`re.joke${new Date().getDate() % 3}` as 're.joke0', { brand });
+  // The example in the box changes every few seconds while it is empty.
   useEffect(() => {
     if (text || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => setPh((n) => (n + 1) % PH), 2600);
@@ -25,7 +24,7 @@ export function RequestsEmpty({ brand, onAsk }: { brand: string; onAsk: (p: { te
     <div className="card col g24 rq-empty">
       <div className="col g8" style={{ alignItems: 'center', textAlign: 'center' }}>
         <span className="rq-empty-emoji" aria-hidden>🦗</span>
-        <p className="h2" style={{ margin: 0 }}>{joke}</p>
+        <p className="h2" style={{ margin: 0 }}>{t('re.joke')}</p>
         <p className="t-mute" style={{ margin: 0, maxWidth: '34rem' }}>{t('re.sub', { brand })}</p>
       </div>
 
