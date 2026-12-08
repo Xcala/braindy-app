@@ -56,7 +56,7 @@ export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId
 
   return (
     <div className="scrim fixed inset-0 z-50 flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="modal w-full max-w-[32.5rem]" role="dialog" aria-modal="true" aria-labelledby="acc-form-title" onSubmit={save} autoComplete="off">
+      <form className="modal w-full max-w-[32.5rem] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain" role="dialog" aria-modal="true" aria-labelledby="acc-form-title" onSubmit={save} autoComplete="off">
         <div className="row between g12">
           <h2 className="h2" id="acc-form-title">{editing ? t('acc.editTitle') : t('acc.addTitle')}</h2>
           <span className="chip c-active">{t('acc.encryptedBefore')}</span>
