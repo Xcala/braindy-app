@@ -5,6 +5,7 @@ import { CampaignCard } from '../pauta/CampaignCard';
 import { PlatformBadge, platformOf } from '../pauta/platforms';
 import { usePauta, usePautaMedia } from '../pauta/usePauta';
 import '../pauta/pauta.css';
+import { CricketEmpty } from '../components/CricketEmpty';
 
 /**
  * Pauta (2026-11-25): the brand's paid campaigns on every platform, each with its ads and their real pieces. View only:
@@ -39,7 +40,7 @@ export function Pauta() {
           ))}
         </div>
       )}
-      {!loading && list.length === 0 && <div className="card t-mute">{t('pa.empty')}</div>}
+      {!loading && list.length === 0 && <CricketEmpty tab="pauta" />}
       {shown.map((c) => <CampaignCard key={c.id} brandId={current.id} c={c} urls={urls} />)}
       <p className="t-xs t-mute">{t('pa.note')}</p>
     </div>

@@ -10,6 +10,7 @@ import { useSearchStats } from '../report/useSearchStats';
 import { ResultsView } from '../report/ResultsView';
 import { useAdStats } from '../report/useAdStats';
 import { Scan } from '../components/Scan';
+import { CricketEmpty } from '../components/CricketEmpty';
 
 /** Results: the website (Google Analytics) and social media (Metricool) numbers (where Results is on) and the monthly report (design 19), signed by Nicolas. */
 export function Report() {
@@ -53,7 +54,7 @@ export function Report() {
         )}
       </div>
       {any && <ResultsView key={current.id} brandId={current.id} social={social.list} web={web} search={search} ads={paid.ads} sales={paid.sales} />}
-      {!r ? (any || social.loading ? null : <div className="card t-mute">{t('rep.none')}</div>) : (
+      {!r ? (any || social.loading ? null : <CricketEmpty tab="report" />) : (
         <>
           {!r.published && <div className="card t-sm" style={{ background: 'var(--warning-bg)', borderColor: '#F5D98A' }}>{t('rep.draftNote')}</div>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
