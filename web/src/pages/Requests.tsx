@@ -16,6 +16,7 @@ import { DueCalendar } from '../requests/DueCalendar';
 import { DeliveryPace } from '../requests/DeliveryPace';
 import '../requests/requests.css';
 import { AskPanel } from '../requests/ask/AskPanel';
+import { RequestsEmpty } from '../requests/RequestsEmpty';
 import { downloadCsv, printPdf, rowOf } from '../requests/exportRequests';
 import { rememberOrder } from '../requests/RequestNav';
 import { NO_FILTERS, filtersFromParams, filtersToParams, inTab, isLate, narrow, sortRequests, type ReqFilters } from '../requests/requestFilters';
@@ -47,6 +48,8 @@ export function Requests() {
   const f = filtersFromParams(params);
   const view: View = VIEWS.includes(params.get('view') as View) ? (params.get('view') as View) : viewLocal ?? (isAdmin && !phone ? 'board' : 'list');
   const asking = params.get('new') === '1';
+  // Nothing asked yet: the empty state is the only way to ask (one button, Plan UX #pedidos-vacio).
+  const empty = !loading && list.length === 0;
   const setParam = (k: string, v: string | null) => { const p = new URLSearchParams(params); if (v == null) p.delete(k); else p.set(k, v); setParams(p, { replace: k !== 'new' }); };
   const setFilters = (next: ReqFilters) => setParams(filtersToParams(next, params), { replace: true });
   const setView = (v: View) => { setViewLocal(v); setParam('view', v); };
@@ -73,13 +76,13 @@ export function Requests() {
           <div className="row between g8">
             <h1 className="h1"><span className="w9">{t('nav.requests')}.</span></h1>
             {/* Phones (audit E): a small «+ Nuevo» by the title instead of the big button; «Pedir» is also in the bottom bar. */}
-            <button type="button" className="btn btn-primary btn-sm rq-new-sm" onClick={() => setParam('new', '1')}><Icon name="plus" size={16} />{t('rq.newShort')}</button>
+            {!empty && <button type="button" className="btn btn-primary btn-sm rq-new-sm" onClick={() => setParam('new', '1')}><Icon name="plus" size={16} />{t('rq.newShort')}</button>}
           </div>
           {!loading && <DeliveryPace list={list} withFirst={isAdmin} />}
         </div>
         <div className="row g8 wrap">
           {toApprove > 1 && <Link className="btn btn-secondary" to="/requests/approve">{t('req.batch', { n: toApprove })}</Link>}
-          <button type="button" className="btn btn-primary rq-new-lg" data-tour="ask-open" onClick={() => setParam('new', '1')}><Icon name="plus" size={18} />{t('as.new')}</button>
+          {!empty && <button type="button" className="btn btn-primary rq-new-lg" data-tour="ask-open" onClick={() => setParam('new', '1')}><Icon name="plus" size={18} />{t('as.new')}</button>}
         </div>
       </div>
 
@@ -90,17 +93,17 @@ export function Requests() {
 
       {loading ? <div className="grid gap-5 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: '18.75rem' }} />)}</div>
         : list.length === 0 ? (
-          <div className="card empty col g12"><p className="h3">{t('req.empty')}</p><button type="button" className="btn btn-primary self-start" onClick={() => setParam('new', '1')}><Icon name="plus" size={18} />{t('as.new')}</button></div>
+          <RequestsEmpty brand={current.name} onAsk={({ text, intent }) => { const p = new URLSearchParams(params); p.set('new', '1'); if (text) p.set('text', text); if (intent) p.set('intent', intent); setParams(p); }} />
         ) : shown.length === 0 && view !== 'calendar' ? (
           <div className="card empty col g12"><p className="h3">{t('rf.none')}</p><button type="button" className="btn btn-secondary btn-sm self-start" onClick={() => setFilters(NO_FILTERS)}>{t('rf.clear')}</button></div>
         ) : view === 'board' ? <RequestsBoard brandId={current.id} shown={shown} columns={columns} isAdmin={isAdmin} />
         : view === 'calendar' ? <DueCalendar shown={shown} />
         : <RequestsList brandId={current.id} shown={shown} isAdmin={isAdmin} archived={f.archived} tags={tags} />}
 
-      {asking && <AskPanel brandId={current.id} list={list} startCat={params.get('text') ? undefined : params.get('cat') ?? undefined} initial={params.get('text') ? {
-        intent: '', answers: {}, text: params.get('text')!.slice(0, 2000), category: params.get('cat') ?? undefined, sub: params.get('sub') ?? undefined,
+      {asking && <AskPanel brandId={current.id} list={list} startCat={params.get('text') || params.get('intent') ? undefined : params.get('cat') ?? undefined} initial={params.get('text') || params.get('intent') ? {
+        intent: params.get('intent') ?? '', answers: {}, text: (params.get('text') ?? '').slice(0, 2000), category: params.get('cat') ?? undefined, sub: params.get('sub') ?? undefined,
         links: params.get('link') ? [params.get('link')!] : [],
-      } : null} onClose={() => { const p = new URLSearchParams(params); ['new', 'text', 'link', 'cat', 'sub'].forEach((k) => p.delete(k)); setParams(p); }} />}
+      } : null} onClose={() => { const p = new URLSearchParams(params); ['new', 'text', 'link', 'cat', 'sub', 'intent'].forEach((k) => p.delete(k)); setParams(p); }} />}
     </div>
   );
 }

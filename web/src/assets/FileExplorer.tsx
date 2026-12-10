@@ -31,6 +31,7 @@ import { UploadButton, UploadStatus } from './UploadButton';
 import { useUploader } from './useUploader';
 import { useSearchAll } from './useSearchAll';
 import './files.css';
+import { CricketEmpty } from '../components/CricketEmpty';
 
 /** Top folders every brand version shares (server/src/brandVersions.ts SHARED). */
 const SHARED_TOPS = new Set([APPROVED, 'Interno Braindy']);
@@ -252,7 +253,7 @@ export function FileExplorer({ brandId, brandName, startPath = '', openId, hideA
           {index.loading ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: '14.375rem' }} />)}</div>
           ) : shown.length === 0 ? (
-            <div className="empty"><Icon name="folder" size={32} /><p className="t-mute">{needle ? t('files.noMatch') : t('assets.empty')}</p></div>
+            needle ? <div className="empty"><Icon name="folder" size={32} /><p className="t-mute">{t('files.noMatch')}</p></div> : <CricketEmpty tab="files" />
           ) : view === 'grid' && !searchingAll ? (
             <FileGrid files={page} thumbs={thumbs} onOpen={open} pin={pin} menu={menu} sel={sel} />
           ) : (

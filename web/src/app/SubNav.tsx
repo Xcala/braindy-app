@@ -61,6 +61,7 @@ export function useFilled() {
   const brandId = useBrands().current?.id;
   const apps = useBrandLinks(brandId, 'apps');
   const research = useBrandLinks(brandId, 'research');
+  const agents = useBrandLinks(brandId, 'agents');
   const legacy = useLegacyAssets(brandId);
   const social = useHasSocial(brandId);
   const pauta = useHasPauta(brandId);
@@ -68,6 +69,6 @@ export function useFilled() {
   const id = (useBrandDoc(brandId, 'context/identity').data ?? {}) as Record<string, unknown[] | object | undefined>;
   const has = (k: string) => Array.isArray(id[k]) ? (id[k] as unknown[]).length > 0 : !!id[k];
   const visual = has('logos') || has('colors') || has('typography') || has('concept') || legacy.some((a) => a.type === 'logodeck');
-  return (to: string) => (to === '/apps' ? apps.links.length > 0 : to === '/calendar' ? social : to === '/pauta' ? pauta : to === '/research' ? research.links.length > 0 || maps
+  return (to: string) => (to === '/apps' ? apps.links.length > 0 : to === '/agents' ? agents.links.length > 0 : to === '/calendar' ? social : to === '/pauta' ? pauta : to === '/research' ? research.links.length > 0 || maps
     : to === '/brand/visual' ? visual : to === '/brand/docs' ? has('documents') : true);
 }
