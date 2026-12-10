@@ -28,7 +28,7 @@ import { Icon } from '../components/Icon';
 import { useVersionView } from '../brands/versions/versionView';
 
 type Identity = {
-  logos?: { primary?: string; secondary?: string; icon?: string; variations?: string[] };
+  logos?: { primary?: string; secondary?: string; icon?: string; variations?: string[]; grounds?: Partial<Record<'dark' | 'fog', { primary?: string; secondary?: string; icon?: string; bg?: string }>> };
   colors?: Color[];
   typography?: Array<Record<string, string>>;
   galleryAssets?: Array<{ id?: string; url?: string; name?: string; chosen?: boolean }>;
