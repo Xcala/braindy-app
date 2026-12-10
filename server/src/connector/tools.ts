@@ -320,6 +320,12 @@ Ver: ${APP}/plan`;
         secondary: IMAGE.optional().describe('Secondary lockup (stacked, etc.)'),
         icon: IMAGE.optional().describe('Symbol / isotype alone'),
         variations: z.array(IMAGE).max(40).optional().describe('Other versions (colors, negatives, one ink…): replaces the list'),
+        grounds: z.object({
+          dark: z.object({ primary: IMAGE.optional(), secondary: IMAGE.optional(), icon: IMAGE.optional(), bg: z.string().optional().describe('#RRGGBB, e.g. the brand blue') })
+            .optional().describe('Own files for the "On dark" column (e.g. orange icon, white text), shown as they are instead of the automatic white version'),
+          fog: z.object({ primary: IMAGE.optional(), secondary: IMAGE.optional(), icon: IMAGE.optional() })
+            .optional().describe('Own files for the "On light gray" column (e.g. the all-blue versions)'),
+        }).optional().describe('Logos per ground: only the files sent change; the columns without files keep the automatic version'),
       }).optional(),
       colors: z.array(z.object({ name: z.string().optional(), hex: z.string().describe('#RRGGBB'), pantone: z.string().optional() })).max(24).optional().describe('Brand palette, main color first: replaces the list'),
       typography: z.array(z.object({
