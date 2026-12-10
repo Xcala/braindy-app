@@ -17,6 +17,27 @@
       ],
       "rewrites": [
         {
+          "source": "/assets",
+          "run": {
+            "serviceId": "braindy-api",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/requests/*",
+          "run": {
+            "serviceId": "braindy-api",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/og-img/**",
+          "run": {
+            "serviceId": "braindy-api",
+            "region": "us-central1"
+          }
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }
@@ -80,6 +101,27 @@
         "**/node_modules/**"
       ],
       "rewrites": [
+        {
+          "source": "/assets",
+          "run": {
+            "serviceId": "braindy-api",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/requests/*",
+          "run": {
+            "serviceId": "braindy-api",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/og-img/**",
+          "run": {
+            "serviceId": "braindy-api",
+            "region": "us-central1"
+          }
+        },
         {
           "source": "**",
           "destination": "/index.html"

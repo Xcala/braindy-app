@@ -27,6 +27,7 @@ import { members } from './members.js';
 import { accesses } from './accesses.js';
 import { adminReview, publicReview, review } from './review.js';
 import { adminLinks } from './og.js';
+import { sharePreview } from './sharePreview.js';
 import { siteEditor } from './siteEditor.js';
 import { adminGeo } from './geo.js';
 import { adminOnboarding, onboarding } from './onboarding.js';
@@ -126,6 +127,9 @@ app.use('/oauth/*', rateLimit('oauth', 60, 60_000));
 app.use('/mcp', rateLimit('mcp', 300, 60_000));
 app.route('/', oauth);
 app.route('/', mcp);
+// Link previews for /assets and /requests/* (Hosting rewrites them here), and their pictures.
+app.use('/og-img/*', rateLimit('og-img', 120, 60_000));
+app.route('/', sharePreview);
 
 app.use('/v1/*', appCheck);
 app.use('/v1/*', requireUser);
