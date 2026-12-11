@@ -15,6 +15,7 @@ import { activate, issueDoc, pdfLink, scheduleSend, sendDoc } from './issue.js';
 import { sendBatch } from './sendBatch.js';
 import { billingPeople as peopleWithBilling } from './notifyBilling.js';
 import { billingFileRoutes, dataFile } from './files.js';
+import { adReceiptRoutes } from './adReceipts.js';
 import { cardFeePct, cuentaCheckout } from './card.js';
 import { claimPaid, confirmClaim, recordPayment, setOverdue, voidDoc } from './payments.js';
 import { extractSample } from './importSample.js';
@@ -296,6 +297,7 @@ invoicing.post('/brands/:brandId/cuentas/:docId/paid', async (c) => {
 });
 
 billingFileRoutes(adminInvoicing, invoicing);
+adReceiptRoutes(adminInvoicing, invoicing);
 
 /** Pay a cuenta by card: a Stripe Checkout link for what is still owed on it. */
 invoicing.post('/brands/:brandId/cuentas/:docId/checkout', async (c) => {

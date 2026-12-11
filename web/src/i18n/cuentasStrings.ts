@@ -53,6 +53,7 @@ export const cuentasEn = {
   'cc.i.address': 'Address', 'cc.i.routing': 'Routing number (ABA / ACH)', 'cc.i.swift': 'SWIFT (international transfers)', 'cc.i.bankAddress': 'Bank address',
   'cc.i.copyFromCo': 'Use the same signature as Colombia', 'cc.i.copyFromUs': 'Use the same signature as the USA',
   'cc.a.f.issuer': 'Who charges', 'cc.a.f.totalIn': 'Total value ({c})',
+  'cc.ad.title': 'Ad spend receipts', 'cc.ad.lead': 'What {platforms} charged for your campaigns, with each PDF for your accounting.', 'cc.ad.total': 'Total in these receipts', 'cc.ad.n': '{n} receipts', 'cc.ad.period': '{from} to {to}', 'cc.ad.ref': 'Ref. {ref}', 'cc.ad.pdf': 'PDF', 'cc.ad.pdfOf': 'Download the {platform} receipt of {date}', 'cc.ad.note': 'Meta sends these as payment receipts, not invoices.',
 } as const;
 
 export const cuentasEs: Record<keyof typeof cuentasEn, string> = {
@@ -107,4 +108,5 @@ export const cuentasEs: Record<keyof typeof cuentasEn, string> = {
   'cc.i.address': 'Dirección', 'cc.i.routing': 'Routing number (ABA / ACH)', 'cc.i.swift': 'SWIFT (transferencias internacionales)', 'cc.i.bankAddress': 'Dirección del banco',
   'cc.i.copyFromCo': 'Usar la misma firma de Colombia', 'cc.i.copyFromUs': 'Usar la misma firma de USA',
   'cc.a.f.issuer': 'Quién cobra', 'cc.a.f.totalIn': 'Valor total ({c})',
+  'cc.ad.title': 'Recibos de pauta', 'cc.ad.lead': 'Lo que cobró {platforms} por tus campañas, con el PDF de cada recibo para tu contabilidad.', 'cc.ad.total': 'Total de estos recibos', 'cc.ad.n': '{n} recibos', 'cc.ad.period': '{from} al {to}', 'cc.ad.ref': 'Ref. {ref}', 'cc.ad.pdf': 'PDF', 'cc.ad.pdfOf': 'Descargar el recibo de {platform} del {date}', 'cc.ad.note': 'Meta los emite como recibos de pago, no como facturas.',
 };
