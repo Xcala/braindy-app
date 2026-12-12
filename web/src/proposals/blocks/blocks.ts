@@ -2,7 +2,7 @@
 // Nicolas turns them on or off and drags them into the order this client needs. Cover first, always.
 
 export type BlockKey = 'cover' | 'cases' | 'credentials' | 'reel' | 'diagnosis' | 'team' | 'how' | 'offer' | 'levels' | 'custom' | 'start' | 'app' | 'talk'
-  | 'audit' | 'goals' | 'anchor' | 'nickmark' | 'capabilities' | 'shots';
+  | 'audit' | 'goals' | 'anchor' | 'nickmark' | 'capabilities' | 'shots' | 'appfilm';
 export interface BlockItem { key: BlockKey; on: boolean }
 export type ProposalView = 'auto' | 'page' | 'slides';
 
@@ -21,6 +21,7 @@ export const BLOCKS: Record<BlockKey, { es: string; en: string; hint: [string, s
   app: { es: 'La app', en: 'The app', hint: ['Recorrido de Braindy App', 'Braindy App tour'] },
   audit: { es: 'Diagnóstico con datos', en: 'Audit with data', hint: ['Puntajes de 0 a 10 y hallazgos', 'Scores 0–10 and findings'] },
   shots: { es: 'Así se ve hoy', en: 'How it looks today', hint: ['Imágenes reales de su marca: web, empaques, redes', 'Real images of their brand: site, packaging, social'] },
+  appfilm: { es: 'Video de Braindy App', en: 'Braindy App video', hint: ['«¿Qué puedo hacer con tu app?»: 16:9 en computador, 9:16 en celular', '«What can I do with your app?»: 16:9 on desktop, 9:16 on phone'] },
   goals: { es: 'Metas a 6 meses', en: '6-month goals', hint: ['De hoy a la meta, con números', 'From today to the goal, with numbers'] },
   anchor: { es: 'Lo que invirtieron otras marcas', en: 'What other brands invested', hint: ['El ancla, justo antes del precio', 'The anchor, right before the price'] },
   nickmark: { es: 'Quién es NickMark', en: 'Who NickMark is', hint: ['Reality, Silicon Valley, Level, certificados', 'Reality, Silicon Valley, Level, certificates'] },
@@ -30,7 +31,7 @@ export const BLOCKS: Record<BlockKey, { es: string; en: string; hint: [string, s
 
 /** New proposals follow «Método NicoMarca» (2026-12-11): the client sees himself first, then all the proof, the anchor
  *  right before the price, and the capabilities at the end. */
-export const DEFAULT_BLOCKS: BlockItem[] = (['cover', 'diagnosis', 'audit', 'shots', 'goals', 'cases', 'reel', 'credentials', 'nickmark', 'team', 'anchor', 'levels', 'start', 'app', 'custom', 'capabilities', 'talk'] as BlockKey[])
+export const DEFAULT_BLOCKS: BlockItem[] = (['cover', 'diagnosis', 'audit', 'shots', 'goals', 'cases', 'reel', 'credentials', 'nickmark', 'team', 'appfilm', 'anchor', 'levels', 'start', 'app', 'custom', 'capabilities', 'talk'] as BlockKey[])
   .map((key) => ({ key, on: !['custom', 'reel', 'app'].includes(key) }));
 
 /** Build / ReBuild proposals (project by Neuro phases, BOS optional): the same method order, with how we work and the offer instead of levels. */

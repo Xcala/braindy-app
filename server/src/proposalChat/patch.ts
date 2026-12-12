@@ -1,6 +1,6 @@
 // What the chat may change in a proposal, as one Firestore update. Every field is optional: only what changes is sent.
 export const SECTORS = ['food', 'restaurants', 'health', 'education', 'legal', 'realestate', 'mobility', 'tech', 'retail', 'industry', 'pets', 'personal', 'other'];
-export const BLOCK_KEYS = ['cover', 'cases', 'credentials', 'reel', 'diagnosis', 'team', 'how', 'offer', 'levels', 'custom', 'start', 'app', 'talk', 'audit', 'goals', 'anchor', 'nickmark', 'capabilities', 'shots'];
+export const BLOCK_KEYS = ['cover', 'cases', 'credentials', 'reel', 'diagnosis', 'team', 'how', 'offer', 'levels', 'custom', 'start', 'app', 'talk', 'audit', 'goals', 'anchor', 'nickmark', 'capabilities', 'shots', 'appfilm'];
 
 export type Input = Partial<Record<string, unknown>> & {
   prices?: number[]; credits?: number[]; caseIds?: string[]; levelNames?: string[]; levelBullets?: string[][];

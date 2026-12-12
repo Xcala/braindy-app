@@ -49,3 +49,7 @@ html.deck-on .pp-day > .scrim > section { position: relative; inset: auto; trans
 @media (min-width: 1024px) { .mt-shots.n3 { grid-template-columns: repeat(3, 1fr); } .mt-shots.n4 { grid-template-columns: repeat(4, 1fr); } }
 .mt-shots figure { margin: 0; }
 .mt-shots img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-radius: 1rem; border: 1px solid var(--line, rgba(0,0,0,.1)); background: #fff; }
+
+.mt-film { width: min(100%, 72rem, calc(62vh * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 1.25rem; overflow: hidden; background: #000; }
+.mt-film.tall { aspect-ratio: 9 / 16; width: auto; height: min(72vh, 42rem); max-height: none; max-width: 100%; }
+.mt-film video { width: 100%; height: 100%; object-fit: contain; display: block; }

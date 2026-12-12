@@ -17,7 +17,7 @@ const reply = (text: string) => ({ content: [{ type: 'text' as const, text }] })
 const fail = (e: unknown) => ({ content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }], isError: true });
 const run = <A>(fn: (a: A) => Promise<string>) => async (a: A) => { try { return reply(await fn(a)); } catch (e) { return fail(e); } };
 
-const BASE = ['cover', 'diagnosis', 'audit', 'shots', 'goals', 'cases', 'reel', 'credentials', 'nickmark', 'team', 'anchor', 'levels', 'start', 'app', 'custom', 'capabilities', 'talk'];
+const BASE = ['cover', 'diagnosis', 'audit', 'shots', 'goals', 'cases', 'reel', 'credentials', 'nickmark', 'team', 'appfilm', 'anchor', 'levels', 'start', 'app', 'custom', 'capabilities', 'talk'];
 const LEVEL_BLOCKS = BASE.map((key) => ({ key, on: !['custom', 'reel', 'app'].includes(key) }));
 const BUILD_BLOCKS = LEVEL_BLOCKS.flatMap((b) => (b.key === 'levels' ? [{ key: 'how', on: true }, { key: 'offer', on: true }] : [b]));
 
