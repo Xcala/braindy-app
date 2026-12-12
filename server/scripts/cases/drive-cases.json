@@ -1,1 +1,2358 @@
-[]
+[
+ {
+  "id": "4growers",
+  "name": "4Growers",
+  "sector": "retail",
+  "sectors": [
+   "health"
+  ],
+  "year": "2022",
+  "ready": false,
+  "title": "Identidad y contenido para una tienda de cannabis medicinal",
+  "titleEn": "Identity and content for a medical cannabis store",
+  "summary": "Brand guidelines, presentación corporativa, catálogo de bienestar y piezas para redes y blog de una tienda de cannabis medicinal en Barranquilla.",
+  "summaryEn": "Brand guidelines, company deck, wellness catalog and social and blog pieces for a medical cannabis store in Barranquilla.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\4Growers\\Elementos gráficos\\Fotos y videos\\Capa-video-4growers.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\4Growers\\Elementos gráficos\\post.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\4Growers\\Elementos gráficos\\logo4Growers.png"
+ },
+ {
+  "id": "shinemaster",
+  "name": "ShineMaster (512 Speciality Finishes)",
+  "sector": "industry",
+  "sectors": [
+   "realestate"
+  ],
+  "year": "2024–2025",
+  "ready": true,
+  "title": "Una marca que brilla para un contratista de acabados",
+  "titleEn": "A brand that shines for a finishes contractor",
+  "summary": "Logo, style sheet, uniformes, letrero, papelería y GIF de marca para ShineMaster, empresa de pintura y acabados en Austin.",
+  "summaryEn": "Logo, style sheet, uniforms, signage, stationery and brand GIF for ShineMaster, a painting and finishes company in Austin.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\512 Speciality Finishes\\Elementos de Marca Shinemaster\\Mockups\\letrero.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\512 Speciality Finishes\\Elementos de Marca Shinemaster\\Mockups\\jacket.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\512 Speciality Finishes\\Elementos de Marca Shinemaster\\Mockups\\paper.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "aed-constructores",
+  "name": "AED Constructores",
+  "sector": "realestate",
+  "year": "2020–2022",
+  "ready": true,
+  "title": "Identidad sólida para una constructora",
+  "titleEn": "A solid identity for a construction company",
+  "summary": "Logo, aplicaciones de marca (casco, vidrio, papelería, taza), brochure y página web para AED Constructores.",
+  "summaryEn": "Logo, brand applications (hard hat, glass, stationery, mug), brochure and website for AED Constructores.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\AED\\Assets\\aplicacion sobre vidrio.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\AED\\Assets\\aplicacion logo casco.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\AED\\Assets\\aplicacion logo en relieve papel.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\AED\\Assets\\LOGO FINAL AED\\AED LOGO FINAL -01.png"
+ },
+ {
+  "id": "adidas",
+  "name": "Adidas (RFP Locker Room Design)",
+  "sector": "other",
+  "year": "2025",
+  "skip": true,
+  "ready": false,
+  "images": []
+ },
+ {
+  "id": "alas",
+  "name": "Alas",
+  "sector": "education",
+  "sectors": [
+   "personal"
+  ],
+  "year": "2017",
+  "ready": false,
+  "title": "Marca y web para entrenamientos de seducción y confianza",
+  "titleEn": "Brand and website for confidence and dating coaching",
+  "summary": "Nuevo logo «Alas sin límites», propuestas de símbolo, avatares y diseño de página web con secciones para hombres y mujeres y entrenamientos.",
+  "summaryEn": "New «Alas sin límites» logo, symbol proposals, avatars and website design with sections for men, women and trainings.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Alas\\Página Web\\Pagina-web.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Alas\\Página Web\\Entrar.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "alpha-eta",
+  "name": "Alpha Eta",
+  "sector": "other",
+  "year": "2017",
+  "ready": true,
+  "title": "Identidad para un club de negocios de emprendedores",
+  "titleEn": "Identity for an entrepreneurs' business club",
+  "summary": "Logo, manual de imagen, presentación, invitaciones, poster, backing, carné de socio y carta de licores para el lanzamiento de Alpha Eta.",
+  "summaryEn": "Logo, brand manual, deck, invitations, poster, step-and-repeat, member card and drinks menu for the launch of Alpha Eta.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Alpha-Eta\\Imagen\\post-manuel-turizo.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Alpha-Eta\\Imagen\\poster.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Alpha-Eta\\Imagen\\backing.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Alpha-Eta\\Imagen\\logo-1.png"
+ },
+ {
+  "id": "arkitud",
+  "name": "Arkitud",
+  "sector": "realestate",
+  "year": "2018–2019",
+  "ready": false,
+  "title": "Una marca que sonríe para arquitectura y diseño interior",
+  "titleEn": "A smiling brand for architecture and interior design",
+  "summary": "Logo, papelería, tarjetas, brochure, planes de servicio, iconografía y página web para un estudio de arquitectura y diseño interior.",
+  "summaryEn": "Logo, stationery, business cards, brochure, service plans, iconography and website for an architecture and interior design studio.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Arkitud\\pagweb xcala\\square-business-cards-mockup-02.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Arkitud\\imagen\\planes-arkitud.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Arkitud\\imagen\\brochure-back.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Arkitud\\Elementos de Marca Arkitud\\Logos\\logo-café.png"
+ },
+ {
+  "id": "arquitectura-y-madera",
+  "name": "Arquitectura y Madera",
+  "sector": "realestate",
+  "year": "2017–2018",
+  "ready": true,
+  "title": "Tres marcas hermanas con un mismo sistema",
+  "titleEn": "Three sister brands, one visual system",
+  "summary": "Logo y sello de 30 años, membretes, portadas de presentación y página web para Arquitectura y Madera, Renttables y NMR Constructora.",
+  "summaryEn": "Logo and 30-year seal, letterheads, deck covers and website for Arquitectura y Madera, Renttables and NMR Constructora.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Arquitectura y Madera\\Imagen\\pag-web.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Arquitectura y Madera\\Imagen\\portada-ppt-aym.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Arquitectura y Madera\\Imagen\\portada-ppt-nmr.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Arquitectura y Madera\\Imagen\\logo-final-a+m.png"
+ },
+ {
+  "id": "awesomic",
+  "name": "Awesomic",
+  "sector": "other",
+  "year": "2024",
+  "skip": true,
+  "ready": false,
+  "images": []
+ },
+ {
+  "id": "baby-room",
+  "name": "Baby Room",
+  "sector": "retail",
+  "year": "2019",
+  "ready": true,
+  "title": "Una marca alegre para habitaciones infantiles con sentido",
+  "titleEn": "A cheerful brand for kids' rooms with meaning",
+  "summary": "Logo, manual de marca, señalización, stand, bolsas, uniformes, piezas para Instagram y patrones para una tienda de decoración de habitaciones infantiles.",
+  "summaryEn": "Logo, brand manual, signage, trade-show stand, bags, uniforms, Instagram pieces and patterns for a kids' room decor store.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Baby Room\\Diseños\\Hanging-Wall-Sign-MockUp-br.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Baby Room\\Diseños\\stand-br.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Baby Room\\Diseños\\Paper-Bag-br.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "bavaria",
+  "name": "Bavaria (conceptos de empaque)",
+  "sector": "food",
+  "sectors": [
+   "industry"
+  ],
+  "year": "2010",
+  "ready": false,
+  "title": "Conceptos de empaque e innovación para cerveza",
+  "titleEn": "Packaging and innovation concepts for beer",
+  "summary": "Renders 3D de conceptos de envase: cerveza de dos sabores, botella para mujer, six-pack, four-pack ecológico, envase familiar, jarra refill y más.",
+  "summaryEn": "3D renders of packaging concepts: two-flavor beer, bottle for women, six-pack, eco four-pack, family container, refill jug and more.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Bavaria\\sixpack canequero 1.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bavaria\\cerveza para mujer completa.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "bepart",
+  "name": "BePart",
+  "sector": "other",
+  "year": "2024–2025",
+  "ready": true,
+  "title": "Una identidad vibrante para una plataforma de experiencias",
+  "titleEn": "A vibrant identity for an experiences platform",
+  "summary": "Logo, style sheet, mockups (bandera, mural, sticker, hoodie, tarjetas con QR) y página web para BePart.",
+  "summaryEn": "Logo, style sheet, mockups (flag, mural, sticker, hoodie, QR cards) and website for BePart.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\BePart\\Mockups\\MURAL.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\BePart\\Mockups\\FLAG.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\BePart\\Mockups\\CARDS.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "ivanka",
+  "name": "Ivanka",
+  "sector": "realestate",
+  "sectors": [
+   "other"
+  ],
+  "year": "2024–2025",
+  "ready": true,
+  "title": "Marca de descanso frente al mar para alojamientos",
+  "titleEn": "A seaside rest brand for vacation rentals",
+  "summary": "Logo con símbolo de casa y olas, style sheet, stylescapes, etiquetas de amenities (jabón, shampoo), letrero y mockups para Ivanka.",
+  "summaryEn": "Logo with a house-and-waves symbol, style sheet, stylescapes, amenity labels (soap, shampoo), sign and mockups for Ivanka.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\Ivanka\\Leather-Stamping-Logo-MockUp-2.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\Ivanka\\Elementos de Marca Ivanka\\Mockups\\Frozen-Light-Logo-Mockup.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\Ivanka\\ivanka stylescape (1).webp"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\Ivanka\\Elementos de Marca Ivanka\\Logos\\PNG\\Logotipo azul.png"
+ },
+ {
+  "id": "joules-energy",
+  "name": "Joules Energy",
+  "sector": "industry",
+  "year": "2024–2025",
+  "ready": true,
+  "title": "Identidad con energía para una empresa de combustibles",
+  "titleEn": "An energetic identity for a fuel and energy company",
+  "summary": "Logo, manual de marca, style sheet, señalización, uniformes (overol, chaqueta, gorra), papelería y piezas digitales para Joules Energy.",
+  "summaryEn": "Logo, brand manual, style sheet, signage, uniforms (coverall, jacket, cap), stationery and digital pieces for Joules Energy.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\joules\\Mockups\\Wall-Sign.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\joules\\Mockups\\Office-1.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\joules\\Mockups\\overol-1.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Bepart - Ivanka - Jules\\joules\\Elementos de Marca Joules Energy\\Manual de marca-20251015T174422Z-1-001\\Manual de marca\\Logos\\PNG\\Logotipo colores.png"
+ },
+ {
+  "id": "blessme",
+  "name": "Bless Me Colombia",
+  "sector": "retail",
+  "year": "2025",
+  "ready": false,
+  "title": "Tienda de moda con guías de talla y banner web",
+  "titleEn": "Fashion store with size guides and web banner",
+  "summary": "Banner web y guías de talla (kids, plus, única) para la tienda de ropa Bless Me Colombia, a partir de sus fotos de producto.",
+  "summaryEn": "Web banner and size guides (kids, plus, one-size) for the Bless Me Colombia clothing store, built from its product photos.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Blessme\\GUIA TALLA PLUS.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Blessme\\BANNER WEB 2.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Blessme\\LOGO BLESS ME CON LAS HOJAS.png"
+ },
+ {
+  "id": "body-at-home",
+  "name": "Body At Home",
+  "sector": "health",
+  "year": "2020",
+  "ready": false,
+  "images": []
+ },
+ {
+  "id": "bombalu",
+  "name": "Bombalú",
+  "sector": "retail",
+  "year": "2013–2016",
+  "ready": true,
+  "title": "Una marca para soñadores, de la pijama a la tienda",
+  "titleEn": "A brand for dreamers, from pajamas to the store",
+  "summary": "Logo «Bombalú para soñadores», diseño de tiendas y vitrinas en centros comerciales, empaques, bolsas, papelería, posts, catálogo y página web de una marca de pijamas.",
+  "summaryEn": "«Bombalú para soñadores» logo, mall store and window design, packaging, bags, stationery, posts, catalog and website for a sleepwear brand.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Bombalú\\Plaza\\Stores\\Santa fe\\cc037367-6bf5-4d3c-bc37-6e720d4cd7f9.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bombalú\\Plaza\\Render\\final\\Santafe.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Bombalú\\Promoción\\Post\\ILUMINA-TUS-SUEÑOS.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Bombalú\\Imagen\\Logotipo\\Bombalú logotipo final sin fondo.png"
+ },
+ {
+  "id": "brightpass",
+  "name": "Brightpass",
+  "sector": "legal",
+  "year": "2025",
+  "ready": true,
+  "title": "Tu pase brillante hacia la residencia en EE. UU.",
+  "titleEn": "A bright pass to U.S. residency",
+  "summary": "Logo, style sheet, membrete, mockups, posts y carruseles para Instagram, imágenes de blog y videos para redes de una asesoría de visas EB-2 NIW.",
+  "summaryEn": "Logo, style sheet, letterhead, mockups, Instagram posts and carousels, blog images and social videos for an EB-2 NIW visa advisory.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\BrightPass\\Elementos de Marca brightpass\\Mockups\\1.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\BrightPass\\Elementos de Marca brightpass\\Mockups\\6.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\BrightPass\\Elementos de Marca brightpass\\Mockups\\2.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\BrightPass\\Elementos de Marca brightpass\\Logos\\PNG\\Brightpass logo (1).png"
+ },
+ {
+  "id": "capital-fire",
+  "name": "Capital Fire",
+  "sector": "personal",
+  "year": "2023",
+  "ready": true,
+  "title": "Rediseño con fuego: de logo casero a escudo con fénix",
+  "titleEn": "A fiery redesign: from homemade logo to phoenix crest",
+  "summary": "Rediseño de logo (antes y después), escudo, símbolo, style sheet, bandanas, stickers, botones, portada de álbum y pódcast para Capital Fire.",
+  "summaryEn": "Logo redesign (before and after), crest, symbol, style sheet, bandanas, stickers, buttons, album and podcast covers for Capital Fire.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Capital Fire\\Elementos de Marca\\Mockups\\mockup 3.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Capital Fire\\Elementos de Marca\\Mockups\\B&A-CF.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Capital Fire\\Elementos de Marca\\Mockups\\mockup 4.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Capital Fire\\Elementos de Marca\\Logos\\PNG\\logo colores.png"
+ },
+ {
+  "id": "car-store",
+  "name": "Car Store",
+  "sector": "mobility",
+  "sectors": [
+   "retail"
+  ],
+  "year": "2012–2013",
+  "ready": true,
+  "title": "Marca y tienda completa para accesorios de carro",
+  "titleEn": "Brand and full store design for car accessories",
+  "summary": "Logo, investigación de cliente, diseño 3D de la tienda y su mobiliario, tienda construida, fachada y piezas de temporada para Car Store.",
+  "summaryEn": "Logo, customer research, 3D design of the store and its furniture, the built store, façade and seasonal pieces for Car Store.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Car Store\\final\\NID_1228.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Car Store\\final\\NID_1220.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Car Store\\final\\carstore 20.JPG"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Car Store\\logo\\final\\logo carstore solo.png"
+ },
+ {
+  "id": "carolina-pinzon",
+  "name": "Dra. Carolina Pinzón",
+  "sector": "health",
+  "year": "2017–2018",
+  "ready": true,
+  "title": "Marca y consultorio para una médica estética",
+  "titleEn": "Brand and clinic for an aesthetic doctor",
+  "summary": "Logo «Resalta tu belleza», letrero de recepción, señalética, papel de colgadura, formatos, volantes, GIF de marca y página web para una consulta de medicina estética.",
+  "summaryEn": "«Resalta tu belleza» logo, reception sign, wayfinding, wallpaper, forms, flyers, brand GIF and website for an aesthetic medicine practice.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Carolina Pinzón\\Imagen\\montaje-1.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Carolina Pinzón\\Imagen\\señaletica\\foto-1.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Carolina Pinzón\\volante-navidad-nuevo.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Carolina Pinzón\\GIF Marca\\1.PNG"
+ },
+ {
+  "id": "casa-la-verbena",
+  "name": "Casa La Verbena",
+  "sector": "realestate",
+  "year": "2020",
+  "ready": false,
+  "title": "Identidad para una casa colonial de vacaciones",
+  "titleEn": "Identity for a colonial vacation home",
+  "summary": "Logo, tarjeta de presentación, iconografía de amenidades, GIF por zonas y página web para una casa colonial de alquiler vacacional.",
+  "summaryEn": "Logo, business card, amenity icons, GIFs by area and website for a colonial vacation rental home.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Casa La Verbena\\Diseño\\Papelería\\Business-Card-Hand.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Casa La Verbena\\Diseño\\Página Web\\logo-azul.png"
+ },
+ {
+  "id": "chaman",
+  "name": "Chaman Precolombino",
+  "sector": "retail",
+  "year": "2022–2023",
+  "ready": true,
+  "title": "Joyería precolombina con una vitrina digital a su altura",
+  "titleEn": "Pre-Columbian jewelry with a digital showcase to match",
+  "summary": "Actualización de logo, manual de imagen, catálogo precolombino, página web, videos y estrategia digital 2023 para una marca de joyería precolombina.",
+  "summaryEn": "Logo update, brand manual, pre-Columbian catalog, website, videos and 2023 digital strategy for a pre-Columbian jewelry brand.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Chaman\\catalogo-mockup.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Chaman\\Página web\\Elementos\\catalogo cover.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Chaman\\Página web\\Elementos\\página-web-chaman.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Chaman\\Página web\\Logo Chaman\\Logo-Horizontal.png"
+ },
+ {
+  "id": "choho",
+  "name": "Choho",
+  "sector": "mobility",
+  "sectors": [
+   "retail"
+  ],
+  "year": "2021",
+  "ready": false,
+  "title": "Marca y web para repuestos de moto",
+  "titleEn": "Brand and website for motorcycle parts",
+  "summary": "Manual de marca, página web con banners y fichas por marca distribuida, y fotos de equipo y testimonios para un distribuidor de repuestos de moto.",
+  "summaryEn": "Brand manual, website with banners and pages per distributed brand, plus team and testimonial photos for a motorcycle parts distributor.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Choho\\Elementos\\WEB CHOHO\\SLIDE HOME\\slide_1.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Choho\\Elementos\\WEB CHOHO\\SLIDE HOME\\slide_tu-nos-importas.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "coca-cola-crate",
+  "name": "Coca-Cola Design+ Award (concurso)",
+  "sector": "food",
+  "year": "2012",
+  "ready": false,
+  "title": "Diseño ganador de un concurso internacional de empaque",
+  "titleEn": "Winning design in an international packaging contest",
+  "summary": "Concepto de canasta reutilizable que se transforma en mueble, con renders de producto y de contexto, ganador del primer puesto del Coca-Cola Design+ Award.",
+  "summaryEn": "Reusable crate concept that turns into furniture, with product and context renders; first place in the Coca-Cola Design+ Award.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Coca Cola crate award\\render\\Final\\context\\kitchen.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Coca Cola crate award\\doc\\WINNER.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Coca Cola crate award\\render\\Final\\product\\color.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "4loved",
+  "name": "4Loved",
+  "sector": "retail",
+  "sectors": [
+   "pets"
+  ],
+  "year": "2023",
+  "ready": false,
+  "title": "Web para una marca de ropa que dona a causas animalistas",
+  "titleEn": "Website for a clothing brand that gives to animal causes",
+  "summary": "Diseño de página web (tienda, blog, fundación, testimonios) para 4Loved, marca de ropa que destina parte de cada compra a rescates animales.",
+  "summaryEn": "Website design (shop, blog, foundation, testimonials) for 4Loved, a clothing brand that gives part of each purchase to animal rescue.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "codensa",
+  "name": "Codensa",
+  "sector": "industry",
+  "year": "2011",
+  "ready": false,
+  "title": "Herramientas para trabajo en redes eléctricas, diseñadas en 3D",
+  "titleEn": "Tools for power-line field work, designed in 3D",
+  "summary": "Renders 3D de herramientas para operarios: elevador de ventosa y de palancas, tapa de cerradura magnética, garrucho y equipo para tendido de cables.",
+  "summaryEn": "3D renders of field tools for line workers: suction and lever lifters, magnetic lock cover, pulley and cable-laying equipment.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Codensa\\garrucho 11.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Codensa\\tapa cerradura magenetica 3.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "coeducadores",
+  "name": "Coeducadores Boyacá",
+  "sector": "other",
+  "sectors": [
+   "education"
+  ],
+  "year": "2021",
+  "ready": true,
+  "title": "Una cooperativa de educadores con marca renovada y web nueva",
+  "titleEn": "An educators' cooperative with a refreshed brand and new website",
+  "summary": "Refresh de marca (logo, aplicaciones, avisos, papelería), GIF de marca, diseño de página web e Instagram para la cooperativa de educadores de Boyacá.",
+  "summaryEn": "Brand refresh (logo, applications, signage, stationery), animated brand GIF, website design and Instagram for the Boyacá educators' cooperative.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Coeducadores\\Diseño\\Propuesta 1\\Hanging-Wall-Sign-MockUp-5-2.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Coeducadores\\Diseño\\Propuesta 1\\Logo_032.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Coeducadores\\Diseño\\Propuesta 1\\Rubber-Stamp-PSD-MockUp-32.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Coeducadores\\Diseño\\Logos\\PNG\\Logo Coeducadores (1).png"
+ },
+ {
+  "id": "cookie-moon",
+  "name": "Cookie Moon",
+  "sector": "retail",
+  "year": "2024–2025",
+  "ready": true,
+  "title": "Una marca dulce para que los bebés duerman bajo la luna",
+  "titleEn": "A soft brand for babies who sleep under the moon",
+  "summary": "Logo con lunas en las letras, patrón de marca, hoja de estilo, tarjetas, etiquetas y marquillas para una marca de sacos de dormir para bebé.",
+  "summaryEn": "Logo with moons inside the letters, brand pattern, style sheet, business cards, hang tags and labels for a baby sleeping-bag brand.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Cookie Moon\\Elementos de Marca Coockiemoon\\Mockups\\business-cards.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Cookie Moon\\Elementos de Marca Coockiemoon\\Mockups\\label-tag.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Cookie Moon\\Elementos de Marca Coockiemoon\\Mockups\\logo-1.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Cookie Moon\\Elementos de Marca Coockiemoon\\Logos\\PNG\\logo colores.png"
+ },
+ {
+  "id": "cremhelado",
+  "name": "Cremhelado",
+  "sector": "food",
+  "year": "2009",
+  "ready": false,
+  "title": "Logo y carritos de helado dibujados a mano",
+  "titleEn": "Logo and hand-sketched ice-cream carts",
+  "summary": "Logotipo de la heladería y bocetos a mano de carritos de venta, con montajes de contexto y piezas de publicidad.",
+  "summaryEn": "Ice-cream logo plus hand sketches of vending carts, context mock-ups and ad pieces.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Cremhelado\\boc 1.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Cremhelado\\Cream helado.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Cremhelado\\Cream helado.jpg"
+ },
+ {
+  "id": "datascoring",
+  "name": "Datascoring",
+  "sector": "tech",
+  "year": "2021",
+  "ready": false,
+  "title": "Diagnóstico y propuesta de marca y web",
+  "titleEn": "Brand and web diagnosis and proposal",
+  "summary": "Capturas de análisis de la marca actual y propuesta por fases (estrategia, imagen, web, relaciones).",
+  "summaryEn": "Screenshots analysing the current brand and a phased proposal (strategy, identity, web, relations).",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "decorplac",
+  "name": "DecorPlac",
+  "sector": "retail",
+  "sectors": [
+   "industry"
+  ],
+  "year": "2021",
+  "ready": false,
+  "title": "Marca y web para productos de piscina y decoración",
+  "titleEn": "Brand and website for pool and décor products",
+  "summary": "Ajuste de logotipo, fotos de producto optimizadas para web y elementos para la página web de DecorPlac.",
+  "summaryEn": "Logo adjustment, product photos optimised for the web and website elements for DecorPlac.",
+  "images": [],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Decorplac\\Fotos Productos - DecorPlac\\Marca\\Mesa de trabajo 2castor1 (1)_page-0001.jpg"
+ },
+ {
+  "id": "delato",
+  "name": "Delato",
+  "sector": "food",
+  "year": "2016–2021",
+  "ready": true,
+  "title": "Yogur griego con sonrisa: marca, empaque y punto de venta",
+  "titleEn": "Greek yogurt with a smile: brand, packaging and kiosk",
+  "summary": "Identidad de marca, patrón, tapas y vasos por sabor, bolsas, uniformes, papelería, página web y renders del punto de venta en contenedor.",
+  "summaryEn": "Brand identity, pattern, lids and cups by flavour, bags, uniforms, stationery, website and renders of a shipping-container kiosk.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Delato\\Punto de venta\\Renders\\container 1.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Delato\\Imagen\\basos-07.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Delato\\Imagen\\bolsa-08.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Delato\\Imagen\\Logo-delato-azul.png"
+ },
+ {
+  "id": "delocal",
+  "name": "Delocal",
+  "sector": "realestate",
+  "sectors": [
+   "tech"
+  ],
+  "year": "2017",
+  "ready": false,
+  "title": "Una plataforma para encontrar locales temporales",
+  "titleEn": "A platform to find pop-up retail spaces",
+  "summary": "Propuestas de logo y diseño de la página web de Delocal, que conecta marcas con espacios comerciales temporales en Bogotá.",
+  "summaryEn": "Logo proposals and website design for Delocal, which connects brands with temporary retail spaces in Bogotá.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Delocal\\Pagina Web\\preview-pagina-web-delocal.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Delocal\\Imagen\\Propuestas_logo_delocal.png"
+ },
+ {
+  "id": "deraices",
+  "name": "Deraíces",
+  "sector": "food",
+  "year": "2018–2020",
+  "ready": true,
+  "title": "Del campo a la puerta: marca para mercado orgánico a domicilio",
+  "titleEn": "Farm to door: a brand for organic grocery delivery",
+  "summary": "Logo con sol y surcos, piezas web, fichas de más de 100 productos (verduras, lácteos, panes, miel) y caja de domicilio.",
+  "summaryEn": "Sun-and-furrows logo, web pieces, cards for 100+ products (vegetables, dairy, bread, honey) and delivery box.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Deraíces\\elementos\\fondo-oficial.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Deraíces\\elementos\\deraices-box.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Deraíces\\Deraíces Elementos Finales\\Logo Deraíces 8cm X 8cm (horizontal)_Mesa de trabajo 1.jpg"
+ },
+ {
+  "id": "diana-caro",
+  "name": "Diana Caro G",
+  "sector": "personal",
+  "year": "2019",
+  "ready": true,
+  "title": "Un sello personal con monograma, hecho para durar",
+  "titleEn": "A personal seal with a monogram, made to last",
+  "summary": "Marca personal con monograma DCG en sello, style scape, tarjetas, libreta, taza y aplicaciones en cuero y lacre.",
+  "summaryEn": "Personal brand with a DCG monogram seal, style scape, business cards, notebook, mug and leather and wax-seal applications.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Diana Caro\\Diseño\\cuero.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Diana Caro\\Diseño\\Notebook-Mockup.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Diana Caro\\Diseño\\Wax-Seal-Stamp-PSD-MockUp.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Diana Caro\\diana-caro-g.png"
+ },
+ {
+  "id": "diana-gutierrez",
+  "name": "Diana Gutiérrez",
+  "sector": "other",
+  "year": "2017",
+  "ready": false,
+  "title": "Marca y fachada «Armonía a tu medida»",
+  "titleEn": "Brand and storefront: “Harmony made to measure”",
+  "summary": "Logo, montajes de fachada del local, banner e imagen para Facebook, con propuesta de innovación.",
+  "summaryEn": "Logo, storefront mock-ups, banner and Facebook image, plus an innovation proposal.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Diana Gutierrez\\Imagen\\montaje.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "don-maiz",
+  "name": "Don Maíz",
+  "sector": "food",
+  "year": "2009–2011",
+  "ready": false,
+  "title": "Exhibidores y empaques para snacks de maíz, modelados en 3D",
+  "titleEn": "Corn-snack displays and packaging, modelled in 3D",
+  "summary": "Renders 3D de exhibidores de punto de venta, cajas PET y bolsas para la marca Don Maíz.",
+  "summaryEn": "3D renders of point-of-sale displays, PET boxes and bags for the Don Maíz brand.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Don Maiz\\caja pet 1.JPG"
+  ],
+  "logo": null
+ },
+ {
+  "id": "doria",
+  "name": "Doria",
+  "sector": "food",
+  "year": "2009–2011",
+  "ready": false,
+  "title": "Conceptos de nuevos productos y empaques de pasta",
+  "titleEn": "New pasta product and packaging concepts",
+  "summary": "Renders 3D de conceptos de producto y empaque para pastas: Pasta Roll, ravioli gigante, bowls, dispensadores y bandejas.",
+  "summaryEn": "3D renders of pasta product and packaging concepts: Pasta Roll, giant ravioli, bowls, dispensers and trays.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Doria\\caja pasta roll.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "ecowa",
+  "name": "Ecowa",
+  "sector": "industry",
+  "year": "2017",
+  "ready": false,
+  "title": "Piezas de venta y web para una válvula que ahorra agua",
+  "titleEn": "Sales pieces and website for a water-saving valve",
+  "summary": "Volante comercial, tarjetas, adhesivo y diseño de sitio web para Ecowa Air Retention, válvula para reducir la factura de agua.",
+  "summaryEn": "Sales flyer, business cards, sticker and website design for Ecowa Air Retention, a valve that cuts water bills.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Ecowa\\doc\\Ecowa-pag1.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Ecowa\\doc\\Logo-Ecowa.png"
+ },
+ {
+  "id": "enea",
+  "name": "Enea",
+  "sector": "education",
+  "sectors": [
+   "personal"
+  ],
+  "year": "2017–2020",
+  "ready": true,
+  "title": "El eneagrama convertido en marca, cartas y cuadernos",
+  "titleEn": "The enneagram turned into a brand, card decks and notebooks",
+  "summary": "Logo y papelería, página web, pauta digital y banners; en 2019 el juego Enea Concepts (cartas, caja, manual), cuaderno y landing.",
+  "summaryEn": "Logo and stationery, website, digital ads and banners; in 2019 the Enea Concepts card game (cards, box, manual), notebook and landing page.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Enea\\2019\\Eneacards\\Empaque final\\Enea Concepts\\mockup\\eneaconcepts.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Enea\\2019\\Eneacards\\Empaque final\\Enea Concepts\\mockup\\box-final.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Enea\\2019\\Imagenes finales\\cuaderno.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Enea\\2019\\Imagenes finales\\logo-enea.png"
+ },
+ {
+  "id": "eskalab",
+  "name": "Eskalab",
+  "sector": "tech",
+  "sectors": [
+   "other"
+  ],
+  "year": "2014",
+  "ready": false,
+  "title": "Logo y papelería para un laboratorio de innovación empresarial",
+  "titleEn": "Logo and stationery for a business-innovation lab",
+  "summary": "Logotipo, tarjetas para Colombia y Chile, formatos de Word y PowerPoint y presentación de servicios de Eskalab.",
+  "summaryEn": "Logo, business cards for Colombia and Chile, Word and PowerPoint templates and a services deck for Eskalab.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Eskalab\\Doc\\portada final.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Eskalab\\Eskalab logotipo final.jpg"
+ },
+ {
+  "id": "fertivida",
+  "name": "Fertivida",
+  "sector": "health",
+  "year": "2016–2017",
+  "ready": false,
+  "title": "Una clínica de fertilidad que se presenta como «compañía de vida»",
+  "titleEn": "A fertility clinic presented as a “life companion”",
+  "summary": "Logo con lema, página web, brochure, pósters de feria, monedas de chocolate, fotos y estrategia digital con matriz de contenidos.",
+  "summaryEn": "Logo with tagline, website, brochure, trade-fair posters, chocolate coins, photos and a digital strategy with content calendar.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Fertivida\\Pagina Web\\Fertivida-Web-Site-1.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Fertivida\\Fertivida-Logo-slogan-colores.png"
+ },
+ {
+  "id": "floowi",
+  "name": "Floowi",
+  "skip": true,
+  "images": []
+ },
+ {
+  "id": "frioka",
+  "name": "Frioka",
+  "sector": "food",
+  "year": "2017",
+  "ready": true,
+  "title": "Jugos refrescantes con marca, vaso y carrito propios",
+  "titleEn": "Refreshing juices with their own brand, cup and cart",
+  "summary": "Logo «refrescante sabor», uniformes, bolsas, papelería, vasos diseñados en 3D, empaque, carrito de venta y página web.",
+  "summaryEn": "“Refreshing flavour” logo, uniforms, bags, stationery, 3D-designed cups, packaging, vending cart and website.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Frioka\\Diseño\\branding_frioka.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Frioka\\Diseño\\Render\\vaso1.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Frioka\\Diseño\\Render\\1.JPG"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Frioka\\Diseño\\logotipo-frioka-sin-fondo.png"
+ },
+ {
+  "id": "fujirebio",
+  "name": "Fujirebio",
+  "sector": "health",
+  "year": "2021",
+  "ready": false,
+  "title": "Videos para charlas y producto de diagnóstico",
+  "titleEn": "Videos for talks and a diagnostics product",
+  "summary": "Video de producto (Tendigo) y avisos en video para charlas sobre Alzheimer y Covid.",
+  "summaryEn": "Product video (Tendigo) and video disclaimers for talks on Alzheimer's and Covid.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "fundacion-hula-hula",
+  "name": "Fundación Hula Hula",
+  "sector": "other",
+  "sectors": [
+   "education"
+  ],
+  "year": "2016",
+  "ready": false,
+  "title": "Web para una fundación que hace sonreír a niños",
+  "titleEn": "A website for a foundation that makes children smile",
+  "summary": "Branding y diseño de página web con íconos, eventos, aliados y secciones para donar, ser voluntario y apadrinar.",
+  "summaryEn": "Branding and website design with icons, events, partners and sections to donate, volunteer and sponsor a child.",
+  "images": [],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Fundación Hula Hula\\Pagina Web\\Tiny\\logo-hula-hula-azul_grande.png"
+ },
+ {
+  "id": "gaia-scuba",
+  "name": "Gaia Scuba",
+  "sector": "other",
+  "year": "2024",
+  "ready": false,
+  "title": "Escuela de buceo",
+  "titleEn": "Scuba diving school",
+  "summary": "Trabajo para una escuela de buceo; en la carpeta solo hay documentos administrativos.",
+  "summaryEn": "Work for a scuba diving school; the folder holds only administrative documents.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "gestionarte-pnl",
+  "name": "GestionArte PNL",
+  "sector": "education",
+  "sectors": [
+   "health"
+  ],
+  "year": "2017",
+  "ready": false,
+  "title": "Identidad y brochure para coaching y neurofeedback",
+  "titleEn": "Identity and brochure for coaching and neurofeedback",
+  "summary": "Imagen de marca, tarjetas, infografías y brochures impresos para una firma de PNL y neurofeedback.",
+  "summaryEn": "Brand identity, cards, infographics and printed brochures for an NLP and neurofeedback firm.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "golden-circles",
+  "name": "Golden Circle Schools",
+  "sector": "education",
+  "year": "2019",
+  "ready": true,
+  "title": "Una marca de red de colegios con espiral dorada",
+  "titleEn": "A golden-spiral brand for a network of schools",
+  "summary": "Logo, manual de marca, señalización, afiches, papelería, botones, sellos y página web para una red de colegios.",
+  "summaryEn": "Logo, brand guidelines, signage, posters, stationery, pin badges, stamps and website for a school network.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Golden Circles\\GCS Diseño Final\\Office3.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Golden Circles\\GCS Diseño Final\\04-Poster-Mockup.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Golden Circles\\GCS Diseño Final\\stickers-mockup.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Golden Circles\\GCS Diseño Final\\Logo_03.jpg"
+ },
+ {
+  "id": "grantglider",
+  "name": "GrantGlider",
+  "sector": "tech",
+  "year": "2023–2024",
+  "ready": true,
+  "title": "Marca para una app que simplifica postular a becas y fondos",
+  "titleEn": "A brand for an app that makes grant applications easier",
+  "summary": "Logo con escudo geométrico, variaciones de color, stand de feria, piezas de app y pitch deck para una startup de becas.",
+  "summaryEn": "Geometric shield logo, colour variations, trade-show stand, app screens and pitch deck for a grants startup.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\GrantGlider\\Free-Trade-Show-Banner-Stand-Backdrop-With-Display-Counter-Mockup-PSD.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\GrantGlider\\Laptop Sticker & Skin Mockup.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\GrantGlider\\thin bracelet.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\GrantGlider\\Logos\\1x\\logo horizontal  colors.png"
+ },
+ {
+  "id": "grey",
+  "name": "Grey",
+  "sector": "education",
+  "year": "2018",
+  "ready": false,
+  "title": "Marca para una escuela de idiomas con un cerebro como símbolo",
+  "titleEn": "A brand for a language school with a brain as its symbol",
+  "summary": "Propuestas de logo, manual de imagen, brochure, tarjetas, carpeta y diseño de página web con mapa de navegación.",
+  "summaryEn": "Logo proposals, brand guidelines, brochure, cards, folder and website design with a site map.",
+  "images": [],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Grey\\Imagen\\brain-Grey.png"
+ },
+ {
+  "id": "xtam",
+  "name": "Xtam (Grupo Verytel)",
+  "sector": "tech",
+  "year": "2018",
+  "ready": true,
+  "title": "Seguridad electrónica con marca, producto y empaque diseñados",
+  "titleEn": "Electronic security with designed brand, product and packaging",
+  "summary": "Naming y logo, manual de marca, papelería, empaque, diseño 3D de equipos, catálogo, uniformes, web y email marketing.",
+  "summaryEn": "Naming and logo, brand guidelines, stationery, packaging, 3D device design, catalogue, uniforms, website and email marketing.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Grupo Verytel\\Xtam\\Xtam Final\\branding 6.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Grupo Verytel\\Xtam\\Xtam Final\\xtam package.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Grupo Verytel\\Xtam\\Xtam Final\\XTAM RACK 3.JPG"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Grupo Verytel\\Xtam\\Xtam Final\\XTAM colores.PNG"
+ },
+ {
+  "id": "hidromecanicas",
+  "name": "Hidromecánicas",
+  "sector": "industry",
+  "year": "2016",
+  "ready": false,
+  "title": "Presentación comercial para ingeniería de aguas",
+  "titleEn": "Sales presentation for a water engineering firm",
+  "summary": "Presentación corporativa (PowerPoint) con mapas de proyectos, servicios e íconos para una empresa de tratamiento de aguas y lagunas.",
+  "summaryEn": "Corporate PowerPoint presentation with project maps, services and icons for a water and lagoon treatment company.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Hidromecanicas\\intro.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "hipercentro-corona",
+  "name": "HiperCentro Corona",
+  "sector": "retail",
+  "year": "2010",
+  "ready": true,
+  "title": "Mobiliario modular de marca para zona infantil",
+  "titleEn": "Branded modular furniture for a kids' area",
+  "summary": "Diseño en 3D de paneles modulares, cocina de juego, lavamanos y sanitarios para la zona infantil de HiperCentro Corona.",
+  "summaryEn": "3D design of modular panels, a play kitchen, sinks and toilets for the HiperCentro Corona kids' area.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\HiperCentro Corona\\hcks modular 7.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\HiperCentro Corona\\cocina total 1.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\HiperCentro Corona\\pared modular 4.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "jabdie",
+  "name": "Jabdie",
+  "sector": "other",
+  "year": "2019",
+  "ready": false,
+  "skip": true,
+  "title": "",
+  "titleEn": "",
+  "summary": "",
+  "summaryEn": "",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "kocreativa",
+  "name": "KoCreativa",
+  "sector": "other",
+  "year": "2015",
+  "ready": false,
+  "skip": true,
+  "title": "",
+  "titleEn": "",
+  "summary": "",
+  "summaryEn": "",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "liliana-botero",
+  "name": "Liliana Botero",
+  "sector": "personal",
+  "year": "2020",
+  "ready": false,
+  "title": "Proceso de logo para marca personal",
+  "titleEn": "Logo process for a personal brand",
+  "summary": "Proceso de diseño de logo (un solo archivo .ai).",
+  "summaryEn": "Logo design process (a single .ai file).",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "le-creuset",
+  "name": "Le Creuset",
+  "sector": "retail",
+  "year": "2024",
+  "ready": false,
+  "title": "Banners de descuento para e-commerce",
+  "titleEn": "Discount banners for e-commerce",
+  "summary": "Banners de descuento y GIF animado para la tienda en línea de Le Creuset.",
+  "summaryEn": "Discount banners and an animated GIF for the Le Creuset online store.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Le Creuset\\3---758px-X-550px.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Le Creuset\\1---758px-X-550px.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "kokoriko",
+  "name": "Kokoriko",
+  "sector": "restaurants",
+  "year": "2010–2011",
+  "ready": true,
+  "title": "Empaques, bandejas y fachada para cadena de pollo",
+  "titleEn": "Packaging, trays and storefront for a chicken chain",
+  "summary": "Diseño en 3D de fachadas «Kokoriko al Paso», bandejas para compartir, bolsas, empaques de catálogo y piezas de punto de venta.",
+  "summaryEn": "3D design of «Kokoriko al Paso» storefronts, sharing trays, bags, catalog packaging and point-of-sale pieces.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Kokoriko\\fachada 1.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Kokoriko\\bandeja compartir 1.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Kokoriko\\bolsa ecologica 1.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "pnl-pract",
+  "name": "PNL Practitioner (Integral Coaching)",
+  "sector": "education",
+  "year": "2015",
+  "ready": false,
+  "title": "Brochure y piezas para una certificación en PNL",
+  "titleEn": "Brochure and pieces for an NLP certification",
+  "summary": "Brochure, portada de fanpage, mailing, newsletter y pendón para un curso de certificación en PNL.",
+  "summaryEn": "Brochure, fanpage cover, mailing, newsletter and banner for an NLP certification course.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\PNL Pract\\Fanpage-Cover-Pract.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "honest",
+  "name": "Honest",
+  "sector": "retail",
+  "sectors": [
+   "food"
+  ],
+  "year": "2019",
+  "ready": true,
+  "title": "Identidad y mueble para tiendas de confianza",
+  "titleEn": "Identity and furniture for honesty-based shops",
+  "summary": "Marca Honest, papelería, señalética, mueble autoservicio en 3D con tapete «Honesteps», menú de precios, impresos y presentación para empresas.",
+  "summaryEn": "Honest brand, stationery, signage, 3D self-service furniture with a «Honesteps» mat, price menu, print pieces and a pitch deck for companies.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Honest\\Diseño\\Light.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Honest\\Diseño Mueble\\V3\\Render\\9.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Honest\\Diseño\\corporate-identity-mockup.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "infinity",
+  "name": "Infinity Para Siempre",
+  "sector": "retail",
+  "sectors": [
+   "personal"
+  ],
+  "year": "2017",
+  "ready": true,
+  "title": "Identidad para una joyería de autor",
+  "titleEn": "Identity for an independent jewelry brand",
+  "summary": "Logo, patrón gráfico, tarjetas de presentación y empaques para la joyería Infinity Para Siempre (Bogotá – Manizales).",
+  "summaryEn": "Logo, graphic pattern, business cards and packaging for the Infinity Para Siempre jewelry brand (Bogotá – Manizales).",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Infinity\\Imagen\\branding infinity-03.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Infinity\\Imagen\\1.png"
+ },
+ {
+  "id": "ines-elvira",
+  "name": "Inés Elvira",
+  "sector": "personal",
+  "sectors": [
+   "education"
+  ],
+  "year": "2017–2020",
+  "ready": false,
+  "title": "Marca personal para una coach",
+  "titleEn": "Personal brand for a coach",
+  "summary": "Logo con proporción áurea, membrete, imprimibles, presentaciones de coaching personal, familiar y empresarial, y GIF de marca.",
+  "summaryEn": "Golden-ratio logo, letterhead, printables, personal/family/business coaching decks and a brand GIF.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Inés Elvira\\GIF Marca\\ineselvira\\Diapositiva3.PNG"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Inés Elvira\\Imagen\\Elementos presentacion\\logo-grande-color.png"
+ },
+ {
+  "id": "itsense",
+  "name": "ITSense",
+  "sector": "tech",
+  "year": "2021",
+  "ready": true,
+  "title": "Nueva marca para una empresa de software",
+  "titleEn": "New brand for a software company",
+  "summary": "Rediseño de logo, manual de marca, piezas de campaña «Tecnología con sentido», carrusel, GIF y página web para ITSense.",
+  "summaryEn": "Logo redesign, brand manual, «Technology with meaning» campaign pieces, carousel, GIF and website for ITSense.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\ITSense\\Diseño\\Scene-12.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\ITSense\\Diseño\\Office2.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\ITSense\\Diseño\\Work_Presentation_MockupsForFree.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "imaginaria",
+  "name": "Imaginaria Films",
+  "sector": "other",
+  "year": "2014–2017",
+  "ready": false,
+  "title": "Propuesta de innovación para una productora",
+  "titleEn": "Innovation proposal for a film producer",
+  "summary": "Propuesta de innovación, ideas de cabezote y un logo para la productora Imaginaria Films.",
+  "summaryEn": "Innovation proposal, header ideas and a logo for the Imaginaria Films production company.",
+  "images": [],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Imaginaria\\Imagen\\logo1.png"
+ },
+ {
+  "id": "isabel-de-mora",
+  "name": "Isabel de Mora Finca Raíz",
+  "sector": "realestate",
+  "year": "2019–2020",
+  "ready": true,
+  "title": "Marca y sitio web para una inmobiliaria con trayectoria",
+  "titleEn": "Brand and website for an established real estate firm",
+  "summary": "Nueva marca, manual, papelería, valla, letreros de ventana, brochure, carnés, volantes y diseño del sitio web de Isabel de Mora Finca Raíz.",
+  "summaryEn": "New brand, manual, stationery, billboard, window signs, brochure, ID cards, flyers and website design for Isabel de Mora Finca Raíz.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Isabel de Mora\\Elementos de Marca\\Diseño nueva marca\\Billboard_MockupsForFree.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Isabel de Mora\\Elementos de Marca\\Diseño nueva marca\\stationery-mockup-01.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Isabel de Mora\\Página Web\\Pag-Web-Home-Isabel-de-Mora.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Isabel de Mora\\logo.png"
+ },
+ {
+  "id": "ingenieria-mental",
+  "name": "Ingeniería Mental (I'M)",
+  "sector": "education",
+  "sectors": [
+   "health"
+  ],
+  "year": "2014",
+  "ready": false,
+  "title": "Marca, web y estrategia digital para una escuela de PNL",
+  "titleEn": "Brand, website and digital strategy for an NLP school",
+  "summary": "Logo con colibrí, carpeta, propuesta de sitio web, sliders, estrategia digital, plan de medios e informes de gestión para Ingeniería Mental.",
+  "summaryEn": "Hummingbird logo, folder, website proposal, sliders, digital strategy, media plan and management reports for Ingeniería Mental.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Ingeniería Mental\\Plaza\\Web\\home website IM-03.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Ingeniería Mental\\I'M Logotipo.jpg"
+ },
+ {
+  "id": "interlight",
+  "name": "Interlight (Interluces y Eléctricos)",
+  "sector": "industry",
+  "sectors": [
+   "retail"
+  ],
+  "year": "2013–2014",
+  "ready": false,
+  "title": "Nueva marca para una importadora de iluminación LED",
+  "titleEn": "New brand for an LED lighting importer",
+  "summary": "Rediseño de logo «Interlight deslumbrante», papelería, cinta y zuncho de empaque, diseño de sitio web y estrategia digital.",
+  "summaryEn": "Logo redesign «Interlight deslumbrante», stationery, packing tape and strap, website design and digital strategy.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Interlight\\logotipo interlight blue-11.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Interlight\\logotipo interlight blue-11.png"
+ },
+ {
+  "id": "kiri",
+  "name": "Kiri Future",
+  "sector": "retail",
+  "sectors": [
+   "health"
+  ],
+  "year": "2020–2021",
+  "ready": true,
+  "title": "Marca y sello en relieve para jabones naturales",
+  "titleEn": "Brand and embossed seal for natural soaps",
+  "summary": "Logo, sello «El futuro está en tus manos» grabado en el jabón, etiquetas, hoja de estilo, catálogo y carrusel para redes de Kiri Future.",
+  "summaryEn": "Logo, «The future is in your hands» seal embossed on the soap, labels, style sheet, catalog and social carousel for Kiri Future.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Kiri\\Kiri_1\\Kiri 7.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Kiri\\Diseño\\kiri-jabón-natural.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "kumbrez",
+  "name": "Kumbrez",
+  "sector": "education",
+  "year": "2016–2017",
+  "ready": false,
+  "title": "Marca y web para un campus de crecimiento personal",
+  "titleEn": "Brand and website for a personal growth campus",
+  "summary": "Logo, tarjetas, membrete, presentación, señal de fachada, propuesta de página web y piezas publicitarias de cursos para Kumbrez.",
+  "summaryEn": "Logo, business cards, letterhead, deck, facade sign, website proposal and course ads for Kumbrez.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Kumbrez\\Diseño\\final\\kumbrez-fachada.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Kumbrez\\Logo\\final\\Logotipo-kumbrez.png"
+ },
+ {
+  "id": "macer",
+  "name": "Macer",
+  "sector": "industry",
+  "year": "2022–2025",
+  "ready": true,
+  "title": "Rebranding para una empresa de ingeniería",
+  "titleEn": "Rebrand for an engineering company",
+  "summary": "Nuevo logo, presentación de marca, papelería, tarjetas, vehículos, merchandising y piezas de proyectos para Macer.",
+  "summaryEn": "New logo, brand presentation, stationery, business cards, vehicles, merchandising and project pieces for Macer.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Macer\\Rebranding\\van-right.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Macer\\Rebranding\\Logo_03.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "maclauss",
+  "name": "Maclauss",
+  "sector": "food",
+  "sectors": [
+   "industry"
+  ],
+  "year": "2022–2023",
+  "ready": true,
+  "title": "Marca y empaques para una panificadora",
+  "titleEn": "Brand and packaging for an industrial bakery",
+  "summary": "Rediseño del personaje y logo Maclauss, hoja de estilo, empaques de pan tajado, mogolla y tostadas, más la marca Panabella y propuesta Delhorno.",
+  "summaryEn": "Redesign of the Maclauss character and logo, style sheet, packaging for sliced bread, rolls and toasts, plus the Panabella brand and a Delhorno proposal.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Maclauss\\Maclauss\\Free-Transparent-Bread-Packaging-Mockup-PSD.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Maclauss\\Panabella\\Empaques\\4.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Maclauss\\Panabella\\Gift-Wrapping-Paper-MockUp.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Maclauss\\Maclauss\\logo-panabella.png"
+ },
+ {
+  "id": "madam-deco",
+  "name": "Madam Deco",
+  "sector": "realestate",
+  "sectors": [
+   "personal"
+  ],
+  "year": "2021",
+  "ready": false,
+  "title": "Piezas digitales para una diseñadora de interiores",
+  "titleEn": "Digital pieces for an interior designer",
+  "summary": "Tarjeta de presentación, sliders y GIF de proyectos, presentación y el logo de la línea Wellnesst para Madam Deco.",
+  "summaryEn": "Business card, project sliders and GIFs, a deck and the Wellnesst line logo for Madam Deco.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Madam Deco\\Wellnesst\\Pillow-Mockup.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "maelectricos",
+  "name": "Maeléctricos",
+  "sector": "retail",
+  "sectors": [
+   "industry"
+  ],
+  "year": "2016–2021",
+  "ready": false,
+  "title": "Nueva identidad y marketing para una distribuidora eléctrica",
+  "titleEn": "New identity and marketing for an electrical supplier",
+  "summary": "Nueva identidad «Conectados contigo», manual, dotación, roll up, catálogos, banners de marcas aliadas, campañas promocionales, página web y estrategia digital.",
+  "summaryEn": "New «Connected with you» identity, manual, uniforms, roll-up, catalogs, partner-brand banners, promo campaigns, website and digital strategy.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Maelectricos\\Antes 2016-2018\\Pag Web\\Banner.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "matisse",
+  "name": "Matisse",
+  "sector": "retail",
+  "sectors": [
+   "personal"
+  ],
+  "year": "2016–2018",
+  "ready": true,
+  "title": "Marca, fotografía y web para una joyería de diseño",
+  "titleEn": "Brand, photography and website for a design jewelry label",
+  "summary": "Manual de marca, board general, sesiones de fotos de producto y modelo, etiquetas, brochure mayorista, página web, matriz de contenidos y acciones con influencers para Matisse.",
+  "summaryEn": "Brand manual, general board, product and model photo shoots, labels, wholesale brochure, website, content matrix and influencer actions for Matisse.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Matisse\\Marca\\DSC_8711.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Matisse\\Página Web\\promospng.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Matisse\\pw\\Matisse (33).png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "mavity",
+  "name": "Mavity",
+  "sector": "tech",
+  "year": "2024",
+  "ready": false,
+  "title": "Diseño web y pitch decks para startups tecnológicas",
+  "titleEn": "Web design and pitch decks for tech startups",
+  "summary": "Sitio web de Mavity, sitio para una firma de inversión, pitch deck y tratamiento de imágenes para una startup de IA, y componentes web para otro cliente.",
+  "summaryEn": "Mavity website, a website for an investment firm, a pitch deck and image treatment for an AI startup, and web components for another client.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Mavity\\Transpose Website\\pw\\HP-Elitebook-Dragonfly.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Mavity\\Docufi\\1x\\docufi a.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Mavity\\Mavity Website\\Mavity_primary_logo.png"
+ },
+ {
+  "id": "nethuman",
+  "name": "Nethuman",
+  "sector": "other",
+  "sectors": [
+   "education"
+  ],
+  "year": "2022–2023",
+  "ready": true,
+  "title": "Marca y sitio web para una red humana global",
+  "titleEn": "Brand and website for a global human network",
+  "summary": "Logo (mundo + H + persona), hoja de estilo, patrones, íconos, brochure para evento internacional, videos instructivos y sitio web de Nethuman.",
+  "summaryEn": "Logo (globe + H + person), style sheet, patterns, icons, an international event brochure, how-to videos and the Nethuman website.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Nethuman\\1x\\Mesa de trabajo 7 copia 3patron.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Nethuman\\pw\\Work_Presentation_MockupsForFree.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Nethuman\\Elementos de Marca Nethuman\\Imágenes\\Logo_03.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Nethuman\\nethuman-logo-azul.png"
+ },
+ {
+  "id": "nufort",
+  "name": "Nufort",
+  "sector": "health",
+  "sectors": [
+   "personal"
+  ],
+  "year": "2014–2017",
+  "ready": false,
+  "title": "Marca, dotación y web para un entrenador personal",
+  "titleEn": "Brand, apparel and website for a personal training service",
+  "summary": "Logo «Nutre tu fuerza interior», tarjetas, papelería, formato de control de clases, volantes, camisetas, chaquetas y sudaderas, y página web para Nufort.",
+  "summaryEn": "«Nourish your inner strength» logo, business cards, stationery, class-tracking form, flyers, T-shirts, jackets and hoodies, and website for Nufort.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Nufort\\Indumentaria\\sudadera negro rojo.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "ontop",
+  "name": "Ontop",
+  "sector": "tech",
+  "year": "2020",
+  "ready": false,
+  "title": "Marca y web para una plataforma de talento remoto",
+  "titleEn": "Brand and website for a remote talent platform",
+  "summary": "Proceso y presentación de logo, manual de marca, aplicaciones en dotación y pantallas, GIF de marca y diseño de página web para Ontop.",
+  "summaryEn": "Logo process and presentation, brand manual, apparel and screen applications, brand GIF and website design for Ontop.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Ontop\\Diseño\\5.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "pls",
+  "name": "Principled Learning Strategies",
+  "sector": "education",
+  "year": "2020–2021",
+  "ready": true,
+  "title": "Nuevo logo y sitio web para una consultora educativa",
+  "titleEn": "New logo and website for an education consultancy",
+  "summary": "Logo de paloma, sitio web bilingüe con servicios, libro, casos y equipo, banners del Global Education Guidebook, brochure de servicios 2020–2021 y GIF de la web.",
+  "summaryEn": "Dove logo, bilingual website with services, book, case studies and team, Global Education Guidebook banners, a 2020–2021 services brochure and website GIFs.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\PLS\\Mockup-home.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\PLS\\New Logo\\Dove-Logo-5.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\PLS\\New Logo\\Dove-Logo-5.png"
+ },
+ {
+  "id": "pan-el-country",
+  "name": "Pan El Country",
+  "sector": "food",
+  "year": "2021",
+  "ready": true,
+  "title": "Una panadería de 1978 con mascota y empaques nuevos",
+  "titleEn": "A bakery founded in 1978, with a new mascot and packaging",
+  "summary": "Rediseño de logo con mascota, manual de marca, nueva línea de empaques de pan tajado y aplicaciones (bandera, prendas).",
+  "summaryEn": "Logo redesign with a mascot, brand manual, a new sliced-bread packaging line and applications (flag, apparel).",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Pan El Country\\Mockups\\Final\\5.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Pan El Country\\Empaques\\Nuevos empaques\\3.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Pan El Country\\Mockups\\Final\\14.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Pan El Country\\Diseño\\Logo\\PNG\\imagotipo horizontal full color.png"
+ },
+ {
+  "id": "panaca",
+  "name": "Panaca",
+  "sector": "other",
+  "year": "2010–2011",
+  "ready": false,
+  "title": "Zonas temáticas para un parque agropecuario",
+  "titleEn": "Themed zones for an agricultural theme park",
+  "summary": "Fotomontajes conceptuales de entradas y coliseos temáticos (Egipto, Grecia) y aplicación de marca en tren y juegos.",
+  "summaryEn": "Concept photomontages of themed entrances and arenas (Egypt, Greece) and brand application on a train and games.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Panaca\\Griego\\entrada al parque griego.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Panaca\\render\\montaje tren 2.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "pizzpo",
+  "name": "Pizzpo",
+  "sector": "restaurants",
+  "year": "",
+  "ready": false,
+  "title": "Propuesta de innovación para restaurante de pollo y pizza",
+  "titleEn": "Innovation proposal for a chicken and pizza restaurant",
+  "summary": "Solo hay una propuesta de innovación (PDF/DOCX) y referentes; no hay diseño entregado.",
+  "summaryEn": "Only an innovation proposal (PDF/DOCX) and references; no delivered design.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "pleapets",
+  "name": "Pleapets",
+  "sector": "pets",
+  "year": "2025",
+  "ready": true,
+  "title": "Una marca de cuidado de mascotas que se lleva puesta",
+  "titleEn": "A pet-care brand people wear",
+  "summary": "Logo con símbolo de nariz-corazón, tarjetas, stickers, botones, gorras, buzos, bolsas y GIF para web.",
+  "summaryEn": "Logo with a nose-heart symbol, business cards, stickers, pins, caps, hoodies, bags and a web GIF.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Pleapets\\cap.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Pleapets\\hodie.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Pleapets\\hueso-bolsas.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Pleapets\\Elementos de Marca Pleapets\\Logos\\PNG\\logotipo morado.png"
+ },
+ {
+  "id": "plenus",
+  "name": "Plenus",
+  "sector": "other",
+  "sectors": [
+   "tech"
+  ],
+  "year": "2017–2018",
+  "ready": false,
+  "title": "Identidad y sitio web para una firma de servicios financieros",
+  "titleEn": "Identity and website for a lending-services firm",
+  "summary": "Logo, tarjeta, sitio web y estrategia; en 2018 nuevo logo y presentación de estrategia.",
+  "summaryEn": "Logo, business card, website and strategy; in 2018 a new logo and strategy deck.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Plenus\\plenus-office.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Plenus\\New Plenus\\elementos\\plenus-nuevo-logo-azul.png"
+ },
+ {
+  "id": "proyecto-gabriel",
+  "name": "A4PBL+ (Proyecto Gabriel)",
+  "sector": "education",
+  "year": "2016",
+  "ready": false,
+  "title": "Identidad para una alianza de educación por proyectos",
+  "titleEn": "Identity for a project-based learning alliance",
+  "summary": "Exploración de logo A4PBL+ con símbolo de cruz en colores y texturas para una alianza de colegios de educación siglo XXI.",
+  "summaryEn": "A4PBL+ logo exploration with a colorful cross symbol and textures for a 21st-century schools alliance.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Proyecto Gabriel\\imagen\\propuesta.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Proyecto Gabriel\\imagen\\logo.png"
+ },
+ {
+  "id": "proyectos",
+  "name": "Proyectos",
+  "sector": "other",
+  "year": "2010–2012",
+  "ready": false,
+  "skip": true,
+  "title": "",
+  "titleEn": "",
+  "summary": "",
+  "summaryEn": "",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "pyjama-brunch",
+  "name": "Pyjama Brunch",
+  "sector": "restaurants",
+  "year": "",
+  "ready": false,
+  "title": "Logo para un brunch",
+  "titleEn": "Logo for a brunch spot",
+  "summary": "Solo logos (AI/PDF, versión sello estilo 'frat') y referentes de Pinterest.",
+  "summaryEn": "Only logos (AI/PDF, a 'frat style' seal version) and Pinterest references.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "rogalet",
+  "name": "Rogalet",
+  "sector": "retail",
+  "year": "2021–2023",
+  "ready": true,
+  "title": "Jeans para niños que se sienten estrellas",
+  "titleEn": "Kids' jeans for little stars",
+  "summary": "Rediseño de marca con estrella, hoja de estilo, botones y avisos, sesión de fotos de niños y producto, catálogo y campaña #ParaEstrellas.",
+  "summaryEn": "Brand redesign with a star, style sheet, buttons and signage, kids and product photo shoot, catalog and #ParaEstrellas campaign.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Rogalet\\Mockups\\1x\\12.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Rogalet\\Mockups\\1x\\10.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Rogalet\\Mockups\\1x\\RGT (23).jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "rosa-cuartas",
+  "name": "Rosa Cuartas",
+  "sector": "retail",
+  "year": "2022",
+  "ready": true,
+  "title": "Un catálogo de joyería con colecciones que cuentan historias",
+  "titleEn": "A jewelry catalog where each collection tells a story",
+  "summary": "Catálogo y piezas web de joyería por colecciones, con elementos de marca, GIF web y fotos de producto y campaña.",
+  "summaryEn": "Jewelry catalog and web pieces by collection, with brand elements, a web GIF and product and campaign photos.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Rosa Cuartas\\1x\\Catálogo (13).jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Rosa Cuartas\\1x\\Catálogo (4).jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Rosa Cuartas\\1x\\logo completo.PNG"
+ },
+ {
+  "id": "ruedata",
+  "name": "Ruedata",
+  "sector": "tech",
+  "sectors": [
+   "mobility"
+  ],
+  "year": "2016–2021",
+  "ready": true,
+  "title": "Datos para gastar menos en llantas de flotas",
+  "titleEn": "Data to spend less on fleet tires",
+  "summary": "Naming e identidad (antes Imfrontier), sitio web, video explicativo, papelería y piezas de email para una plataforma de gestión de llantas.",
+  "summaryEn": "Naming and identity (formerly Imfrontier), website, explainer video, stationery and email pieces for a tire-management platform.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Ruedata\\GIF\\Email-Main-Image-01-01.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Ruedata\\GIF\\Stationery-Branding-Mockup.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Ruedata\\GIF\\Logo-Ruedata-600x600.png"
+ },
+ {
+  "id": "software-shop",
+  "name": "Software Shop",
+  "sector": "tech",
+  "year": "2016–2018",
+  "ready": false,
+  "title": "Comunicación digital para un distribuidor de software",
+  "titleEn": "Digital communication for a software reseller",
+  "summary": "Imagen, sitio web, newsletters 'Software News' por tema, piezas de pauta, GIF y retratos del equipo.",
+  "summaryEn": "Identity, website, topic-based 'Software News' newsletters, ad pieces, GIFs and team portraits.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Software Shop\\invitaciones\\software-news-sistemas.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "soundfit",
+  "name": "SoundFit",
+  "sector": "retail",
+  "year": "2017–2018",
+  "ready": false,
+  "title": "Marca de ropa deportiva pensada para escuchar música",
+  "titleEn": "Sportswear brand designed around listening to music",
+  "summary": "Logo, manual de marca, etiquetas, marquillas, instrucciones de cuidado, bolsas, tarjetas, portadas de Facebook y póster.",
+  "summaryEn": "Logo, brand manual, hang tags, labels, care instructions, bags, business cards, Facebook covers and a poster.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\SoundFit\\Fotos\\IMG_3446.JPG"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\SoundFit\\Propuestas_logo.png"
+ },
+ {
+  "id": "swimy",
+  "name": "Swimy",
+  "sector": "retail",
+  "year": "2022",
+  "ready": true,
+  "title": "Una marca de vestidos de baño con trazo de agua",
+  "titleEn": "A swimwear brand drawn with water lines",
+  "summary": "Logo con rostro y ondas, presentación de marca y aplicaciones en bolsas, papelería, stickers y empaques.",
+  "summaryEn": "Logo with a face and waves, brand presentation and applications on bags, stationery, stickers and pouches.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Swimwear\\mockups\\Paper-Bag-PSD-Mockup.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Swimwear\\mockups\\Logo-Mockup---Paper-Edition-1---by-PuneDesign.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Swimwear\\mockups\\stickers-mockup.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "termoacusticos",
+  "name": "Termoacústicos T&T",
+  "sector": "industry",
+  "sectors": [
+   "realestate"
+  ],
+  "year": "2013–2018",
+  "ready": true,
+  "title": "Una marca para armonizar el ambiente interior",
+  "titleEn": "A brand to harmonize indoor spaces",
+  "summary": "Logo, papelería, señalética y fachada, infogramas de producto (2013–14) y sitio web con fotos de obras (2017–18).",
+  "summaryEn": "Logo, stationery, signage and storefront, product infographics (2013–14) and a website with project photos (2017–18).",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\TYT\\TyT V1\\Imagen\\Señaletica\\logo fachada.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\TYT\\TyT V2\\fotos pagina web\\11.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\TYT\\TyT V1\\Imagen\\Logotipo\\tyt.png"
+ },
+ {
+  "id": "tag-models",
+  "name": "TAG Model Management",
+  "sector": "other",
+  "sectors": [
+   "personal"
+  ],
+  "year": "2017–2025",
+  "ready": true,
+  "title": "Una agencia de modelos que humaniza el modelaje",
+  "titleEn": "A model agency that humanizes modeling",
+  "summary": "2017: identidad, manual, papelería y sitio web #Iamhuman. 2025: nuevo logo, hoja de estilo y aplicaciones.",
+  "summaryEn": "2017: identity, manual, stationery and #Iamhuman website. 2025: new logo, style sheet and applications.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Tag\\2025\\Logo_03.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Tag\\2025\\11.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Tag\\2025\\tag-model.png"
+ },
+ {
+  "id": "talleres",
+  "name": "Talleres",
+  "sector": "education",
+  "year": "2014–2017",
+  "ready": false,
+  "skip": true,
+  "title": "",
+  "titleEn": "",
+  "summary": "",
+  "summaryEn": "",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "valora",
+  "name": "Valora",
+  "sector": "tech",
+  "year": "2019",
+  "ready": false,
+  "title": "Una app para reconocer y premiar a los equipos",
+  "titleEn": "An app to recognize and reward teams",
+  "summary": "Logo, diseño de interfaz de app (barra, menú, reacciones, íconos), tarjetas y membrete.",
+  "summaryEn": "Logo, app interface design (nav bar, menu, reactions, icons), business cards and letterhead.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Valora\\Pantallazos app\\1.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Valora\\3D\\tarjetas valora.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "verdy",
+  "name": "Verdy",
+  "sector": "food",
+  "sectors": [
+   "restaurants"
+  ],
+  "year": "2019",
+  "ready": true,
+  "title": "Comida saludable con empaque para llevar propio",
+  "titleEn": "Healthy food with its own take-away packaging",
+  "summary": "Logo, etiquetas de producto, empaque para llevar diseñado en 3D, flyer y propuesta de landing con pasos.",
+  "summaryEn": "Logo, product labels, 3D-designed take-away packaging, flyer and a step-by-step landing proposal.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Verdy\\Empaque\\1.JPG",
+   "G:\\Mi unidad\\Clientes Antiguos\\Verdy\\Propuesta\\verdy6.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Verdy\\Propuesta\\a4-a5-flyer-mockup-01.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Verdy\\Propuesta\\verdy.png"
+ },
+ {
+  "id": "verona",
+  "name": "Verona Wedding Planners",
+  "sector": "other",
+  "year": "2014–2016",
+  "ready": false,
+  "title": "Marca y redes para organizadores de bodas",
+  "titleEn": "Brand and social media for wedding planners",
+  "summary": "Propuesta de innovación, logo, tarjetas, posts para redes y sitio web para una empresa de bodas y eventos.",
+  "summaryEn": "Innovation proposal, logo, business cards, social posts and website for a weddings and events company.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Verona\\Tarjetas Verona front.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\Verona\\Diseño\\Post\\Exclusivamente-para-ti.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Verona\\Tarjetas-Verona.png"
+ },
+ {
+  "id": "verti",
+  "name": "Verti",
+  "sector": "other",
+  "sectors": [
+   "industry"
+  ],
+  "year": "2013–2016",
+  "ready": false,
+  "title": "Módulos de jardín vertical con cara feliz",
+  "titleEn": "Vertical garden modules with a happy face",
+  "summary": "Diseño de producto (módulos hexagonales en madera, prototipos y renders) e identidad de marca para jardines verticales.",
+  "summaryEn": "Product design (hexagonal wooden modules, prototypes and renders) and brand identity for vertical gardens.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Verti\\Renders\\Final\\verti-productos.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Verti\\Renders\\Final\\Happy Hive full.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Verti\\Renders\\Final\\logo-verti.png"
+ },
+ {
+  "id": "vidu",
+  "name": "Vidu (antes Let Ube)",
+  "sector": "health",
+  "year": "2018",
+  "ready": false,
+  "title": "Bienestar y spa a domicilio con nueva marca",
+  "titleEn": "A new brand for at-home wellness and spa",
+  "summary": "Propuesta de innovación, nuevo nombre y logo Vidu, diseño de sitio web y piezas de oferta para redes.",
+  "summaryEn": "Innovation proposal, new name and Vidu logo, website design and promotional social pieces.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Vidu\\página web vidu.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "vittal",
+  "name": "Vittal",
+  "sector": "health",
+  "sectors": [
+   "food"
+  ],
+  "year": "2017",
+  "ready": false,
+  "title": "Identidad para asesoría en nutrición y bienestar",
+  "titleEn": "Identity for nutrition and wellness coaching",
+  "summary": "Logo, manual de imagen, papelería (tarjetas, membrete, carpeta), portada de redes, presentación y diseño de sitio web.",
+  "summaryEn": "Logo, brand manual, stationery (cards, letterhead, folder), social cover, presentation and website design.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Vittal\\Digital\\cover.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Vittal\\Imagen\\1.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Vittal\\Imagen\\Entregables finales\\logo-vittal.png"
+ },
+ {
+  "id": "vocalica",
+  "name": "Vocálica",
+  "sector": "other",
+  "sectors": [
+   "tech"
+  ],
+  "year": "2014–2015",
+  "ready": false,
+  "title": "Plataforma web para servicios de escritura",
+  "titleEn": "Web platform for writing services",
+  "summary": "Identidad, estrategia digital, pitch y diseño de la plataforma web (inicio, combos, registro y pasos del pedido).",
+  "summaryEn": "Identity, digital strategy, pitch and web platform design (home, bundles, sign-up and ordering steps).",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Vocálica\\pag web\\Pantallazos\\Vocálica-diseño-pagina-web-HOME-SLIDER-3.png"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Vocálica\\Vocálica logo final-02.jpg"
+ },
+ {
+  "id": "zkin",
+  "name": "Zkin",
+  "sector": "retail",
+  "sectors": [
+   "health",
+   "personal"
+  ],
+  "year": "2025",
+  "ready": true,
+  "title": "Marca y empaques para una línea de cuidado de la piel",
+  "titleEn": "Brand and packaging for a skincare line",
+  "summary": "Logo, hoja de estilo, categorías de producto, etiquetas para envases y caja plegable para una marca de skincare en España.",
+  "summaryEn": "Logo, style sheet, product categories, bottle labels and folding box for a skincare brand in Spain.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\Zkin\\Elementos de marca zkin\\Mockups\\Packaging-Mockup.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Zkin\\Elementos de marca zkin\\Mockups\\Bottle-Mockups.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\Zkin\\Elementos de marca zkin\\Mockups\\logo-1.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\Zkin\\Elementos de marca zkin\\Logos\\social-square-image.jpg"
+ },
+ {
+  "id": "inspira",
+  "name": "Inspira",
+  "sector": "retail",
+  "year": "2015–2016",
+  "ready": false,
+  "title": "Marca y productos de papelería con frases",
+  "titleEn": "Brand and stationery products with quotes",
+  "summary": "Propuesta de innovación, marca, cuadernos, empaques, piezas de feria, redes y sitio web para una marca de productos inspiradores.",
+  "summaryEn": "Innovation proposal, brand, notebooks, packaging, fair pieces, social media and website for an inspirational products brand.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\inspira\\Productos\\productos fotomontajes\\arte cuadernos-02.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\inspira\\caja cojines.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "horizontes-estrategicos",
+  "name": "Horizontes Estratégicos",
+  "skip": true,
+  "images": []
+ },
+ {
+  "id": "ofimio",
+  "name": "ofiMÍO",
+  "sector": "realestate",
+  "year": "2016–2022",
+  "ready": true,
+  "title": "Coworking con fachada, oficinas y marca propias",
+  "titleEn": "A coworking space with its own facade, offices and brand",
+  "summary": "Marca, carta de color, fotomontajes de fachada y oficinas, indumentaria, plantilla de presentación, redes y sitio web para un coworking en Bogotá.",
+  "summaryEn": "Brand, colour chart, facade and office photomontages, uniforms, presentation template, social media and website for a coworking space in Bogotá.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\ofiMÍO\\Fotomontajes\\57db19264e6302184820fabb_fachada-ofimio-montaje.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\ofiMÍO\\Fotomontajes\\cafelugar.png",
+   "G:\\Mi unidad\\Clientes Antiguos\\ofiMÍO\\Fotomontajes\\capacitaciones.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "tuapto",
+  "name": "tuapto",
+  "sector": "realestate",
+  "year": "2021–2022",
+  "ready": true,
+  "title": "Marca y sitio para apartaestudios sin tanto papeleo",
+  "titleEn": "Brand and website for hassle-free studio apartments",
+  "summary": "Logo, manual de marca, impresos, presentación, aplicaciones (gorras, camisetas, tarjetas, aviso) y diseño del sitio web para alquiler de apartaestudios.",
+  "summaryEn": "Logo, brand manual, print pieces, presentation, applications (caps, t-shirts, cards, sign) and website design for studio apartment rentals.",
+  "images": [
+   "G:\\Mi unidad\\Clientes Antiguos\\tuapto\\Elementos de Marca tuapto\\Mockups\\Light.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\tuapto\\1x\\Mesa de trabajo 1tuapto.jpg",
+   "G:\\Mi unidad\\Clientes Antiguos\\tuapto\\Elementos de Marca tuapto\\Mockups\\41257-snapback_cap_mockup.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\tuapto\\1x\\logo morado.png"
+ },
+ {
+  "id": "zazonarte",
+  "name": "Zazonarte",
+  "sector": "restaurants",
+  "sectors": [
+   "food"
+  ],
+  "year": "2017–2018",
+  "ready": false,
+  "title": "Logo, menú y piezas para un servicio de catering",
+  "titleEn": "Logo, menu and pieces for a catering service",
+  "summary": "Propuestas y logo final, tarjetas de presentación, volantes, publicidad, mesas de beer pong y pendones de menú.",
+  "summaryEn": "Logo proposals and final logo, business cards, flyers, advertising, beer pong tables and menu banners.",
+  "images": [],
+  "logo": "G:\\Mi unidad\\Clientes Antiguos\\zazonarte\\Imagen\\Logo_elegido.png"
+ },
+ {
+  "id": "andrea-carmona",
+  "name": "Andrea Carmona",
+  "sector": "personal",
+  "year": "2024",
+  "ready": true,
+  "title": "Una marca personal con aroma a café",
+  "titleEn": "A personal brand with the warmth of coffee",
+  "summary": "Logo, patrón de granos de café, papelería y tarjetas para la marca personal de Andrea Carmona.",
+  "summaryEn": "Logo, coffee-bean pattern, stationery and business cards for Andrea Carmona's personal brand.",
+  "images": [
+   "G:\\Mi unidad\\Marcas Personales\\Andrea Carmona\\9.jpg",
+   "G:\\Mi unidad\\Marcas Personales\\Andrea Carmona\\1.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "andrea-perez",
+  "name": "Andrea Pérez",
+  "sector": "personal",
+  "year": "2022",
+  "ready": true,
+  "title": "Identidad personal cálida y cercana",
+  "titleEn": "A warm, approachable personal identity",
+  "summary": "Propuestas de logo, sello, tarjetas y papelería para la marca personal de Andrea Pérez, con presentación de marca.",
+  "summaryEn": "Logo proposals, stamp, business cards and stationery for Andrea Pérez's personal brand, with a brand presentation.",
+  "images": [
+   "G:\\Mi unidad\\Marcas Personales\\Andrea Pérez\\3.jpg",
+   "G:\\Mi unidad\\Marcas Personales\\Andrea Pérez\\1.jpg",
+   "G:\\Mi unidad\\Marcas Personales\\Andrea Pérez\\2.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Marcas Personales\\Andrea Pérez\\logohorizongal.png"
+ },
+ {
+  "id": "christine-dyer",
+  "name": "Christine Dyer",
+  "sector": "personal",
+  "year": "2025–2026",
+  "ready": true,
+  "title": "Un árbol que crece con su nombre",
+  "titleEn": "A tree that grows with her name",
+  "summary": "Logo con símbolo de árbol, tarjetas y papelería, más sitio web con video tutorial para editarlo.",
+  "summaryEn": "Tree-symbol logo, business cards and stationery, plus a website with a video tutorial for editing it.",
+  "images": [
+   "G:\\Mi unidad\\Marcas Personales\\Christine Dyer\\4.jpg",
+   "G:\\Mi unidad\\Marcas Personales\\Christine Dyer\\1.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Marcas Personales\\Christine Dyer\\cd.png"
+ },
+ {
+  "id": "cote-castaneda",
+  "name": "Coté Castañeda",
+  "sector": "personal",
+  "year": "2021",
+  "ready": true,
+  "title": "Firma propia para una líder en sostenibilidad",
+  "titleEn": "A signature identity for a sustainability leader",
+  "summary": "Logo tipográfico, patrones, tarjetas y banner de LinkedIn para la marca personal de Coté Castañeda.",
+  "summaryEn": "Typographic logo, patterns, business cards and LinkedIn banner for Coté Castañeda's personal brand.",
+  "images": [
+   "G:\\Mi unidad\\Marcas Personales\\Coté\\Diseños\\2.jpg",
+   "G:\\Mi unidad\\Marcas Personales\\Coté\\Linkedin-Mockup-Coté-Castañeda.jpg",
+   "G:\\Mi unidad\\Marcas Personales\\Coté\\Diseños\\4.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "fernanda-gil",
+  "name": "Fernanda Gil",
+  "sector": "personal",
+  "year": "2022",
+  "ready": true,
+  "title": "De muchas caras a una sola marca",
+  "titleEn": "From many looks to one clear brand",
+  "summary": "Diagnóstico de su imagen anterior, nuevo logo, patrón, iconos, stickers y papelería para Fernanda Gil, consultora de marketing.",
+  "summaryEn": "Audit of her previous image, new logo, pattern, icons, stickers and stationery for Fernanda Gil, a marketing consultant.",
+  "images": [
+   "G:\\Mi unidad\\Marcas Personales\\Fernanda Gil\\ilovepdf_pages-to-jpg\\Presentación marca Fernanda Gil_page-0022.jpg",
+   "G:\\Mi unidad\\Marcas Personales\\Fernanda Gil\\ilovepdf_pages-to-jpg\\Presentación marca Fernanda Gil_page-0021.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "jema",
+  "name": "Jema",
+  "sector": "health",
+  "sectors": [
+   "personal"
+  ],
+  "year": "2026",
+  "ready": true,
+  "title": "Identidad serena para medicina homeopática",
+  "titleEn": "A calm identity for homeopathic medicine",
+  "summary": "Logo, papelería, etiqueta de frasco, uniforme, señalética y redes para Jema, consultorio de medicina homeopática.",
+  "summaryEn": "Logo, stationery, bottle label, uniform, signage and social media for Jema, a homeopathic medicine practice.",
+  "images": [
+   "G:\\Mi unidad\\Marcas Personales\\Jema\\Mockups\\freepik__variations__97938.png",
+   "G:\\Mi unidad\\Marcas Personales\\Jema\\Mockups\\freepik__crear-un-set-de-mockups-que-muestre-una-identidad-__97935.png"
+  ],
+  "logo": "G:\\Mi unidad\\Marcas Personales\\Jema\\4x\\jema1.png"
+ },
+ {
+  "id": "mariana-duenas",
+  "name": "Mariana Dueñas",
+  "sector": "personal",
+  "year": "2017–2025",
+  "ready": false,
+  "title": "Marca personal en construcción",
+  "titleEn": "A personal brand in progress",
+  "summary": "Bitácora de crecimiento (2017) y trabajo inicial de marca 'Maya' (2025) para Mariana Dueñas.",
+  "summaryEn": "Growth log (2017) and early 'Maya' brand work (2025) for Mariana Dueñas.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "ivana-gonzalez",
+  "name": "Ivana González (Management 360)",
+  "sector": "personal",
+  "sectors": [
+   "education"
+  ],
+  "year": "2021",
+  "ready": false,
+  "title": "Sitio web para una consultora en agilidad",
+  "titleEn": "A website for an agility consultant",
+  "summary": "Diseño de página web 'Management 360' con iconos de servicios (coaching, agilidad, mentoring, capacitaciones).",
+  "summaryEn": "'Management 360' web page design with service icons (coaching, agility, mentoring, training).",
+  "images": [],
+  "logo": "G:\\Mi unidad\\Marcas Personales\\Ivana\\logo-360.png"
+ },
+ {
+  "id": "icontec",
+  "name": "Icontec",
+  "sector": "other",
+  "year": "2015–2019",
+  "ready": false,
+  "title": "",
+  "titleEn": "",
+  "summary": "Solo manual y sello ISO 9001 de Icontec (archivos del cliente).",
+  "summaryEn": "Only Icontec's ISO 9001 seal and manual (client files).",
+  "images": [],
+  "logo": null,
+  "skip": true
+ },
+ {
+  "id": "claudia-rojas",
+  "name": "Claudia Rojas",
+  "sector": "personal",
+  "sectors": [
+   "health"
+  ],
+  "year": "2021",
+  "ready": true,
+  "title": "Un símbolo que se expande como una semilla al viento",
+  "titleEn": "A symbol that spreads like seeds in the wind",
+  "summary": "Logo con símbolo de puntos inspirado en el diente de león, monograma CR, tarjetas y plantillas para Instagram.",
+  "summaryEn": "Dandelion-inspired dotted logo, CR monogram, business cards and Instagram templates.",
+  "images": [
+   "G:\\Mi unidad\\Marcas Personales\\Claudia Rojas\\mockups\\Natural-Paper-Printed-Logo-MockUp.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "cwi",
+  "name": "Community Workforce Institute (CWI)",
+  "sector": "education",
+  "sectors": [
+   "health"
+  ],
+  "year": "2026",
+  "ready": true,
+  "title": "Una marca que ayuda a las comunidades a florecer",
+  "titleEn": "A brand that helps communities flourish",
+  "summary": "Nuevo logo, guía de marca para aliados, kit de marca, uniformes y sitio web para un instituto que forma trabajadores comunitarios de salud.",
+  "summaryEn": "New logo, partner brand guide, brand kit, uniforms and website for an institute that trains community health workers.",
+  "images": [
+   "G:\\Mi unidad\\CWI\\V2\\magnific_photoshoot-frame-variatio_0eDFlKwTfW.png"
+  ],
+  "logo": "G:\\Mi unidad\\CWI\\cwi logo.png"
+ },
+ {
+  "id": "pequeloop",
+  "name": "Pequeloop",
+  "sector": "retail",
+  "year": "2026",
+  "ready": true,
+  "title": "El clóset que crece con tu peque",
+  "titleEn": "The closet that grows with your little one",
+  "summary": "Naming visual, logo, hoja de estilo, empaques y diseño web para una membresía de ropa infantil circular.",
+  "summaryEn": "Logo, style sheet, packaging and web design for a circular kids' clothing membership.",
+  "images": [
+   "G:\\Mi unidad\\Pequeloop\\Mockups\\pequeloop branding (1).png",
+   "G:\\Mi unidad\\Pequeloop\\pequeloop sytle sheet.png"
+  ],
+  "logo": "G:\\Mi unidad\\Pequeloop\\pequeloop logo.png"
+ },
+ {
+  "id": "tinyroots",
+  "name": "Tinyroots",
+  "sector": "education",
+  "year": "2024–2026",
+  "ready": true,
+  "title": "Raíces de color para crecer jugando",
+  "titleEn": "Colorful roots for growing through play",
+  "summary": "Logo, papelería, personaje Bloomy (Buddy Bloom) con su manual, sitio web y marca hermana Project Growth.",
+  "summaryEn": "Logo, stationery, the Bloomy (Buddy Bloom) character with its manual, website and sister brand Project Growth.",
+  "images": [
+   "G:\\Mi unidad\\tinyroots\\Logo Tinyroots- Marca con assets\\Logo Tinyroots\\Mockups\\2.jpg",
+   "G:\\Mi unidad\\tinyroots\\Elementos de Marca Tinyroots\\Imagenes Bloomy\\Bloomy (10).png",
+   "G:\\Mi unidad\\tinyroots\\Logo Tinyroots- Marca con assets\\Logo Tinyroots\\Mockups\\1.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "banco-familiar",
+  "name": "Banco Familiar",
+  "sector": "other",
+  "year": "2026",
+  "ready": true,
+  "title": "Una memoria anual que se recorre como un sitio",
+  "titleEn": "An annual report you browse like a website",
+  "summary": "Landing de la Memoria Anual 2025 «Nuestra gestión» y manual de marca aplicado.",
+  "summaryEn": "Landing page for the 2025 annual report «Nuestra gestión» and an applied brand manual.",
+  "images": [
+   "G:\\Mi unidad\\Banco Familiar\\Landing\\1.png"
+  ],
+  "logo": "G:\\Mi unidad\\Banco Familiar\\banco familiar logo.png"
+ },
+ {
+  "id": "blacky-meals",
+  "name": "Blacky Meals",
+  "sector": "pets",
+  "sectors": [
+   "food"
+  ],
+  "year": "2026",
+  "ready": true,
+  "title": "Lo que ves es lo que come",
+  "titleEn": "What you see is what your dog eats",
+  "summary": "Sistema de marca para comida real para perros: logo, ilustración de Blacky, empaques por receta, sticker de adopción, papelería, redes y web.",
+  "summaryEn": "Brand system for real dog food: logo, Blacky illustration, per-recipe packaging, adoption sticker, stationery, social and web.",
+  "images": [
+   "G:\\Mi unidad\\Blacky Meals\\BM_Sistema-de-marca_v02\\02_Logo_y_Blacky\\Blacky_Ilustracion\\BM_Tablero-de-marca_alineacion.png",
+   "G:\\Mi unidad\\Blacky Meals\\BM_Sistema-de-marca_v02\\03_Empaque\\Renders\\BM_render_linea-5-recetas.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "adriana-penuela-useche",
+  "name": "Adriana Penuela-Useche",
+  "sector": "personal",
+  "year": "2023–2024",
+  "ready": true,
+  "title": "Una marca personal para finanzas y tecnología climática",
+  "titleEn": "A personal brand for climate-tech finance",
+  "summary": "Logo, hoja de estilo, papelería, imágenes de blog y diseño web para una consultora en estrategia y financiación de tecnología climática.",
+  "summaryEn": "Logo, style sheet, stationery, blog imagery and web design for a climate-tech strategy and fundraising consultant.",
+  "images": [
+   "G:\\Mi unidad\\Marcas Personales\\Adriana Penuela-Useche\\Mockup\\Logo_05.jpg",
+   "G:\\Mi unidad\\Marcas Personales\\Adriana Penuela-Useche\\Página Web\\Página-Web-services.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "monica-bautista",
+  "name": "Mónica Bautista",
+  "sector": "personal",
+  "year": "2023",
+  "ready": false,
+  "title": "Campaña de propuesta para un club social",
+  "titleEn": "Proposal campaign for a social club",
+  "summary": "Piezas verticales para una propuesta de gobernabilidad 2023–2025 en un club, brochures y fotos.",
+  "summaryEn": "Vertical pieces for a 2023–2025 governance proposal at a club, plus brochures and photos.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "rusmila-okuale",
+  "name": "Rusmila Okuale",
+  "sector": "personal",
+  "year": "2022",
+  "ready": false,
+  "title": "Marca personal y página web",
+  "titleEn": "Personal brand and website",
+  "summary": "Rediseño de marca personal y home de página web.",
+  "summaryEn": "Personal brand redesign and website home page.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "rocio-suarez",
+  "name": "Rocío Suárez",
+  "sector": "personal",
+  "year": "2021–2026",
+  "ready": false,
+  "title": "Sitio web de entrenamiento",
+  "titleEn": "Training website",
+  "summary": "Sitio web con cursos, testimonios, entrenadores y blog.",
+  "summaryEn": "Website with courses, testimonials, trainers and blog.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "cemex",
+  "name": "Cemex HighTech",
+  "sector": "industry",
+  "year": "2023–2025",
+  "ready": true,
+  "title": "Concreto de alta tecnología, explicado con claridad",
+  "titleEn": "High-tech concrete, explained clearly",
+  "summary": "Marca Cemex HighTech y ConcretoPro: valla, sello de producto, instructivos, video avatar y página web.",
+  "summaryEn": "Cemex HighTech and ConcretoPro branding: billboard, product seal, guides, avatar video and website.",
+  "images": [
+   "G:\\Mi unidad\\Cemex\\mockups\\Billboard_MockupsForFree.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "mayo-rd",
+  "name": "Mayo RD",
+  "sector": "mobility",
+  "sectors": [
+   "retail"
+  ],
+  "year": "2026",
+  "ready": true,
+  "title": "Una llantería con identidad de taller pro",
+  "titleEn": "A tire shop with a pro workshop identity",
+  "summary": "Logo, señalética y artes para una tienda de llantas nuevas y usadas.",
+  "summaryEn": "Logo, signage and artwork for a new and used tire shop.",
+  "images": [
+   "G:\\Mi unidad\\Grupo Alejandra\\Mayo RD\\Elementos de Marca Mayo RD\\Mockups\\mayord  (1).png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "taxcan",
+  "name": "Taxcan",
+  "sector": "other",
+  "year": "2025",
+  "ready": true,
+  "title": "Un tucán que ordena los impuestos",
+  "titleEn": "A toucan that sorts out taxes",
+  "summary": "Logo, mockups, fotos y sitio web para una firma de impuestos.",
+  "summaryEn": "Logo, mockups, photos and website for a tax firm.",
+  "images": [
+   "G:\\Mi unidad\\Grupo Alejandra\\AR Figures\\Mockup\\1.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "grupo-alternativas",
+  "name": "Grupo Alternativas",
+  "sector": "industry",
+  "sectors": [
+   "food"
+  ],
+  "year": "2026",
+  "ready": true,
+  "title": "Una marca global para soluciones de la industria alimentaria",
+  "titleEn": "A global brand for food-industry solutions",
+  "summary": "Estrategia de marca, logo, papelería, presentación, stand, firma de correo y mockups de marca.",
+  "summaryEn": "Brand strategy, logo, stationery, presentation, trade-show stand, email signature and brand mockups.",
+  "images": [
+   "G:\\Mi unidad\\Grupo alternativas\\4x\\Final\\magnific__1-studio-photoshoot-of-stationary-applying-in-a-se__8501.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "window-tinting-plus",
+  "name": "Window Tinting Plus",
+  "sector": "mobility",
+  "year": "2025",
+  "ready": true,
+  "title": "Precisión de taller, de la marca a la web",
+  "titleEn": "Workshop precision, from brand to website",
+  "summary": "Nuevo logo, papelería, piezas, video de transición de marca y sitio web para un taller de polarizado y PPF.",
+  "summaryEn": "New logo, stationery, pieces, brand transition video and website for a window tint and PPF shop.",
+  "images": [
+   "G:\\Mi unidad\\Windows Tinting\\Mockups\\1.jpg",
+   "G:\\Mi unidad\\Windows Tinting\\Página web\\window-tinting-about.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "hacienda",
+  "name": "Hacienda Parrilla Bar",
+  "sector": "restaurants",
+  "year": "2025–2026",
+  "ready": true,
+  "title": "Una parrilla colombiana con carta de cuero",
+  "titleEn": "A Colombian grill with a leather-bound menu",
+  "summary": "Logo, menú impreso, menú QR, sitio web, redes, promos y fotos de platos.",
+  "summaryEn": "Logo, printed menu, QR menu, website, social, promos and dish photography.",
+  "images": [
+   "G:\\Mi unidad\\Restaurantes\\Hacienda\\Mockups\\Menu_final-1.jpg",
+   "G:\\Mi unidad\\Restaurantes\\Hacienda\\pagina web\\1.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "casa-en-el-aire",
+  "name": "Casa en el Aire Gastrobar",
+  "sector": "restaurants",
+  "year": "2025–2026",
+  "ready": true,
+  "title": "México y Colombia unidos por el sabor",
+  "titleEn": "Mexico and Colombia united by flavor",
+  "summary": "Logo, avisos A-Stand, menús, redes, banners, food truck y página web para un gastrobar.",
+  "summaryEn": "Logo, A-stand signs, menus, social, banners, food truck and website for a gastrobar.",
+  "images": [
+   "G:\\Mi unidad\\Restaurantes\\Casa en el Aire\\A-Stand\\CEEA A-Stand Lado A Restaurante preview.png"
+  ],
+  "logo": null
+ },
+ {
+  "id": "diamond-club",
+  "name": "Diamond Club",
+  "sector": "restaurants",
+  "year": "2025",
+  "ready": true,
+  "title": "Un club con brillo propio",
+  "titleEn": "A club with its own shine",
+  "summary": "Logo, monograma DC, mockups de merch y videos.",
+  "summaryEn": "Logo, DC monogram, merch mockups and videos.",
+  "images": [
+   "G:\\Mi unidad\\Restaurantes\\Diamond Club\\Mockups\\2.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "marco-polo",
+  "name": "Marco Polo Education",
+  "sector": "education",
+  "year": "2025",
+  "ready": true,
+  "title": "Un símbolo que es brújula y mundo a la vez",
+  "titleEn": "A symbol that is both compass and world",
+  "summary": "Logo, tipografía y colores, membrete, íconos, página web y marketing digital para una agencia de educación internacional.",
+  "summaryEn": "Logo, type and color, letterhead, icons, website and digital marketing for an international education agency.",
+  "images": [
+   "G:\\Mi unidad\\Marco Polo\\Diseño\\2.jpg",
+   "G:\\Mi unidad\\Marco Polo\\Diseño\\1.jpg"
+  ],
+  "logo": "G:\\Mi unidad\\Marco Polo\\MPU.png"
+ },
+ {
+  "id": "toro-mambo",
+  "name": "Toro Mambo",
+  "sector": "restaurants",
+  "year": "2025",
+  "ready": true,
+  "title": "Un toro con flores para una cocina con fiesta",
+  "titleEn": "A bull in bloom for a festive kitchen",
+  "summary": "Logo, elementos de marca, menú, artes y página web para un restaurante.",
+  "summaryEn": "Logo, brand elements, menu, artwork and website for a restaurant.",
+  "images": [
+   "G:\\Mi unidad\\MEX Group\\Toro Mambo\\Mockups\\1.jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "lnsr",
+  "name": "LNSR",
+  "sector": "restaurants",
+  "year": "2025",
+  "ready": false,
+  "title": "Logo y sitio para un restaurante",
+  "titleEn": "Logo and website for a restaurant",
+  "summary": "Proceso de logo, presentación, mockups, fotos y página web.",
+  "summaryEn": "Logo process, presentation, mockups, photos and website.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "puerta-del-sol",
+  "name": "Puerta del Sol",
+  "sector": "restaurants",
+  "year": "2025–2026",
+  "ready": false,
+  "title": "Marketing completo para un restaurante",
+  "titleEn": "Full marketing for a restaurant",
+  "summary": "Logo, menú, sitio web, gift cards, QR de recompensas, posts, email marketing y piezas de temporada.",
+  "summaryEn": "Logo, menu, website, gift cards, rewards QR, posts, email marketing and seasonal pieces.",
+  "images": [],
+  "logo": "G:\\Mi unidad\\Restaurantes\\Puerta del Sol\\Logos Puerta del Sol\\Logo-sol.png"
+ },
+ {
+  "id": "equipark",
+  "name": "Equipark",
+  "sector": "mobility",
+  "year": "2024",
+  "ready": true,
+  "title": "Una e que se mueve como el tráfico",
+  "titleEn": "An e that moves like traffic",
+  "summary": "Nuevo logo, style sheet, brochure, papelería, firmas, tríptico, stand y propuesta de señalética para un operador de parqueaderos.",
+  "summaryEn": "New logo, style sheet, brochure, stationery, signatures, trifold, stand and signage proposal for a parking operator.",
+  "images": [
+   "G:\\Mi unidad\\Berrio\\equipark\\equipark - Elementos de Marca\\Mockups\\equipark-mockup (1).jpg"
+  ],
+  "logo": null
+ },
+ {
+  "id": "muvify",
+  "name": "Muvify (antes iPark)",
+  "sector": "mobility",
+  "year": "2020–2026",
+  "ready": false,
+  "title": "De iPark a Muvify: una marca de movilidad renovada",
+  "titleEn": "From iPark to Muvify: a renewed mobility brand",
+  "summary": "Rebranding con estrategia, logo, manual, kit, video, social, web y portal de entrega.",
+  "summaryEn": "Rebrand with strategy, logo, manual, kit, video, social, web and delivery portal.",
+  "images": [],
+  "logo": null
+ },
+ {
+  "id": "sanuteam",
+  "name": "Sanuteam",
+  "sector": "health",
+  "year": "2026",
+  "ready": false,
+  "title": "Una marca para nutrir a la niñez",
+  "titleEn": "A brand to nourish childhood",
+  "summary": "Logos, manual de marca interactivo, kit, piezas para redes, videos del logo, estrategia y migración del sitio web.",
+  "summaryEn": "Logos, interactive brand manual, kit, social pieces, logo videos, strategy and website migration.",
+  "images": [],
+  "logo": "G:\\Mi unidad\\Sanuteam\\Sanuteam - Agent\\Mapa de logos.png"
+ },
+ {
+  "id": "revista-level",
+  "name": "Revista Level",
+  "sector": "other",
+  "year": "2019–2026",
+  "ready": false,
+  "title": "Identidad y plataforma para una revista",
+  "titleEn": "Identity and platform for a magazine",
+  "summary": "Identidad 2026, logos, papelería, kit, social, video y sitio web con CMS editorial.",
+  "summaryEn": "2026 identity, logos, stationery, kit, social, video and website with an editorial CMS.",
+  "images": [],
+  "logo": null
+ }
+]
