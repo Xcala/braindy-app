@@ -35,8 +35,8 @@ export const UPDATE_SCHEMA = {
     blocks: { type: 'array', description: 'The whole slide order, each on or off. Keys: ' + BLOCK_KEYS.join(', ') + '. cover stays first, talk last.',
       items: { type: 'object', properties: { key: { type: 'string', enum: BLOCK_KEYS }, on: { type: 'boolean' } }, required: ['key', 'on'] } },
     auditHeadline: { type: 'string', description: 'Audit slide headline, contrast style (e.g. «La misión es clara. El sitio web, invisible.»)' },
-    auditScores: { type: 'array', maxItems: 8, description: 'The 0–10 audit, one per axis (identity, typography, website, SEO, content, authority…)',
-      items: { type: 'object', properties: { area: { type: 'string' }, score: { type: 'number' }, note: { type: 'string', description: 'One clear sentence' } }, required: ['area', 'score'] } },
+    auditScores: { type: 'array', maxItems: 16, description: 'The 0–10 audit of the whole brand (Brand OS), one per area, grouped by layer: strategy (positioning, portfolio, authority), image (logo, visual system, packaging, product photos), web (site, own online store, marketplaces), comms (SEO and AI visibility, content and social, reputation), ops (service and conversion)',
+      items: { type: 'object', properties: { area: { type: 'string' }, score: { type: 'number' }, note: { type: 'string', description: 'One clear sentence' }, layer: { type: 'string', enum: ['strategy', 'image', 'web', 'comms', 'ops'] } }, required: ['area', 'score'] } },
     auditFacts: { type: 'array', maxItems: 6, description: 'Hard data found while researching (visits a month, % paid traffic, followers…), each with its source',
       items: { type: 'object', properties: { label: { type: 'string' }, value: { type: 'string' }, source: { type: 'string' } }, required: ['label', 'value'] } },
     goals: { type: 'array', maxItems: 6, description: '6-month goals with numbers: from now to target (only with real data behind)',
@@ -85,7 +85,7 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
     ? v.filter((r) => r && typeof r === 'object').slice(0, max).map((r) => Object.fromEntries(keys.map((k) => [k, (r as Record<string, unknown>)[k]])
       .filter(([, val]) => val !== undefined).map(([k, val]) => [k, typeof val === 'number' ? val : str(val, 300)]))) : undefined;
   if (x.auditHeadline !== undefined || x.auditScores !== undefined || x.auditFacts !== undefined) {
-    const scores = (rows(x.auditScores, ['area', 'score', 'note'], 8) ?? p.audit?.scores ?? [])
+    const scores = (rows(x.auditScores, ['area', 'score', 'note', 'layer'], 16) ?? p.audit?.scores ?? [])
       .map((r: Record<string, unknown>) => ({ ...r, score: Math.max(0, Math.min(10, Number(r.score) || 0)) }));
     set('audit', { headline: str(x.auditHeadline, 160) ?? p.audit?.headline ?? '', scores, facts: rows(x.auditFacts, ['label', 'value', 'source'], 6) ?? p.audit?.facts ?? [] }, 'diagnóstico');
   }
