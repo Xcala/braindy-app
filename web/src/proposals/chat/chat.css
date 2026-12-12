@@ -18,3 +18,11 @@
 .pdetail-tabs button { padding: .5rem 1rem; white-space: nowrap; }
 @media (max-width: 64rem) { .pchat { max-height: none; min-height: 22rem; } }
 .stage-view button { padding: .375rem .75rem; white-space: nowrap; }
+.pchat-msg { white-space: normal; }
+.pchat-li { padding-left: 1rem; position: relative; }
+.pchat-li::before { content: '•'; position: absolute; left: .25rem; }
+.pchat-step { display: block; font-size: .8125rem; margin-top: .25rem; }
+.pchat-files { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .375rem; }
+.pchat-files span { font-size: .75rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: .125rem .5rem; color: var(--ink); }
+.pchat-files button { margin-left: .25rem; border: 0; background: none; cursor: pointer; color: var(--mute, #667); }
+.pchat-form .row { justify-content: flex-end; flex-wrap: wrap; }

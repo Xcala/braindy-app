@@ -67,7 +67,7 @@ export async function claudeTurnStream(system: string, messages: unknown[], tool
           else if (ev.delta?.type === 'signature_delta') b.signature = (b.signature ?? '') + (ev.delta.signature ?? '');
         } else if (ev.type === 'content_block_stop') {
           const b = blocks[ev.index];
-          if (b?.type === 'tool_use') { try { b.input = json[ev.index] ? JSON.parse(json[ev.index]!) : {}; } catch { b.input = {}; } }
+          if (b?.type === 'tool_use' || b?.type === 'server_tool_use') { try { b.input = json[ev.index] ? JSON.parse(json[ev.index]!) : {}; } catch { b.input = {}; } }
         } else if (ev.type === 'message_delta') { stop = ev.delta?.stop_reason ?? stop; usage = { ...usage, ...(ev.usage ?? {}) }; }
         else if (ev.type === 'error') throw new Error(`ai_stream_${ev.error?.type ?? 'error'}`);
       }

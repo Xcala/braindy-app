@@ -14,9 +14,9 @@ export const convertToBrand = (id: string) =>
 export const proposalFileUrl = (id: string, fileId: string) =>
   api<{ url: string }>(`/v1/admin/proposals/${id}/files/${fileId}/url`).then((r) => r.url);
 
-export async function uploadProposalFile(id: string, file: File, onProgress: (p: number) => void) {
+export async function uploadProposalFile(id: string, file: File, onProgress: (p: number) => void, internal = false) {
   const start = await api<{ fileId: string; url: string; contentType: string }>(`/v1/admin/proposals/${id}/uploads`, {
-    method: 'POST', body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream', size: file.size }),
+    method: 'POST', body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream', size: file.size, internal }),
   });
   await new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -29,6 +29,7 @@ export async function uploadProposalFile(id: string, file: File, onProgress: (p:
   });
   const token = await auth.currentUser?.getIdToken();
   await fetch(`${API_URL}/v1/admin/proposals/${id}/uploads/${start.fileId}/complete`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+  return start.fileId;
 }
 
 // ---------- public (no login) ----------
@@ -48,6 +49,3 @@ export const publicApi = {
     fetch(`${API_URL}/public/p/${t}/files/${fileId}`).then((r) => r.json()).then((r: { url: string }) => r.url),
 };
 
-/** One message to the proposal chat: Claude answers and fills the proposal (server side). */
-export const sendProposalChat = (id: string, text: string) =>
-  api<{ reply: string; changed: string[] }>(`/v1/admin/proposals/${id}/chat`, { method: 'POST', body: JSON.stringify({ text }) });

@@ -12,7 +12,7 @@ import { folderOps } from './folderOps.js';
 import { search } from './search.js';
 import { allFiles } from './allFiles.js';
 import { adminProposals, publicProposals } from './proposals.js';
-import { adminProposalChat } from './proposalChat.js';
+import { adminProposalChat } from './proposalChat/route.js';
 import { adminCases } from './cases.js';
 import { adminRequests, requests } from './requests.js';
 import { requestCancel } from './requestCancel.js';

@@ -1,0 +1,85 @@
+// What the chat may change in a proposal, as one Firestore update. Every field is optional: only what changes is sent.
+export const SECTORS = ['food', 'restaurants', 'health', 'education', 'legal', 'realestate', 'mobility', 'tech', 'retail', 'industry', 'pets', 'personal', 'other'];
+export const BLOCK_KEYS = ['cover', 'cases', 'credentials', 'reel', 'diagnosis', 'team', 'how', 'offer', 'levels', 'custom', 'start', 'app', 'talk'];
+
+export type Input = Partial<Record<string, unknown>> & {
+  prices?: number[]; credits?: number[]; caseIds?: string[]; levelNames?: string[]; levelBullets?: string[][];
+  blocks?: Array<{ key: string; on: boolean }>;
+};
+
+export const UPDATE_SCHEMA = {
+  type: 'object',
+  properties: {
+    company: { type: 'string', description: 'Client company or brand name' },
+    contactName: { type: 'string' }, contactEmail: { type: 'string' }, contactPhone: { type: 'string', description: 'WhatsApp with country code' },
+    title: { type: 'string', description: 'Proposal title, short (e.g. «Marca y presencia 2027»)' },
+    lang: { type: 'string', enum: ['es', 'en'], description: 'Language the client reads' },
+    validUntil: { type: 'string', description: 'YYYY-MM-DD' },
+    sector: { type: 'string', enum: SECTORS },
+    today: { type: 'string', description: '«Lo que vemos · hoy»: 1–2 sentences, client-facing, in the client language' },
+    insights: { type: 'string', description: 'Key findings today, one per line' },
+    target: { type: 'string', description: '«A dónde lo llevamos»: 1–2 sentences, client-facing' },
+    changes: { type: 'string', description: 'What changes, one per line' },
+    caseIds: { type: 'array', items: { type: 'string' }, description: 'Success cases to show, in order (ids from «casos»). Max 8.' },
+    recommendedLevel: { type: 'integer', enum: [1, 2, 3] },
+    prices: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: 'Monthly price of levels 1–3 for this client' },
+    credits: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3 },
+    currency: { type: 'string', enum: ['usd', 'cop'] },
+    levelNames: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 3 },
+    levelBullets: { type: 'array', items: { type: 'array', items: { type: 'string' } }, minItems: 3, maxItems: 3, description: 'What each level includes, 3–6 short points each' },
+    levelNote: { type: 'string', description: 'Small print under the levels (e.g. taxes, minimum term)' },
+    customTitle: { type: 'string', description: 'Title of the free block (something only this client gets)' },
+    customBody: { type: 'string', description: 'Free block points, one per line' },
+    blocks: { type: 'array', description: 'The whole slide order, each on or off. Keys: ' + BLOCK_KEYS.join(', ') + '. cover stays first, talk last.',
+      items: { type: 'object', properties: { key: { type: 'string', enum: BLOCK_KEYS }, on: { type: 'boolean' } }, required: ['key', 'on'] } },
+    view: { type: 'string', enum: ['auto', 'page', 'slides'], description: 'How the client link opens' },
+    notes: { type: 'string', description: 'Internal notes, never shown to the client' },
+  },
+};
+
+const str = (v: unknown, max = 1500) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
+
+export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: Record<string, unknown>; changed: string[] } {
+  const patch: Record<string, unknown> = {};
+  const changed: string[] = [];
+  const set = (path: string, v: unknown, label: string) => { if (v !== undefined) { patch[path] = v; changed.push(label); } };
+  set('prospect.company', str(x.company, 120), 'empresa');
+  set('prospect.name', str(x.contactName, 120), 'contacto');
+  set('prospect.email', str(x.contactEmail, 160), 'correo');
+  set('prospect.phone', str(x.contactPhone, 40), 'WhatsApp');
+  set('title', str(x.title, 120), 'título');
+  if (x.lang === 'es' || x.lang === 'en') set('lang', x.lang, 'idioma');
+  if (typeof x.validUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.validUntil)) set('validUntil', x.validUntil, 'vigencia');
+  if (typeof x.sector === 'string' && SECTORS.includes(x.sector)) set('sector', x.sector, 'sector');
+  set('fromA.today', str(x.today), 'lo que vemos');
+  set('fromA.insights', str(x.insights), 'hallazgos');
+  set('toB.target', str(x.target), 'a dónde lo llevamos');
+  set('toB.changes', str(x.changes), 'qué cambia');
+  if (Array.isArray(x.caseIds)) set('caseIds', x.caseIds.filter((s) => typeof s === 'string').slice(0, 8), 'casos');
+  set('notes', str(x.notes, 3000), 'notas');
+  if (x.view === 'auto' || x.view === 'page' || x.view === 'slides') set('view', x.view, 'cómo se abre');
+  if (x.customTitle !== undefined || x.customBody !== undefined) {
+    set('custom', { title: str(x.customTitle, 120) ?? p.custom?.title ?? '', body: str(x.customBody, 2000) ?? p.custom?.body ?? '' }, 'bloque libre');
+  }
+  if (Array.isArray(x.blocks)) {
+    const seen = new Set<string>();
+    const list = x.blocks.filter((b) => b && BLOCK_KEYS.includes(b.key) && !seen.has(b.key) && seen.add(b.key)).map((b) => ({ key: b.key, on: b.on !== false }));
+    const sorted = [...list.filter((b) => b.key === 'cover'), ...list.filter((b) => b.key !== 'cover' && b.key !== 'talk'), ...list.filter((b) => b.key === 'talk')];
+    if (sorted.length) set('blocks', sorted, 'láminas');
+  }
+  const lv = p.levels;
+  if (lv && (x.prices || x.credits || x.recommendedLevel || x.currency || x.levelNames || x.levelBullets || x.levelNote !== undefined)) {
+    const items = (lv.items as Array<Record<string, unknown>>).map((it, i) => ({
+      ...it,
+      ...(typeof x.prices?.[i] === 'number' ? { price: Math.max(0, Math.round(x.prices[i])) } : {}),
+      ...(typeof x.credits?.[i] === 'number' ? { credits: Math.max(0, Math.round(x.credits[i])) } : {}),
+      ...(typeof x.levelNames?.[i] === 'string' && x.levelNames[i].trim() ? { name: x.levelNames[i].trim().slice(0, 60) } : {}),
+      ...(Array.isArray(x.levelBullets?.[i]) ? { bullets: x.levelBullets[i].filter((b) => typeof b === 'string' && b.trim()).map((b) => b.trim().slice(0, 160)).slice(0, 8) } : {}),
+    }));
+    const rec = [1, 2, 3].includes(Number(x.recommendedLevel)) ? Number(x.recommendedLevel) : lv.recommended;
+    const currency = x.currency === 'usd' || x.currency === 'cop' ? x.currency : lv.currency;
+    const note = x.levelNote !== undefined ? str(x.levelNote, 400) : lv.note;
+    set('levels', { ...lv, items, recommended: rec, currency, ...(note !== undefined ? { note } : {}) }, 'niveles');
+  }
+  return { patch, changed };
+}

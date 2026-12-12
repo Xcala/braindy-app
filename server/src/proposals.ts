@@ -88,14 +88,14 @@ adminProposals.post('/proposals/:id/convert', async (c) => {
 /** Signed upload URL for a proposal file (PDF, deck, page). */
 adminProposals.post('/proposals/:id/uploads', async (c) => {
   const { id } = c.req.param();
-  const b = await c.req.json<{ fileName?: string; contentType?: string; size?: number }>();
+  const b = await c.req.json<{ fileName?: string; contentType?: string; size?: number; internal?: boolean }>();
   const fileName = String(b.fileName ?? '').replace(/[\\/\r\n]/g, '_').slice(0, 200);
   if (!fileName || !(Number(b.size) > 0) || Number(b.size) > 500 * 1024 ** 2) return c.json({ error: 'invalid' }, 400);
   const fileId = randomUUID();
   const storagePath = `proposals/${id}/${fileId}/${fileName}`;
   const contentType = String(b.contentType || 'application/octet-stream').slice(0, 120);
   await db.doc(`proposals/${id}/files/${fileId}`).set({
-    title: fileName, storagePath, contentType, size: Number(b.size), status: 'uploading', createdAt: FieldValue.serverTimestamp(),
+    title: fileName, storagePath, contentType, size: Number(b.size), status: 'uploading', internal: b.internal === true, createdAt: FieldValue.serverTimestamp(),
   });
   const [url] = await bucket().file(storagePath).getSignedUrl({ version: 'v4', action: 'write', expires: Date.now() + URL_TTL_MS, contentType });
   return c.json({ fileId, url, contentType });
@@ -150,8 +150,9 @@ publicProposals.get('/p/:token', async (c) => {
     .update(r.proposalRef, { lastActivity: { type: (send.get('opens') ?? 0) > 0 ? 'reopened' : 'opened', at: now, channel: send.get('channel'), to: send.get('to') } })
     .commit();
 
+  // Files given to the chat as material (internal) are never shown to the client.
   const files = (await r.proposalRef.collection('files').where('status', '==', 'ready').get())
-    .docs.map((d) => ({ id: d.id, title: d.get('title'), contentType: d.get('contentType'), size: d.get('size') }));
+    .docs.filter((d) => d.get('internal') !== true).map((d) => ({ id: d.id, title: d.get('title'), contentType: d.get('contentType'), size: d.get('size') }));
   const data = Object.fromEntries(PUBLIC_FIELDS.map((k) => [k, p.get(k) ?? null]));
   const cases = await publicCases(p.get('caseIds')).catch(() => []);
   return c.json({ ...data, files, cases, sessionId });
@@ -234,7 +235,7 @@ publicProposals.get('/p/:token/files/:fileId', async (c) => {
   const r = await resolve(c.req.param('token'));
   if (!r) return c.json({ error: 'not_found' }, 404);
   const f = await r.proposalRef.collection('files').doc(c.req.param('fileId')).get();
-  if (!f.exists || f.get('status') !== 'ready') return c.json({ error: 'not_found' }, 404);
+  if (!f.exists || f.get('status') !== 'ready' || f.get('internal') === true) return c.json({ error: 'not_found' }, 404);
   const [url] = await bucket().file(f.get('storagePath')).getSignedUrl({ version: 'v4', action: 'read', expires: Date.now() + URL_TTL_MS });
   return c.json({ url });
 });

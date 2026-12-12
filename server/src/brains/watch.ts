@@ -10,7 +10,7 @@ import { runBrain } from './run.js';
 
 const PRIVATE = [/^127\./, /^10\./, /^192\.168\./, /^172\.(1[6-9]|2\d|3[01])\./, /^169\.254\./, /^0\./, /^::1$/, /^f[cd]/i, /^fe80/i];
 
-async function safeUrl(raw: string): Promise<URL | null> {
+export async function safeUrl(raw: string): Promise<URL | null> {
   let u: URL;
   try { u = new URL(raw.startsWith('http') ? raw : `https://${raw}`); } catch { return null; }
   if (!['http:', 'https:'].includes(u.protocol) || /(^|\.)(localhost|internal|local)$/i.test(u.hostname)) return null;
@@ -18,7 +18,7 @@ async function safeUrl(raw: string): Promise<URL | null> {
   return addrs.length && !addrs.some((a) => PRIVATE.some((p) => p.test(a))) ? u : null;
 }
 
-async function pageText(start: URL) {
+export async function pageText(start: URL) {
   // Redirects are followed by hand (max 3) so every hop goes through the private-host check again.
   let u: URL | null = start; let r: Response | null = null;
   for (let hop = 0; u && hop < 4; hop++) {
