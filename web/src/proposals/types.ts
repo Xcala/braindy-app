@@ -4,12 +4,19 @@ import type { Levels } from './blocks/levels';
 import type { SectorKey } from './cases/types';
 
 export type ProposalStatus = 'draft' | 'sent' | 'won' | 'lost';
+/** Who the proposal is for: a new client, a current one (more work), or one we are getting back. */
+export type ProposalAudience = 'new' | 'current' | 'returning';
+/** A business group (several brands) or one company. */
+export type ProposalScope = 'company' | 'group';
 export type OptionKey = 'launch' | 'transform' | 'continuity';
 
 export interface Proposal {
   id: string;
   title: string;
   status: ProposalStatus;
+  audience?: ProposalAudience;
+  scope?: ProposalScope;
+  archived?: boolean;
   lang: 'en' | 'es';
   prospect: { name?: string; company?: string; email?: string; phone?: string };
   validUntil?: string;

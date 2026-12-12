@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useProposals } from '../../proposals/useProposals';
@@ -9,41 +9,63 @@ import { ProposalsTabs } from '../../proposals/ProposalsTabs';
 import { defaultLevels } from '../../proposals/blocks/levels';
 import { DEFAULT_BLOCKS } from '../../proposals/blocks/blocks';
 import '../../proposals/cases/cases.css';
-import { STATUS_CHIP, type ProposalStatus } from '../../proposals/types';
+import { STATUS_CHIP, type Proposal, type ProposalAudience, type ProposalScope, type ProposalStatus } from '../../proposals/types';
+import { NewProposalDialog, audienceLabel, scopeLabel } from '../../proposals/NewProposalDialog';
+import { deleteProposal } from '../../proposals/api';
 
 const STATUSES: ProposalStatus[] = ['draft', 'sent', 'won', 'lost'];
-const COLS = 'minmax(0,1fr) 200px 120px 280px 130px';
+const COLS = 'minmax(0,1fr) 200px 120px 260px 250px';
 
 export function AdminProposals() {
   const { t, lang } = useI18n();
   const { list, loading } = useProposals();
   const [filter, setFilter] = useState<ProposalStatus | null>(null);
+  const [archived, setArchived] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [msg, setMsg] = useState('');
   const navigate = useNavigate();
+  const s = (es: string, en: string) => (lang === 'es' ? es : en);
 
-  async function create() {
+  async function create(audience: ProposalAudience, scope: ProposalScope) {
     const ref = await addDoc(collection(db, 'proposals'), {
-      title: t('proposals.newTitle'), status: 'draft', lang, prospect: {}, recommended: 'continuity',
+      title: t('proposals.newTitle'), status: 'draft', lang, prospect: {}, recommended: 'continuity', audience, scope,
       levels: defaultLevels(lang), blocks: DEFAULT_BLOCKS, view: 'auto', caseIds: ['del-vecchio', 'cemex'],
       createdAt: serverTimestamp(), lastActivity: { type: 'created', at: serverTimestamp() },
     });
     navigate(`/admin/proposals/${ref.id}`);
   }
 
-  const shown = filter ? list.filter((p) => p.status === filter) : list;
+  const archive = (p: Proposal, on: boolean) => updateDoc(doc(db, 'proposals', p.id), { archived: on }).then(() =>
+    setMsg(on ? s(`«${p.title}» archivada.`, `«${p.title}» archived.`) : s(`«${p.title}» restaurada.`, `«${p.title}» restored.`)));
+  async function remove(p: Proposal) {
+    if (!confirm(s(`¿Borrar «${p.title}» para siempre? Se borran su chat, sus envíos y sus archivos. No se puede deshacer.`,
+      `Delete «${p.title}» forever? Its chat, sends and files go too. This cannot be undone.`))) return;
+    await deleteProposal(p.id).then(() => setMsg(s(`«${p.title}» borrada.`, `«${p.title}» deleted.`)))
+      .catch(() => setMsg(p.acceptance ? s('Una propuesta firmada no se borra: archívala.', 'A signed proposal is not deleted: archive it.') : s('No se pudo borrar.', 'Could not delete.')));
+  }
+  const live = list.filter((p) => !!p.archived === archived);
+  const shown = filter ? live.filter((p) => p.status === filter) : live;
   return (
     <section className="col g24">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="col g8"><p className="label">{t('proposals.kicker')}</p><h1 className="h1"><span className="w9">{t('proposals.title')}.</span></h1></div>
-        <button className="btn btn-primary" onClick={create}>+ {t('proposals.new')}</button>
+        <div className="row g8">
+          <button className="btn btn-secondary" onClick={() => setArchived((a) => !a)} aria-pressed={archived}>
+            {archived ? s('← Volver a las activas', '← Back to active') : s(`Archivadas (${list.filter((p) => p.archived).length})`, `Archived (${list.filter((p) => p.archived).length})`)}
+          </button>
+          <button className="btn btn-primary" onClick={() => setAsking(true)}>+ {t('proposals.new')}</button>
+        </div>
       </div>
       <ProposalsTabs />
+      {msg && <p className="t-sm" role="status" style={{ margin: 0 }}>{msg}</p>}
+      {asking && <NewProposalDialog lang={lang} onClose={() => setAsking(false)} onCreate={create} />}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {STATUSES.map((s) => (
           <button key={s} onClick={() => setFilter((f) => (f === s ? null : s))} className="card card-tight col text-left"
             style={{ gap: '0.375rem', cursor: 'pointer', ...(filter === s ? { borderColor: 'var(--azul)', boxShadow: '0 0 0 1px var(--azul)' } : {}) }}
             aria-pressed={filter === s}>
             <span className={`chip ${STATUS_CHIP[s]}`} style={{ alignSelf: 'flex-start' }}>{t(`proposals.status.${s}`)}</span>
-            <span className="d-lg w9" style={{ fontSize: '2.5rem' }}>{list.filter((p) => p.status === s).length}</span>
+            <span className="d-lg w9" style={{ fontSize: '2.5rem' }}>{live.filter((p) => p.status === s).length}</span>
             <span className="t-sm t-mute">{t(`proposals.statusHint.${s}`)}</span>
           </button>
         ))}
@@ -56,13 +78,20 @@ export function AdminProposals() {
         {!loading && !shown.length && <div className="trow"><span className="t-mute">{t('proposals.empty')}</span></div>}
         {shown.map((p) => (
           <div key={p.id} className="trow min-w-[51.25rem]" style={{ gridTemplateColumns: COLS, color: p.status === 'lost' ? 'var(--graphite)' : undefined }}>
-            <Link to={`/admin/proposals/${p.id}`} className="w7 truncate" style={{ color: 'inherit', textDecoration: 'none' }}>{p.title}</Link>
+            <span className="col" style={{ minWidth: 0 }}>
+              <Link to={`/admin/proposals/${p.id}`} className="w7 truncate" style={{ color: 'inherit', textDecoration: 'none' }}>{p.title}</Link>
+              <span className="t-xs t-mute truncate">{audienceLabel(p.audience, lang)} · {scopeLabel(p.scope, lang)}</span>
+            </span>
             <span className="truncate">{p.prospect?.company || p.prospect?.name || <span className="t-mute">—</span>}</span>
             <span><span className={`chip ${STATUS_CHIP[p.status]}`}>{t(`proposals.status.${p.status}`)}</span></span>
             <ActivityLine activity={p.lastActivity} />
             {p.status === 'won' && !p.convertedBrandId
               ? <Link className="btn btn-primary btn-sm" to={`/admin/proposals/${p.id}`}>{t('proposals.createClient')}</Link>
-              : <Link className="btn btn-secondary btn-sm" to={`/admin/proposals/${p.id}`}>{t('common.open')}</Link>}
+              : <span className="row g8" style={{ justifyContent: 'flex-end' }}>
+                <Link className="btn btn-secondary btn-sm" to={`/admin/proposals/${p.id}`}>{s('Editar', 'Edit')}</Link>
+                <button className="btn btn-ghost btn-sm" onClick={() => archive(p, !p.archived)}>{p.archived ? s('Restaurar', 'Restore') : s('Archivar', 'Archive')}</button>
+                <button className="btn btn-ghost btn-sm" style={{ color: 'var(--rojo, #c0362c)' }} onClick={() => remove(p)}>{s('Borrar', 'Delete')}</button>
+              </span>}
           </div>
         ))}
       </div>

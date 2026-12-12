@@ -13,6 +13,8 @@ export const UPDATE_SCHEMA = {
     company: { type: 'string', description: 'Client company or brand name' },
     contactName: { type: 'string' }, contactEmail: { type: 'string' }, contactPhone: { type: 'string', description: 'WhatsApp with country code' },
     title: { type: 'string', description: 'Proposal title, short (e.g. «Marca y presencia 2027»)' },
+    audience: { type: 'string', enum: ['new', 'current', 'returning'], description: 'new client, current client (more work) or one to win back' },
+    scope: { type: 'string', enum: ['company', 'group'], description: 'one company or a business group with several brands' },
     lang: { type: 'string', enum: ['es', 'en'], description: 'Language the client reads' },
     validUntil: { type: 'string', description: 'YYYY-MM-DD' },
     sector: { type: 'string', enum: SECTORS },
@@ -56,6 +58,8 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
   set('prospect.email', str(x.contactEmail, 160), 'correo');
   set('prospect.phone', str(x.contactPhone, 40), 'WhatsApp');
   set('title', str(x.title, 120), 'título');
+  if (x.audience === 'new' || x.audience === 'current' || x.audience === 'returning') set('audience', x.audience, 'tipo de cliente');
+  if (x.scope === 'company' || x.scope === 'group') set('scope', x.scope, 'empresa o grupo');
   if (x.lang === 'es' || x.lang === 'en') set('lang', x.lang, 'idioma');
   if (typeof x.validUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.validUntil)) set('validUntil', x.validUntil, 'vigencia');
   if (typeof x.sector === 'string' && SECTORS.includes(x.sector)) set('sector', x.sector, 'sector');

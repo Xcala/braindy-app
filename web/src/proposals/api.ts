@@ -11,6 +11,8 @@ export const createSend = (id: string, channel: 'link' | 'whatsapp', to: string,
 export const convertToBrand = (id: string) =>
   api<{ brandId: string }>(`/v1/admin/proposals/${id}/convert`, { method: 'POST', body: '{}' });
 
+export const deleteProposal = (id: string) => api<{ ok: true }>(`/v1/admin/proposals/${id}`, { method: 'DELETE' });
+
 export const proposalFileUrl = (id: string, fileId: string) =>
   api<{ url: string }>(`/v1/admin/proposals/${id}/files/${fileId}/url`).then((r) => r.url);
 

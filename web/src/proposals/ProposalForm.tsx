@@ -3,10 +3,11 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useI18n } from '../i18n/I18nProvider';
 import type { OptionKey, Proposal } from './types';
+import { ProposalKindFields } from './NewProposalDialog';
 
 /** Proposal content: every field saves on blur (Firestore field path → value). */
 export function ProposalForm({ p }: { p: Proposal }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [saved, setSaved] = useState(false);
   const save = async (path: string, value: string | number | null) => {
     await updateDoc(doc(db, 'proposals', p.id), { [path]: value });
@@ -20,6 +21,8 @@ export function ProposalForm({ p }: { p: Proposal }) {
     <section className="card col g20" aria-labelledby="pcontent">
       <div className="row between"><h2 className="h3" id="pcontent">{t('proposals.content')}</h2>
         <span className="t-sm" role="status" style={{ color: 'var(--success)', opacity: saved ? 1 : 0 }}>{t('proposals.saved')}</span></div>
+      <ProposalKindFields audience={p.audience ?? 'new'} scope={p.scope ?? 'company'} lang={lang}
+        onAudience={(a) => save('audience', a)} onScope={(x) => save('scope', x)} />
       <div className="grid gap-4 md:grid-cols-2">
         <Field label={t('proposals.f.title')} value={p.title} onSave={(v) => save('title', v)} />
         <Field label={t('proposals.f.company')} value={p.prospect?.company} onSave={(v) => save('prospect.company', v)} />

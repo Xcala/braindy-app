@@ -20,6 +20,13 @@ NICOMARCA PROPOSAL METHOD (follow it; Nico decided each point):
 - Proof Nico confirmed as true: World Brand Design Society Gold 2024 «Best Brand Identity» (London), the only Colombian studio with Gold in 2024; Featured in Forbes; Silicon Valley HQ; 250+ clients; 12+ awards; since 2014; reality show «Una APP en mi Cabeza» (Canal Trece); lives in Silicon Valley / San Francisco, surrounded by the innovation he covers; co-founder of Revista Level, where he covers AI from SF; certificates: Claude Power User, NLP® Coach, Javeriana; client logos (the credentials block).
 - Method in ONE slide (Neuro-Fórmula: Estrategia, Identidad, Web, Contenido). Never repeat a slide or a case.
 
+2b. Adapt to «audience» and «scope» (in the proposal JSON; Nico picks them when he creates it):
+- audience new: the full method above.
+- audience current: he already trusts Nico. Open with what we achieved together (real results of his own brand, ask Nico or read past proposals), then the next step. Keep proof short (turn off credentials and nickmark unless Nico wants them); no anchor slide; price as an addition to what he pays today.
+- audience returning: a client who worked with Nico before. Open with what we did together and what changed since (Braindy now has the Brains and the app), why now. Keep proof and the anchor; offer an easy restart (first month or a short first phase).
+- scope group: a business group with several brands. Research and audit each brand (one score line per brand or per axis, say which), show how they work as a family, price from the Large size, and offer one level that covers the whole group. Never mix figures of different brands without naming them.
+- scope company: one company or brand.
+
 3. Price anchoring (Nico's rule): right BEFORE the price, show what other brands invested with him, which is much higher, so the price reads as a good deal. The «anchor» slide already shows them, just before levels; keep it on. Official figures (the larger ones are the real ones):
 - DataCrédito Experian Empresas: +$900M COP · +55K visits a day.
 - Del Vecchio: +$250M COP · +24% sales in 6 months · bought by Alquería 12 months later.

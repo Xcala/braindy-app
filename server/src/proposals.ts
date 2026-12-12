@@ -85,6 +85,17 @@ adminProposals.post('/proposals/:id/convert', async (c) => {
   return brandId ? c.json({ brandId }) : c.json({ error: 'not_found' }, 404);
 });
 
+/** Deletes a proposal with its chat, sends, files and stored files. A signed (accepted) proposal is kept: archive it instead. */
+adminProposals.delete('/proposals/:id', async (c) => {
+  const ref = db.doc(`proposals/${c.req.param('id')}`);
+  const p = await ref.get();
+  if (!p.exists) return c.json({ error: 'not_found' }, 404);
+  if (p.get('acceptance')) return c.json({ error: 'signed' }, 409);
+  await bucket().deleteFiles({ prefix: `proposals/${ref.id}/` }).catch(() => undefined);
+  await db.recursiveDelete(ref);
+  return c.json({ ok: true });
+});
+
 /** Signed upload URL for a proposal file (PDF, deck, page). */
 adminProposals.post('/proposals/:id/uploads', async (c) => {
   const { id } = c.req.param();
