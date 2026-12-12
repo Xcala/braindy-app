@@ -65,11 +65,14 @@ async function turn(id: string, said: string, fileIds: string[], live: Live) {
   const changed = new Set<string>();
   let tools: Tool[] = [...TOOLS, WEB_SEARCH];
   let reply = '';
+  // The system prompt is fixed for the whole turn: thinking blocks are bound to the exact prefix they were written
+  // after, so rebuilding it with the updated proposal between tool rounds makes the API reject them. The tool results
+  // already tell the model what changed.
+  const sys = system(snap.data()!, today);
   for (let round = 0; round < ROUNDS; round++) {
-    const p = (await ref.get()).data()!;
     let out: { content: Block[]; stop: string };
     try {
-      out = await claudeTurnStream(system(p, today), messages, tools, live.text, { maxTokens: 4000, meta: META, noTools: round === ROUNDS - 1 });
+      out = await claudeTurnStream(sys, messages, tools, live.text, { maxTokens: 4000, meta: META, noTools: round === ROUNDS - 1 });
     } catch (e) {
       // If Claude's web search is not available for this model, go on without it.
       if (tools.length > TOOLS.length && /ai_http_400/.test((e as Error).message) && /web_search|tool/i.test((e as Error).message)) { tools = TOOLS; round--; continue; }
