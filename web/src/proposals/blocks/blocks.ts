@@ -4,7 +4,8 @@
 export type BlockKey = 'cover' | 'cases' | 'credentials' | 'reel' | 'diagnosis' | 'team' | 'how' | 'offer' | 'levels' | 'custom' | 'start' | 'app' | 'talk'
   | 'audit' | 'goals' | 'anchor' | 'nickmark' | 'capabilities' | 'shots' | 'appfilm';
 export interface BlockItem { key: BlockKey; on: boolean }
-export type ProposalView = 'auto' | 'page' | 'slides';
+/** experience: the link opens the 3D tour on braindy.co/p/<token> (this page stays as the classic version). */
+export type ProposalView = 'auto' | 'page' | 'slides' | 'experience';
 
 export const BLOCKS: Record<BlockKey, { es: string; en: string; hint: [string, string] }> = {
   cover: { es: 'Portada', en: 'Cover', hint: ['Nombre del cliente y la promesa', 'Client name and the promise'] },

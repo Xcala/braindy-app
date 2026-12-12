@@ -50,7 +50,7 @@ export const UPDATE_SCHEMA = {
     bos: { type: ['string', 'null'], enum: ['starter', 'intermediate', 'fullstack', null], description: 'Build/BOS proposals only: the BOS plan after the project, or null' },
     bosMonthly: { type: 'number' }, bosMonths: { type: 'number', description: 'Default 6' },
     offerNote: { type: 'string', description: 'One line under the total (e.g. 10% off paying upfront)' },
-    view: { type: 'string', enum: ['auto', 'page', 'slides'], description: 'How the client link opens' },
+    view: { type: 'string', enum: ['auto', 'page', 'slides', 'experience'], description: 'How the client link opens' },
     notes: { type: 'string', description: 'Internal notes, never shown to the client' },
   },
 };

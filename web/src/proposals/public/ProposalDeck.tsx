@@ -43,7 +43,7 @@ export function ProposalDeck({ data, token, preview = false }: { data: Full; tok
     opened.current = true;
     const view = preview ? (new URLSearchParams(location.search).get('as') === 'phone' ? 'page' : 'slides') : data.view ?? (data.blocks ? 'auto' : 'page');
     const desk = window.innerWidth >= 1024 && window.matchMedia('(pointer: fine)').matches;
-    if (view === 'slides' || (view === 'auto' && desk)) setTimeout(() => deck.start(false), 50);
+    if (view === 'slides' || ((view === 'auto' || view === 'experience') && desk)) setTimeout(() => deck.start(false), 50);
   }, [data, deck, preview]);
   // The editor drives the preview: {go: n} jumps to slide n; the preview reports where it is.
   useEffect(() => {
@@ -64,6 +64,13 @@ export function ProposalDeck({ data, token, preview = false }: { data: Full; tok
   const pickLevel = (n: 1 | 2 | 3) => !preview && setAccepting({ option: `level${n}`, label: `${lang === 'es' ? 'Nivel' : 'Level'} ${n} · ${levels?.items[n - 1]?.name ?? ''}` });
   const pick = () => preview ? undefined : (levels ? pickLevel(levels.recommended)
     : setAccepting({ option: offer ? pathOf(offer) : data.recommended ?? 'transform', label: offerLabel }));
+  // «Aceptar» on the 3D tour (braindy.co/p/…) lands here with ?accept=1: open the signing once.
+  const askedAccept = useRef(false);
+  useEffect(() => {
+    if (askedAccept.current || preview || data.acceptance || new URLSearchParams(location.search).get('accept') !== '1') return;
+    askedAccept.current = true;
+    pick();
+  });
   const openFile = async (id: string) => { if (token) window.open(await publicApi.fileUrl(token, id), '_blank', 'noopener'); };
   const signed = data.acceptance && <Signed c={c} acceptance={data.acceptance} locale={locale} paid={new URLSearchParams(window.location.search).get('paid')}
     onPayAgain={() => token && publicApi.pay(token).then((r) => { if (r.payUrl) window.location.href = r.payUrl; }).catch(() => undefined)} />;

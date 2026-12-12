@@ -24,11 +24,11 @@ export function BlocksForm({ p }: { p: Proposal }) {
 
       <div className="field"><span className="label" style={{ margin: 0 }}>{L(['El enlace abre como', 'The link opens as'])}</span>
         <div className="lang" role="group" aria-label={L(['El enlace abre como', 'The link opens as'])} style={{ alignSelf: 'flex-start' }}>
-          {([['auto', L(['Automático', 'Automatic'])], ['slides', L(['Láminas', 'Slides'])], ['page', L(['Página', 'Page'])]] as Array<[ProposalView, string]>).map(([k, l]) => (
+          {([['auto', L(['Automático', 'Automatic'])], ['slides', L(['Láminas', 'Slides'])], ['page', L(['Página', 'Page'])], ['experience', L(['Experiencia 3D', '3D experience'])]] as Array<[ProposalView, string]>).map(([k, l]) => (
             <button key={k} type="button" aria-pressed={(p.view ?? 'auto') === k} className={(p.view ?? 'auto') === k ? 'is-on' : ''} style={{ padding: '0 .875rem' }} onClick={() => void save({ view: k })}>{l}</button>
           ))}
         </div>
-        <span className="t-xs t-mute">{L(['Automático: láminas en computador, página en celular. El cliente puede cambiar.', 'Automatic: slides on a computer, page on a phone. The client can switch.'])}</span>
+        <span className="t-xs t-mute">{L(['Automático: láminas en computador, página en celular. Experiencia 3D: el enlace abre el recorrido de braindy.co, con botón a la versión clásica.', 'Automatic: slides on a computer, page on a phone. 3D experience: the link opens the braindy.co tour, with a button to the classic version.'])}</span>
       </div>
 
       <Reorder items={blocks} keyOf={(b) => b.key} label={L(['Bloques', 'Blocks'])} onChange={(next) => void setBlocks(next)}

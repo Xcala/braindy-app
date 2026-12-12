@@ -54,7 +54,8 @@ adminProposals.post('/proposals/:id/sends', async (c) => {
     })
     .commit();
 
-  const url = `${PUBLIC_BASE}/p/${t}`;
+  // 3D experience: the link opens the tour on braindy.co (in the proposal's language); the app page is the classic version.
+  const url = p.get('view') === 'experience' ? `https://braindy.co${p.get('lang') === 'es' ? '/es' : ''}/p/${t}` : `${PUBLIC_BASE}/p/${t}`;
   const text = `${String(body.message ?? '').trim()}\n\n${url}`.trim();
   const whatsapp = channel === 'whatsapp' ? `https://wa.me/${to.replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : null;
   return c.json({ sendId: sendRef.id, url, whatsapp });
