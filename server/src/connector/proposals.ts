@@ -90,7 +90,7 @@ export function registerProposalTools(server: McpServer, app: string, mode: 'loc
       id: z.string().optional().describe('Proposal id to update; omit to create a new one'),
       product: z.enum(['bos', 'build', 'both']).optional().describe('Only when creating: bos = the three monthly Nico levels, build = Build/ReBuild project by Neuro phases, both = project + BOS. Default bos.'),
       changes: z.record(z.string(), z.unknown()).describe('Fields to set (see braindy_proposal_method for the list): company, title, audience, scope, lang, sector, today, insights, target, changes, '
-        + 'auditHeadline, auditScores, auditFacts, goals, caseIds, prices, credits, currency, levelNames, levelBullets, levelNote, phases, bos, bosMonthly, blocks, notes…'),
+        + 'auditHeadline, auditScores, auditFacts, goals, caseIds, prices, credits, currency, levelNames, levelBullets, levelNote, phases, bos, bosMonthly, bosPrices, blocks, notes…'),
     },
   }, run(async ({ id, product, changes }) => {
     let ref = id ? db.doc(`proposals/${id}`) : null;

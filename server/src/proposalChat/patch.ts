@@ -48,7 +48,10 @@ export const UPDATE_SCHEMA = {
     phases: { type: 'array', description: 'Build/BOS proposals only: the Neuro phases sold, each with this client price (null = included, no own price)',
       items: { type: 'object', properties: { key: { type: 'string', enum: ['strategy', 'image', 'web'] }, price: { type: ['number', 'null'] } }, required: ['key'] } },
     bos: { type: ['string', 'null'], enum: ['starter', 'intermediate', 'fullstack', null], description: 'Build/BOS proposals only: the BOS plan after the project, or null' },
-    bosMonthly: { type: 'number' }, bosMonths: { type: 'number', description: 'Default 6' },
+    bosMonthly: { type: 'number' },
+    bosPrices: { type: 'object', description: 'Always three options: the monthly price of each BOS level (section 4 of the method, the client size row), the chosen bos is the recommended one',
+      properties: { starter: { type: 'number' }, intermediate: { type: 'number' }, fullstack: { type: 'number' } } },
+    bosMonths: { type: 'number', description: 'Default 6' },
     offerNote: { type: 'string', description: 'One line under the total (e.g. 10% off paying upfront)' },
     view: { type: 'string', enum: ['auto', 'page', 'slides', 'experience'], description: 'How the client link opens' },
     notes: { type: 'string', description: 'Internal notes, never shown to the client' },
@@ -105,7 +108,7 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
     if (sorted.length) set('blocks', sorted, 'láminas');
   }
   const off = p.options?.offer;
-  if (off && !p.levels && (x.offerKind || x.phases || x.bos !== undefined || x.bosMonthly !== undefined || x.bosMonths !== undefined || x.offerNote !== undefined)) {
+  if (off && !p.levels && (x.offerKind || x.phases || x.bos !== undefined || x.bosMonthly !== undefined || x.bosPrices !== undefined || x.bosMonths !== undefined || x.offerNote !== undefined)) {
     const keys = ['strategy', 'image', 'web'];
     const phases = Array.isArray(x.phases)
       ? Object.fromEntries((x.phases as Array<{ key?: string; price?: unknown }>).filter((ph) => keys.includes(String(ph?.key)))
@@ -116,6 +119,9 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
       kind: x.offerKind === 'build' || x.offerKind === 'rebuild' ? x.offerKind : off.kind ?? 'build', phases, bos,
       bosMonthly: typeof x.bosMonthly === 'number' ? Math.round(x.bosMonthly) : off.bosMonthly ?? null,
       bosMonths: typeof x.bosMonths === 'number' ? Math.round(x.bosMonths) : off.bosMonths ?? 6,
+      ...(x.bosPrices && typeof x.bosPrices === 'object' ? { bosPrices: Object.fromEntries(['starter', 'intermediate', 'fullstack']
+        .map((k) => [k, Number((x.bosPrices as Record<string, unknown>)[k])]).filter(([, v]) => Number.isFinite(v) && (v as number) > 0).map(([k, v]) => [k, Math.round(v as number)])) }
+        : off.bosPrices ? { bosPrices: off.bosPrices } : {}),
       ...(x.offerNote !== undefined ? { note: str(x.offerNote, 300) ?? '' } : off.note !== undefined ? { note: off.note } : {}),
     };
     const project = keys.some((k) => k in phases);
