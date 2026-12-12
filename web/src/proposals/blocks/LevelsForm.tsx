@@ -26,13 +26,13 @@ export function LevelsForm({ p }: { p: Proposal }) {
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void set(defaultLevels(lang))}>{L(['Volver a los de por defecto', 'Reset to defaults'])}</button>
         </div></div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="col g12">
         {lv.items.map((it, i) => (
           <div key={`${i}-${it.name}-${it.price}`} className="col g12" style={{ border: `1px solid ${lv.recommended === i + 1 ? 'var(--azul)' : 'var(--line)'}`, borderRadius: '1rem', padding: '1rem' }}>
             <div className="row between g8"><span className="label" style={{ margin: 0 }}>{L(['Nivel', 'Level'])} {i + 1}</span>
               <label className="row g4 t-sm"><input type="radio" name="rec" checked={lv.recommended === i + 1} onChange={() => void set({ ...lv, recommended: (i + 1) as 1 | 2 | 3 })} />{L(['Recomendado', 'Recommended'])}</label></div>
-            <Field label={L(['Nombre', 'Name'])} value={it.name} onSave={(v) => void setItem(i, { name: v.trim() })} />
-            <div className="row g8">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Field label={L(['Nombre', 'Name'])} value={it.name} onSave={(v) => void setItem(i, { name: v.trim() })} />
               <Field label={`${L(['Precio al mes', 'Price a month'])} (${lv.currency.toUpperCase()})`} type="number" value={it.price} onSave={(v) => void setItem(i, { price: num(v) })} />
               <Field label={L(['Créditos al mes', 'Credits a month'])} type="number" value={it.credits} onSave={(v) => void setItem(i, { credits: num(v) })} />
             </div>

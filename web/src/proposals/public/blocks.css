@@ -22,9 +22,9 @@
 .deck-index ol { list-style: none; margin: 0; padding: 0; }
 .deck-index-list { display: flex; flex-direction: column; gap: .25rem; }
 .deck-index-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
-.deck-index button { width: 100%; display: flex; gap: .75rem; align-items: baseline; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: .875rem; padding: .875rem 1rem; cursor: pointer; font: 600 1rem/1.3 var(--f-text); color: var(--ink); }
+.deck-index ol button { width: 100%; display: flex; gap: .75rem; align-items: baseline; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: .875rem; padding: .875rem 1rem; cursor: pointer; font: 600 1rem/1.3 var(--f-text); color: var(--ink); }
 .deck-index-grid button { flex-direction: column; aspect-ratio: 16/10; justify-content: space-between; background: var(--niebla); }
-.deck-index button:hover, .deck-index button[aria-current] { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); }
+.deck-index ol button:hover, .deck-index ol button[aria-current] { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); }
 .deck-index .n { font: 900 .8125rem/1 var(--f-display); color: var(--azul); letter-spacing: .06em; }
 @media (max-width: 640px) {
   .deck-nav { gap: .125rem; padding-left: .25rem; padding-right: .25rem; max-width: calc(100vw - 1rem); }
@@ -32,3 +32,7 @@
   .deck-bar { left: 1rem; justify-content: flex-end; }
   .deck-index-grid { grid-template-columns: 1fr 1fr; }
 }
+html.deck-on [data-section] { overflow-x: hidden; }
+.pp-day { overflow-x: clip; }
+/* The accept dialog is a <section> too: never treat it as a slide. */
+html.deck-on .pp-day > .scrim > section { position: relative; inset: auto; transform: none; opacity: 1; visibility: visible; z-index: auto; overflow: visible; zoom: 1; background-color: #fff; justify-content: flex-start; max-height: calc(100dvh - 2rem); overflow-y: auto; transition: none; }

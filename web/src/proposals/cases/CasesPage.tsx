@@ -21,7 +21,7 @@ export function CasesPage() {
   const count = (s: SectorKey) => list.filter((c) => c.sector === s || c.sectors?.includes(s)).length;
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return list.filter((c) => (!sector || c.sector === sector || c.sectors?.includes(sector)) && (!t || `${c.name} ${c.title ?? ''} ${c.summary ?? ''}`.toLowerCase().includes(t)));
+    return list.filter((c) => (!sector || c.sector === sector || c.sectors?.includes(sector)) && (!t || `${c.name} ${c.title ?? ''} ${c.summary ?? ''}`.toLowerCase().includes(t))).sort((a, b) => Number(b.status === 'ready') - Number(a.status === 'ready'));
   }, [list, sector, q]);
 
   async function create() {
