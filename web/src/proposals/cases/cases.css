@@ -1,0 +1,25 @@
+/* Admin › Propuestas › Casos and the case picker inside a proposal. */
+.lang a{color:var(--graphite)}
+.lang a.is-on{background:var(--ink);color:#fff}
+.case-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
+.case-card{display:flex;flex-direction:column;gap:.5rem;padding:.75rem;border:1px solid var(--line);border-radius:1.125rem;background:var(--white);color:inherit;text-decoration:none;transition:box-shadow .2s,border-color .2s}
+.case-card:hover{border-color:var(--azul);box-shadow:0 0 0 1px var(--azul)}
+.case-card .ph{aspect-ratio:16/10;border-radius:.75rem;background:var(--niebla) center/cover no-repeat;display:grid;place-items:center;overflow:hidden}
+.case-card .ph img.logo{max-width:60%;max-height:50%;object-fit:contain}
+.case-state{font:700 .75rem/1rem var(--f-text)}
+.case-state.ok{color:var(--success)}
+.case-state.wait{color:#9A6B00}
+.case-state.off{color:var(--graphite)}
+.sector-chips{display:flex;flex-wrap:wrap;gap:.375rem}
+.sector-chips button{appearance:none;border:1px solid var(--line);background:var(--white);border-radius:999px;height:2.25rem;padding:0 .875rem;font:700 .8125rem/1rem var(--f-text);color:var(--ink);cursor:pointer}
+.sector-chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sector-chips button span{opacity:.6;margin-left:.25rem}
+.case-thumbs{display:flex;flex-wrap:wrap;gap:.5rem}
+.case-thumbs figure{position:relative;margin:0;width:7.5rem;aspect-ratio:4/3;border-radius:.625rem;overflow:hidden;background:var(--niebla)}
+.case-thumbs img{width:100%;height:100%;object-fit:cover}
+.case-thumbs button{position:absolute;top:.25rem;right:.25rem}
+.pick-row{display:flex;align-items:center;gap:.75rem;padding:.625rem .75rem;border:1px solid var(--line);border-radius:.875rem;background:var(--white)}
+.pick-row.drag{opacity:.4}
+.pick-row .grip{cursor:grab;color:var(--graphite);user-select:none;touch-action:none}
+.pick-row img{width:2.75rem;height:2.75rem;border-radius:.5rem;object-fit:cover;background:var(--niebla);flex:none}
+@media (max-width:40rem){.case-grid{grid-template-columns:1fr 1fr}.case-thumbs figure{width:6rem}}

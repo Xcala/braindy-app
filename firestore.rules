@@ -572,6 +572,12 @@ service cloud.firestore {
       }
     }
 
+    // Success cases (Admin › Propuestas › Casos): admin only. Prospects see a case only through the backend,
+    // and only when it is ready and «Se puede mostrar» is on.
+    match /cases/{caseId} {
+      allow read, write: if isAdmin();
+    }
+
     // Token → proposal index for public links. Backend only.
     match /proposalLinks/{token} {
       allow read, write: if false;

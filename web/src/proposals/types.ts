@@ -1,4 +1,7 @@
 import type { Timestamp } from 'firebase/firestore';
+import type { BlockItem, ProposalView } from './blocks/blocks';
+import type { Levels } from './blocks/levels';
+import type { SectorKey } from './cases/types';
 
 export type ProposalStatus = 'draft' | 'sent' | 'won' | 'lost';
 export type OptionKey = 'launch' | 'transform' | 'continuity';
@@ -22,6 +25,18 @@ export interface Proposal {
   acceptance?: { name: string; role?: string; email?: string; option?: string; at?: Timestamp };
   lastActivity?: { type: string; at?: Timestamp; channel?: string; to?: string; name?: string };
   createdAt?: Timestamp;
+  /** Client's sector: picks the success cases. */
+  sector?: SectorKey;
+  /** Success cases shown, in order. */
+  caseIds?: string[];
+  /** Sections of the page / slides of the deck, in order, each on or off. */
+  blocks?: BlockItem[];
+  /** The three Nico levels at this client's price (new proposals). */
+  levels?: Levels;
+  /** The free block: something only this client gets. */
+  custom?: { title?: string; body?: string };
+  /** How the link opens: auto = slides on a computer, page on a phone. */
+  view?: ProposalView;
 }
 
 export interface Send {

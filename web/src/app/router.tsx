@@ -17,6 +17,8 @@ import { MyResearch } from '../pages/MyResearch';
 import { MyAgents } from '../pages/MyAgents';
 import { AdminBrands } from '../pages/admin/Brands';
 import { AdminProposals } from '../pages/admin/Proposals';
+import { CasesPage } from '../proposals/cases/CasesPage';
+import { CaseEditor } from '../proposals/cases/CaseEditor';
 import { ProposalDetail } from '../pages/admin/ProposalDetail';
 import { PublicProposal } from '../pages/PublicProposal';
 import { Requests } from '../pages/Requests';
@@ -107,6 +109,8 @@ export const router = createBrowserRouter([
               { path: 'admin/brands', element: <AdminBrands /> },
               { path: 'admin/criterio', element: <AdminCriterio /> },
               { path: 'admin/proposals', element: <AdminProposals /> },
+              { path: 'admin/proposals/cases', element: <CasesPage /> },
+              { path: 'admin/proposals/cases/:caseId', element: <CaseEditor /> },
               { path: 'admin/proposals/:id', element: <ProposalDetail /> },
               { path: 'team', element: <AdminTeam /> },
               { path: 'admin/whatsapp', element: <AdminWhatsapp /> },

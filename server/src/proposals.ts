@@ -9,6 +9,7 @@ import { addMember } from './members.js';
 import { createCheckout, planFromProposal } from './billing.js';
 import { stripeConfigured } from './stripe.js';
 import type { AuthEnv } from './auth.js';
+import { publicCases } from './cases.js';
 
 const BUCKET = process.env.FILES_BUCKET ?? 'braindy-app-files';
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
@@ -18,7 +19,7 @@ const token = () => randomBytes(9).toString('base64url');
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Fields of a proposal that the public page may show. Internal notes never leave the server. */
-const PUBLIC_FIELDS = ['title', 'prospect', 'lang', 'validUntil', 'preparedOn', 'fromA', 'toB', 'options', 'recommended', 'status', 'currency', 'acceptance'] as const;
+const PUBLIC_FIELDS = ['title', 'prospect', 'lang', 'validUntil', 'preparedOn', 'fromA', 'toB', 'options', 'recommended', 'status', 'currency', 'acceptance', 'sector', 'blocks', 'levels', 'custom', 'view'] as const;
 
 // ---------- admin ----------
 export const adminProposals = new Hono<AuthEnv>();
@@ -152,7 +153,8 @@ publicProposals.get('/p/:token', async (c) => {
   const files = (await r.proposalRef.collection('files').where('status', '==', 'ready').get())
     .docs.map((d) => ({ id: d.id, title: d.get('title'), contentType: d.get('contentType'), size: d.get('size') }));
   const data = Object.fromEntries(PUBLIC_FIELDS.map((k) => [k, p.get(k) ?? null]));
-  return c.json({ ...data, files, sessionId });
+  const cases = await publicCases(p.get('caseIds')).catch(() => []);
+  return c.json({ ...data, files, cases, sessionId });
 });
 
 /** Reading time: the page reports every ~15 s while visible, plus the furthest section reached. */
@@ -161,7 +163,7 @@ publicProposals.post('/p/:token/ping', async (c) => {
   if (!r) return c.json({ error: 'not_found' }, 404);
   const b = await c.req.json<{ sessionId?: string; seconds?: number; section?: number }>().catch(() => ({} as Record<string, never>));
   const seconds = Math.max(0, Math.min(30, Math.round(Number(b.seconds) || 0)));
-  const section = Math.max(0, Math.min(10, Math.round(Number(b.section) || 0)));
+  const section = Math.max(0, Math.min(20, Math.round(Number(b.section) || 0)));
   if (!b.sessionId || !/^[0-9a-f-]{36}$/.test(b.sessionId)) return c.json({ error: 'invalid' }, 400);
   const ev = r.sendRef.collection('events').doc(b.sessionId);
   const snap = await ev.get();
@@ -201,8 +203,9 @@ publicProposals.post('/p/:token/accept', async (c) => {
   else await db.doc(`invites/${brandId}__${email}`).set({ email, brandId, role: 'client_owner', canApprove: true, invitedBy: 'proposal', at: now });
 
   const p = (await r.proposalRef.get()).data() ?? {};
-  const o = (p.options?.[option] ?? {}) as { amount?: number; monthly?: number };
-  await planFromProposal(brandId, option, { project: o.amount, monthly: o.monthly, currency: p.currency }, email);
+  const lv = /^level[1-3]$/.test(option) ? p.levels?.items?.[Number(option.slice(5)) - 1] as { price?: number } | undefined : undefined;
+  const o = (lv ? { monthly: lv.price } : p.options?.[option] ?? {}) as { amount?: number; monthly?: number };
+  await planFromProposal(brandId, lv ? 'continuity' : option, { project: o.amount, monthly: o.monthly, currency: lv ? p.levels?.currency ?? 'usd' : p.currency }, email);
   let payUrl: string | null = null;
   if (stripeConfigured() && (o.amount || o.monthly)) {
     payUrl = await createCheckout(brandId, o.amount ? 'project' : 'monthly', {
@@ -219,7 +222,8 @@ publicProposals.post('/p/:token/pay', async (c) => {
   if (!r) return c.json({ error: 'not_found' }, 404);
   const p = (await r.proposalRef.get()).data() ?? {};
   if (!p.acceptance || !p.convertedBrandId || !stripeConfigured()) return c.json({ payUrl: null });
-  const o = (p.options?.[p.acceptance.option] ?? {}) as { amount?: number };
+  const opt = String(p.acceptance.option ?? '');
+  const o = (/^level[1-3]$/.test(opt) ? {} : p.options?.[opt] ?? {}) as { amount?: number };
   const payUrl = await createCheckout(p.convertedBrandId, o.amount ? 'project' : 'monthly', {
     success: `${PUBLIC_BASE}/p/${t}?paid=1`, cancel: `${PUBLIC_BASE}/p/${t}?paid=0`,
   }).catch(() => null);

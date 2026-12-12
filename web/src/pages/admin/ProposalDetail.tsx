@@ -14,6 +14,12 @@ import { SendPanel } from '../../proposals/SendPanel';
 import { Tracking } from '../../proposals/Tracking';
 import { convertToBrand } from '../../proposals/api';
 import { STATUS_CHIP } from '../../proposals/types';
+import { ProposalCases } from '../../proposals/cases/ProposalCases';
+import { BlocksForm } from '../../proposals/blocks/BlocksForm';
+import { LevelsForm } from '../../proposals/blocks/LevelsForm';
+import { defaultLevels } from '../../proposals/blocks/levels';
+import { duplicateProposal } from '../../proposals/duplicate';
+import { useNavigate } from 'react-router';
 
 export function ProposalDetail() {
   const { id = '' } = useParams();
@@ -23,6 +29,7 @@ export function ProposalDetail() {
   const [dialog, setDialog] = useState<'lost' | 'won' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
 
   if (p === undefined) return <p className="t-mute">{t('common.loading')}…</p>;
   if (p === null) return <p className="t-mute">{t('proposals.notFound')}</p>;
@@ -57,6 +64,7 @@ export function ProposalDetail() {
           {p.status === 'lost' && p.lostReason && <p className="t-sm t-mute">{t('proposals.reason')}: {p.lostReason}</p>}
         </div>
         <div className="row g12 wrap flex-none">
+          <button className="btn btn-ghost" onClick={async () => navigate(`/admin/proposals/${await duplicateProposal(p)}`)}><Icon name="copy" />{p.lang === 'en' ? 'Duplicate' : 'Duplicar'}</button>
           {p.convertedBrandId ? (
             <Link className="btn btn-secondary" to="/brand" onClick={() => select(p.convertedBrandId!)}>{t('proposals.openClient')}</Link>
           ) : (
@@ -70,9 +78,15 @@ export function ProposalDetail() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
         <div className="col g24">
           <ProposalForm key={p.id} p={p} />
-          <OfferForm key={`o-${p.id}`} p={p} />
+          <ProposalCases p={p} />
+          {p.levels ? <LevelsForm p={p} /> : <OfferForm key={`o-${p.id}`} p={p} />}
+          {!p.levels && !(p.options as Record<string, unknown> | undefined)?.offer && (
+            <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }}
+              onClick={() => updateDoc(doc(db, 'proposals', id), { levels: defaultLevels(p.lang ?? 'es') })}>{p.lang === 'en' ? 'Use the three levels instead' : 'Usar los tres niveles'}</button>
+          )}
+          {(p.levels || (p.options as Record<string, unknown> | undefined)?.offer) ? <BlocksForm p={p} /> : null}
           <ProposalFiles id={p.id} />
-          <Tracking id={p.id} />
+          <Tracking id={p.id} p={p} />
         </div>
         <SendPanel key={`${p.id}-${p.prospect?.phone ?? ''}`} p={p} />
       </div>

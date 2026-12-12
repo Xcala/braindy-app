@@ -5,6 +5,10 @@ import { db } from '../../lib/firebase';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useProposals } from '../../proposals/useProposals';
 import { ActivityLine } from '../../proposals/ActivityLine';
+import { ProposalsTabs } from '../../proposals/ProposalsTabs';
+import { defaultLevels } from '../../proposals/blocks/levels';
+import { DEFAULT_BLOCKS } from '../../proposals/blocks/blocks';
+import '../../proposals/cases/cases.css';
 import { STATUS_CHIP, type ProposalStatus } from '../../proposals/types';
 
 const STATUSES: ProposalStatus[] = ['draft', 'sent', 'won', 'lost'];
@@ -18,7 +22,8 @@ export function AdminProposals() {
 
   async function create() {
     const ref = await addDoc(collection(db, 'proposals'), {
-      title: t('proposals.newTitle'), status: 'draft', lang, prospect: {}, recommended: 'transform',
+      title: t('proposals.newTitle'), status: 'draft', lang, prospect: {}, recommended: 'continuity',
+      levels: defaultLevels(lang), blocks: DEFAULT_BLOCKS, view: 'auto', caseIds: [],
       createdAt: serverTimestamp(), lastActivity: { type: 'created', at: serverTimestamp() },
     });
     navigate(`/admin/proposals/${ref.id}`);
@@ -31,6 +36,7 @@ export function AdminProposals() {
         <div className="col g8"><p className="label">{t('proposals.kicker')}</p><h1 className="h1"><span className="w9">{t('proposals.title')}.</span></h1></div>
         <button className="btn btn-primary" onClick={create}>+ {t('proposals.new')}</button>
       </div>
+      <ProposalsTabs />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {STATUSES.map((s) => (
           <button key={s} onClick={() => setFilter((f) => (f === s ? null : s))} className="card card-tight col text-left"
