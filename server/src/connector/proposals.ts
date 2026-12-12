@@ -122,19 +122,22 @@ export function registerProposalTools(server: McpServer, app: string, mode: 'loc
   server.registerTool('braindy_proposal_image', {
     title: 'Agregar imagen a una propuesta («Así se ve hoy»)',
     description: 'Adds a real image of the client\'s brand (screenshot of their site, product/packaging photo, social profile) to the proposal\'s «Así se ve hoy» slide (max 8). '
-      + 'Give a local file path (local mode), or base64, or an https link. To reorder, re-caption or remove, use braindy_proposal_save with changes.shots.',
+      + 'Give a local file path (local mode), or base64, or an https link. To reorder, re-caption or remove, use braindy_proposal_save with changes.shots. '
+      + 'With as: "logo" the image is instead the client\'s logo, shown on a white card on the cover (replaces any earlier logo).',
     inputSchema: {
       id: z.string().describe('Proposal id'),
       caption: z.string().optional().describe('Short caption the client reads, e.g. «Su sitio hoy en el celular»'),
       path: z.string().optional().describe('Local file path (only on Nicolas\'s PC)'),
       name: z.string().optional().describe('File name with extension, with base64 or url'),
       base64: z.string().optional(), url: z.string().optional().describe('https link to download'),
+      as: z.enum(['shot', 'logo']).optional().describe('shot (default) or logo: the client\'s logo for the cover'),
     },
-  }, run(async ({ id, caption, path, name, base64, url }) => {
+  }, run(async ({ id, caption, path, name, base64, url, as }) => {
+    const isLogo = as === 'logo';
     const ref = db.doc(`proposals/${id}`);
     const snap = await ref.get();
     if (!snap.exists) throw new Error('No existe esa propuesta.');
-    if ((snap.get('shots') ?? []).length >= 8) throw new Error('Ya tiene 8 imágenes: quita alguna con braindy_proposal_save (changes.shots).');
+    if (!isLogo && (snap.get('shots') ?? []).length >= 8) throw new Error('Ya tiene 8 imágenes: quita alguna con braindy_proposal_save (changes.shots).');
     let buf: Buffer; let file = name ?? '';
     if (path) { if (mode !== 'local') throw new Error('path solo funciona en el conector local; usa base64 o url.'); buf = await readFile(path); file ||= basename(path); }
     else if (base64) buf = Buffer.from(base64, 'base64');
@@ -143,10 +146,14 @@ export function registerProposalTools(server: McpServer, app: string, mode: 'loc
     if (buf.length > 10 * 1024 ** 2) throw new Error('La imagen pesa más de 10 MB.');
     const ext = (file.match(/\.(png|jpe?g|webp|gif|avif)$/i)?.[1] ?? 'jpg').toLowerCase();
     const type = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : `image/${ext}`;
-    const storagePath = `proposals/${id}/shots/${randomUUID().slice(0, 8)}.${ext}`;
+    const storagePath = `proposals/${id}/${isLogo ? 'logo' : 'shots'}/${randomUUID().slice(0, 8)}.${ext}`;
     const token = randomUUID();
     await bucket().file(storagePath).save(buf, { contentType: type, metadata: { cacheControl: 'public, max-age=31536000', metadata: { firebaseStorageDownloadTokens: token } } });
     const shot = { url: `https://firebasestorage.googleapis.com/v0/b/${bucket().name}/o/${encodeURIComponent(storagePath)}?alt=media&token=${token}`, path: storagePath, caption: (caption ?? '').slice(0, 160) };
+    if (isLogo) {
+      await ref.update({ logo: { url: shot.url, path: storagePath }, updatedAt: FieldValue.serverTimestamp() });
+      return `Logo del cliente guardado (sale en la portada).\nRevisar: ${link(id)}`;
+    }
     await ref.update({ shots: FieldValue.arrayUnion(shot), updatedAt: FieldValue.serverTimestamp() });
     return `Imagen agregada a «Así se ve hoy» (${(snap.get('shots') ?? []).length + 1}/8).\nRevisar: ${link(id)}`;
   }));
