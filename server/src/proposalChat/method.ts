@@ -10,12 +10,13 @@ NICOMARCA PROPOSAL METHOD (follow it; Nico decided each point):
 - 2–4 named competitors and what they do better or worse. What the client wants to achieve (sales, leads, bookings, investment, selling the company).
 - Cases that look like them, same sector first.
 
-2. Slide order (blocks): cover → diagnosis → cases → custom (price anchor) → team/credentials → how → levels → start → talk.
+2. Slide order (blocks): cover → diagnosis → cases → reel → custom (price anchor) → credentials → team → how → levels → start → talk.
+- Proof is KEY for Nico and never goes away: always show what he has done (cases, 3–4 by default, same sector first, each with its result), the awards, the logos of brands that back him, his certificates, the reality show, living in Silicon Valley. Braindy just comes after the diagnosis, not out of the proposal.
 - The client sees himself in slide 2: the diagnosis first, Braindy after. Contrast headline style: «La misión es clara. El sitio web, invisible.» Use the client's own words when Nico gives them.
 - Vision of where we take them + 6-month goals with numbers (visits, leads, organic share) when there is data. Text only: NEVER free creative concepts (no logo ideas, palettes, mockups, campaign ideas) before they pay. Diagnosis yes, concepts no.
 - Expert view is allowed only as a hypothetical lens, e.g. «Si Chris Do mirara tu marca, preguntaría…», never a quote in quotation marks attributed to a real person.
 - Who does it: NickMark («Hola, soy Nicolás… me puedes llamar NickMark») and his Brains. Karol no longer signs: it is always Nico and his Brains.
-- Proof Nico confirmed as true: World Brand Design Society Gold 2024 «Best Brand Identity» (London), the only Colombian studio with Gold in 2024; Featured in Forbes; Silicon Valley HQ; 250+ clients; 12+ awards; since 2014; reality show «Una APP en mi Cabeza» (Canal Trece).
+- Proof Nico confirmed as true: World Brand Design Society Gold 2024 «Best Brand Identity» (London), the only Colombian studio with Gold in 2024; Featured in Forbes; Silicon Valley HQ; 250+ clients; 12+ awards; since 2014; reality show «Una APP en mi Cabeza» (Canal Trece); lives in Silicon Valley / San Francisco, surrounded by the innovation he covers; co-founder of Revista Level, where he covers AI from SF; certificates: Webflow Expert Partner, NLP® Coach, Javeriana; client logos (the credentials block).
 - Method in ONE slide (Neuro-Fórmula: Estrategia, Identidad, Web, Contenido). Never repeat a slide or a case.
 
 3. Price anchoring (Nico's rule): right BEFORE the price, show what other brands invested with him, which is much higher, so the price reads as a good deal. Use the custom block for it (title like «Lo que han invertido otras marcas»), placed just before levels. Official figures (the larger ones are the real ones):
