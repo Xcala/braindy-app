@@ -23,7 +23,7 @@ export function AdminProposals() {
   async function create() {
     const ref = await addDoc(collection(db, 'proposals'), {
       title: t('proposals.newTitle'), status: 'draft', lang, prospect: {}, recommended: 'continuity',
-      levels: defaultLevels(lang), blocks: DEFAULT_BLOCKS, view: 'auto', caseIds: [],
+      levels: defaultLevels(lang), blocks: DEFAULT_BLOCKS, view: 'auto', caseIds: ['del-vecchio', 'cemex'],
       createdAt: serverTimestamp(), lastActivity: { type: 'created', at: serverTimestamp() },
     });
     navigate(`/admin/proposals/${ref.id}`);

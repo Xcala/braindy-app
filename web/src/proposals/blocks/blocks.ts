@@ -1,7 +1,8 @@
 // The proposal is a list of blocks: each one is a section of the page and a slide of the deck.
 // Nicolas turns them on or off and drags them into the order this client needs. Cover first, always.
 
-export type BlockKey = 'cover' | 'cases' | 'credentials' | 'reel' | 'diagnosis' | 'team' | 'how' | 'offer' | 'levels' | 'custom' | 'start' | 'app' | 'talk';
+export type BlockKey = 'cover' | 'cases' | 'credentials' | 'reel' | 'diagnosis' | 'team' | 'how' | 'offer' | 'levels' | 'custom' | 'start' | 'app' | 'talk'
+  | 'audit' | 'goals' | 'anchor' | 'nickmark' | 'capabilities';
 export interface BlockItem { key: BlockKey; on: boolean }
 export type ProposalView = 'auto' | 'page' | 'slides';
 
@@ -18,12 +19,18 @@ export const BLOCKS: Record<BlockKey, { es: string; en: string; hint: [string, s
   custom: { es: 'Bloque libre', en: 'Free block', hint: ['Lo propio de este cliente', 'Something just for this client'] },
   start: { es: 'Cómo empezamos', en: 'How we start', hint: ['Los primeros pasos', 'The first steps'] },
   app: { es: 'La app', en: 'The app', hint: ['Recorrido de Braindy App', 'Braindy App tour'] },
+  audit: { es: 'Diagnóstico con datos', en: 'Audit with data', hint: ['Puntajes de 0 a 10 y hallazgos', 'Scores 0–10 and findings'] },
+  goals: { es: 'Metas a 6 meses', en: '6-month goals', hint: ['De hoy a la meta, con números', 'From today to the goal, with numbers'] },
+  anchor: { es: 'Lo que invirtieron otras marcas', en: 'What other brands invested', hint: ['El ancla, justo antes del precio', 'The anchor, right before the price'] },
+  nickmark: { es: 'Quién es NickMark', en: 'Who NickMark is', hint: ['Reality, Silicon Valley, Level, certificados', 'Reality, Silicon Valley, Level, certificates'] },
+  capabilities: { es: 'Todo lo que hacemos', en: 'Everything we do', hint: ['Capacidades, al final', 'Capabilities, at the end'] },
   talk: { es: 'Hablemos', en: 'Let\'s talk', hint: ['Contacto, archivos y aceptar', 'Contact, files and accept'] },
 };
 
-/** New proposals: levels with cases from the client's sector up front. */
-export const DEFAULT_BLOCKS: BlockItem[] = (['cover', 'cases', 'credentials', 'diagnosis', 'team', 'levels', 'reel', 'custom', 'start', 'app', 'talk'] as BlockKey[])
-  .map((key) => ({ key, on: key !== 'custom' && key !== 'reel' }));
+/** New proposals follow «Método NicoMarca» (2026-12-11): the client sees himself first, then all the proof, the anchor
+ *  right before the price, and the capabilities at the end. */
+export const DEFAULT_BLOCKS: BlockItem[] = (['cover', 'diagnosis', 'audit', 'goals', 'cases', 'reel', 'credentials', 'nickmark', 'team', 'anchor', 'levels', 'start', 'app', 'custom', 'capabilities', 'talk'] as BlockKey[])
+  .map((key) => ({ key, on: !['custom', 'reel', 'app'].includes(key) }));
 
 /** Proposals saved before blocks existed keep the order they always had. */
 export const OFFER_BLOCKS: BlockItem[] = (['cover', 'reel', 'credentials', 'cases', 'diagnosis', 'team', 'how', 'offer', 'custom', 'start', 'app', 'talk'] as BlockKey[])

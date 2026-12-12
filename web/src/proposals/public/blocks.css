@@ -36,3 +36,10 @@ html.deck-on [data-section] { overflow-x: hidden; }
 .pp-day { overflow-x: clip; }
 /* The accept dialog is a <section> too: never treat it as a slide. */
 html.deck-on .pp-day > .scrim > section { position: relative; inset: auto; transform: none; opacity: 1; visibility: visible; z-index: auto; overflow: visible; zoom: 1; background-color: #fff; justify-content: flex-start; max-height: calc(100dvh - 2rem); overflow-y: auto; transition: none; }
+
+/* Método NicoMarca slides */
+.mt-scores, .mt-goals, .mt-anchor, .mt-nick { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.mt-anchor { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.mt-facts { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); padding-top: 1rem; border-top: 1px solid var(--line); }
+.mt-bar { display: block; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.mt-bar i { display: block; height: 100%; border-radius: 999px; background: var(--azul, #2A7FFF); }

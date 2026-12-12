@@ -1,6 +1,6 @@
 // What the chat may change in a proposal, as one Firestore update. Every field is optional: only what changes is sent.
 export const SECTORS = ['food', 'restaurants', 'health', 'education', 'legal', 'realestate', 'mobility', 'tech', 'retail', 'industry', 'pets', 'personal', 'other'];
-export const BLOCK_KEYS = ['cover', 'cases', 'credentials', 'reel', 'diagnosis', 'team', 'how', 'offer', 'levels', 'custom', 'start', 'app', 'talk'];
+export const BLOCK_KEYS = ['cover', 'cases', 'credentials', 'reel', 'diagnosis', 'team', 'how', 'offer', 'levels', 'custom', 'start', 'app', 'talk', 'audit', 'goals', 'anchor', 'nickmark', 'capabilities'];
 
 export type Input = Partial<Record<string, unknown>> & {
   prices?: number[]; credits?: number[]; caseIds?: string[]; levelNames?: string[]; levelBullets?: string[][];
@@ -32,6 +32,14 @@ export const UPDATE_SCHEMA = {
     customBody: { type: 'string', description: 'Free block points, one per line' },
     blocks: { type: 'array', description: 'The whole slide order, each on or off. Keys: ' + BLOCK_KEYS.join(', ') + '. cover stays first, talk last.',
       items: { type: 'object', properties: { key: { type: 'string', enum: BLOCK_KEYS }, on: { type: 'boolean' } }, required: ['key', 'on'] } },
+    auditHeadline: { type: 'string', description: 'Audit slide headline, contrast style (e.g. «La misión es clara. El sitio web, invisible.»)' },
+    auditScores: { type: 'array', maxItems: 8, description: 'The 0–10 audit, one per axis (identity, typography, website, SEO, content, authority…)',
+      items: { type: 'object', properties: { area: { type: 'string' }, score: { type: 'number' }, note: { type: 'string', description: 'One clear sentence' } }, required: ['area', 'score'] } },
+    auditFacts: { type: 'array', maxItems: 6, description: 'Hard data found while researching (visits a month, % paid traffic, followers…), each with its source',
+      items: { type: 'object', properties: { label: { type: 'string' }, value: { type: 'string' }, source: { type: 'string' } }, required: ['label', 'value'] } },
+    goals: { type: 'array', maxItems: 6, description: '6-month goals with numbers: from now to target (only with real data behind)',
+      items: { type: 'object', properties: { label: { type: 'string' }, now: { type: 'string' }, target: { type: 'string' } }, required: ['label', 'now', 'target'] } },
+    goalsHorizon: { type: 'string', description: 'Default «6 meses» / «6 months»' },
     view: { type: 'string', enum: ['auto', 'page', 'slides'], description: 'How the client link opens' },
     notes: { type: 'string', description: 'Internal notes, never shown to the client' },
   },
@@ -60,6 +68,17 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
   if (x.view === 'auto' || x.view === 'page' || x.view === 'slides') set('view', x.view, 'cómo se abre');
   if (x.customTitle !== undefined || x.customBody !== undefined) {
     set('custom', { title: str(x.customTitle, 120) ?? p.custom?.title ?? '', body: str(x.customBody, 2000) ?? p.custom?.body ?? '' }, 'bloque libre');
+  }
+  const rows = (v: unknown, keys: string[], max: number) => Array.isArray(v)
+    ? v.filter((r) => r && typeof r === 'object').slice(0, max).map((r) => Object.fromEntries(keys.map((k) => [k, (r as Record<string, unknown>)[k]])
+      .filter(([, val]) => val !== undefined).map(([k, val]) => [k, typeof val === 'number' ? val : str(val, 300)]))) : undefined;
+  if (x.auditHeadline !== undefined || x.auditScores !== undefined || x.auditFacts !== undefined) {
+    const scores = (rows(x.auditScores, ['area', 'score', 'note'], 8) ?? p.audit?.scores ?? [])
+      .map((r: Record<string, unknown>) => ({ ...r, score: Math.max(0, Math.min(10, Number(r.score) || 0)) }));
+    set('audit', { headline: str(x.auditHeadline, 160) ?? p.audit?.headline ?? '', scores, facts: rows(x.auditFacts, ['label', 'value', 'source'], 6) ?? p.audit?.facts ?? [] }, 'diagnóstico');
+  }
+  if (x.goals !== undefined || x.goalsHorizon !== undefined) {
+    set('goals', { horizon: str(x.goalsHorizon, 40) ?? p.goals?.horizon ?? '', items: rows(x.goals, ['label', 'now', 'target'], 6) ?? p.goals?.items ?? [] }, 'metas');
   }
   if (Array.isArray(x.blocks)) {
     const seen = new Set<string>();
