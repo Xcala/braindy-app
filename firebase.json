@@ -56,7 +56,7 @@
             },
             {
               "key": "X-Frame-Options",
-              "value": "DENY"
+              "value": "SAMEORIGIN"
             },
             {
               "key": "Referrer-Policy",
@@ -68,7 +68,7 @@
             },
             {
               "key": "Content-Security-Policy-Report-Only",
-              "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.run.app https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com https://drive.google.com https://docs.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+              "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.run.app https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com https://drive.google.com https://docs.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
             }
           ]
         },
@@ -141,7 +141,7 @@
             },
             {
               "key": "X-Frame-Options",
-              "value": "DENY"
+              "value": "SAMEORIGIN"
             },
             {
               "key": "Referrer-Policy",
@@ -153,7 +153,7 @@
             },
             {
               "key": "Content-Security-Policy-Report-Only",
-              "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.run.app https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com https://drive.google.com https://docs.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+              "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.run.app https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com https://drive.google.com https://docs.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
             }
           ]
         },
@@ -205,7 +205,7 @@
             },
             {
               "key": "X-Frame-Options",
-              "value": "DENY"
+              "value": "SAMEORIGIN"
             },
             {
               "key": "Referrer-Policy",
@@ -217,7 +217,7 @@
             },
             {
               "key": "Content-Security-Policy-Report-Only",
-              "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.run.app https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com https://drive.google.com https://docs.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+              "value": "default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.run.app https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.youtube-nocookie.com https://www.loom.com https://player.vimeo.com https://drive.google.com https://docs.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
             },
             {
               "key": "X-Robots-Tag",
