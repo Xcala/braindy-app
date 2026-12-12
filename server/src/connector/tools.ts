@@ -45,7 +45,7 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
   registerAdTools(server, APP);
   registerPautaTools(server, APP);
   registerBillingTools(server, ctx, APP);
-  registerProposalTools(server, APP);
+  registerProposalTools(server, APP, ctx.mode);
   registerStepTools(server);
   registerQualityTools(server);
   registerKnowledgeTools(server);

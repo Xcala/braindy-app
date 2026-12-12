@@ -12,7 +12,7 @@ import { WorkReel } from '../public/WorkReel';
 import { Credentials } from '../public/Credentials';
 import { AppTour, StartSteps } from '../public/StartAndApp';
 import { CasesSection, CustomSection, LevelsSection, type PublicCase } from '../public/BlockSections';
-import { AnchorSection, AuditSection, CapabilitiesSection, GoalsSection, NickMarkSection, type Audit, type Goals } from '../public/MethodSections';
+import { AnchorSection, AuditSection, CapabilitiesSection, ShotsSection, type Shot, GoalsSection, NickMarkSection, type Audit, type Goals } from '../public/MethodSections';
 import { useReveal } from '../public/useReveal';
 import './day.css';
 import './blocks.css';
@@ -20,7 +20,7 @@ import { BOS, PHASES, PHASE_KEYS, pathOf, type Offer } from '../offer/catalog';
 import { blocksOf, type BlockItem, type BlockKey, type ProposalView } from '../blocks/blocks';
 import type { Levels } from '../blocks/levels';
 
-export type Full = Data & { sessionId: string; cases?: PublicCase[]; sector?: string; blocks?: BlockItem[]; levels?: Levels; custom?: { title?: string; body?: string }; view?: ProposalView; audit?: Audit; goals?: Goals };
+export type Full = Data & { sessionId: string; cases?: PublicCase[]; sector?: string; blocks?: BlockItem[]; levels?: Levels; custom?: { title?: string; body?: string }; view?: ProposalView; audit?: Audit; goals?: Goals; shots?: Shot[] };
 
 /** The proposal itself: a list of blocks in Nicolas's order, read as a page or as slides (with an index to jump).
  *  Used by the public link (token: accept, sign, pay, files) and by the admin's live preview (no token: nothing is sent). */
@@ -83,6 +83,7 @@ export function ProposalDeck({ data, token, preview = false }: { data: Full; tok
     custom: () => <CustomSection custom={data.custom} />,
     start: () => <StartSteps c={c} />,
     app: () => <AppTour lang={lang} />,
+    shots: () => <ShotsSection shots={data.shots} lang={lang} name={data.prospect.company || data.prospect.name || ''} />,
     audit: () => <AuditSection audit={data.audit} lang={lang} name={data.prospect.company || data.prospect.name || ''} />,
     goals: () => <GoalsSection goals={data.goals} lang={lang} />,
     anchor: () => <AnchorSection lang={lang} />,

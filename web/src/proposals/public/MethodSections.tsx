@@ -44,6 +44,31 @@ export function AuditSection({ audit, lang, name }: { audit?: Audit; lang: Lang;
   );
 }
 
+export interface Shot { url: string; caption?: string }
+
+/** «Así se ve hoy»: real images of the client's brand (site, packaging, social), so they see themselves before the change. */
+export function ShotsSection({ shots, lang, name }: { shots?: Shot[]; lang: Lang; name: string }) {
+  const s = S(lang);
+  const list = (shots ?? []).filter((x) => x.url).slice(0, 8);
+  if (!list.length) return null;
+  return (
+    <section className="col g32 px-5 py-16 sm:px-14" data-section="0" data-block="shots">
+      <div className="col g12" style={{ maxWidth: '48rem' }}>
+        <span className="sec-num">{s('Así se ve hoy', 'How it looks today')}{name ? ` · ${name}` : ''}</span>
+        <h2 className="d-lg"><span className="w9">{s('Tu marca, tal como la ve tu cliente.', 'Your brand, as your customer sees it.')}</span></h2>
+      </div>
+      <div className={`mt-shots n${Math.min(list.length, 4)}`}>
+        {list.map((x) => (
+          <figure key={x.url} className="col g8">
+            <img src={x.url} alt={x.caption ?? ''} loading="lazy" />
+            {x.caption && <figcaption className="t-sm t-mute">{x.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function GoalsSection({ goals, lang }: { goals?: Goals; lang: Lang }) {
   const s = S(lang);
   const items = goals?.items ?? [];

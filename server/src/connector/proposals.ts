@@ -3,7 +3,11 @@
 // and the same method the in-app proposal chat uses.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { FieldValue } from 'firebase-admin/firestore';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
 import { z } from 'zod';
+import { bucket } from '../requests.js';
 import { db } from '../firebase.js';
 import { METHOD } from '../proposalChat/method.js';
 import { patchOf, UPDATE_SCHEMA, type Input } from '../proposalChat/patch.js';
@@ -13,7 +17,7 @@ const reply = (text: string) => ({ content: [{ type: 'text' as const, text }] })
 const fail = (e: unknown) => ({ content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }], isError: true });
 const run = <A>(fn: (a: A) => Promise<string>) => async (a: A) => { try { return reply(await fn(a)); } catch (e) { return fail(e); } };
 
-const BASE = ['cover', 'diagnosis', 'audit', 'goals', 'cases', 'reel', 'credentials', 'nickmark', 'team', 'anchor', 'levels', 'start', 'app', 'custom', 'capabilities', 'talk'];
+const BASE = ['cover', 'diagnosis', 'audit', 'shots', 'goals', 'cases', 'reel', 'credentials', 'nickmark', 'team', 'anchor', 'levels', 'start', 'app', 'custom', 'capabilities', 'talk'];
 const LEVEL_BLOCKS = BASE.map((key) => ({ key, on: !['custom', 'reel', 'app'].includes(key) }));
 const BUILD_BLOCKS = LEVEL_BLOCKS.flatMap((b) => (b.key === 'levels' ? [{ key: 'how', on: true }, { key: 'offer', on: true }] : [b]));
 
@@ -39,7 +43,7 @@ function defaultLevels(es: boolean) {
 const FIELDS = Object.entries(UPDATE_SCHEMA.properties as Record<string, { description?: string; enum?: unknown[]; type?: unknown }>)
   .map(([k, v]) => `- ${k}${v.enum ? ` (${v.enum.filter((x) => x !== null).join('|')})` : ''}${v.description ? `: ${v.description}` : ''}`).join('\n');
 
-export function registerProposalTools(server: McpServer, app: string) {
+export function registerProposalTools(server: McpServer, app: string, mode: 'local' | 'remote' = 'remote') {
   const link = (id: string) => `${app}/admin/proposals/${id}`;
 
   server.registerTool('braindy_proposal_method', {
@@ -113,5 +117,37 @@ export function registerProposalTools(server: McpServer, app: string) {
     const known = new Set(Object.keys(UPDATE_SCHEMA.properties));
     const ignored = Object.keys(changes).filter((k) => !known.has(k));
     return `${id ? 'Propuesta actualizada' : 'Propuesta creada'}: ${changed.join(', ') || 'sin cambios'}.${ignored.length ? `\nIgnorados (no existen): ${ignored.join(', ')}` : ''}\nid: ${ref.id}\nRevisar: ${link(ref.id)}`;
+  }));
+
+  server.registerTool('braindy_proposal_image', {
+    title: 'Agregar imagen a una propuesta («Así se ve hoy»)',
+    description: 'Adds a real image of the client\'s brand (screenshot of their site, product/packaging photo, social profile) to the proposal\'s «Así se ve hoy» slide (max 8). '
+      + 'Give a local file path (local mode), or base64, or an https link. To reorder, re-caption or remove, use braindy_proposal_save with changes.shots.',
+    inputSchema: {
+      id: z.string().describe('Proposal id'),
+      caption: z.string().optional().describe('Short caption the client reads, e.g. «Su sitio hoy en el celular»'),
+      path: z.string().optional().describe('Local file path (only on Nicolas\'s PC)'),
+      name: z.string().optional().describe('File name with extension, with base64 or url'),
+      base64: z.string().optional(), url: z.string().optional().describe('https link to download'),
+    },
+  }, run(async ({ id, caption, path, name, base64, url }) => {
+    const ref = db.doc(`proposals/${id}`);
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error('No existe esa propuesta.');
+    if ((snap.get('shots') ?? []).length >= 8) throw new Error('Ya tiene 8 imágenes: quita alguna con braindy_proposal_save (changes.shots).');
+    let buf: Buffer; let file = name ?? '';
+    if (path) { if (mode !== 'local') throw new Error('path solo funciona en el conector local; usa base64 o url.'); buf = await readFile(path); file ||= basename(path); }
+    else if (base64) buf = Buffer.from(base64, 'base64');
+    else if (url && /^https:\/\//.test(url)) { const r = await fetch(url); if (!r.ok) throw new Error(`No pude descargar la imagen (${r.status}).`); buf = Buffer.from(await r.arrayBuffer()); file ||= basename(new URL(url).pathname) || 'imagen.jpg'; }
+    else throw new Error('Falta la imagen: path, base64 o url.');
+    if (buf.length > 10 * 1024 ** 2) throw new Error('La imagen pesa más de 10 MB.');
+    const ext = (file.match(/\.(png|jpe?g|webp|gif|avif)$/i)?.[1] ?? 'jpg').toLowerCase();
+    const type = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : `image/${ext}`;
+    const storagePath = `proposals/${id}/shots/${randomUUID().slice(0, 8)}.${ext}`;
+    const token = randomUUID();
+    await bucket().file(storagePath).save(buf, { contentType: type, metadata: { cacheControl: 'public, max-age=31536000', metadata: { firebaseStorageDownloadTokens: token } } });
+    const shot = { url: `https://firebasestorage.googleapis.com/v0/b/${bucket().name}/o/${encodeURIComponent(storagePath)}?alt=media&token=${token}`, path: storagePath, caption: (caption ?? '').slice(0, 160) };
+    await ref.update({ shots: FieldValue.arrayUnion(shot), updatedAt: FieldValue.serverTimestamp() });
+    return `Imagen agregada a «Así se ve hoy» (${(snap.get('shots') ?? []).length + 1}/8).\nRevisar: ${link(id)}`;
   }));
 }

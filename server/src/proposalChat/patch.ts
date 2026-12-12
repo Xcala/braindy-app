@@ -1,6 +1,6 @@
 // What the chat may change in a proposal, as one Firestore update. Every field is optional: only what changes is sent.
 export const SECTORS = ['food', 'restaurants', 'health', 'education', 'legal', 'realestate', 'mobility', 'tech', 'retail', 'industry', 'pets', 'personal', 'other'];
-export const BLOCK_KEYS = ['cover', 'cases', 'credentials', 'reel', 'diagnosis', 'team', 'how', 'offer', 'levels', 'custom', 'start', 'app', 'talk', 'audit', 'goals', 'anchor', 'nickmark', 'capabilities'];
+export const BLOCK_KEYS = ['cover', 'cases', 'credentials', 'reel', 'diagnosis', 'team', 'how', 'offer', 'levels', 'custom', 'start', 'app', 'talk', 'audit', 'goals', 'anchor', 'nickmark', 'capabilities', 'shots'];
 
 export type Input = Partial<Record<string, unknown>> & {
   prices?: number[]; credits?: number[]; caseIds?: string[]; levelNames?: string[]; levelBullets?: string[][];
@@ -41,6 +41,8 @@ export const UPDATE_SCHEMA = {
       items: { type: 'object', properties: { label: { type: 'string' }, value: { type: 'string' }, source: { type: 'string' } }, required: ['label', 'value'] } },
     goals: { type: 'array', maxItems: 6, description: '6-month goals with numbers: from now to target (only with real data behind)',
       items: { type: 'object', properties: { label: { type: 'string' }, now: { type: 'string' }, target: { type: 'string' } }, required: ['label', 'now', 'target'] } },
+    shots: { type: 'array', maxItems: 8, description: '«Así se ve hoy» images, to reorder, re-caption or remove them (only urls already in the proposal; new images come from braindy_proposal_image)',
+      items: { type: 'object', properties: { url: { type: 'string' }, caption: { type: 'string' } }, required: ['url'] } },
     goalsHorizon: { type: 'string', description: 'Default «6 meses» / «6 months»' },
     offerKind: { type: 'string', enum: ['build', 'rebuild'], description: 'Build/BOS proposals only (no levels): new brand or renewal' },
     phases: { type: 'array', description: 'Build/BOS proposals only: the Neuro phases sold, each with this client price (null = included, no own price)',
@@ -89,6 +91,12 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
   }
   if (x.goals !== undefined || x.goalsHorizon !== undefined) {
     set('goals', { horizon: str(x.goalsHorizon, 40) ?? p.goals?.horizon ?? '', items: rows(x.goals, ['label', 'now', 'target'], 6) ?? p.goals?.items ?? [] }, 'metas');
+  }
+  if (Array.isArray(x.shots)) {
+    const have = new Map(((p.shots ?? []) as Array<{ url: string; path?: string; caption?: string }>).map((s) => [s.url, s]));
+    const next = (x.shots as Array<{ url?: string; caption?: unknown }>).filter((s) => s && have.has(String(s.url))).slice(0, 8)
+      .map((s) => ({ ...have.get(String(s.url))!, caption: s.caption === undefined ? have.get(String(s.url))!.caption ?? '' : str(s.caption, 160) ?? '' }));
+    set('shots', next, 'imágenes');
   }
   if (Array.isArray(x.blocks)) {
     const seen = new Set<string>();

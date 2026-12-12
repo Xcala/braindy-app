@@ -19,7 +19,7 @@ const token = () => randomBytes(9).toString('base64url');
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Fields of a proposal that the public page may show. Internal notes never leave the server. */
-const PUBLIC_FIELDS = ['title', 'prospect', 'lang', 'validUntil', 'preparedOn', 'fromA', 'toB', 'options', 'recommended', 'status', 'currency', 'acceptance', 'sector', 'blocks', 'levels', 'custom', 'view', 'audit', 'goals'] as const;
+const PUBLIC_FIELDS = ['title', 'prospect', 'lang', 'validUntil', 'preparedOn', 'fromA', 'toB', 'options', 'recommended', 'status', 'currency', 'acceptance', 'sector', 'blocks', 'levels', 'custom', 'view', 'audit', 'goals', 'shots'] as const;
 
 // ---------- admin ----------
 export const adminProposals = new Hono<AuthEnv>();
