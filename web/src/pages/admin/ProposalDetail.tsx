@@ -79,7 +79,7 @@ export function ProposalDetail() {
           )}
         </div>
       </div>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
         <div className="col g16 xl:order-1 order-2">
           <div className="lang pdetail-tabs" role="tablist" aria-label={L('Secciones', 'Sections')}>
             {(['chat', 'settings', 'send'] as const).map((k) => (

@@ -33,7 +33,7 @@ export function ProposalStage({ id, lang }: { id: string; lang: 'en' | 'es' }) {
   const go = (n: number) => frame.current?.contentWindow?.postMessage({ go: Math.max(0, Math.min(labels.length - 1, n)) }, location.origin);
 
   const size = SIZE[as];
-  const scale = as === 'desk' ? w / size.w : Math.min(1, (innerWidth < 768 ? w : w * 0.6) / size.w);
+  const scale = as === 'desk' ? Math.min(w / size.w, Math.max(0.3, (innerHeight - 300) / size.h)) : Math.min(1, (innerWidth < 768 ? w : w * 0.6) / size.w);
   const src = `/admin/proposals/${id}/preview${as === 'phone' ? '?as=phone' : ''}`;
   return (
     <section className="card col g12" aria-label={L('Presentación', 'Presentation')} style={{ padding: '1rem' }}>
@@ -50,7 +50,7 @@ export function ProposalStage({ id, lang }: { id: string; lang: 'en' | 'es' }) {
       <div ref={box} style={{ position: 'relative', height: size.h * scale || 200, borderRadius: '0.75rem', overflow: 'hidden', background: '#F4F6FB', border: '1px solid var(--line)' }}>
         {w > 0 && (
           <iframe ref={frame} key={src} src={src} title={L('Vista previa de la propuesta', 'Proposal preview')}
-            style={{ width: size.w, height: size.h, border: 0, transform: `scale(${scale})`, transformOrigin: 'top left', position: 'absolute', top: 0, left: as === 'desk' ? 0 : (w - size.w * scale) / 2 }} />
+            style={{ width: size.w, height: size.h, border: 0, transform: `scale(${scale})`, transformOrigin: 'top left', position: 'absolute', top: 0, left: (w - size.w * scale) / 2 }} />
         )}
       </div>
       {as === 'desk' && labels.length > 0 && (

@@ -79,7 +79,7 @@ export function AppShell() {
           <AccountMenu />
         </header>
         <div className="shell-card">
-        <main ref={main} className="mx-auto w-full max-w-[80rem] flex-1 px-4 pb-28 pt-8 sm:px-8 md:pb-16 lg:px-10">
+        <main ref={main} className={`mx-auto w-full ${/^\/admin\/proposals\/[^/]+$/.test(pathname) ? "max-w-none" : "max-w-[80rem]"} flex-1 px-4 pb-28 pt-8 sm:px-8 md:pb-16 lg:px-10`}>
           <SectionGate>{!adminSpace && <><SubNav /><HowItWorks /></>}<Outlet /></SectionGate>
         </main>
         {adminSpace ? <AdminBottomNav /> : <BottomNav />}
