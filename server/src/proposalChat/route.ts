@@ -12,6 +12,8 @@ import { fileBlocks, runTool, TOOLS } from './tools.js';
 
 const META = { brandId: '', kind: 'proposal_chat' };
 const ROUNDS = 8;
+import { METHOD } from './method.js';
+
 const WEB_SEARCH = { type: 'web_search_20260209', name: 'web_search', max_uses: 5 } as unknown as Tool;
 const STEP: Record<string, string> = {
   actualizar_propuesta: 'Actualizando la presentación', leer_web: 'Leyendo la web', web_search: 'Buscando en internet', archivos: 'Mirando los archivos',
@@ -37,6 +39,8 @@ How to work:
 - Ask at most one question at a time, only when you truly need him. When you can decide well yourself, do it and tell him what you did; he will correct you.
 - Client-facing texts: polished, in the client's language (lang), Braindy voice: concrete, no hype, no invented figures, no promises of results. Never name other clients except the success cases chosen.
 - After changes, say in one short line what changed and suggest the next useful step. When it's complete, tell him it's ready to review and to send from «Enviar y seguimiento».
+
+${METHOD}
 
 Proposal right now (JSON): ${JSON.stringify(now)}`;
 }
