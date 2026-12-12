@@ -10,15 +10,27 @@ import { getStorage } from 'firebase-admin/storage';
 import { db } from '../../src/firebase.js';
 import { CASES, OLD, type SeedCase } from './seed-data.js';
 
+import sharp from 'sharp';
 const DRY = process.argv.includes('--dry-run');
+const ONLY_READY = process.argv.includes('--only-ready'); // first prod load: just the cases ready to show
 const BUCKET = process.env.FILES_BUCKET ?? 'braindy-app-files';
 const TYPES: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
-async function upload(caseId: string, file: string) {
+// Photos go up as WebP at most 1600 px wide; logos stay PNG at most 600 px. Proposals open fast on a phone.
+async function shrink(file: string, isLogo: boolean): Promise<{ buf: Buffer; ext: string }> {
+  const src = readFileSync(file);
+  try {
+    const img = sharp(src, { animated: false }).rotate();
+    if (isLogo) return { buf: await img.resize({ width: 600, withoutEnlargement: true }).png().toBuffer(), ext: '.png' };
+    return { buf: await img.resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer(), ext: '.webp' };
+  } catch { return { buf: src, ext: extname(file).toLowerCase() }; }
+}
+
+async function upload(caseId: string, file: string, isLogo = false) {
   const token = randomUUID();
-  const ext = extname(file).toLowerCase();
+  const { buf, ext } = await shrink(file, isLogo);
   const path = `cases/${caseId}/${token.slice(0, 12)}${ext}`;
-  await getStorage().bucket(BUCKET).file(path).save(readFileSync(file), {
+  await getStorage().bucket(BUCKET).file(path).save(buf, {
     resumable: false, contentType: TYPES[ext] ?? 'application/octet-stream',
     metadata: { cacheControl: 'public, max-age=31536000', metadata: { firebaseStorageDownloadTokens: token } },
   });
@@ -29,6 +41,7 @@ async function upload(caseId: string, file: string) {
 async function main() {
   const report = { created: 0, skipped: 0, images: 0, missingFiles: [] as string[] };
   for (const c of [...CASES, ...OLD] as SeedCase[]) {
+    if (ONLY_READY && !c.ready) continue;
     const ref = db.doc(`cases/${c.id}`);
     if ((await ref.get()).exists) { report.skipped++; continue; }
     const files = (c.images ?? []).filter((f) => existsSync(f) || (report.missingFiles.push(f), false));
@@ -42,7 +55,7 @@ async function main() {
     await ref.set({
       name: c.name, sector: c.sector, sectors: c.sectors ?? [], year: c.year ?? '', brandId: null,
       title: c.title ?? '', titleEn: c.titleEn ?? '', summary: c.summary ?? '', summaryEn: c.summaryEn ?? '',
-      metrics: c.metrics ?? [], images, logoUrl: logoOk ? (await upload(c.id, c.logo!)).url : null, sourceUrl: c.sourceUrl ?? '',
+      metrics: c.metrics ?? [], images, logoUrl: logoOk ? (await upload(c.id, c.logo!, true)).url : null, sourceUrl: c.sourceUrl ?? '',
       canShow: !!c.ready, status: c.ready ? 'ready' : 'draft', seeded: true,
       createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
     });

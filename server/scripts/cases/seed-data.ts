@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // First cases for Admin › Propuestas › Casos. Facts only from what Braindy already shows (proposal copy, credentials)
 // or from Drive. Figures were reported by the clients. Unknown sectors go as «other» and every unchecked case is a draft.
 const G = 'G:/Mi unidad';
@@ -122,6 +123,18 @@ const OLD_WORK: Array<[string, string, string]> = [
   ['Revista-Level', 'Revista Level', 'other'], ['Rocío-Suárez', 'Rocío Suárez', 'personal'], ['Ruedata', 'Ruedata', 'tech'], ['Software-Shop', 'Software Shop', 'tech'],
   ['Tag-Models', 'Tag Models', 'retail'], ['Termoacústicos', 'Termoacústicos', 'industry'], ['Verdy', 'Verdy', 'food'], ['Verona', 'Verona', 'other'], ['Xtam', 'Xtam', 'other'],
 ];
-export const OLD: SeedCase[] = OLD_WORK.map(([file, name, sector]) => ({
+const OLD_CASES: SeedCase[] = OLD_WORK.map(([file, name, sector]) => ({
   id: name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-'), name, sector, images: [cover(file)],
 }));
+
+// Cases gathered from each client's Drive folder (drive-cases.json). A hand-written case above wins; a Drive case
+// replaces the old-site cover of the same id, and keeps that cover as an extra image when it has fewer than 3.
+const DRIVE: Array<SeedCase & { skip?: boolean; logo?: string | null }> = JSON.parse(readFileSync(new URL('./drive-cases.json', import.meta.url), 'utf8'));
+const handIds = new Set(CASES.map((c) => c.id));
+const oldById = new Map(OLD_CASES.map((c) => [c.id, c]));
+const fromDrive = DRIVE.filter((c) => !c.skip && !handIds.has(c.id)).map((c) => {
+  const images = [...(c.images ?? []), ...(oldById.get(c.id)?.images ?? [])].slice(0, 3);
+  return { ...c, logo: c.logo ?? undefined, images };
+});
+const driveIds = new Set(fromDrive.map((c) => c.id));
+export const OLD: SeedCase[] = [...fromDrive, ...OLD_CASES.filter((c) => !driveIds.has(c.id) && !handIds.has(c.id))];
