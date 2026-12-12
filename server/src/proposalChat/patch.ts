@@ -42,6 +42,12 @@ export const UPDATE_SCHEMA = {
     goals: { type: 'array', maxItems: 6, description: '6-month goals with numbers: from now to target (only with real data behind)',
       items: { type: 'object', properties: { label: { type: 'string' }, now: { type: 'string' }, target: { type: 'string' } }, required: ['label', 'now', 'target'] } },
     goalsHorizon: { type: 'string', description: 'Default «6 meses» / «6 months»' },
+    offerKind: { type: 'string', enum: ['build', 'rebuild'], description: 'Build/BOS proposals only (no levels): new brand or renewal' },
+    phases: { type: 'array', description: 'Build/BOS proposals only: the Neuro phases sold, each with this client price (null = included, no own price)',
+      items: { type: 'object', properties: { key: { type: 'string', enum: ['strategy', 'image', 'web'] }, price: { type: ['number', 'null'] } }, required: ['key'] } },
+    bos: { type: ['string', 'null'], enum: ['starter', 'intermediate', 'fullstack', null], description: 'Build/BOS proposals only: the BOS plan after the project, or null' },
+    bosMonthly: { type: 'number' }, bosMonths: { type: 'number', description: 'Default 6' },
+    offerNote: { type: 'string', description: 'One line under the total (e.g. 10% off paying upfront)' },
     view: { type: 'string', enum: ['auto', 'page', 'slides'], description: 'How the client link opens' },
     notes: { type: 'string', description: 'Internal notes, never shown to the client' },
   },
@@ -89,6 +95,28 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
     const list = x.blocks.filter((b) => b && BLOCK_KEYS.includes(b.key) && !seen.has(b.key) && seen.add(b.key)).map((b) => ({ key: b.key, on: b.on !== false }));
     const sorted = [...list.filter((b) => b.key === 'cover'), ...list.filter((b) => b.key !== 'cover' && b.key !== 'talk'), ...list.filter((b) => b.key === 'talk')];
     if (sorted.length) set('blocks', sorted, 'láminas');
+  }
+  const off = p.options?.offer;
+  if (off && !p.levels && (x.offerKind || x.phases || x.bos !== undefined || x.bosMonthly !== undefined || x.bosMonths !== undefined || x.offerNote !== undefined)) {
+    const keys = ['strategy', 'image', 'web'];
+    const phases = Array.isArray(x.phases)
+      ? Object.fromEntries((x.phases as Array<{ key?: string; price?: unknown }>).filter((ph) => keys.includes(String(ph?.key)))
+        .map((ph) => [ph.key, typeof ph.price === 'number' ? Math.max(0, Math.round(ph.price)) : null]))
+      : off.phases ?? {};
+    const bos = x.bos === undefined ? off.bos ?? null : ['starter', 'intermediate', 'fullstack'].includes(String(x.bos)) ? x.bos : null;
+    const next = {
+      kind: x.offerKind === 'build' || x.offerKind === 'rebuild' ? x.offerKind : off.kind ?? 'build', phases, bos,
+      bosMonthly: typeof x.bosMonthly === 'number' ? Math.round(x.bosMonthly) : off.bosMonthly ?? null,
+      bosMonths: typeof x.bosMonths === 'number' ? Math.round(x.bosMonths) : off.bosMonths ?? 6,
+      ...(x.offerNote !== undefined ? { note: str(x.offerNote, 300) ?? '' } : off.note !== undefined ? { note: off.note } : {}),
+    };
+    const project = keys.some((k) => k in phases);
+    const path = project && bos ? 'transform' : project ? 'launch' : 'continuity';
+    const total = keys.reduce((a, k) => a + (Number((phases as Record<string, unknown>)[k]) || 0), 0);
+    set('options.offer', next, 'propuesta (fases y BOS)');
+    patch.recommended = path;
+    patch[`options.${path}.amount`] = total || null;
+    patch[`options.${path}.monthly`] = bos ? next.bosMonthly ?? null : null;
   }
   const lv = p.levels;
   if (lv && (x.prices || x.credits || x.recommendedLevel || x.currency || x.levelNames || x.levelBullets || x.levelNote !== undefined)) {

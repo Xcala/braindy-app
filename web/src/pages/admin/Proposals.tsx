@@ -7,10 +7,10 @@ import { useProposals } from '../../proposals/useProposals';
 import { ActivityLine } from '../../proposals/ActivityLine';
 import { ProposalsTabs } from '../../proposals/ProposalsTabs';
 import { defaultLevels } from '../../proposals/blocks/levels';
-import { DEFAULT_BLOCKS } from '../../proposals/blocks/blocks';
+import { BUILD_BLOCKS, DEFAULT_BLOCKS } from '../../proposals/blocks/blocks';
 import '../../proposals/cases/cases.css';
-import { STATUS_CHIP, type Proposal, type ProposalAudience, type ProposalScope, type ProposalStatus } from '../../proposals/types';
-import { NewProposalDialog, audienceLabel, scopeLabel } from '../../proposals/NewProposalDialog';
+import { STATUS_CHIP, type Proposal, type ProposalAudience, type ProposalProduct, type ProposalScope, type ProposalStatus } from '../../proposals/types';
+import { NewProposalDialog, audienceLabel, productLabel, scopeLabel } from '../../proposals/NewProposalDialog';
 import { deleteProposal } from '../../proposals/api';
 
 const STATUSES: ProposalStatus[] = ['draft', 'sent', 'won', 'lost'];
@@ -26,10 +26,14 @@ export function AdminProposals() {
   const navigate = useNavigate();
   const s = (es: string, en: string) => (lang === 'es' ? es : en);
 
-  async function create(audience: ProposalAudience, scope: ProposalScope) {
+  async function create(audience: ProposalAudience, scope: ProposalScope, product: ProposalProduct) {
+    // BOS = the three Nico levels; Build (and Build + BOS) = the phases offer, with a BOS plan when both.
+    const kind = product === 'bos'
+      ? { recommended: 'continuity', levels: defaultLevels(lang), blocks: DEFAULT_BLOCKS }
+      : { recommended: product === 'both' ? 'transform' : 'launch', blocks: BUILD_BLOCKS, currency: lang === 'es' ? 'cop' : 'usd',
+          options: { offer: { kind: audience === 'new' ? 'build' : 'rebuild', phases: { strategy: null, image: null, web: null }, bos: product === 'both' ? 'intermediate' : null, bosMonthly: null, bosMonths: 6 } } };
     const ref = await addDoc(collection(db, 'proposals'), {
-      title: t('proposals.newTitle'), status: 'draft', lang, prospect: {}, recommended: 'continuity', audience, scope,
-      levels: defaultLevels(lang), blocks: DEFAULT_BLOCKS, view: 'auto', caseIds: ['del-vecchio', 'cemex'],
+      title: t('proposals.newTitle'), status: 'draft', lang, prospect: {}, audience, scope, product, ...kind, view: 'auto', caseIds: ['del-vecchio', 'cemex'],
       createdAt: serverTimestamp(), lastActivity: { type: 'created', at: serverTimestamp() },
     });
     navigate(`/admin/proposals/${ref.id}`);
@@ -80,7 +84,7 @@ export function AdminProposals() {
           <div key={p.id} className="trow min-w-[51.25rem]" style={{ gridTemplateColumns: COLS, color: p.status === 'lost' ? 'var(--graphite)' : undefined }}>
             <span className="col" style={{ minWidth: 0 }}>
               <Link to={`/admin/proposals/${p.id}`} className="w7 truncate" style={{ color: 'inherit', textDecoration: 'none' }}>{p.title}</Link>
-              <span className="t-xs t-mute truncate">{audienceLabel(p.audience, lang)} · {scopeLabel(p.scope, lang)}</span>
+              <span className="t-xs t-mute truncate">{productLabel(p.product ?? (p.levels ? 'bos' : 'build'))} · {audienceLabel(p.audience, lang)} · {scopeLabel(p.scope, lang)}</span>
             </span>
             <span className="truncate">{p.prospect?.company || p.prospect?.name || <span className="t-mute">—</span>}</span>
             <span><span className={`chip ${STATUS_CHIP[p.status]}`}>{t(`proposals.status.${p.status}`)}</span></span>

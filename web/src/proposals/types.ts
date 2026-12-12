@@ -8,6 +8,8 @@ export type ProposalStatus = 'draft' | 'sent' | 'won' | 'lost';
 export type ProposalAudience = 'new' | 'current' | 'returning';
 /** A business group (several brands) or one company. */
 export type ProposalScope = 'company' | 'group';
+/** What is sold: Build/ReBuild (a project in Neuro phases), BOS (NickMark runs the brand monthly), or both. */
+export type ProposalProduct = 'build' | 'bos' | 'both';
 export type OptionKey = 'launch' | 'transform' | 'continuity';
 
 export interface Proposal {
@@ -16,6 +18,7 @@ export interface Proposal {
   status: ProposalStatus;
   audience?: ProposalAudience;
   scope?: ProposalScope;
+  product?: ProposalProduct;
   archived?: boolean;
   lang: 'en' | 'es';
   prospect: { name?: string; company?: string; email?: string; phone?: string };

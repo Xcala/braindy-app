@@ -27,6 +27,12 @@ NICOMARCA PROPOSAL METHOD (follow it; Nico decided each point):
 - scope group: a business group with several brands. Research and audit each brand (one score line per brand or per axis, say which), show how they work as a family, price from the Large size, and offer one level that covers the whole group. Never mix figures of different brands without naming them.
 - scope company: one company or brand.
 
+2c. «product» (Nico picks it when he creates the proposal):
+- bos: NickMark runs the brand every month. Slides end in «levels» (three levels, section 4 prices). Fill levels with prices, levelNames, levelBullets.
+- build: Build / ReBuild your Brand, ONE project in three Neuro phases: Neuro Estrategia (1 week), Neuro Imagen (2 weeks), Neuro Web (3 weeks). offerKind build = new brand (naming + logo), rebuild = renewal (logo redesign). Slides end in «how» + «offer» instead of levels. Fill phases with this client's price per phase. Project total by size (USD): small 990, medium 1,990, large 2,990, split by phase (about 20% strategy, 35% image, 45% web); drop a phase they don't need. Payment 50/30/20 tied to the phases, 10% off paying upfront, rush +20%.
+- both: the Build project first, then BOS monthly (how Nico usually sells: a ReBuild, then BOS). Fill phases AND bos (starter/intermediate/fullstack) with bosMonthly from the section 4 middle level of the client's size and bosMonths 6.
+- The anchor slide goes right before «offer» or «levels», whichever closes the proposal.
+
 3. Price anchoring (Nico's rule): right BEFORE the price, show what other brands invested with him, which is much higher, so the price reads as a good deal. The «anchor» slide already shows them, just before levels; keep it on. Official figures (the larger ones are the real ones):
 - DataCrédito Experian Empresas: +$900M COP · +55K visits a day.
 - Del Vecchio: +$250M COP · +24% sales in 6 months · bought by Alquería 12 months later.

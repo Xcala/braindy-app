@@ -32,6 +32,9 @@ export const BLOCKS: Record<BlockKey, { es: string; en: string; hint: [string, s
 export const DEFAULT_BLOCKS: BlockItem[] = (['cover', 'diagnosis', 'audit', 'goals', 'cases', 'reel', 'credentials', 'nickmark', 'team', 'anchor', 'levels', 'start', 'app', 'custom', 'capabilities', 'talk'] as BlockKey[])
   .map((key) => ({ key, on: !['custom', 'reel', 'app'].includes(key) }));
 
+/** Build / ReBuild proposals (project by Neuro phases, BOS optional): the same method order, with how we work and the offer instead of levels. */
+export const BUILD_BLOCKS: BlockItem[] = DEFAULT_BLOCKS.flatMap((b) => (b.key === 'levels' ? [{ key: 'how', on: true }, { key: 'offer', on: true }] as BlockItem[] : [b]));
+
 /** Proposals saved before blocks existed keep the order they always had. */
 export const OFFER_BLOCKS: BlockItem[] = (['cover', 'reel', 'credentials', 'cases', 'diagnosis', 'team', 'how', 'offer', 'custom', 'start', 'app', 'talk'] as BlockKey[])
   .map((key) => ({ key, on: !['cases', 'custom'].includes(key) }));

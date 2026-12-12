@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ProposalAudience, ProposalScope } from './types';
+import type { ProposalAudience, ProposalProduct, ProposalScope } from './types';
 
 type Lang = 'en' | 'es';
 const S = (lang: Lang) => (es: string, en: string) => (lang === 'es' ? es : en);
@@ -8,6 +8,7 @@ export const audienceLabel = (a: ProposalAudience | undefined, lang: Lang) => {
   const s = S(lang);
   return a === 'current' ? s('Cliente actual', 'Current client') : a === 'returning' ? s('Retomar', 'Win back') : s('Cliente nuevo', 'New client');
 };
+export const productLabel = (x: ProposalProduct | undefined) => (x === 'build' ? 'Build' : x === 'both' ? 'Build + BOS' : 'BOS');
 export const scopeLabel = (x: ProposalScope | undefined, lang: Lang) => (x === 'group' ? S(lang)('Grupo empresarial', 'Business group') : S(lang)('Empresa', 'Company'));
 
 /** Two choices that change how the proposal is told (the chat reads them): who it is for, and one company or a group. */
@@ -40,8 +41,14 @@ export function ProposalKindFields({ audience, scope, lang, onAudience, onScope 
   );
 }
 
-export function NewProposalDialog({ lang, onCreate, onClose }: { lang: Lang; onCreate: (a: ProposalAudience, x: ProposalScope) => Promise<void>; onClose: () => void }) {
+export function NewProposalDialog({ lang, onCreate, onClose }: { lang: Lang; onCreate: (a: ProposalAudience, x: ProposalScope, k: ProposalProduct) => Promise<void>; onClose: () => void }) {
   const s = S(lang);
+  const [product, setProduct] = useState<ProposalProduct>('bos');
+  const products: Array<[ProposalProduct, string]> = [
+    ['build', s('Build / ReBuild: un proyecto en fases Neuro (estrategia, imagen, web)', 'Build / ReBuild: a project in Neuro phases (strategy, image, web)')],
+    ['bos', s('BOS: NickMark opera la marca cada mes, en tres niveles', 'BOS: NickMark runs the brand every month, in three levels')],
+    ['both', s('Build primero y luego BOS mensual', 'Build first, then monthly BOS')],
+  ];
   const [audience, setAudience] = useState<ProposalAudience>('new');
   const [scope, setScope] = useState<ProposalScope>('company');
   const [busy, setBusy] = useState(false);
@@ -50,10 +57,16 @@ export function NewProposalDialog({ lang, onCreate, onClose }: { lang: Lang; onC
       style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(10,20,40,.45)', display: 'grid', placeItems: 'center', padding: '1rem' }} onClick={onClose}>
       <div className="card col g24" style={{ width: 'min(44rem, 100%)', maxHeight: '90vh', overflow: 'auto' }} onClick={(e) => e.stopPropagation()}>
         <h2 className="h2" style={{ margin: 0 }}><span className="w9">{s('Nueva propuesta', 'New proposal')}</span></h2>
+        <div className="col g8"><p className="label">{s('¿Qué le propones?', 'What do you propose?')}</p>
+          <div className="grid gap-3 sm:grid-cols-3">{products.map(([k, h]) => (
+            <button key={k} type="button" onClick={() => setProduct(k)} aria-pressed={product === k} className="card card-tight col text-left"
+              style={{ gap: '0.25rem', cursor: 'pointer', ...(product === k ? { borderColor: 'var(--azul)', boxShadow: '0 0 0 1px var(--azul)' } : {}) }}>
+              <b>{productLabel(k)}</b><span className="t-sm t-mute">{h}</span>
+            </button>))}</div></div>
         <ProposalKindFields audience={audience} scope={scope} lang={lang} onAudience={setAudience} onScope={setScope} />
         <div className="row g12" style={{ justifyContent: 'flex-end' }}>
           <button className="btn btn-secondary" onClick={onClose}>{s('Cancelar', 'Cancel')}</button>
-          <button className="btn btn-primary" disabled={busy} autoFocus onClick={async () => { setBusy(true); try { await onCreate(audience, scope); } finally { setBusy(false); } }}>
+          <button className="btn btn-primary" disabled={busy} autoFocus onClick={async () => { setBusy(true); try { await onCreate(audience, scope, product); } finally { setBusy(false); } }}>
             {s('Crear', 'Create')}
           </button>
         </div>

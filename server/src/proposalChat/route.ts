@@ -22,7 +22,7 @@ const STEP: Record<string, string> = {
 
 function system(p: FirebaseFirestore.DocumentData, today: string) {
   const now = {
-    title: p.title, audience: p.audience ?? 'new', scope: p.scope ?? 'company', lang: p.lang, prospect: p.prospect, validUntil: p.validUntil, sector: p.sector, fromA: p.fromA, toB: p.toB, view: p.view ?? 'auto',
+    title: p.title, audience: p.audience ?? 'new', scope: p.scope ?? 'company', product: p.product ?? (p.levels ? 'bos' : 'build'), offer: p.options?.offer, currency: p.currency, lang: p.lang, prospect: p.prospect, validUntil: p.validUntil, sector: p.sector, fromA: p.fromA, toB: p.toB, view: p.view ?? 'auto',
     caseIds: p.caseIds, blocks: p.blocks, levels: p.levels, custom: p.custom, notes: p.notes,
   };
   return `You are Nico's proposal partner inside Braindy. Nicolas (NickMark / NicoMarca) runs Braindy, a branding studio with 4 AI «Brains»; he is the author, the Brains help. You build this one sales proposal with him, like a sharp strategist and account manager. Today is ${today}.
