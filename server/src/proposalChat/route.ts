@@ -72,7 +72,7 @@ async function turn(id: string, said: string, fileIds: string[], live: Live) {
   for (let round = 0; round < ROUNDS; round++) {
     let out: { content: Block[]; stop: string };
     try {
-      out = await claudeTurnStream(sys, messages, tools, live.text, { maxTokens: 4000, meta: META, noTools: round === ROUNDS - 1 });
+      out = await claudeTurnStream(sys, messages, tools, live.text, { maxTokens: 4000, meta: META, noTools: round === ROUNDS - 1, dropMismatch: true });
     } catch (e) {
       // If Claude's web search is not available for this model, go on without it.
       if (tools.length > TOOLS.length && /ai_http_400/.test((e as Error).message) && /web_search|tool/i.test((e as Error).message)) { tools = TOOLS; round--; continue; }
