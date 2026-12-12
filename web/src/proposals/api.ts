@@ -47,3 +47,7 @@ export const publicApi = {
   fileUrl: (t: string, fileId: string) =>
     fetch(`${API_URL}/public/p/${t}/files/${fileId}`).then((r) => r.json()).then((r: { url: string }) => r.url),
 };
+
+/** One message to the proposal chat: Claude answers and fills the proposal (server side). */
+export const sendProposalChat = (id: string, text: string) =>
+  api<{ reply: string; changed: string[] }>(`/v1/admin/proposals/${id}/chat`, { method: 'POST', body: JSON.stringify({ text }) });

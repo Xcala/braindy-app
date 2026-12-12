@@ -20,6 +20,8 @@ import { LevelsForm } from '../../proposals/blocks/LevelsForm';
 import { defaultLevels } from '../../proposals/blocks/levels';
 import { duplicateProposal } from '../../proposals/duplicate';
 import { useNavigate } from 'react-router';
+import { ProposalChat } from '../../proposals/chat/ProposalChat';
+import { ProposalStage } from '../../proposals/ProposalStage';
 
 export function ProposalDetail() {
   const { id = '' } = useParams();
@@ -30,6 +32,8 @@ export function ProposalDetail() {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const [tab, setTab] = useState<'chat' | 'settings' | 'send'>('chat');
+  const L = (es: string, en: string) => (p?.lang === 'en' ? en : es);
 
   if (p === undefined) return <p className="t-mute">{t('common.loading')}…</p>;
   if (p === null) return <p className="t-mute">{t('proposals.notFound')}</p>;
@@ -75,20 +79,39 @@ export function ProposalDetail() {
           )}
         </div>
       </div>
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
-        <div className="col g24">
-          <ProposalForm key={p.id} p={p} />
-          <ProposalCases p={p} />
-          {p.levels ? <LevelsForm p={p} /> : <OfferForm key={`o-${p.id}`} p={p} />}
-          {!p.levels && !(p.options as Record<string, unknown> | undefined)?.offer && (
-            <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }}
-              onClick={() => updateDoc(doc(db, 'proposals', id), { levels: defaultLevels(p.lang ?? 'es') })}>{p.lang === 'en' ? 'Use the three levels instead' : 'Usar los tres niveles'}</button>
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
+        <div className="col g16 xl:order-1 order-2">
+          <div className="lang pdetail-tabs" role="tablist" aria-label={L('Secciones', 'Sections')}>
+            {(['chat', 'settings', 'send'] as const).map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>
+                {{ chat: L('Armar conversando', 'Build by chat'), settings: L('Ajustes', 'Settings'), send: L('Enviar y seguimiento', 'Send & tracking') }[k]}
+              </button>
+            ))}
+          </div>
+          {tab === 'chat' && <ProposalChat p={p} />}
+          {tab === 'settings' && (
+            <div className="col g24">
+              <ProposalForm key={p.id} p={p} />
+              <ProposalCases p={p} />
+              {p.levels ? <LevelsForm p={p} /> : <OfferForm key={`o-${p.id}`} p={p} />}
+              {!p.levels && !(p.options as Record<string, unknown> | undefined)?.offer && (
+                <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }}
+                  onClick={() => updateDoc(doc(db, 'proposals', id), { levels: defaultLevels(p.lang ?? 'es') })}>{L('Usar los tres niveles', 'Use the three levels instead')}</button>
+              )}
+              {(p.levels || (p.options as Record<string, unknown> | undefined)?.offer) ? <BlocksForm p={p} /> : null}
+              <ProposalFiles id={p.id} />
+            </div>
           )}
-          {(p.levels || (p.options as Record<string, unknown> | undefined)?.offer) ? <BlocksForm p={p} /> : null}
-          <ProposalFiles id={p.id} />
-          <Tracking id={p.id} p={p} />
+          {tab === 'send' && (
+            <div className="col g24">
+              <SendPanel key={`${p.id}-${p.prospect?.phone ?? ''}`} p={p} />
+              <Tracking id={p.id} p={p} />
+            </div>
+          )}
         </div>
-        <SendPanel key={`${p.id}-${p.prospect?.phone ?? ''}`} p={p} />
+        <div className="xl:order-2 order-1 xl:sticky" style={{ top: '5rem' }}>
+          <ProposalStage id={p.id} lang={p.lang ?? 'es'} />
+        </div>
       </div>
 
       {dialog === 'lost' && (

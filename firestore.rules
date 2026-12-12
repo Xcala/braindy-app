@@ -555,6 +555,12 @@ service cloud.firestore {
     match /proposals/{proposalId} {
       allow read, write: if isAdmin();
 
+      // The proposal chat: the admin reads it; only the server writes it.
+      match /chat/{msgId} {
+        allow read: if isAdmin();
+        allow write: if false;
+      }
+
       match /files/{fileId} {
         allow read, write: if isAdmin();
       }

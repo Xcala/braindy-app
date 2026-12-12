@@ -19,6 +19,7 @@ import { AdminBrands } from '../pages/admin/Brands';
 import { AdminProposals } from '../pages/admin/Proposals';
 import { CasesPage } from '../proposals/cases/CasesPage';
 import { CaseEditor } from '../proposals/cases/CaseEditor';
+import { ProposalPreview } from '../pages/admin/ProposalPreview';
 import { ProposalDetail } from '../pages/admin/ProposalDetail';
 import { PublicProposal } from '../pages/PublicProposal';
 import { Requests } from '../pages/Requests';
@@ -66,6 +67,8 @@ export const router = createBrowserRouter([
       // Consent for the remote Braindy connector (Claude): outside the app shell, like the login.
       { path: 'conectar', element: <Connect /> },
       { path: 'open/:brandId/:assetId', element: <OpenFile /> },
+      // The live presentation inside the proposal editor (an iframe): outside the app shell.
+      { element: <RequireAdmin />, children: [{ path: 'admin/proposals/:id/preview', element: <ProposalPreview /> }] },
       {
         element: <AppShell />,
         children: [

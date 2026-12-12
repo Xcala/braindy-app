@@ -1,0 +1,20 @@
+.pchat { display: flex; flex-direction: column; gap: .75rem; padding: 1rem; min-height: 28rem; max-height: calc(100dvh - 9rem); }
+.pchat-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .625rem; padding-right: .25rem; }
+.pchat-msg { max-width: 92%; padding: .75rem .9rem; border-radius: 1rem; font-size: .9375rem; line-height: 1.45; white-space: pre-wrap; }
+.pchat-msg.is-bot { align-self: flex-start; background: #F4F6FB; border-top-left-radius: .25rem; }
+.pchat-msg.is-me { align-self: flex-end; background: var(--azul); color: #fff; border-top-right-radius: .25rem; }
+.pchat-chips { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .5rem; }
+.pchat-chips span { font-size: .75rem; font-weight: 600; color: var(--success, #16a34a); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: .125rem .5rem; }
+.pchat-form { display: flex; flex-direction: column; gap: .5rem; }
+.pchat-form .row { justify-content: flex-end; }
+.pchat-form .is-rec { color: var(--danger, #dc2626); }
+.stage-strip { display: flex; gap: .5rem; overflow-x: auto; list-style: none; margin: 0; padding: 0 0 .25rem; flex: 1; scroll-snap-type: x proximity; }
+.stage-strip li { flex: none; scroll-snap-align: start; }
+.stage-strip button { width: 9.5rem; height: 100%; text-align: left; display: flex; flex-direction: column; gap: .25rem; border: 1px solid var(--line); background: #fff; border-radius: .75rem; padding: .5rem .625rem; cursor: pointer; }
+.stage-strip button[aria-current] { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); }
+.stage-strip .n { font: 700 .6875rem/1 var(--f-text); color: var(--azul); }
+.stage-strip .l { font: 600 .75rem/1.3 var(--f-text); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pdetail-tabs { display: flex; gap: .25rem; align-self: flex-start; flex-wrap: wrap; }
+.pdetail-tabs button { padding: .5rem 1rem; white-space: nowrap; }
+@media (max-width: 64rem) { .pchat { max-height: none; min-height: 22rem; } }
+.stage-view button { padding: .375rem .75rem; white-space: nowrap; }
