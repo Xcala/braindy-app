@@ -55,7 +55,7 @@ adminProposals.post('/proposals/:id/sends', async (c) => {
     .commit();
 
   // Every link opens the 3D experience on braindy.co, in the proposal's language (Nicolas, 2026-12-13: no more slides).
-  const url = experienceUrl(t, p.get('lang'));
+  const url = experienceUrl(t, p);
   const text = `${String(body.message ?? '').trim()}\n\n${url}`.trim();
   const whatsapp = channel === 'whatsapp' ? `https://wa.me/${to.replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : null;
   return c.json({ sendId: sendRef.id, url, whatsapp });
@@ -132,7 +132,15 @@ adminProposals.get('/proposals/:id/files/:fileId/url', async (c) => {
   return c.json({ url });
 });
 
-const experienceUrl = (t: string, lang: unknown) => `https://braindy.co${lang === 'es' ? '/es' : ''}/p/${t}`;
+/** The brand's name as a readable piece of the link (Nicolas, 2026-12-13): braindy.co/es/p/natural-freshly/<token>.
+ *  The page reads only the last segment, so the token still guards the proposal and old links keep working. */
+const slugOf = (name: unknown) => String(name ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+const experienceUrl = (t: string, p: FirebaseFirestore.DocumentSnapshot) => {
+  const pr = (p.get('prospect') ?? {}) as { company?: string; name?: string };
+  const slug = slugOf(pr.company || pr.name);
+  return `https://braindy.co${p.get('lang') === 'es' ? '/es' : ''}/p/${slug ? `${slug}/` : ''}${t}`;
+};
 
 /** The admin's live preview: one private link per proposal that shows the 3D experience even as a draft, never counts
  *  as an open and cannot be accepted or paid. */
@@ -149,7 +157,7 @@ adminProposals.post('/proposals/:id/preview', async (c) => {
       .update(ref, { previewToken: t })
       .commit();
   }
-  return c.json({ token: t, url: experienceUrl(t, p.get('lang')) });
+  return c.json({ token: t, url: experienceUrl(t, p) });
 });
 
 // ---------- public (no login) ----------
