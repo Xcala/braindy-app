@@ -54,8 +54,11 @@ adminProposals.post('/proposals/:id/sends', async (c) => {
     })
     .commit();
 
-  // Every link opens the 3D experience on braindy.co, in the proposal's language (Nicolas, 2026-12-13: no more slides).
-  const url = experienceUrl(t, p);
+  // Every link opens the 3D experience on braindy.co, in the proposal's language (Nicolas, 2026-12-13: no more slides),
+  // at the brand's own name: braindy.co/es/p/natural-freshly (guessable is fine, his call). The name points to the
+  // latest send, so its opens are counted there.
+  const slug = await nameLink(ref, p, sendRef.id);
+  const url = slug ? experienceUrl(slug, p, false) : experienceUrl(t, p);
   const text = `${String(body.message ?? '').trim()}\n\n${url}`.trim();
   const whatsapp = channel === 'whatsapp' ? `https://wa.me/${to.replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : null;
   return c.json({ sendId: sendRef.id, url, whatsapp });
@@ -136,11 +139,32 @@ adminProposals.get('/proposals/:id/files/:fileId/url', async (c) => {
  *  The page reads only the last segment, so the token still guards the proposal and old links keep working. */
 const slugOf = (name: unknown) => String(name ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
-const experienceUrl = (t: string, p: FirebaseFirestore.DocumentSnapshot) => {
+const brandSlug = (p: FirebaseFirestore.DocumentSnapshot) => {
   const pr = (p.get('prospect') ?? {}) as { company?: string; name?: string };
-  const slug = slugOf(pr.company || pr.name);
+  return slugOf(pr.company || pr.name);
+};
+const experienceUrl = (t: string, p: FirebaseFirestore.DocumentSnapshot, withName = true) => {
+  const slug = withName ? brandSlug(p) : '';
   return `https://braindy.co${p.get('lang') === 'es' ? '/es' : ''}/p/${slug ? `${slug}/` : ''}${t}`;
 };
+
+/** The proposal's link by name (its own, kept once given; another proposal's name gets -2, -3…), pointed at this send. */
+async function nameLink(ref: FirebaseFirestore.DocumentReference, p: FirebaseFirestore.DocumentSnapshot, sendId: string) {
+  let slug = p.get('linkSlug') as string | undefined;
+  if (!slug) {
+    const base = brandSlug(p);
+    if (base.length < 2) return null;
+    for (let n = 1; n < 50 && !slug; n++) {
+      const s = n === 1 ? base : `${base}-${n}`;
+      const d = await db.doc(`proposalLinks/${s}`).get();
+      if (!d.exists || d.get('proposalId') === ref.id) slug = s;
+    }
+    if (!slug) return null;
+    await ref.update({ linkSlug: slug });
+  }
+  await db.doc(`proposalLinks/${slug}`).set({ proposalId: ref.id, sendId, byName: true, updatedAt: FieldValue.serverTimestamp() });
+  return slug;
+}
 
 /** The admin's live preview: one private link per proposal that shows the 3D experience even as a draft, never counts
  *  as an open and cannot be accepted or paid. */
@@ -164,7 +188,7 @@ adminProposals.post('/proposals/:id/preview', async (c) => {
 export const publicProposals = new Hono();
 
 async function resolve(t: string) {
-  if (!/^[A-Za-z0-9_-]{8,32}$/.test(t)) return null;
+  if (!/^[A-Za-z0-9_-]{2,48}$/.test(t)) return null;
   const link = await db.doc(`proposalLinks/${t}`).get();
   if (!link.exists) return null;
   const proposalRef = db.doc(`proposals/${link.get('proposalId')}`);
