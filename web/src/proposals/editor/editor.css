@@ -1,0 +1,22 @@
+/* Proposal editor (Plan UX «Editor de propuestas», 2026-12-13). */
+.peditor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
+.peditor-head h1 { font: 900 1.75rem/1.15 var(--f-display); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.psteps { display: flex; gap: .25rem; align-self: flex-start; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+.psteps button { display: inline-flex; align-items: center; gap: .375rem; padding: .5rem .875rem; white-space: nowrap; }
+.psteps .n { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 999px; font: 700 .6875rem/1 var(--f-text); background: var(--line); color: var(--ink); }
+.psteps .is-on .n { background: var(--azul); color: #fff; }
+.pgroup { border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+.pgroup > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .875rem 1rem; }
+.pgroup > summary::-webkit-details-marker { display: none; }
+.pgroup > summary::after { content: '▾'; color: var(--graphite); transition: transform .2s; flex: none; }
+.pgroup[open] > summary::after { transform: rotate(180deg); }
+.pgroup > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 1rem; }
+.pgroup-body { padding: 0 .5rem .5rem; }
+.pgroup-body > .card { box-shadow: none; }
+.pready { border-radius: 1rem; padding: .875rem 1rem; display: flex; flex-direction: column; gap: .5rem; background: var(--warning-bg, #FFF3D1); }
+.pready.is-ok { background: var(--success-bg, #E4F5EC); }
+.pready-list { display: flex; flex-wrap: wrap; gap: .375rem; }
+.pready-list .ok { font-size: .8125rem; color: var(--success); }
+.pchat-changes { margin-top: .5rem; font-size: .8125rem; }
+.pchat-changes summary { cursor: pointer; color: var(--success); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .pgroup > summary::after { transition: none; } }

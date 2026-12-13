@@ -12,9 +12,12 @@ import '../../proposals/cases/cases.css';
 import { STATUS_CHIP, type Proposal, type ProposalAudience, type ProposalProduct, type ProposalScope, type ProposalStatus } from '../../proposals/types';
 import { NewProposalDialog, audienceLabel, productLabel, scopeLabel } from '../../proposals/NewProposalDialog';
 import { deleteProposal } from '../../proposals/api';
+import { RowMenu } from '../../cuentas/admin/RowMenu';
+import { useConfirm } from '../../components/useConfirm';
+import '../../cuentas/cuentas.css';
 
 const STATUSES: ProposalStatus[] = ['draft', 'sent', 'won', 'lost'];
-const COLS = 'minmax(0,1fr) 200px 120px 260px 250px';
+const COLS = 'minmax(0,1fr) 200px 120px 260px 150px';
 
 export function AdminProposals() {
   const { t, lang } = useI18n();
@@ -24,6 +27,7 @@ export function AdminProposals() {
   const [asking, setAsking] = useState(false);
   const [msg, setMsg] = useState('');
   const navigate = useNavigate();
+  const [dialog, ask] = useConfirm();
   const s = (es: string, en: string) => (lang === 'es' ? es : en);
 
   async function create(audience: ProposalAudience, scope: ProposalScope, product: ProposalProduct) {
@@ -42,8 +46,8 @@ export function AdminProposals() {
   const archive = (p: Proposal, on: boolean) => updateDoc(doc(db, 'proposals', p.id), { archived: on }).then(() =>
     setMsg(on ? s(`«${p.title}» archivada.`, `«${p.title}» archived.`) : s(`«${p.title}» restaurada.`, `«${p.title}» restored.`)));
   async function remove(p: Proposal) {
-    if (!confirm(s(`¿Borrar «${p.title}» para siempre? Se borran su chat, sus envíos y sus archivos. No se puede deshacer.`,
-      `Delete «${p.title}» forever? Its chat, sends and files go too. This cannot be undone.`))) return;
+    if (!(await ask({ title: s(`¿Borrar «${p.title}» para siempre?`, `Delete «${p.title}» forever?`), danger: true, confirmLabel: s('Borrar', 'Delete'),
+      body: s('Se borran su chat, sus envíos y sus archivos. No se puede deshacer; si solo quieres sacarla de la lista, archívala.', 'Its chat, sends and files go too. This cannot be undone; to just take it off the list, archive it.') }))) return;
     await deleteProposal(p.id).then(() => setMsg(s(`«${p.title}» borrada.`, `«${p.title}» deleted.`)))
       .catch(() => setMsg(p.acceptance ? s('Una propuesta firmada no se borra: archívala.', 'A signed proposal is not deleted: archive it.') : s('No se pudo borrar.', 'Could not delete.')));
   }
@@ -62,6 +66,7 @@ export function AdminProposals() {
       </div>
       <ProposalsTabs />
       {msg && <p className="t-sm" role="status" style={{ margin: 0 }}>{msg}</p>}
+      {dialog}
       {asking && <NewProposalDialog lang={lang} onClose={() => setAsking(false)} onCreate={create} />}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {STATUSES.map((s) => (
@@ -81,7 +86,8 @@ export function AdminProposals() {
         {loading && <div className="trow"><span className="t-mute">{t('common.loading')}…</span></div>}
         {!loading && !shown.length && <div className="trow"><span className="t-mute">{t('proposals.empty')}</span></div>}
         {shown.map((p) => (
-          <div key={p.id} className="trow min-w-[51.25rem]" style={{ gridTemplateColumns: COLS, color: p.status === 'lost' ? 'var(--graphite)' : undefined }}>
+          <div key={p.id} className="trow min-w-[51.25rem]" style={{ gridTemplateColumns: COLS, color: p.status === 'lost' ? 'var(--graphite)' : undefined, cursor: 'pointer' }}
+            onClick={(e) => { if (!(e.target as HTMLElement).closest('a,button,[role=menu]')) navigate(`/admin/proposals/${p.id}`); }}>
             <span className="col" style={{ minWidth: 0 }}>
               <Link to={`/admin/proposals/${p.id}`} className="w7 truncate" style={{ color: 'inherit', textDecoration: 'none' }}>{p.title}</Link>
               <span className="t-xs t-mute truncate">{productLabel(p.product ?? (p.levels ? 'bos' : 'build'))} · {audienceLabel(p.audience, lang)} · {scopeLabel(p.scope, lang)}</span>
@@ -92,9 +98,10 @@ export function AdminProposals() {
             {p.status === 'won' && !p.convertedBrandId
               ? <Link className="btn btn-primary btn-sm" to={`/admin/proposals/${p.id}`}>{t('proposals.createClient')}</Link>
               : <span className="row g8" style={{ justifyContent: 'flex-end' }}>
-                <Link className="btn btn-secondary btn-sm" to={`/admin/proposals/${p.id}`}>{s('Editar', 'Edit')}</Link>
-                <button className="btn btn-ghost btn-sm" onClick={() => archive(p, !p.archived)}>{p.archived ? s('Restaurar', 'Restore') : s('Archivar', 'Archive')}</button>
-                <button className="btn btn-ghost btn-sm" style={{ color: 'var(--rojo, #c0362c)' }} onClick={() => remove(p)}>{s('Borrar', 'Delete')}</button>
+                <RowMenu label={s(`Acciones de ${p.title}`, `Actions for ${p.title}`)} items={[
+                  { key: 'arch', label: p.archived ? s('Restaurar', 'Restore') : s('Archivar', 'Archive'), onClick: () => void archive(p, !p.archived) },
+                  { key: 'del', label: s('Borrar…', 'Delete…'), danger: true, onClick: () => void remove(p) },
+                ]} />
               </span>}
           </div>
         ))}

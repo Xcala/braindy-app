@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -7,33 +7,30 @@ import { Icon } from '../../components/Icon';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useBrands } from '../../brands/BrandProvider';
 import { useProposal } from '../../proposals/useProposals';
-import { ProposalForm } from '../../proposals/ProposalForm';
-import { OfferForm } from '../../proposals/offer/OfferForm';
-import { ProposalFiles } from '../../proposals/ProposalFiles';
 import { SendPanel } from '../../proposals/SendPanel';
 import { Tracking } from '../../proposals/Tracking';
 import { convertToBrand } from '../../proposals/api';
 import { STATUS_CHIP } from '../../proposals/types';
-import { ProposalCases } from '../../proposals/cases/ProposalCases';
-import { ProposalLogos } from '../../proposals/cases/ProposalLogos';
-import { BlocksForm } from '../../proposals/blocks/BlocksForm';
-import { LevelsForm } from '../../proposals/blocks/LevelsForm';
-import { defaultLevels } from '../../proposals/blocks/levels';
 import { duplicateProposal } from '../../proposals/duplicate';
-import { useNavigate } from 'react-router';
 import { ProposalChat } from '../../proposals/chat/ProposalChat';
 import { ProposalStage } from '../../proposals/ProposalStage';
+import { SettingsGroups, type GroupKey } from '../../proposals/editor/SettingsGroups';
+import { ago, type Need } from '../../proposals/editor/readiness';
+import { RowMenu, type MenuItem } from '../../cuentas/admin/RowMenu';
+import '../../cuentas/cuentas.css';
+import '../../proposals/editor/editor.css';
 
 export function ProposalDetail() {
   const { id = '' } = useParams();
   const p = useProposal(id);
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { select } = useBrands();
   const [dialog, setDialog] = useState<'lost' | 'won' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const [tab, setTab] = useState<'chat' | 'settings' | 'send'>('chat');
+  const [open, setOpen] = useState<GroupKey[]>(['price']);
   const L = (es: string, en: string) => (p?.lang === 'en' ? en : es);
 
   if (p === undefined) return <p className="t-mute">{t('common.loading')}…</p>;
@@ -55,63 +52,68 @@ export function ProposalDetail() {
     } finally { setBusy(false); }
   }
 
+  const sent = p.status === 'sent';
+  const edited = ago((p as { updatedAt?: { seconds?: number } }).updatedAt?.seconds ?? (p.lastActivity as { at?: { seconds?: number } } | undefined)?.at?.seconds, lang);
+  const fix = (n: Need) => {
+    const group: GroupKey = n.key === 'price' ? 'price' : n.key === 'cases' ? 'content' : 'client';
+    setTab('settings'); setOpen((o) => (o.includes(group) ? o : [...o, group]));
+    const field = ({ contact: 'proposals.f.contact', phone: 'proposals.f.phone', company: 'proposals.f.company' } as const)[n.key as 'contact'] as 'proposals.f.contact' | undefined;
+    setTimeout(() => {
+      const el = field ? document.getElementById(`f-${t(field).replace(/\W+/g, '-')}`) : null;
+      (el ?? document.getElementById(`pg-${group}`))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
+    }, 60);
+  };
+  const menu: MenuItem[] = [
+    { key: 'dup', label: L('Duplicar', 'Duplicate'), onClick: async () => navigate(`/admin/proposals/${await duplicateProposal(p)}`) },
+  ];
+
   return (
-    <div className="col" style={{ gap: '1.75rem' }}>
+    <div className="col" style={{ gap: '1.25rem' }}>
       <nav className="crumbs" aria-label="Breadcrumb">
         <Link to="/admin/proposals">{t('proposals.title')}</Link><Icon name="chevronRight" size={14} /><span className="cur">{p.prospect?.company || p.title}</span>
       </nav>
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="col g12">
-          <div className="row g12"><span className={`chip ${STATUS_CHIP[p.status]}`}>{t(`proposals.status.${p.status}`)}</span>
-            <span className="t-sm t-mute">{p.lang === 'es' ? 'Español' : 'English'}</span></div>
-          <h1 className="h1">{p.prospect?.company && <>{p.prospect.company} </>}<span className={p.prospect?.company ? 'w3' : 'w9'}>{p.title}</span></h1>
-          {p.acceptance && <p className="t-sm" style={{ color: 'var(--success)' }}>{t('proposals.acceptedBy', { name: p.acceptance.name })}{p.acceptance.role ? ` · ${p.acceptance.role}` : ''}</p>}
-          {p.status === 'lost' && p.lostReason && <p className="t-sm t-mute">{t('proposals.reason')}: {p.lostReason}</p>}
+      <div className="peditor-head">
+        <div className="row g12 wrap" style={{ minWidth: 0 }}>
+          <h1>{p.prospect?.company || p.title}</h1>
+          <span className={`chip ${STATUS_CHIP[p.status]}`}>{t(`proposals.status.${p.status}`)}</span>
+          <span className="t-sm t-mute">{p.lang === 'en' ? 'EN' : 'ES'}{edited ? ` · ${L('editada', 'edited')} ${edited}` : ''}</span>
         </div>
-        <div className="row g12 wrap flex-none">
-          <button className="btn btn-ghost" onClick={async () => navigate(`/admin/proposals/${await duplicateProposal(p)}`)}><Icon name="copy" />{p.lang === 'en' ? 'Duplicate' : 'Duplicar'}</button>
+        <div className="row g8 wrap flex-none">
           {p.convertedBrandId ? (
-            <Link className="btn btn-secondary" to="/brand" onClick={() => select(p.convertedBrandId!)}>{t('proposals.openClient')}</Link>
-          ) : (
+            <Link className="btn btn-secondary btn-sm" to="/brand" onClick={() => select(p.convertedBrandId!)}>{t('proposals.openClient')}</Link>
+          ) : sent ? (
             <>
-              {p.status !== 'lost' && <button className="btn btn-secondary" onClick={() => setDialog('lost')}>{t('proposals.markLost')}</button>}
-              <button className="btn btn-primary" onClick={() => setDialog('won')}><Icon name="check" />{t('proposals.wonCreate')}</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => setDialog('lost')}>{t('proposals.markLost')}</button>
+              <button className="btn btn-primary btn-sm" onClick={() => setDialog('won')}><Icon name="check" />{t('proposals.wonCreate')}</button>
             </>
-          )}
+          ) : p.status === 'won' ? (
+            <button className="btn btn-primary btn-sm" onClick={() => setDialog('won')}><Icon name="check" />{t('proposals.createClient')}</button>
+          ) : null}
+          <RowMenu label={L('Más acciones', 'More actions')} items={menu} />
         </div>
       </div>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
-        <div className="col g16 xl:order-1 order-2">
-          <div className="lang pdetail-tabs" role="tablist" aria-label={L('Secciones', 'Sections')}>
-            {(['chat', 'settings', 'send'] as const).map((k) => (
+      {p.acceptance && <p className="t-sm" style={{ color: 'var(--success)', margin: 0 }}>{t('proposals.acceptedBy', { name: p.acceptance.name })}{p.acceptance.role ? ` · ${p.acceptance.role}` : ''}</p>}
+      {p.status === 'lost' && p.lostReason && <p className="t-sm t-mute" style={{ margin: 0 }}>{t('proposals.reason')}: {p.lostReason}</p>}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
+        <div className="col g16 min-w-0 lg:order-1 order-2">
+          <div className="lang psteps" role="tablist" aria-label={L('Pasos', 'Steps')}>
+            {(['chat', 'settings', 'send'] as const).map((k, i) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>
-                {{ chat: L('Armar conversando', 'Build by chat'), settings: L('Ajustes', 'Settings'), send: L('Enviar y seguimiento', 'Send & tracking') }[k]}
+                <span className="n">{i + 1}</span>{{ chat: L('Armar', 'Build'), settings: L('Ajustar', 'Adjust'), send: L('Enviar', 'Send') }[k]}
               </button>
             ))}
           </div>
-          {tab === 'chat' && <ProposalChat p={p} />}
-          {tab === 'settings' && (
-            <div className="col g24">
-              <ProposalForm key={p.id} p={p} />
-              <ProposalCases p={p} />
-              <ProposalLogos p={p} />
-              {p.levels ? <LevelsForm p={p} /> : <OfferForm key={`o-${p.id}`} p={p} />}
-              {!p.levels && !(p.options as Record<string, unknown> | undefined)?.offer && (
-                <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }}
-                  onClick={() => updateDoc(doc(db, 'proposals', id), { levels: defaultLevels(p.lang ?? 'es') })}>{L('Usar los tres niveles', 'Use the three levels instead')}</button>
-              )}
-              {(p.levels || (p.options as Record<string, unknown> | undefined)?.offer) ? <BlocksForm p={p} /> : null}
-              <ProposalFiles id={p.id} />
-            </div>
-          )}
+          {tab === 'chat' && <ProposalChat p={p} onFix={fix} />}
+          {tab === 'settings' && <SettingsGroups p={p} open={open} onToggle={(g, on) => setOpen((o) => (on ? [...o, g] : o.filter((x) => x !== g)))} />}
           {tab === 'send' && (
             <div className="col g24">
-              <SendPanel key={`${p.id}-${p.prospect?.phone ?? ''}`} p={p} />
+              <SendPanel key={`${p.id}-${p.prospect?.phone ?? ''}-${p.prospect?.name ?? ''}`} p={p} onFix={fix} />
               <Tracking id={p.id} p={p} />
             </div>
           )}
         </div>
-        <div className="xl:order-2 order-1 xl:sticky" style={{ top: '5rem' }}>
+        <div className="min-w-0 lg:order-2 order-1 lg:sticky" style={{ top: '5rem' }}>
           <ProposalStage id={p.id} lang={p.lang ?? 'es'} stamp={(p as { updatedAt?: { seconds?: number } }).updatedAt?.seconds ?? null} />
         </div>
       </div>

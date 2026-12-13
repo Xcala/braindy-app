@@ -31,7 +31,12 @@ export async function pageText(start: URL) {
   if (!r) return null;
   if (!r.ok || !String(r.headers.get('content-type')).includes('html')) return null;
   const html = (await r.text()).slice(0, 600_000);
-  return html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ')
+  // Sites built only with JavaScript have almost no visible text: their title, meta tags and JSON-LD still say who they are.
+  const meta = [...html.matchAll(/<title[^>]*>([^<]*)<\/title>|<meta[^>]+(?:name|property)=["'](?:description|og:title|og:description|og:site_name)["'][^>]*content=["']([^"']*)["']/gi)]
+    .map((m) => (m[1] ?? m[2] ?? '').trim()).filter(Boolean);
+  const ld = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1].replace(/\s+/g, ' ').slice(0, 3000));
+  const head = [...new Set(meta)].join(' · ') + (ld.length ? ` · Datos: ${ld.join(' ')}` : '');
+  return (head ? `${head} — ` : '') + html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ')
     .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20_000);
 }
 

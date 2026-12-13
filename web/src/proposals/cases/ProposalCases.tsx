@@ -53,7 +53,7 @@ export function ProposalCases({ p }: { p: Proposal }) {
             <>
               {c.images?.[0]?.url || c.logoUrl ? <img src={c.images?.[0]?.url || c.logoUrl!} alt="" /> : <span className="h3 w9" style={{ width: '2.75rem', textAlign: 'center', color: 'var(--graphite)' }}>{c.name[0]}</span>}
               <span className="col" style={{ minWidth: 0, gap: 2 }}>
-                <span className="w7 truncate">{c.name} <span className="t-sm t-mute w4">· {sectorName(c.sector, lang)}{sameSector(c) ? '' : L([' · parecido', ' · similar'])}</span></span>
+                <span className="w7" style={{ overflowWrap: 'anywhere' }}>{c.name} <span className="t-sm t-mute w4">· {sectorName(c.sector, lang)}{sameSector(c) ? '' : L([' · parecido', ' · similar'])}</span></span>
                 {c.canShow && c.status === 'ready' ? <span className="t-xs t-mute truncate">{caseText(c, lang).title}</span> : <span className="t-xs" style={{ color: '#9A6B00' }}>{L(['No sale en el enlace hasta que esté listo y se pueda mostrar', 'Not in the link until it is ready and can be shown'])}</span>}
               </span>
               <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: 'auto' }} onClick={() => void save({ caseIds: ids.filter((x) => x !== c.id) })}>{L(['Quitar', 'Remove'])}</button>

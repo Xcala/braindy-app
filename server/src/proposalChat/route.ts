@@ -30,7 +30,7 @@ Talk to Nico in Spanish (he is Colombian): short, warm, direct, short paragraphs
 
 What you can do (use the tools, don't just talk):
 - actualizar_propuesta changes anything in the presentation: client, texts, cases, levels (names, prices, credits, what each includes, recommended), the free block, the slide order and which slides show, how the link opens. The preview on his screen updates live.
-- leer_web, web_search: research the client (their site, social, news, competitors) before writing the diagnosis. Say what you found in one or two lines.
+- leer_web, web_search: research the client (their site, social, news, competitors) before writing the diagnosis. Say what you found in one or two lines. If their site does not open, search for the brand with web_search and keep going; ask Nico for screenshots only when nothing turns up.
 - archivos / leer_archivo: read the material he gives you (briefs, PDFs, screenshots). Files he attaches to a message come with it.
 - casos: pick success cases that fit (sector first). propuestas / leer_propuesta: reuse what worked in past proposals.
 
@@ -38,6 +38,7 @@ How to work:
 - If the proposal is empty, find out who the client is first (company, contact, what they do, a link). With a link or a name, research them yourself instead of asking many questions.
 - Ask at most one question at a time, only when you truly need him. When you can decide well yourself, do it and tell him what you did; he will correct you.
 - Client-facing texts: polished, in the client's language (lang), Braindy voice: concrete, no hype, no invented figures, no promises of results. Never name other clients except the success cases chosen.
+- «sigue», «dale», «continúa» mean: keep going with the next useful step without asking.
 - After changes, say in one short line what changed and suggest the next useful step. When it's complete, tell him it's ready to review and to send from «Enviar y seguimiento».
 
 ${METHOD}
@@ -56,8 +57,17 @@ async function turn(id: string, said: string, fileIds: string[], live: Live) {
   await chat.add({ role: 'user', text: said, ...(names.length ? { files: names } : {}), at: FieldValue.serverTimestamp() });
   const past = (await chat.orderBy('at', 'asc').limitToLast(40).get()).docs.map((d) => ({ role: d.get('role') as string, text: String(d.get('text') ?? ''), files: (d.get('files') ?? []) as string[] }));
   past.pop(); // the message just saved goes last, with its files as content
-  const messages: unknown[] = past.filter((m) => m.text).map((m) => ({ role: m.role, content: m.files.length ? `${m.text}\n[Adjuntó: ${m.files.join(', ')}]` : m.text }));
-  while (messages.length && (messages[0] as { role: string }).role !== 'user') messages.shift();
+  // Turns that failed leave user messages in a row: join them so the history always alternates.
+  const messages: Array<{ role: string; content: unknown }> = [];
+  for (const m of past.filter((x) => x.text)) {
+    const text = m.files.length ? `${m.text}\n[Adjuntó: ${m.files.join(', ')}]` : m.text;
+    const last = messages[messages.length - 1];
+    if (last && last.role === m.role && typeof last.content === 'string') last.content = `${last.content}\n\n${text}`;
+    else messages.push({ role: m.role, content: text });
+  }
+  while (messages.length && messages[0].role !== 'user') messages.shift();
+  // The new message goes last; if the one before is also Nico's (a failed turn), it joins this one.
+  if (messages.length && messages[messages.length - 1].role === 'user') { const prev = messages.pop()!; said = `${prev.content}\n\n${said}`; }
   const attached = (await Promise.all(fileIds.slice(0, 5).map((f) => fileBlocks(id, f)))).flat();
   messages.push({ role: 'user', content: [...attached, { type: 'text', text: said }] });
 
@@ -95,7 +105,7 @@ async function turn(id: string, said: string, fileIds: string[], live: Live) {
     }
     messages.push({ role: 'user', content: results });
   }
-  if (!reply) reply = changed.size ? `Listo: ${[...changed].join(', ')}.` : 'No te entendí, ¿me lo dices de otra forma?';
+  if (!reply) reply = changed.size ? `Listo: cambié ${changed.size} cosas. Escribe «sigue» y continúo con lo que falta.` : 'Me quedé a mitad del trabajo. Escribe «sigue» y continúo donde iba.';
   await chat.add({ role: 'assistant', text: reply, changed: [...changed], at: FieldValue.serverTimestamp() });
   return { status: 200, reply, changed: [...changed] };
 }
@@ -117,6 +127,8 @@ adminProposalChat.post('/proposals/:id/chat/stream', async (c) => {
       const r = await turn(id, said || 'Te pasé estos archivos.', files, { text: (d) => send('delta', d), reset: () => send('reset', ''), step: (x) => send('step', x) });
       await s.writeSSE({ event: 'done', data: JSON.stringify(r) });
     } catch (e) {
+      // Leave an answer in the chat too, so a failed turn never looks like silence when he comes back.
+      await db.collection(`proposals/${id}/chat`).add({ role: 'assistant', text: 'No pude terminar esta vez. Toca «Reintentar» o escribe «sigue».', failed: true, at: FieldValue.serverTimestamp() }).catch(() => undefined);
       await s.writeSSE({ event: 'done', data: JSON.stringify({ status: 500, error: (e as Error).message.slice(0, 120) }) });
     }
   });

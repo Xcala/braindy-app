@@ -56,8 +56,12 @@ export async function runTool(proposalId: string, name: string, i: Record<string
   if (name === 'leer_web') {
     const u = await safeUrl(String(i.url ?? ''));
     if (!u) return { content: 'Esa dirección no es una página pública.' };
-    const text = await pageText(u).catch(() => null);
-    return { content: text && text.length > 40 ? `Texto de ${u.href}:\n${text.slice(0, 12_000)}` : 'No pude leer esa página (no trae texto sin navegador o no abrió). Prueba buscar_web o pídele el texto a Nico.' };
+    let failed = false;
+    const text = await pageText(u).catch(() => { failed = true; return null; });
+    if (text && text.length > 40) return { content: `Texto de ${u.href}:\n${text.slice(0, 12_000)}` };
+    return { content: failed || text === null
+      ? `${u.host} no abrió (no responde o no deja leerla). Sigue sin ella: busca la marca con web_search (su Instagram, notas, directorios) y avanza. No le pidas capturas a Nico salvo que no encuentres nada.`
+      : `${u.host} casi no trae texto (está hecha con JavaScript). Busca la marca con web_search (su Instagram, notas, directorios) y avanza.` };
   }
   if (name === 'archivos') {
     const s = await ref.collection('files').where('status', '==', 'ready').get();

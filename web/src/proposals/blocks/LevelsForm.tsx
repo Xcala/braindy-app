@@ -33,8 +33,8 @@ export function LevelsForm({ p }: { p: Proposal }) {
               <label className="row g4 t-sm"><input type="radio" name="rec" checked={lv.recommended === i + 1} onChange={() => void set({ ...lv, recommended: (i + 1) as 1 | 2 | 3 })} />{L(['Recomendado', 'Recommended'])}</label></div>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label={L(['Nombre', 'Name'])} value={it.name} onSave={(v) => void setItem(i, { name: v.trim() })} />
-              <Field label={`${L(['Precio al mes', 'Price a month'])} (${lv.currency.toUpperCase()})`} type="number" value={it.price} onSave={(v) => void setItem(i, { price: num(v) })} />
-              <Field label={L(['Créditos al mes', 'Credits a month'])} type="number" value={it.credits} onSave={(v) => void setItem(i, { credits: num(v) })} />
+              <Field label={`${L(['Precio al mes', 'Price a month'])} (${lv.currency.toUpperCase()})`} type="money" value={it.price} onSave={(v) => void setItem(i, { price: num(v) })} />
+              <Field label={L(['Créditos al mes', 'Credits a month'])} type="money" value={it.credits} onSave={(v) => void setItem(i, { credits: num(v) })} />
             </div>
             <Field area label={L(['Incluye (una línea por punto)', 'Includes (one line per point)'])} value={it.bullets.join('\n')}
               onSave={(v) => void setItem(i, { bullets: v.split('\n').map((x) => x.trim()).filter(Boolean) })} />

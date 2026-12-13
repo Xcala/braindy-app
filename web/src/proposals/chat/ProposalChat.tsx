@@ -6,14 +6,16 @@ import type { Proposal } from '../types';
 import { ChatText } from './ChatText';
 import { streamProposalChat } from './streamProposalChat';
 import { useDictation } from './useDictation';
+import { ReadyCard } from '../editor/ReadyCard';
+import type { Need } from '../editor/readiness';
 import './chat.css';
 
-type Msg = { id: string; role: 'user' | 'assistant'; text: string; changed?: string[]; files?: string[] };
+type Msg = { id: string; role: 'user' | 'assistant'; text: string; changed?: string[]; files?: string[]; failed?: boolean };
 type Pending = { name: string; id?: string; pct: number };
 
 /** The proposal is built by talking with an assistant that researches the client (web, files, past proposals,
  *  cases) and fills the presentation on the right as it goes. */
-export function ProposalChat({ p }: { p: Proposal }) {
+export function ProposalChat({ p, onFix }: { p: Proposal; onFix: (n: Need) => void }) {
   const es = (p.lang ?? 'es') === 'es';
   const L = (a: string, b: string) => (es ? a : b);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -49,8 +51,8 @@ export function ProposalChat({ p }: { p: Proposal }) {
     }
   }
 
-  async function send() {
-    const said = text.trim();
+  async function send(again?: string) {
+    const said = (again ?? text).trim();
     const ids = files.filter((f) => f.id).map((f) => f.id!);
     if ((!said && !ids.length) || busy || files.some((f) => !f.id)) return;
     setBusy(true); setError(''); setText(''); setFiles([]); setLive(''); setStep(''); setSent(said || L('Te pasé estos archivos.', 'Here are some files.'));
@@ -71,7 +73,13 @@ export function ProposalChat({ p }: { p: Proposal }) {
           <div key={m.id} className={`pchat-msg ${m.role === 'user' ? 'is-me' : 'is-bot'}`}>
             <ChatText text={m.text} />
             {!!m.files?.length && <span className="pchat-files">{m.files.map((f) => <span key={f}>📎 {f}</span>)}</span>}
-            {!!m.changed?.length && <span className="pchat-chips">{m.changed.map((c) => <span key={c}>✓ {c}</span>)}</span>}
+            {!!m.changed?.length && (
+              <details className="pchat-changes"><summary>✓ {L(`${m.changed.length} ${m.changed.length === 1 ? 'cambio' : 'cambios'}`, `${m.changed.length} ${m.changed.length === 1 ? 'change' : 'changes'}`)} · {L('ver cuáles', 'see which')}</summary>
+                <span className="pchat-chips">{m.changed.map((c) => <span key={c}>{c}</span>)}</span></details>
+            )}
+            {m.failed && m.id === msgs[msgs.length - 1]?.id && !busy && lastMine && (
+              <button type="button" className="btn btn-secondary btn-sm" style={{ marginTop: '.5rem' }} onClick={() => void send(lastMine)}>{L('Reintentar', 'Try again')}</button>
+            )}
           </div>
         ))}
         {busy && sent && lastMine !== sent && <div className="pchat-msg is-me">{sent}</div>}
@@ -81,9 +89,10 @@ export function ProposalChat({ p }: { p: Proposal }) {
             <span className="pchat-step t-mute">{step ? `${step}…` : live ? '' : L('Pensando…', 'Thinking…')}</span>
           </div>
         )}
-        {error && <p className="t-sm" role="alert" style={{ color: 'var(--danger)' }}>{error}</p>}
+        {error && <p className="t-sm" role="alert" style={{ color: 'var(--danger)' }}>{error} {lastMine && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setText(''); void send(lastMine); }}>{L('Reintentar', 'Try again')}</button>}</p>}
         <div ref={end} />
       </div>
+      {!busy && msgs.length > 0 && <ReadyCard p={p} onFix={onFix} compact />}
       <form className="pchat-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         {!!files.length && (
           <div className="pchat-files">

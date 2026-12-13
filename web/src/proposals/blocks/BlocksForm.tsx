@@ -47,7 +47,9 @@ export function BlocksForm({ p }: { p: Proposal }) {
 }
 
 export function Field({ label, value, onSave, area, type = 'text', width }: { label: string; value?: string | number | null; onSave: (v: string) => void; area?: boolean; type?: string; width?: string }) {
-  const init = value == null ? '' : String(value);
+  // type «money»: digits with dots while typing (2.400.000); the caller strips them before saving.
+  const fmt = (s: string) => { const d = s.replace(/\D/g, ''); return d ? Number(d).toLocaleString('es-CO') : ''; };
+  const init = value == null ? '' : type === 'money' ? fmt(String(value)) : String(value);
   const [v, setV] = useState(init);
   const id = `bf-${label.replace(/\W+/g, '-')}`;
   const commit = () => { if (v !== init) onSave(v); };
@@ -55,7 +57,7 @@ export function Field({ label, value, onSave, area, type = 'text', width }: { la
     <div className="field" style={width ? { width } : undefined}>
       <label htmlFor={id}>{label}</label>
       {area ? <textarea id={id} className="input" style={{ height: '7rem', padding: '.75rem 1rem', resize: 'vertical' }} value={v} onChange={(e) => setV(e.target.value)} onBlur={commit} />
-        : <input id={id} className="input" type={type} inputMode={type === 'number' ? 'numeric' : undefined} value={v} onChange={(e) => setV(e.target.value)} onBlur={commit} />}
+        : <input id={id} className="input" type={type === 'money' ? 'text' : type} inputMode={type === 'number' || type === 'money' ? 'numeric' : undefined} value={v} onChange={(e) => setV(type === 'money' ? fmt(e.target.value) : e.target.value)} onBlur={commit} />}
     </div>
   );
 }
