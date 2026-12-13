@@ -119,7 +119,7 @@ export function AnchorSection({ lang }: { lang: Lang }) {
 export function NickMarkSection({ lang }: { lang: Lang }) {
   const s = S(lang);
   const facts = [
-    [s('Un reality en Silicon Valley', 'A reality show in Silicon Valley'), s('«Una APP en mi Cabeza», Canal Trece.', '«Una APP en mi Cabeza», Canal Trece.')],
+    [s('Un reality en Canal Trece', 'A reality show on Canal Trece'), s('«Una APP en mi Cabeza», Canal Trece.', '«Una APP en mi Cabeza», Canal Trece.')],
     [s('Vive en San Francisco', 'Lives in San Francisco'), s('Rodeado de la innovación que llega primero a tu marca.', 'Surrounded by the innovation that reaches your brand first.')],
     [s('Cofundador de Revista Level', 'Co-founder of Revista Level'), s('Desde San Francisco cubre la inteligencia artificial.', 'Covers artificial intelligence from San Francisco.')],
     [s('Oro en Londres, 2024', 'Gold in London, 2024'), s('World Brand Design Society: único estudio colombiano con Gold ese año.', 'World Brand Design Society: the only Colombian studio with Gold that year.')],
