@@ -96,6 +96,8 @@ function Editor({ c }: { c: SuccessCase }) {
           <Text label={L(['Titular · inglés', 'Headline · English'])} value={c.titleEn} onSave={(v) => save({ titleEn: v.trim() })} />
           <Text area label={L(['Qué hicimos · español', 'What we did · Spanish'])} value={c.summary} onSave={(v) => save({ summary: v.trim() })} />
           <Text area label={L(['Qué hicimos · inglés', 'What we did · English'])} value={c.summaryEn} onSave={(v) => save({ summaryEn: v.trim() })} />
+          <Text label={L(['Lo realizado, en burbujas · español (separa con comas)', 'What we made, as bubbles · Spanish (comma separated)'])} value={c.done} placeholder={L(['Investigación de marca, Nuevo logo, 65 empaques', 'Brand research, New logo, 65 packs'])} onSave={(v) => save({ done: v.trim() })} />
+          <Text label={L(['Lo realizado, en burbujas · inglés', 'What we made, as bubbles · English'])} value={c.doneEn} onSave={(v) => save({ doneEn: v.trim() })} />
         </div>
         <div className="col g8">
           <p className="label" style={{ margin: 0 }}>{L(['Cifras (hasta 4)', 'Figures (up to 4)'])}</p>

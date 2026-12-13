@@ -50,6 +50,9 @@ adminCases.post('/cases/:id/uploads/complete', async (c) => {
 });
 
 /** What the public page may show of a case. Drafts, hidden cases and the Drive link never leave the server. */
+/** «a, b, c» → up to 6 short bubbles. */
+const bubbles = (s: unknown) => (typeof s === 'string' ? s.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6).map((x) => x.slice(0, 40)) : []);
+
 export async function publicCases(ids: unknown): Promise<Array<Record<string, unknown>>> {
   const list = (Array.isArray(ids) ? ids : []).filter((x): x is string => typeof x === 'string' && /^[\w-]{1,64}$/.test(x)).slice(0, 12);
   if (!list.length) return [];
@@ -62,6 +65,7 @@ export async function publicCases(ids: unknown): Promise<Array<Record<string, un
       metrics: Array.isArray(d.metrics) ? d.metrics.slice(0, 4) : [],
       images: Array.isArray(d.images) ? d.images.slice(0, 4).map((i: { url?: string; alt?: string }) => ({ url: i.url, alt: i.alt ?? '' })) : [],
       logoUrl: d.logoUrl ?? null,
+      done: bubbles(d.done), doneEn: bubbles(d.doneEn),
     };
   });
 }

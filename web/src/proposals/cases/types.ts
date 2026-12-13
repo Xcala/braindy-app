@@ -58,6 +58,9 @@ export interface SuccessCase {
   titleEn?: string;
   summary?: string;
   summaryEn?: string;
+  /** What we made, as short bubbles (comma separated): «Investigación de marca, Nuevo logo, 65 empaques». */
+  done?: string;
+  doneEn?: string;
   metrics?: CaseMetric[];
   images?: CaseImage[];
   logoUrl?: string | null;
