@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useL } from '../../plan/HostingParts';
 import type { Proposal } from '../types';
 import { useCases } from './useCases';
+import { sectorName } from './types';
 import './cases.css';
 
 /** The logos the client sees at the close of the 3D proposal, in a moving strip (Nicolas, Dec 2026): picked per
@@ -12,7 +14,12 @@ export function ProposalLogos({ p }: { p: Proposal }) {
   const L = useL();
   const { list, loading } = useCases();
   const ids = p.logoIds ?? [];
-  const withLogo = list.filter((c) => c.logoUrl && c.canShow);
+  const [q, setQ] = useState('');
+  const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const all = list.filter((c) => c.logoUrl && c.canShow);
+  // Search by brand or sector; the chosen ones always stay first, in their order.
+  const withLogo = [...all.filter((c) => ids.includes(c.id)).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)),
+    ...all.filter((c) => !ids.includes(c.id) && (!q.trim() || norm(`${c.name} ${sectorName(c.sector, 'es')} ${sectorName(c.sector, 'en')}`).includes(norm(q.trim()))))];
   const save = (next: string[]) => updateDoc(doc(db, 'proposals', p.id), { logoIds: next });
   const toggle = (id: string) => void save(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
 
@@ -25,6 +32,10 @@ export function ProposalLogos({ p }: { p: Proposal }) {
         </div>
         {ids.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => void save([])}>{L(['Quitar todos', 'Clear all'])} ({ids.length})</button>}
       </div>
+      {all.length > 6 && (
+        <div className="field"><label htmlFor="plogos-q" className="sr-only">{L(['Buscar logo', 'Search logos'])}</label>
+          <input id="plogos-q" type="search" className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={L(['Buscar por marca o sector…', 'Search by brand or sector…'])} /></div>
+      )}
       {loading ? <p className="t-sm t-mute">{L(['Cargando logos…', 'Loading logos…'])}</p> : withLogo.length ? (
         <div className="plogos" role="group" aria-label={L(['Logos disponibles', 'Available logos'])}>
           {withLogo.map((c) => {
@@ -37,7 +48,7 @@ export function ProposalLogos({ p }: { p: Proposal }) {
             );
           })}
         </div>
-      ) : <p className="t-sm t-mute" style={{ margin: 0 }}>{L(['Ningún caso tiene logo todavía. Súbelos en «Banco de casos».', 'No case has a logo yet. Upload them in «Case bank».'])}</p>}
+      ) : all.length ? <p className="t-sm t-mute" style={{ margin: 0 }}>{L([`Ningún logo con «${q}».`, `No logo matches «${q}».`])}</p> : <p className="t-sm t-mute" style={{ margin: 0 }}>{L(['Ningún caso tiene logo todavía. Súbelos en «Banco de casos».', 'No case has a logo yet. Upload them in «Case bank».'])}</p>}
     </section>
   );
 }

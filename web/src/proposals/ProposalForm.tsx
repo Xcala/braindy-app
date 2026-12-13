@@ -19,11 +19,11 @@ export function ProposalForm({ p }: { p: Proposal }) {
   const legacy = !(p.options as Record<string, unknown> | undefined)?.offer && Object.keys(p.options ?? {}).length > 0;
   return (
     <section className="card col g20" aria-labelledby="pcontent">
-      <div className="row between"><h2 className="h3" id="pcontent">{t('proposals.content')}</h2>
+      <div className="row between"><h2 className="sr-only" id="pcontent">{t('proposals.content')}</h2><span />
         <span className="t-sm" role="status" style={{ color: 'var(--success)', opacity: saved ? 1 : 0 }}>{t('proposals.saved')}</span></div>
       <ProposalKindFields audience={p.audience ?? 'new'} scope={p.scope ?? 'company'} lang={lang}
         onAudience={(a) => save('audience', a)} onScope={(x) => save('scope', x)} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4">
         <Field label={t('proposals.f.title')} value={p.title} onSave={(v) => save('title', v)} />
         <Field label={t('proposals.f.company')} value={p.prospect?.company} onSave={(v) => save('prospect.company', v)} />
         <Field label={t('proposals.f.contact')} value={p.prospect?.name} onSave={(v) => save('prospect.name', v)} />
@@ -59,7 +59,7 @@ export function ProposalForm({ p }: { p: Proposal }) {
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="col g12"><p className="label">{title}</p><div className="grid gap-4 md:grid-cols-2">{children}</div></div>;
+  return <div className="col g12"><p className="label">{title}</p><div className="grid gap-4">{children}</div></div>;
 }
 
 function Field({ label, value, onSave, type = 'text', area, placeholder }: {
@@ -72,7 +72,7 @@ function Field({ label, value, onSave, type = 'text', area, placeholder }: {
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {area
-        ? <textarea id={id} className="input" style={{ height: '6rem', padding: '0.75rem 1rem', resize: 'vertical' }} value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={commit} />
+        ? <textarea id={id} className="input" style={{ height: '8rem', padding: '0.75rem 1rem', resize: 'vertical', lineHeight: 1.45 }} value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={commit} />
         : <input id={id} className="input" type={type} value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={commit} />}
     </div>
   );

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './kind.css';
 import type { ProposalAudience, ProposalProduct, ProposalScope } from './types';
 
 type Lang = 'en' | 'es';
@@ -26,17 +27,16 @@ export function ProposalKindFields({ audience, scope, lang, onAudience, onScope 
     ['group', s('Varias marcas o empresas del mismo grupo', 'Several brands or companies of one group')],
   ];
   const Opt = ({ on, title, hint, pick }: { on: boolean; title: string; hint: string; pick: () => void }) => (
-    <button type="button" onClick={pick} aria-pressed={on} className="card card-tight col text-left"
-      style={{ gap: '0.25rem', cursor: 'pointer', ...(on ? { borderColor: 'var(--azul)', boxShadow: '0 0 0 1px var(--azul)' } : {}) }}>
-      <b>{title}</b><span className="t-sm t-mute">{hint}</span>
+    <button type="button" onClick={pick} role="radio" aria-checked={on} className={`pkind-row${on ? ' is-on' : ''}`}>
+      <span className="pkind-dot" aria-hidden /><span className="col" style={{ gap: 2, minWidth: 0 }}><b>{title}</b><span className="t-sm t-mute">{hint}</span></span>
     </button>
   );
   return (
     <div className="col g16">
       <div className="col g8"><p className="label">{s('¿Para quién es?', 'Who is it for?')}</p>
-        <div className="grid gap-3 sm:grid-cols-3">{aud.map(([k, h]) => <Opt key={k} on={audience === k} title={audienceLabel(k, lang)} hint={h} pick={() => onAudience(k)} />)}</div></div>
+        <div className="pkind-list" role="radiogroup" aria-label={s('¿Para quién es?', 'Who is it for?')}>{aud.map(([k, h]) => <Opt key={k} on={audience === k} title={audienceLabel(k, lang)} hint={h} pick={() => onAudience(k)} />)}</div></div>
       <div className="col g8"><p className="label">{s('¿Empresa o grupo?', 'Company or group?')}</p>
-        <div className="grid gap-3 sm:grid-cols-2">{sc.map(([k, h]) => <Opt key={k} on={scope === k} title={scopeLabel(k, lang)} hint={h} pick={() => onScope(k)} />)}</div></div>
+        <div className="pkind-list" role="radiogroup" aria-label={s('¿Empresa o grupo?', 'Company or group?')}>{sc.map(([k, h]) => <Opt key={k} on={scope === k} title={scopeLabel(k, lang)} hint={h} pick={() => onScope(k)} />)}</div></div>
     </div>
   );
 }

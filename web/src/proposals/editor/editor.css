@@ -20,3 +20,4 @@
 .pchat-changes { margin-top: .5rem; font-size: .8125rem; }
 .pchat-changes summary { cursor: pointer; color: var(--success); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .pgroup > summary::after { transition: none; } }
+.pgroup-body > .card { border: 0; padding: .5rem; }

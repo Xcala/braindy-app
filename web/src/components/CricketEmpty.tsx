@@ -24,12 +24,13 @@ export function CricketEmpty({ tab, note }: { tab: CricketTab; note?: string }) 
       </div>
       <div className="col g8 cricket-ideas">
         <p className="label" style={{ margin: 0 }}>{t('ce.pick')}</p>
-        <div className="row g8 wrap cricket-chips">
+        {/* One tidy list: same height rows, the last one «Pedir otra cosa» (it no longer sits under the phone's «+»). */}
+        <div className="cricket-list">
           {ideas.map((x) => (
-            <button key={x} type="button" className="btn btn-secondary btn-sm" onClick={() => ask(x)}>{x}<Icon name="chevronRight" size={16} /></button>
+            <button key={x} type="button" className="cricket-item" onClick={() => ask(x)}><span>{x}</span><Icon name="chevronRight" size={16} /></button>
           ))}
+          <button type="button" className="cricket-item is-other" onClick={() => ask()}><span className="row g8"><Icon name="plus" size={16} />{t('ce.other')}</span></button>
         </div>
-        <button type="button" className="btn btn-primary btn-sm self-center" onClick={() => ask()}><Icon name="plus" size={16} />{t('ce.other')}</button>
       </div>
     </div>
   );

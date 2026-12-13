@@ -8,7 +8,7 @@ import { Icon } from '../../components/Icon';
 import { Reorder } from '../blocks/Reorder';
 import type { Proposal } from '../types';
 import { useCases } from './useCases';
-import { SECTOR_KEYS, caseText, sectorName, suggestCases, type SectorKey, type SuccessCase } from './types';
+import { SECTOR_KEYS, sectorName, suggestCases, type SectorKey, type SuccessCase } from './types';
 import { CaseState } from './CasesPage';
 import './cases.css';
 
@@ -51,12 +51,13 @@ export function ProposalCases({ p }: { p: Proposal }) {
           onChange={(next) => void save({ caseIds: next.map((c) => c.id) })}
           render={(c) => (
             <>
-              {c.images?.[0]?.url || c.logoUrl ? <img src={c.images?.[0]?.url || c.logoUrl!} alt="" /> : <span className="h3 w9" style={{ width: '2.75rem', textAlign: 'center', color: 'var(--graphite)' }}>{c.name[0]}</span>}
-              <span className="col" style={{ minWidth: 0, gap: 2 }}>
-                <span className="w7" style={{ overflowWrap: 'anywhere' }}>{c.name} <span className="t-sm t-mute w4">· {sectorName(c.sector, lang)}{sameSector(c) ? '' : L([' · parecido', ' · similar'])}</span></span>
-                {c.canShow && c.status === 'ready' ? <span className="t-xs t-mute truncate">{caseText(c, lang).title}</span> : <span className="t-xs" style={{ color: '#9A6B00' }}>{L(['No sale en el enlace hasta que esté listo y se pueda mostrar', 'Not in the link until it is ready and can be shown'])}</span>}
+              {c.images?.[0]?.url || c.logoUrl ? <img src={c.images?.[0]?.url || c.logoUrl!} alt="" style={{ width: '2.25rem', height: '2.25rem', flex: 'none' }} /> : <span className="h3 w9" style={{ width: '2.25rem', flex: 'none', textAlign: 'center', color: 'var(--graphite)' }}>{c.name[0]}</span>}
+              <span className="col" style={{ minWidth: 0, gap: 2, flex: 1 }}>
+                <span className="w7 truncate">{c.name}</span>
+                <span className="t-xs t-mute truncate">{sectorName(c.sector, lang)}{sameSector(c) ? '' : L([' · parecido', ' · similar'])}</span>
+                {!(c.canShow && c.status === 'ready') && <span className="t-xs" style={{ color: '#9A6B00' }}>{L(['No sale en el enlace hasta que esté listo y se pueda mostrar', 'Not in the link until it is ready and can be shown'])}</span>}
               </span>
-              <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: 'auto' }} onClick={() => void save({ caseIds: ids.filter((x) => x !== c.id) })}>{L(['Quitar', 'Remove'])}</button>
+              <button type="button" className="btn btn-icon btn-ghost btn-sm" aria-label={L([`Quitar ${c.name}`, `Remove ${c.name}`])} title={L(['Quitar', 'Remove'])} onClick={() => void save({ caseIds: ids.filter((x) => x !== c.id) })}><Icon name="x" size={16} /></button>
             </>
           )} />
       ) : (
