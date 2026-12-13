@@ -9,7 +9,7 @@ import { addMember } from './members.js';
 import { createCheckout, planFromProposal } from './billing.js';
 import { stripeConfigured } from './stripe.js';
 import type { AuthEnv } from './auth.js';
-import { publicCases } from './cases.js';
+import { publicCases, publicLogos } from './cases.js';
 
 const BUCKET = process.env.FILES_BUCKET ?? 'braindy-app-files';
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
@@ -167,10 +167,11 @@ publicProposals.get('/p/:token', async (c) => {
     .docs.filter((d) => d.get('internal') !== true).map((d) => ({ id: d.id, title: d.get('title'), contentType: d.get('contentType'), size: d.get('size') }));
   const data = Object.fromEntries(PUBLIC_FIELDS.map((k) => [k, p.get(k) ?? null]));
   const cases = await publicCases(p.get('caseIds')).catch(() => []);
+  const logos = await publicLogos(p.get('logoIds')).catch(() => []);
   // The day this link was sent: the page counts the proposal's 10 days of validity from it.
   const sentTs = send.get('createdAt') ?? p.get('sentAt');
   const sentOn = sentTs?.toDate ? sentTs.toDate().toISOString() : null;
-  return c.json({ ...data, files, cases, sessionId, sentOn });
+  return c.json({ ...data, files, cases, logos, sessionId, sentOn });
 });
 
 /** Reading time: the page reports every ~15 s while visible, plus the furthest section reached. */

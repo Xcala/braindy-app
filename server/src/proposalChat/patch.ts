@@ -3,7 +3,7 @@ export const SECTORS = ['food', 'restaurants', 'health', 'education', 'legal', '
 export const BLOCK_KEYS = ['cover', 'cases', 'credentials', 'reel', 'diagnosis', 'team', 'how', 'offer', 'levels', 'custom', 'start', 'app', 'talk', 'audit', 'goals', 'anchor', 'nickmark', 'capabilities', 'shots', 'appfilm'];
 
 export type Input = Partial<Record<string, unknown>> & {
-  prices?: number[]; credits?: number[]; caseIds?: string[]; levelNames?: string[]; levelBullets?: string[][];
+  prices?: number[]; credits?: number[]; caseIds?: string[]; logoIds?: string[]; levelNames?: string[]; levelBullets?: string[][];
   blocks?: Array<{ key: string; on: boolean }>;
 };
 
@@ -23,6 +23,7 @@ export const UPDATE_SCHEMA = {
     target: { type: 'string', description: '«A dónde lo llevamos»: 1–2 sentences, client-facing' },
     changes: { type: 'string', description: 'What changes, one per line' },
     caseIds: { type: 'array', items: { type: 'string' }, description: 'Success cases to show, in order (ids from «casos»). Max 8.' },
+    logoIds: { type: 'array', items: { type: 'string' }, description: 'Case ids whose logos run in the strip at the close of the 3D proposal: brands close to this client (same country or sector). Max 40.' },
     recommendedLevel: { type: 'integer', enum: [1, 2, 3] },
     prices: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: 'Monthly price of levels 1–3 for this client' },
     credits: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3 },
@@ -81,6 +82,7 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
   set('toB.target', str(x.target), 'a dónde lo llevamos');
   set('toB.changes', str(x.changes), 'qué cambia');
   if (Array.isArray(x.caseIds)) set('caseIds', x.caseIds.filter((s) => typeof s === 'string').slice(0, 8), 'casos');
+  if (Array.isArray(x.logoIds)) set('logoIds', x.logoIds.filter((s) => typeof s === 'string').slice(0, 40), 'logos');
   set('notes', str(x.notes, 3000), 'notas');
   if (x.view === 'auto' || x.view === 'page' || x.view === 'slides') set('view', x.view, 'cómo se abre');
   if (x.customTitle !== undefined || x.customBody !== undefined) {

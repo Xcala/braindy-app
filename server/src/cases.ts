@@ -53,6 +53,15 @@ adminCases.post('/cases/:id/uploads/complete', async (c) => {
 /** «a, b, c» → up to 6 short bubbles. */
 const bubbles = (s: unknown) => (typeof s === 'string' ? s.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6).map((x) => x.slice(0, 40)) : []);
 
+/** The logos picked for a proposal's close: name and logo of each case, in order (ready, showable, with a logo). */
+export async function publicLogos(ids: unknown): Promise<Array<{ name: string; url: string }>> {
+  const list = (Array.isArray(ids) ? ids : []).filter((x): x is string => typeof x === 'string' && /^[\w-]{1,64}$/.test(x)).slice(0, 40);
+  if (!list.length) return [];
+  const snaps = await db.getAll(...list.map((id) => db.doc(`cases/${id}`)));
+  return snaps.filter((s) => s.exists && s.get('canShow') === true && typeof s.get('logoUrl') === 'string')
+    .map((s) => ({ name: String(s.get('name') ?? ''), url: String(s.get('logoUrl')) }));
+}
+
 export async function publicCases(ids: unknown): Promise<Array<Record<string, unknown>>> {
   const list = (Array.isArray(ids) ? ids : []).filter((x): x is string => typeof x === 'string' && /^[\w-]{1,64}$/.test(x)).slice(0, 12);
   if (!list.length) return [];

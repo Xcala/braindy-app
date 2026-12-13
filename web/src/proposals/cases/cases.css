@@ -23,3 +23,11 @@
 .pick-row .grip{cursor:grab;color:var(--graphite);user-select:none;touch-action:none}
 .pick-row img{width:2.75rem;height:2.75rem;border-radius:.5rem;object-fit:cover;background:var(--niebla);flex:none}
 @media (max-width:40rem){.case-grid{grid-template-columns:1fr 1fr}.case-thumbs figure{width:6rem}}
+
+/* Logos at the close of the 3D proposal: a grid of toggles, the picked ones numbered in order. */
+.plogos { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; max-height: 20rem; overflow-y: auto; }
+.plogos__item { position: relative; display: grid; place-items: center; height: 4rem; padding: .5rem; border: 1px solid var(--line, #e2e8f0); border-radius: .75rem; background: #fff; cursor: pointer; }
+.plogos__item img { max-width: 100%; max-height: 2.25rem; object-fit: contain; filter: grayscale(1); opacity: .55; }
+.plogos__item.is-on { border-color: var(--blue, #2A7FFF); box-shadow: 0 0 0 2px rgb(42 127 255 / .2); }
+.plogos__item.is-on img { filter: none; opacity: 1; }
+.plogos__n { position: absolute; top: .3rem; right: .4rem; font: 700 .7rem/1 var(--font-display, inherit); color: #fff; background: var(--blue, #2A7FFF); border-radius: 999px; padding: .15rem .35rem; }

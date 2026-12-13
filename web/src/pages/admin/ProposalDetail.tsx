@@ -15,6 +15,7 @@ import { Tracking } from '../../proposals/Tracking';
 import { convertToBrand } from '../../proposals/api';
 import { STATUS_CHIP } from '../../proposals/types';
 import { ProposalCases } from '../../proposals/cases/ProposalCases';
+import { ProposalLogos } from '../../proposals/cases/ProposalLogos';
 import { BlocksForm } from '../../proposals/blocks/BlocksForm';
 import { LevelsForm } from '../../proposals/blocks/LevelsForm';
 import { defaultLevels } from '../../proposals/blocks/levels';
@@ -93,6 +94,7 @@ export function ProposalDetail() {
             <div className="col g24">
               <ProposalForm key={p.id} p={p} />
               <ProposalCases p={p} />
+              <ProposalLogos p={p} />
               {p.levels ? <LevelsForm p={p} /> : <OfferForm key={`o-${p.id}`} p={p} />}
               {!p.levels && !(p.options as Record<string, unknown> | undefined)?.offer && (
                 <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }}

@@ -39,6 +39,8 @@ export interface Proposal {
   sector?: SectorKey;
   /** Success cases shown, in order. */
   caseIds?: string[];
+  /** Case ids whose logos run in the strip at the close of the 3D proposal. */
+  logoIds?: string[];
   /** Sections of the page / slides of the deck, in order, each on or off. */
   blocks?: BlockItem[];
   /** The three Nico levels at this client's price (new proposals). */
