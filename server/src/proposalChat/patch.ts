@@ -20,6 +20,7 @@ export const UPDATE_SCHEMA = {
     sector: { type: 'string', enum: SECTORS },
     today: { type: 'string', description: '«Lo que vemos · hoy»: 1–2 sentences, client-facing, in the client language' },
     insights: { type: 'string', description: 'Key findings today, one per line' },
+    points: { type: 'array', items: { type: 'string' }, description: 'Hero of the 3D proposal: 3–4 bullets of at most 8 words each, what they have and what fails today; **bold** the key words' },
     target: { type: 'string', description: '«A dónde lo llevamos»: 1–2 sentences, client-facing' },
     changes: { type: 'string', description: 'What changes, one per line' },
     caseIds: { type: 'array', items: { type: 'string' }, description: 'Success cases to show, in order (ids from «casos»). Max 8.' },
@@ -78,6 +79,7 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
   if (typeof x.validUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.validUntil)) set('validUntil', x.validUntil, 'vigencia');
   if (typeof x.sector === 'string' && SECTORS.includes(x.sector)) set('sector', x.sector, 'sector');
   set('fromA.today', str(x.today), 'lo que vemos');
+  if (Array.isArray(x.points)) set('fromA.points', x.points.filter((s) => typeof s === 'string').map((s) => s.slice(0, 90)).slice(0, 4), 'puntos del inicio');
   set('fromA.insights', str(x.insights), 'hallazgos');
   set('toB.target', str(x.target), 'a dónde lo llevamos');
   set('toB.changes', str(x.changes), 'qué cambia');

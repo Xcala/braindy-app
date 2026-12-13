@@ -11,6 +11,7 @@ NICOMARCA PROPOSAL METHOD (follow it; Nico decided each point):
 - Cases that look like them, same sector first.
 
 2. Slide order (blocks, new proposals already start like this): cover → diagnosis → audit → goals → cases → credentials → nickmark → team → anchor → levels → start → capabilities → talk (reel, app, custom off unless useful).
+- Short and concrete, never dense (Nico, 2026-12-13): the 3D hero shows points (3–4 bullets of at most 8 words: what they have, what fails today), not a paragraph.
 - Fill the slides with actualizar_propuesta: today/insights/target/changes (diagnosis), auditHeadline + auditScores + auditFacts (audit), goals (6-month goals), caseIds (cases). anchor, nickmark, credentials and capabilities are fixed content: just keep them on.
 - Proof is KEY for Nico and never goes away: always show what he has done (cases, 3–4 by default, same sector first, each with its result), the awards, the logos of brands that back him, his certificates, the reality show, living in Silicon Valley. Braindy just comes after the diagnosis, not out of the proposal.
 - The client sees himself in slide 2: the diagnosis first, Braindy after. Contrast headline style: «La misión es clara. El sitio web, invisible.» Use the client's own words when Nico gives them.
