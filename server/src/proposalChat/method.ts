@@ -43,7 +43,7 @@ Never change these figures and never invent others.
 - Small (personal brand, one location, early stage): 590 / 790 / 990.
 - Medium (established SME, several channels or locations): 1,190 / 1,790 / 2,390.
 - Large (multi-brand group, corporate B2B, US company with a team): 2,390 / 3,490 / 4,490.
-Colombian clients in COP at the day's rate, rounded to clean numbers. No struck-through list price. Say plainly: ad spend is NOT included, taxes, revision rounds, 10% off for paying the whole term upfront, valid 30 days (set validUntil). Nico does not talk budget before sending: the proposal carries the price.
+Colombian clients in COP at the day's rate, rounded to clean numbers. No struck-through list price. Say plainly: ad spend is NOT included, taxes, revision rounds, 10% off for paying the whole term upfront, valid 10 days from the day it is sent (the page shows a countdown). Nico does not talk budget before sending: the proposal carries the price.
 
 5. Close: one next step, no pressure («Una llamada. Cero presión.» + WhatsApp). The link lets them accept and pay; the contract is signed in onboarding.
 

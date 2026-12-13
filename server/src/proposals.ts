@@ -167,7 +167,10 @@ publicProposals.get('/p/:token', async (c) => {
     .docs.filter((d) => d.get('internal') !== true).map((d) => ({ id: d.id, title: d.get('title'), contentType: d.get('contentType'), size: d.get('size') }));
   const data = Object.fromEntries(PUBLIC_FIELDS.map((k) => [k, p.get(k) ?? null]));
   const cases = await publicCases(p.get('caseIds')).catch(() => []);
-  return c.json({ ...data, files, cases, sessionId });
+  // The day this link was sent: the page counts the proposal's 10 days of validity from it.
+  const sentTs = send.get('createdAt') ?? p.get('sentAt');
+  const sentOn = sentTs?.toDate ? sentTs.toDate().toISOString() : null;
+  return c.json({ ...data, files, cases, sessionId, sentOn });
 });
 
 /** Reading time: the page reports every ~15 s while visible, plus the furthest section reached. */
