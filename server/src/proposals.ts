@@ -54,8 +54,8 @@ adminProposals.post('/proposals/:id/sends', async (c) => {
     })
     .commit();
 
-  // 3D experience: the link opens the tour on braindy.co (in the proposal's language); the app page is the classic version.
-  const url = p.get('view') === 'experience' ? `https://braindy.co${p.get('lang') === 'es' ? '/es' : ''}/p/${t}` : `${PUBLIC_BASE}/p/${t}`;
+  // Every link opens the 3D experience on braindy.co, in the proposal's language (Nicolas, 2026-12-13: no more slides).
+  const url = experienceUrl(t, p.get('lang'));
   const text = `${String(body.message ?? '').trim()}\n\n${url}`.trim();
   const whatsapp = channel === 'whatsapp' ? `https://wa.me/${to.replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : null;
   return c.json({ sendId: sendRef.id, url, whatsapp });
@@ -132,6 +132,26 @@ adminProposals.get('/proposals/:id/files/:fileId/url', async (c) => {
   return c.json({ url });
 });
 
+const experienceUrl = (t: string, lang: unknown) => `https://braindy.co${lang === 'es' ? '/es' : ''}/p/${t}`;
+
+/** The admin's live preview: one private link per proposal that shows the 3D experience even as a draft, never counts
+ *  as an open and cannot be accepted or paid. */
+adminProposals.post('/proposals/:id/preview', async (c) => {
+  const id = c.req.param('id');
+  const ref = db.doc(`proposals/${id}`);
+  const p = await ref.get();
+  if (!p.exists) return c.json({ error: 'not_found' }, 404);
+  let t = p.get('previewToken') as string | undefined;
+  if (!t || !(await db.doc(`proposalLinks/${t}`).get()).exists) {
+    t = token();
+    await db.batch()
+      .set(db.doc(`proposalLinks/${t}`), { proposalId: id, preview: true, createdAt: FieldValue.serverTimestamp() })
+      .update(ref, { previewToken: t })
+      .commit();
+  }
+  return c.json({ token: t, url: experienceUrl(t, p.get('lang')) });
+});
+
 // ---------- public (no login) ----------
 export const publicProposals = new Hono();
 
@@ -140,8 +160,9 @@ async function resolve(t: string) {
   const link = await db.doc(`proposalLinks/${t}`).get();
   if (!link.exists) return null;
   const proposalRef = db.doc(`proposals/${link.get('proposalId')}`);
-  const sendRef = proposalRef.collection('sends').doc(link.get('sendId'));
-  return { proposalRef, sendRef };
+  const preview = link.get('preview') === true;
+  const sendRef = proposalRef.collection('sends').doc(preview ? '_preview' : link.get('sendId'));
+  return { proposalRef, sendRef, preview };
 }
 
 /** The public page. Each call is one open: recorded on the send and on the proposal. */
@@ -149,9 +170,15 @@ publicProposals.get('/p/:token', async (c) => {
   const r = await resolve(c.req.param('token'));
   if (!r) return c.json({ error: 'not_found' }, 404);
   const p = await r.proposalRef.get();
-  if (!p.exists || p.get('status') === 'draft') return c.json({ error: 'not_found' }, 404);
+  if (!p.exists || (p.get('status') === 'draft' && !r.preview)) return c.json({ error: 'not_found' }, 404);
 
   const sessionId = randomUUID();
+  if (r.preview) {
+    // Nicolas's preview: nothing is recorded.
+    const data = Object.fromEntries(PUBLIC_FIELDS.map((k) => [k, p.get(k) ?? null]));
+    const [cases, logos] = await Promise.all([publicCases(p.get('caseIds')).catch(() => []), publicLogos(p.get('logoIds')).catch(() => [])]);
+    return c.json({ ...data, files: [], cases, logos, sessionId, sentOn: null, preview: true });
+  }
   const now = FieldValue.serverTimestamp();
   const send = await r.sendRef.get();
   const ua = c.req.header('user-agent') ?? '';
@@ -178,6 +205,7 @@ publicProposals.get('/p/:token', async (c) => {
 publicProposals.post('/p/:token/ping', async (c) => {
   const r = await resolve(c.req.param('token'));
   if (!r) return c.json({ error: 'not_found' }, 404);
+  if (r.preview) return c.json({ ok: true });
   const b = await c.req.json<{ sessionId?: string; seconds?: number; section?: number }>().catch(() => ({} as Record<string, never>));
   const seconds = Math.max(0, Math.min(30, Math.round(Number(b.seconds) || 0)));
   const section = Math.max(0, Math.min(20, Math.round(Number(b.section) || 0)));
@@ -197,6 +225,7 @@ publicProposals.post('/p/:token/accept', async (c) => {
   const t = c.req.param('token');
   const r = await resolve(t);
   if (!r) return c.json({ error: 'not_found' }, 404);
+  if (r.preview) return c.json({ error: 'preview' }, 403);
   const b = await c.req.json<{ name?: string; role?: string; email?: string; accepted?: boolean; option?: string }>();
   const name = String(b.name ?? '').trim().slice(0, 120);
   const email = String(b.email ?? '').trim().toLowerCase().slice(0, 200);
@@ -237,6 +266,7 @@ publicProposals.post('/p/:token/pay', async (c) => {
   const t = c.req.param('token');
   const r = await resolve(t);
   if (!r) return c.json({ error: 'not_found' }, 404);
+  if (r.preview) return c.json({ error: 'preview' }, 403);
   const p = (await r.proposalRef.get()).data() ?? {};
   if (!p.acceptance || !p.convertedBrandId || !stripeConfigured()) return c.json({ payUrl: null });
   const opt = String(p.acceptance.option ?? '');

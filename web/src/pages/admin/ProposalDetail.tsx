@@ -112,7 +112,7 @@ export function ProposalDetail() {
           )}
         </div>
         <div className="xl:order-2 order-1 xl:sticky" style={{ top: '5rem' }}>
-          <ProposalStage id={p.id} lang={p.lang ?? 'es'} />
+          <ProposalStage id={p.id} lang={p.lang ?? 'es'} stamp={(p as { updatedAt?: { seconds?: number } }).updatedAt?.seconds ?? null} />
         </div>
       </div>
 

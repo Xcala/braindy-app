@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { useL } from '../../plan/HostingParts';
 import { Reorder } from './Reorder';
 import type { Proposal } from '../types';
-import { BLOCKS, blocksOf, type BlockItem, type ProposalView } from './blocks';
+import { BLOCKS, blocksOf, type BlockItem } from './blocks';
 
 /** The proposal as blocks: turn each one on or off, drag them into order, and choose how the link opens. */
 export function BlocksForm({ p }: { p: Proposal }) {
@@ -20,16 +20,7 @@ export function BlocksForm({ p }: { p: Proposal }) {
   return (
     <section className="card col g16" aria-labelledby="pblocks-h">
       <div className="col g4"><h2 className="h3" id="pblocks-h">{L(['Bloques y orden', 'Blocks and order'])}</h2>
-        <p className="t-sm t-mute" style={{ margin: 0 }}>{L(['Cada bloque es una sección de la página y una lámina de la presentación.', 'Each block is a page section and a slide of the deck.'])}</p></div>
-
-      <div className="field"><span className="label" style={{ margin: 0 }}>{L(['El enlace abre como', 'The link opens as'])}</span>
-        <div className="lang" role="group" aria-label={L(['El enlace abre como', 'The link opens as'])} style={{ alignSelf: 'flex-start' }}>
-          {([['auto', L(['Automático', 'Automatic'])], ['slides', L(['Láminas', 'Slides'])], ['page', L(['Página', 'Page'])], ['experience', L(['Experiencia 3D', '3D experience'])]] as Array<[ProposalView, string]>).map(([k, l]) => (
-            <button key={k} type="button" aria-pressed={(p.view ?? 'auto') === k} className={(p.view ?? 'auto') === k ? 'is-on' : ''} style={{ padding: '0 .875rem' }} onClick={() => void save({ view: k })}>{l}</button>
-          ))}
-        </div>
-        <span className="t-xs t-mute">{L(['Automático: láminas en computador, página en celular. Experiencia 3D: el enlace abre el recorrido de braindy.co, con botón a la versión clásica.', 'Automatic: slides on a computer, page on a phone. 3D experience: the link opens the braindy.co tour, with a button to the classic version.'])}</span>
-      </div>
+        <p className="t-sm t-mute" style={{ margin: 0 }}>{L(['Cada bloque es una sección de la versión clásica (la que se abre al aceptar).', 'Each block is a section of the classic version (the one that opens on accepting).'])}</p></div>
 
       <Reorder items={blocks} keyOf={(b) => b.key} label={L(['Bloques', 'Blocks'])} onChange={(next) => void setBlocks(next)}
         render={(b, i) => (

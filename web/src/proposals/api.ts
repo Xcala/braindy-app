@@ -8,6 +8,9 @@ export const createSend = (id: string, channel: 'link' | 'whatsapp', to: string,
     method: 'POST', body: JSON.stringify({ channel, to, message }),
   });
 
+/** Nicolas's private preview of the 3D experience (works as a draft, never counts as an open). */
+export const previewLink = (id: string) => api<{ token: string; url: string }>(`/v1/admin/proposals/${id}/preview`, { method: 'POST', body: '{}' });
+
 export const convertToBrand = (id: string) =>
   api<{ brandId: string }>(`/v1/admin/proposals/${id}/convert`, { method: 'POST', body: '{}' });
 
