@@ -1,12 +1,14 @@
 // Login for the remote Braindy connector (OAuth 2.1 as Claude expects it: discovery, dynamic client registration,
-// authorization code with PKCE S256, rotating refresh tokens). Nicolas approves in the web app (/conectar) with his
-// Braindy account; only admins can. Codes and tokens are stored hashed; the collections are server-only (rules deny all).
+// authorization code with PKCE S256, rotating refresh tokens). The person approves in the web app (/conectar) with their
+// Braindy account: the admin gets the full connector; a client only if one of their brands has the connector switched on
+// (clientAccess.ts), and then only the client tools. Codes and tokens are stored hashed; the collections are server-only.
 import { createHash, randomBytes } from 'node:crypto';
 import { Hono } from 'hono';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 import type { AuthEnv } from '../auth.js';
 import { APP } from './tools.js';
+import { clientBrands } from './clientAccess.js';
 
 export const API = process.env.PUBLIC_API_URL ?? 'https://braindy-api-283103160183.us-central1.run.app';
 const MIN = 60_000;
@@ -19,6 +21,8 @@ const later = (ms: number) => Timestamp.fromMillis(Date.now() + ms);
 const expired = (t?: Timestamp) => !t || t.toMillis() < Date.now();
 const redirectOk = (u: string) => { try { const x = new URL(u); return x.protocol === 'https:' || (x.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(x.hostname)); } catch { return false; } };
 const isAdmin = async (uid: string) => (await db.doc(`users/${uid}`).get()).get('role') === 'admin';
+/** The admin, or a client with at least one brand switched on for the connector. Checked at sign-in, refresh and every call. */
+const mayConnect = async (uid: string) => (await isAdmin(uid)) || (await clientBrands(uid)).length > 0;
 const oauthError = (error: string, description?: string) => ({ error, ...(description ? { error_description: description } : {}) });
 
 /** Public OAuth endpoints (discovery, registration, authorize, token). */
@@ -74,7 +78,7 @@ oauth.post('/oauth/token', async (c) => {
     await ref.delete(); // one use only
     if (expired(code.get('expiresAt')) || code.get('clientId') !== f.client_id || code.get('redirectUri') !== f.redirect_uri) return c.json(oauthError('invalid_grant'), 400);
     if (createHash('sha256').update(f.code_verifier ?? '').digest('base64url') !== code.get('codeChallenge')) return c.json(oauthError('invalid_grant', 'PKCE check failed'), 400);
-    if (!(await isAdmin(code.get('uid')))) return c.json(oauthError('access_denied'), 403);
+    if (!(await mayConnect(code.get('uid')))) return c.json(oauthError('access_denied'), 403);
     return c.json(await issueTokens(code.get('uid'), code.get('clientId')));
   }
   if (f.grant_type === 'refresh_token') {
@@ -82,19 +86,21 @@ oauth.post('/oauth/token', async (c) => {
     const tok = await ref.get();
     if (!tok.exists || tok.get('kind') !== 'refresh' || expired(tok.get('expiresAt')) || (f.client_id && tok.get('clientId') !== f.client_id)) return c.json(oauthError('invalid_grant'), 400);
     await ref.delete(); // rotation: each refresh token works once
-    if (!(await isAdmin(tok.get('uid')))) return c.json(oauthError('access_denied'), 403);
+    if (!(await mayConnect(tok.get('uid')))) return c.json(oauthError('access_denied'), 403);
     return c.json(await issueTokens(tok.get('uid'), tok.get('clientId')));
   }
   return c.json(oauthError('unsupported_grant_type'), 400);
 });
 
-/** The admin behind a Bearer token on /mcp, or null. Re-checks the admin role on every call. */
-export async function tokenUser(header?: string): Promise<string | null> {
+/** The person behind a Bearer token on /mcp, or null. Re-checks the role on every call: admin, client (a brand switched on), or neither. */
+export async function tokenUser(header?: string): Promise<{ uid: string; admin: boolean } | null> {
   const m = /^Bearer\s+(.+)$/i.exec(header ?? '');
   if (!m) return null;
   const tok = await db.doc(`mcpTokens/${sha(m[1].trim())}`).get();
   if (!tok.exists || tok.get('kind') !== 'access' || expired(tok.get('expiresAt'))) return null;
-  return (await isAdmin(tok.get('uid'))) ? String(tok.get('uid')) : null;
+  const uid = String(tok.get('uid'));
+  if (await isAdmin(uid)) return { uid, admin: true };
+  return (await clientBrands(uid)).length ? { uid, admin: false } : null;
 }
 
 /** Signed-in endpoints used by the /conectar page in the web app (under /v1, so the Firebase user is known). */
@@ -103,7 +109,11 @@ export const connectorAuth = new Hono<AuthEnv>();
 connectorAuth.get('/connector/requests/:id', async (c) => {
   const r = await db.doc(`mcpAuthRequests/${c.req.param('id')}`).get();
   if (!r.exists || expired(r.get('expiresAt'))) return c.json({ error: 'expired' }, 404);
-  return c.json({ clientName: r.get('clientName'), redirectHost: new URL(r.get('redirectUri')).host });
+  const uid = c.get('user').uid;
+  const admin = await isAdmin(uid);
+  // The page shows what this person will be able to do: the admin connector, a client's brands, or nothing.
+  const brands = admin ? [] : (await clientBrands(uid)).map((b) => ({ id: b.id, name: b.name, approve: b.access.role === 'client_owner' }));
+  return c.json({ clientName: r.get('clientName'), redirectHost: new URL(r.get('redirectUri')).host, mode: admin ? 'admin' : brands.length ? 'client' : 'none', brands });
 });
 
 connectorAuth.post('/connector/requests/:id/:decision', async (c) => {
@@ -112,7 +122,7 @@ connectorAuth.post('/connector/requests/:id/:decision', async (c) => {
   const r = await ref.get();
   if (!r.exists || expired(r.get('expiresAt'))) return c.json({ error: 'expired' }, 404);
   const uid = c.get('user').uid;
-  if (!(await isAdmin(uid))) return c.json({ error: 'forbidden' }, 403);
+  if (!(await mayConnect(uid))) return c.json({ error: 'forbidden' }, 403);
   await ref.delete();
   const back = new URL(r.get('redirectUri'));
   if (r.get('state')) back.searchParams.set('state', r.get('state'));
