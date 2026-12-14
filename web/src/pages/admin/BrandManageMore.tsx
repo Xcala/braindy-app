@@ -2,6 +2,7 @@ import { useBrands, type Brand } from '../../brands/BrandProvider';
 import { CityInput } from '../../brands/CityInput';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useConfirm } from '../../components/useConfirm';
+import { BrandClaudeConnector } from './BrandClaudeConnector';
 
 /**
  * The end of «Gestionar» (UX MA2 + MA4): the brand's details (city, kind) that left the list,
@@ -42,6 +43,8 @@ export function BrandManageMore({ brand, onToggle }: { brand: Brand; onToggle: (
           </div>
         )}
       </div>
+
+      {!isGroup && on && <BrandClaudeConnector brandId={brand.id} />}
 
       {on ? (
         <div className="card col g12" style={{ padding: '1rem' }}>
