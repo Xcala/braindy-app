@@ -12,12 +12,13 @@ const { adminAuth, db } = await import('../src/firebase.js');
 const { requireUser } = await import('../src/auth.js');
 const { oauth, connectorAuth } = await import('../src/connector/oauth.js');
 const { mcp } = await import('../src/connector/http.js');
-const { setClientConnector } = await import('../src/connector/clientAccess.js');
+const { setClientConnector, adminClientConnector } = await import('../src/connector/clientAccess.js');
 const app = new Hono<AuthEnv>();
 app.route('/', oauth);
 app.route('/', mcp);
 app.use('/v1/*', requireUser);
 app.route('/v1', connectorAuth);
+app.route('/v1/admin', adminClientConnector);
 
 const check = (label: string, ok: boolean, extra: unknown = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} · ${label}`, ok ? '' : JSON.stringify(extra)); if (!ok) process.exitCode = 1; };
 async function user(email: string) {
@@ -68,8 +69,12 @@ const before = await connect(juan);
 check('brand off: the consent page says there is nothing to connect', before.info.mode === 'none', before.info);
 check('brand off: approving is refused', before.status === 403, before);
 
-// 2. NickMark switches Muvify on.
-await setClientConnector('ipark', true, admin.uid);
+// 2. NickMark switches Muvify on from «Gestionar»; a client cannot.
+const flip = (who: { token: string }, on: boolean) => app.request('/v1/admin/brands/ipark/connector', { method: 'POST', headers: { Authorization: `Bearer ${who.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) });
+check('a client cannot switch the connector', (await flip(juan, true)).status === 403);
+check('the admin switches Muvify on from Gestionar', (await flip(admin, true)).status === 200);
+const state = await (await app.request('/v1/admin/brands/ipark/connector', { headers: { Authorization: `Bearer ${admin.token}` } })).json() as { on: boolean };
+check('Gestionar shows it on', state.on === true, state);
 const juanC = await connect(juan);
 check('brand on: Juan sees Muvify on the consent page', juanC.info.mode === 'client' && juanC.info.brands.map((b) => b.name).join() === 'Muvify', juanC.info);
 check('brand on: Juan gets a token', !!juanC.access, juanC);
