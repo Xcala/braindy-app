@@ -24,6 +24,7 @@ import { registerStepTools } from '../brains/steps.js';
 import { registerQualityTools } from '../brains/quality.js';
 import { registerKnowledgeTools } from '../brains/knowledge.js';
 import { recordBrainEvent, recordFileEvent } from '../brains/brainEvents.js';
+import { registerClientSwitch } from './clientTools.js';
 
 export const APP = process.env.WEB_URL ?? 'https://braindy-app-staging.web.app';
 export interface ToolContext { mode: 'local' | 'remote'; uid: string }
@@ -49,6 +50,7 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
   registerStepTools(server);
   registerQualityTools(server);
   registerKnowledgeTools(server);
+  registerClientSwitch(server, ctx.uid);
   server.registerTool('braindy_find_brand', {
     title: 'Buscar marca en Braindy App',
     description: 'Finds a brand in Braindy App by name or id. Use it first to get the brandId the other tools need (e.g. "sanuteam").',
