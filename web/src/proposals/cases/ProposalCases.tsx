@@ -18,6 +18,8 @@ export function ProposalCases({ p }: { p: Proposal }) {
   const { lang } = useI18n();
   const { list, loading } = useCases();
   const [adding, setAdding] = useState(false);
+  const [q, setQ] = useState('');
+  const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const ids = p.caseIds ?? [];
   const byId = new Map(list.map((c) => [c.id, c]));
   const chosen = ids.map((id) => byId.get(id)).filter((c): c is SuccessCase => !!c);
@@ -29,7 +31,10 @@ export function ProposalCases({ p }: { p: Proposal }) {
     const untouched = !ids.length || ids.join() === suggestCases(list, p.sector).join();
     return save({ sector, ...(untouched ? { caseIds: suggestCases(list, sector ?? undefined) } : {}) });
   };
-  const others = list.filter((c) => !ids.includes(c.id));
+  // Logo-only entries (brands for the logo strip, no case story) never show up as cases.
+  const others = list.filter((c) => !ids.includes(c.id) && !c.logoOnly);
+  // Search by brand, title or sector (Nicolas, 2026-12-14: the list is long).
+  const found = others.filter((c) => !q.trim() || norm(`${c.name} ${c.title ?? ''} ${sectorName(c.sector, 'es')} ${sectorName(c.sector, 'en')}`).includes(norm(q.trim())));
   const sameSector = (c: SuccessCase) => !!p.sector && (c.sector === p.sector || !!c.sectors?.includes(p.sector));
 
   return (
@@ -66,15 +71,17 @@ export function ProposalCases({ p }: { p: Proposal }) {
 
       {others.length > 0 && (adding ? (
         <div className="col g8">
-          <p className="label" style={{ margin: 0 }}>{L(['Agregar caso', 'Add a case'])}</p>
+          <label className="label" htmlFor="pcases-q" style={{ margin: 0 }}>{L(['Agregar caso', 'Add a case'])}</label>
+          <input id="pcases-q" type="search" className="input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={L(['Buscar por marca o sector…', 'Search by brand or sector…'])} />
           <div className="col g8" style={{ maxHeight: '18rem', overflowY: 'auto' }}>
-            {[...others].sort((a, b) => Number(sameSector(b)) - Number(sameSector(a))).map((c) => (
+            {!found.length && <p className="t-sm t-mute" style={{ margin: 0 }}>{L([`Ningún caso con «${q}».`, `No case matches «${q}».`])}</p>}
+            {[...found].sort((a, b) => Number(sameSector(b)) - Number(sameSector(a))).map((c) => (
               <button key={c.id} type="button" className="pick-row" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => void save({ caseIds: [...ids, c.id] })}>
                 <span className="w7">{c.name}</span><span className="t-sm t-mute">{sectorName(c.sector, lang)}</span><span style={{ marginLeft: 'auto' }}><CaseState c={c} /></span>
               </button>
             ))}
           </div>
-          <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setAdding(false)}>{L(['Listo', 'Done'])}</button>
+          <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { setAdding(false); setQ(''); }}>{L(['Listo', 'Done'])}</button>
         </div>
       ) : <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setAdding(true)}>+ {L(['Agregar caso', 'Add a case'])}</button>)}
     </section>

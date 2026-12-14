@@ -64,6 +64,8 @@ export interface SuccessCase {
   metrics?: CaseMetric[];
   images?: CaseImage[];
   logoUrl?: string | null;
+  /** Only a logo for the closing strip (Alquería, Bavaria…): never offered as a case. */
+  logoOnly?: boolean;
   /** Where the original work lives (Drive folder), for Nicolas only. Never sent to the public page. */
   sourceUrl?: string;
   /** The client allows showing it. Off = it never leaves Admin. */
