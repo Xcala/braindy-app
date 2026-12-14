@@ -2,6 +2,8 @@
 // member of a brand that NickMark switched on for the connector (brands/{id}.connector.on). Admins keep the full connector.
 // A membership on a group reaches its companies, the same as brandAccess. Archived brands and groups themselves never count.
 import { FieldValue } from 'firebase-admin/firestore';
+import { Hono } from 'hono';
+import type { AuthEnv } from '../auth.js';
 import { db } from '../firebase.js';
 import { brandAccess, type Access } from '../access.js';
 
@@ -61,3 +63,22 @@ export async function setClientConnector(brandId: string, on: boolean, by: strin
   const members = await ref.collection('members').get();
   return { name: String(b.get('name') ?? brandId), people: members.docs.map((m) => ({ email: String(m.get('email') ?? ''), canApprove: m.get('canApprove') === true || m.get('role') === 'client_owner' })) };
 }
+
+/** «Gestionar» in the admin app: see and flip a brand's Claude connector (same switch as braindy_client_connector). */
+export const adminClientConnector = new Hono<AuthEnv>();
+adminClientConnector.get('/brands/:brandId/connector', async (c) => {
+  const { brandId } = c.req.param();
+  if (!(await brandAccess(c.get('user').uid, brandId)).admin) return c.json({ error: 'forbidden' }, 403);
+  const b = await db.doc(`brands/${brandId}`).get();
+  if (!b.exists) return c.json({ error: 'not_found' }, 404);
+  return c.json({ on: b.get('connector.on') === true, url: `${process.env.PUBLIC_API_URL ?? 'https://braindy-api-283103160183.us-central1.run.app'}/mcp` });
+});
+adminClientConnector.post('/brands/:brandId/connector', async (c) => {
+  const { brandId } = c.req.param();
+  const uid = c.get('user').uid;
+  if (!(await brandAccess(uid, brandId)).admin) return c.json({ error: 'forbidden' }, 403);
+  const body = await c.req.json<{ on?: unknown }>().catch(() => ({} as { on?: unknown }));
+  if (typeof body.on !== 'boolean') return c.json({ error: 'invalid' }, 400);
+  try { return c.json({ on: body.on, ...(await setClientConnector(brandId, body.on, uid)) }); }
+  catch (e) { return c.json({ error: (e as Error).message }, 400); }
+});
