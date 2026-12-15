@@ -100,9 +100,15 @@ export function VersionViewer({ brandId, requestId, versions, current, onPick, f
           {current && file && (count > 1 ? (
             <Popover align="right" className="btn btn-ghost btn-sm" label={<><Icon name="download" /><span className="vw-lbl">{t('common.download')}</span><Icon name="chevronDown" size={14} /></>}>
               {(close) => (
-                <div className="col g8">
-                  <button className="btn btn-secondary btn-sm" onClick={() => { close(); void getOne(); }}>{t('vw.thisFile')}</button>
-                  <button className="btn btn-primary btn-sm" onClick={() => { close(); void downloadVersionZip(brandId, requestId, current.id, `v${current.n}`); }}>{t('vw.all')}</button>
+                <div className="vw-dl" role="menu">
+                  <button role="menuitem" className="vw-dl-row" onClick={() => { close(); void getOne(); }}>
+                    <span className="vw-dl-ic"><Icon name="file" size={18} /></span>
+                    <span className="vw-dl-tx"><b>{t('vw.thisFile')}</b><small>{file.name}</small></span>
+                  </button>
+                  <button role="menuitem" className="vw-dl-row is-all" onClick={() => { close(); void downloadVersionZip(brandId, requestId, current.id, `v${current.n}`); }}>
+                    <span className="vw-dl-ic"><Icon name="archive" size={18} /></span>
+                    <span className="vw-dl-tx"><b>{t('vw.all')}</b><small>{t('vw.allHint', { n: count })}</small></span>
+                  </button>
                 </div>
               )}
             </Popover>
