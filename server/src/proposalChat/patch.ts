@@ -127,7 +127,9 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
         .map((ph) => [ph.key, typeof ph.price === 'number' ? Math.max(0, Math.round(ph.price)) : null]))
       : off.phases ?? {};
     const bos = x.bos === undefined ? off.bos ?? null : ['starter', 'intermediate', 'fullstack'].includes(String(x.bos)) ? x.bos : null;
+    // Keep every field the chat does not touch (Caobos' own box, months per level, extras…): it used to drop them (2026-12-14).
     const next = {
+      ...off,
       kind: x.offerKind === 'build' || x.offerKind === 'rebuild' ? x.offerKind : off.kind ?? 'build', phases, bos,
       bosMonthly: typeof x.bosMonthly === 'number' ? Math.round(x.bosMonthly) : off.bosMonthly ?? null,
       bosMonths: typeof x.bosMonths === 'number' ? Math.round(x.bosMonths) : off.bosMonths ?? 6,
