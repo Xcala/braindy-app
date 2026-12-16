@@ -25,6 +25,7 @@ import { registerQualityTools } from '../brains/quality.js';
 import { registerKnowledgeTools } from '../brains/knowledge.js';
 import { recordBrainEvent, recordFileEvent } from '../brains/brainEvents.js';
 import { registerClientSwitch } from './clientTools.js';
+import { FieldValue } from 'firebase-admin/firestore';
 
 export const APP = process.env.WEB_URL ?? 'https://braindy-app-staging.web.app';
 export interface ToolContext { mode: 'local' | 'remote'; uid: string }
@@ -282,25 +283,27 @@ Ver: ${APP}/plan`;
   if (ctx.mode === 'local') {
     server.registerTool('braindy_upload', {
       title: 'Subir archivos a Braindy App',
-      description: 'Uploads a local file or folder (up to 200 files, 500 MB each) to the brand\'s files in Braindy App (Mis archivos › Uploads). '
+      description: 'Uploads a local file or folder (up to 200 files, 500 MB each) to the brand\'s files in Braindy App (Mis archivos › Uploads; any other folder you name is shared with the client team too, except "Interno Braindy"). '
         + 'Use when Nicolas says "súbelo a Braindy App" or "grábalo en Braindy App".',
       inputSchema: { brandId: z.string(), path: z.string().describe('Absolute path to a file or folder'), folder: z.string().optional().describe('Folder in My files (default "Uploads")') },
     }, run(async ({ brandId, path, folder }) => {
       const name = await requireBrand(brandId);
       const { done, skipped } = await uploadPath(brandId, path, folder);
+      await shareUploadFolder(brandId, folder);
       await recordFileEvent(brandId, folder ?? 'Uploads', done.map((d) => d.name));
       return `${name}: ${done.length} archivo(s) subidos${skipped.length ? ` · omitidos: ${skipped.join(', ')}` : ''}.\nVer: ${APP}/assets`;
     }));
   } else {
     server.registerTool('braindy_upload', {
       title: 'Subir archivos a Braindy App',
-      description: 'Uploads files to the brand\'s files in Braindy App (Mis archivos › Uploads). Each file goes inside the message as base64 (up to 25 MB) '
+      description: 'Uploads files to the brand\'s files in Braindy App (Mis archivos › Uploads; any other folder you name is shared with the client team too, except "Interno Braindy"). Each file goes inside the message as base64 (up to 25 MB) '
         + 'or as an https link the server downloads. Use when Nicolas says "súbelo a Braindy App" or "grábalo en Braindy App".',
       inputSchema: { brandId: z.string(), files: z.array(REMOTE_FILE).min(1).max(20), folder: z.string().optional().describe('Folder in My files (default "Uploads")') },
     }, run(async ({ brandId, files, folder }) => {
       const name = await requireBrand(brandId);
       const done = [];
       for (const f of files) done.push(await uploadContent(brandId, f, folder));
+      await shareUploadFolder(brandId, folder);
       await recordFileEvent(brandId, folder ?? 'Uploads', done.map((d) => d.name));
       return `${name}: ${done.length} archivo(s) subidos (${done.map((d) => d.name).join(', ')}).\nVer: ${APP}/assets`;
     }));
@@ -444,4 +447,14 @@ async function remoteWriter(f: z.infer<typeof REMOTE_FILE>): Promise<FileWriter>
   } else throw new Error(`Falta el contenido de ${f.name}.`);
   if (!buf.length || buf.length > REMOTE_MAX_FILE) throw new Error(`${f.name}: vacío o de más de 25 MB.`);
   return { name: f.name, size: buf.length, write: (file, contentType) => file.save(buf, { contentType, resumable: false }) };
+}
+
+/** What NickMark asks Claude to upload is for everyone (2026-12-15, a Milohas photo landed in a new folder the client could not see):
+    the top folder joins the brand's shared folders, except Braindy's internal one. */
+async function shareUploadFolder(brandId: string, folder?: string) {
+  const top = (folder ?? 'Uploads').split('/')[0]?.trim() ?? '';
+  if (!top || top === 'Uploads' || top === 'Interno Braindy') return;
+  const ref = db.doc(`brands/${brandId}`);
+  const fa = (await ref.get()).get('fileAccess') as { mode?: string; folders?: string[] } | undefined;
+  if (fa?.mode === 'selected' && !fa.folders?.includes(top)) await ref.update({ 'fileAccess.folders': FieldValue.arrayUnion(top) });
 }
