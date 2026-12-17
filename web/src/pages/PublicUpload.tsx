@@ -1,3 +1,4 @@
+import { relDir } from '../assets/useUploader';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { useI18n } from '../i18n/I18nProvider';
@@ -23,6 +24,7 @@ export function PublicUpload() {
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const dir = useRef<HTMLInputElement>(null);
 
   useEffect(() => { publicShareApi.upload(token).then((r) => setBrand(r.brand), () => setGone(true)); }, [token]);
 
@@ -30,14 +32,14 @@ export function PublicUpload() {
     const picked = [...(list ?? [])];
     const big = picked.find((f) => f.size > MAX);
     setError(big ? t('ul.tooBig', { name: big.name }) : '');
-    setFiles((cur) => [...cur, ...picked.filter((f) => f.size <= MAX)].slice(0, 50));
+    setFiles((cur) => [...cur, ...picked.filter((f) => f.size <= MAX)].slice(0, 300));
   };
   async function send() {
     setError('');
     try {
       for (const [i, f] of files.entries()) {
         setStep({ i, p: 0 });
-        await publicShareApi.send(token, f, { sender: sender.trim(), note: note.trim() }, (p) => setStep({ i, p }));
+        await publicShareApi.send(token, f, { sender: sender.trim(), note: note.trim(), subPath: relDir(f) }, (p) => setStep({ i, p }));
       }
       setDone(files.length); setFiles([]);
     } catch { setError(t('ul.error')); } finally { setStep(null); }
@@ -73,15 +75,19 @@ export function PublicUpload() {
           <div className={`pub-drop${over ? ' is-over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
             <Icon name="upload" size={28} />
-            <button type="button" className="btn btn-primary" onClick={() => input.current?.click()} disabled={!!step}>{t('ul.pick')}</button>
+            <div className="row g8 wrap" style={{ justifyContent: 'center' }}>
+              <button type="button" className="btn btn-primary" onClick={() => input.current?.click()} disabled={!!step}>{t('ul.pick')}</button>
+              <button type="button" className="btn btn-secondary" onClick={() => dir.current?.click()} disabled={!!step}><Icon name="folder" size={16} />{t('ul.pickFolder')}</button>
+            </div>
             <span className="t-sm t-mute">{t('ul.drop')}</span>
             <input ref={input} type="file" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+            <input ref={dir} type="file" multiple hidden {...{ webkitdirectory: '', directory: '' }} onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
           </div>
           {files.length > 0 && (
             <ul className="pub-files">
               {files.map((f, i) => (
                 <li key={`${f.name}-${i}`} className="row between g8">
-                  <span className="truncate t-sm">{f.name} <span className="t-mute">· {kb(f.size)}</span></span>
+                  <span className="truncate t-sm">{f.webkitRelativePath || f.name} <span className="t-mute">· {kb(f.size)}</span></span>
                   {step ? (step.i === i ? <span className="t-xs w7">{Math.round(step.p * 100)}%</span> : step.i > i ? <Icon name="check" size={16} /> : null)
                     : <button className="btn btn-ghost btn-sm" aria-label={`${t('common.cancel')} ${f.name}`} onClick={() => setFiles((l) => l.filter((_, j) => j !== i))}><Icon name="x" size={16} /></button>}
                 </li>

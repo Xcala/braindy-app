@@ -7,10 +7,12 @@ import { useUploader } from './useUploader';
 export function UploadButton({ brandId, folder, label, secondary, onDone }: { brandId: string; folder?: string; label?: string; secondary?: boolean; onDone?: () => void }) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
+  const dir = useRef<HTMLInputElement>(null);
   const up = useUploader(brandId);
   const onFiles = async (list: FileList | null) => {
     if (await up.run(list, folder)) onDone?.();
     if (input.current) input.current.value = '';
+    if (dir.current) dir.current.value = '';
   };
 
   return (
@@ -19,6 +21,11 @@ export function UploadButton({ brandId, folder, label, secondary, onDone }: { br
       <input ref={input} type="file" multiple className="sr" onChange={(e) => onFiles(e.target.files)} aria-label={label ?? t('files.upload')} />
       <button className={`btn ${secondary ? 'btn-secondary btn-sm' : 'btn-primary'}`} onClick={() => input.current?.click()} disabled={up.progress !== null}>
         <Icon name="upload" size={secondary ? 14 : 18} />{label ?? t('files.upload')}
+      </button>
+      {/* A whole folder (12-17): its sub-folders come along. */}
+      <input ref={dir} type="file" multiple className="sr" {...{ webkitdirectory: '', directory: '' }} onChange={(e) => onFiles(e.target.files)} aria-label={t('files.uploadFolder')} />
+      <button className={`btn btn-secondary${secondary ? ' btn-sm' : ''}`} onClick={() => dir.current?.click()} disabled={up.progress !== null}>
+        <Icon name="folder" size={secondary ? 14 : 18} />{t('files.uploadFolder')}
       </button>
     </div>
   );
