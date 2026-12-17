@@ -15,6 +15,17 @@ const now = () => FieldValue.serverTimestamp();
 const urlOf = (token: string) => `${PUBLIC_BASE}/v/${token}`;
 export const pieceLinks = new Hono<AuthEnv>();
 
+/** The open link for this version, if any (read-only: opening the Share sheet must never make one). */
+pieceLinks.get('/brands/:brandId/requests/:requestId/versions/:versionId/public-link', async (c) => {
+  const { brandId, requestId, versionId } = c.req.param();
+  const a = await brandAccess(c.get('user').uid, brandId);
+  if (!a.member && !a.admin) return c.json({ error: 'forbidden' }, 403);
+  const open = await db.collection('pieceLinks').where('brandId', '==', brandId).where('requestId', '==', requestId)
+    .where('versionId', '==', versionId).where('active', '==', true).limit(1).get();
+  const d = open.docs[0];
+  return c.json(d ? { token: d.id, url: urlOf(d.id), views: Number(d.get('views') ?? 0) } : { token: null });
+});
+
 /** The open link for this version, made if there is none. */
 pieceLinks.post('/brands/:brandId/requests/:requestId/versions/:versionId/public-link', async (c) => {
   const { brandId, requestId, versionId } = c.req.param();

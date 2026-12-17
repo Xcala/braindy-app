@@ -13,6 +13,9 @@ export const publishEn = {
   'sh.send': 'Send to someone', 'sh.sendHint': 'WhatsApp, mail… from your phone', 'sh.wa': 'WhatsApp', 'sh.li': 'LinkedIn', 'sh.fb': 'Facebook', 'sh.x': 'X',
   'sh.publish': 'Publish on my networks', 'sh.publishHint': 'Now or at a set day and hour', 'sh.close': 'Turn the link off', 'sh.closeHint': 'Whoever has it can no longer open it',
   'sh.copied': 'Link copied. It stays open.', 'sh.copyHere': 'Copy the link', 'sh.closed': 'Link turned off.', 'sh.err': 'It did not work. Try again.',
+  'sh.title': 'Share {v}', 'sh.open': 'Open · anyone with it can see it, no login', 'sh.openViews': 'Open · seen {n} times, no login',
+  'sh.none': 'No link yet', 'sh.noneHint': 'Make one to send it: it opens without login', 'sh.make': 'Create and copy', 'sh.copyBtn': 'Copy', 'sh.more': 'More',
+  'sh.loading': 'Checking the link…',
   'pv.download': 'Download', 'pv.open': 'Open', 'pv.gone': 'This link is no longer open.', 'pv.goneHint': 'Ask whoever sent it for a new one.', 'pv.by': 'Made with Braindy',
 };
 export const publishEs: Record<keyof typeof publishEn, string> = {
@@ -29,5 +32,8 @@ export const publishEs: Record<keyof typeof publishEn, string> = {
   'sh.send': 'Enviárselo a alguien', 'sh.sendHint': 'WhatsApp, correo… desde tu celular', 'sh.wa': 'WhatsApp', 'sh.li': 'LinkedIn', 'sh.fb': 'Facebook', 'sh.x': 'X',
   'sh.publish': 'Publicar en mis redes', 'sh.publishHint': 'Ya o el día y la hora que quieras', 'sh.close': 'Cerrar el enlace', 'sh.closeHint': 'Quien lo tenga ya no podrá abrirlo',
   'sh.copied': 'Enlace copiado. Queda abierto.', 'sh.copyHere': 'Copia el enlace', 'sh.closed': 'Enlace cerrado.', 'sh.err': 'No funcionó. Intenta otra vez.',
+  'sh.title': 'Compartir {v}', 'sh.open': 'Abierto · lo ve sin entrar', 'sh.openViews': 'Abierto · visto {n} veces, sin entrar',
+  'sh.none': 'Aún no hay enlace', 'sh.noneHint': 'Créalo para enviarlo: se abre sin entrar', 'sh.make': 'Crear y copiar', 'sh.copyBtn': 'Copiar', 'sh.more': 'Más',
+  'sh.loading': 'Revisando el enlace…',
   'pv.download': 'Descargar', 'pv.open': 'Abrir', 'pv.gone': 'Este enlace ya no está abierto.', 'pv.goneHint': 'Pídele uno nuevo a quien te lo mandó.', 'pv.by': 'Hecho con Braindy',
 };

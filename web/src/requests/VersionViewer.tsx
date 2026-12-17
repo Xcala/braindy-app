@@ -74,7 +74,7 @@ export function VersionViewer({ brandId, requestId, versions, current, onPick, f
   const onThis = comments.filter((c) => c.annotation && c.annotation.versionId === current?.id && markFile(c.annotation) === fileIndex);
   const pins = onThis.filter((c) => typeof c.annotation!.t !== 'number');
   const state = (v: Version): 'approved' | 'changes' | 'review' | null => (v.approval?.state === 'approved' ? 'approved' : v.approval?.state === 'changes_requested' ? 'changes' : v.published ? 'review' : null);
-  const date = (v: Version) => (v.publishedAt ?? v.createdAt)?.toDate().toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { month: 'short', day: 'numeric' });
+  const date = (v: Version) => (v.publishedAt ?? v.createdAt)?.toDate().toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { month: 'short', day: 'numeric' }).replace(' de ', ' ').replace('.', '');
   const getOne = async () => { if (current) window.location.assign(await versionFileUrl(brandId, requestId, current.id, fileIndex, true)); };
 
   return (
@@ -92,15 +92,19 @@ export function VersionViewer({ brandId, requestId, versions, current, onPick, f
           })}
         </div>
         {/* Phones: one compact picker showing the version in view (cut-off tabs read as clutter, 2026-11-21). */}
-        <select className="input vw-vsel" aria-label={t('req.versions')} value={current?.id ?? ''} onChange={(e) => { onPick(e.target.value); onFile(0); }}>
-          {versions.map((v) => { const st = state(v); return <option key={v.id} value={v.id}>{`v${v.n}${date(v) ? ` · ${date(v)}` : ''}${st ? ` · ${t(`vs.${st}`)}` : ''}`}</option>; })}
-        </select>
+        <label className="vw-vsel">
+          {current && <><span className={`vs-dot is-${state(current) ?? 'none'}`} aria-hidden="true" /><b>{`v${current.n}${date(current) ? ` · ${date(current)}` : ''}`}</b></>}
+          <Icon name="chevronDown" size={14} />
+          <select aria-label={t('req.versions')} value={current?.id ?? ''} onChange={(e) => { onPick(e.target.value); onFile(0); }}>
+            {versions.map((v) => { const st = state(v); return <option key={v.id} value={v.id}>{`v${v.n}${date(v) ? ` · ${date(v)}` : ''}${st ? ` · ${t(`vs.${st}`)}` : ''}`}</option>; })}
+          </select>
+        </label>
         <div className="vw-acts">
           {count > 1 && <span className="vw-count" aria-live="polite">{t('vw.counter', { i: fileIndex + 1, n: count })}</span>}
           {kind === 'image' && <button data-tour="review-mark" className="btn btn-ghost btn-sm" aria-pressed={marking} style={marking ? { background: 'var(--hielo)' } : undefined} onClick={() => setMarking((m) => !m)} aria-label={t('req.markOnPiece')} title={t('req.markOnPiece')}><Icon name="pencil" size={16} /><span className="vw-lbl">{t('req.markOnPiece')}</span></button>}
           {kind === 'video' && <button className="btn btn-ghost btn-sm" onClick={markMoment} aria-label={t('vm.commentHere')} title={t('vm.commentHere')}><Icon name="pencil" size={16} /><span className="vw-lbl">{t('vm.commentHere')}</span></button>}
           {versions.length > 1 && (kind === 'image' || kind === 'video') && <button data-tour="review-compare" className="btn btn-ghost btn-sm" onClick={onCompare} aria-label={t('req.compare')} title={t('req.compare')}><Icon name="grid" size={16} /><span className="vw-lbl">{t('req.compare')}</span></button>}
-          {current && <ShareMenu brandId={brandId} requestId={requestId} versionId={current.id} title={title} canPublish={canPublish} />}
+          {current && <ShareMenu brandId={brandId} requestId={requestId} versionId={current.id} versionLabel={`v${current.n}`} title={title} canPublish={canPublish} />}
           {current && file && (count > 1 ? (
             <Popover align="right" className="btn btn-ghost btn-sm" label={<><Icon name="download" /><span className="vw-lbl">{t('common.download')}</span><Icon name="chevronDown" size={14} /></>}>
               {(close) => (
