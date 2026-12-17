@@ -33,3 +33,10 @@
 .lib-tag:hover { color: var(--azul); text-decoration: underline; }
 @media (max-width: 479px) { .lib-name { font-size: 0.75rem; } .lib-tag { display: none; } }
 
+
+/* Sorting files by hand (12-17). */
+.lib-card { position: relative; }
+.lib-pick { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(6,13,30,.18); cursor: pointer; }
+.lib-pick input { width: 1.05rem; height: 1.05rem; accent-color: var(--azul); cursor: pointer; }
+.lib-card.is-picked .lib-th { outline: 3px solid var(--azul); outline-offset: 2px; }
+.lib-catbar { position: sticky; top: 0.5rem; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 1rem; background: var(--hielo, #EEF3FF); border: 1px solid var(--line); }
