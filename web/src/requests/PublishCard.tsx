@@ -11,6 +11,9 @@ import { decide } from './api';
 type Job = { state: 'queued' | 'running' | 'scheduled' | 'failed'; when: Timestamp | null; networks: string[]; summary?: string };
 const NET: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', linkedin: 'LinkedIn', youtube: 'YouTube', pinterest: 'Pinterest', threads: 'Threads', twitter: 'X', gmb: 'Google' };
 const HOURS = [9, 12, 18, 20];
+/** A photo or a video, by its type or, when the upload did not record one (connector uploads), by its name. */
+export const isMedia = (f: { contentType?: string; name?: string }) =>
+  /^(image|video)\//.test(f.contentType ?? '') || /\.(jpe?g|png|webp|gif|heic|avif|mp4|mov|m4v|webm)$/i.test(f.name ?? '');
 
 /** After approving a photo or video: publish it now or pick a day and hour, without leaving the request. Metricool
  *  publishes it (the worker schedules it there); the calendar shows it next. Only brands connected to Metricool. */
@@ -29,7 +32,7 @@ export function PublishCard({ brandId, r, v }: { brandId: string; r: BrandReques
   const [err, setErr] = useState('');
   useEffect(() => onSnapshot(doc(db, 'brands', brandId, 'publishRequests', r.id), (s) => setJob(s.exists() ? (s.data() as Job) : null), () => setJob(null)), [brandId, r.id]);
   useEffect(() => { setPicked(nets.filter((n) => ['instagram', 'facebook', 'tiktok'].includes(n))); }, [nets.join()]); // eslint-disable-line react-hooks/exhaustive-deps
-  const media = (v?.files ?? []).some((f) => /^(image|video)\//.test(f.contentType ?? ''));
+  const media = (v?.files ?? []).some(isMedia);
   const when = useMemo(() => {
     const d = custom ? new Date(`${custom}T00:00`) : new Date(Date.now() + day * 864e5);
     d.setHours(hour, 0, 0, 0);

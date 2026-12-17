@@ -95,7 +95,7 @@ export function ShareMenu({ brandId, requestId, versionId, versionLabel, title, 
         )}
       </div>
       {canPublish && (
-        <button type="button" className="vw-dl-row sh-pub" onClick={() => { setOpen(false); document.getElementById('publicar')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>
+        <button type="button" className="vw-dl-row sh-pub" onClick={() => { setOpen(false); const el = document.getElementById('publicar'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('is-flash'); window.setTimeout(() => el.classList.remove('is-flash'), 1600); } else toast({ text: t('sh.noPublish'), tone: 'bad' }); }}>
           <span className="vw-dl-ic"><Icon name="spark" size={18} /></span>
           <span className="vw-dl-tx"><b>{t('sh.publish')}</b><small>{t('sh.publishHint')}</small></span>
           <Icon name="chevronRight" size={16} />

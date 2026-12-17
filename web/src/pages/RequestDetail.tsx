@@ -29,7 +29,7 @@ import { AddendaList, AddendumForm } from '../requests/Addenda';
 import { RequestNav } from '../requests/RequestNav';
 import { EditableTitle } from '../requests/EditableTitle';
 import { HowLink } from '../learn/tutorials';
-import { PublishCard } from '../requests/PublishCard';
+import { PublishCard, isMedia } from '../requests/PublishCard';
 
 export function RequestDetail() {
   const { id = '' } = useParams();
@@ -95,7 +95,8 @@ export function RequestDetail() {
           <VersionViewer brandId={current.id} requestId={r.id} versions={versions} current={v} onPick={setVersionId}
             fileIndex={fileIndex} onFile={(i) => { setFileIndex(i); setMark(null); }}
             comments={comments} onMark={setMark} onCompare={() => setComparing(true)} seek={seek} title={r.title}
-            canPublish={(isAdmin || canApprove) && ['to_approve', 'approved', 'published'].includes(r.status) && (current.socialNetworks?.length ?? 0) > 0} />
+            canPublish={(isAdmin || canApprove) && ['to_approve', 'approved', 'published'].includes(r.status) && (current.socialNetworks?.length ?? 0) > 0
+              && ((versions.find((x) => x.id === r.latestVersion) ?? v)?.files ?? []).some(isMedia)} />
           <ReviewPanel brandId={current.id} r={r} v={v} comments={comments.filter((c) => !c.versionId || c.versionId === v?.id)} addenda={addenda}
             canApprove={canApprove} pendingMark={mark} clearMark={() => setMark(null)} onShowFile={setFileIndex}
             onSeek={(i, t) => { setFileIndex(i); setSeek((s) => ({ t, n: (s?.n ?? 0) + 1 })); }} />
