@@ -20,7 +20,6 @@ export const NAV: NavGroup[] = [
     { to: '/pauta', label: 'sub.pauta' },
     { to: '/apps', label: 'sub.sites' },
     { to: '/agents', label: 'sub.agents' },
-    { to: '/brand', label: 'sub.essence' },
     { to: '/brand/brain', label: 'sub.brain' },
     { to: '/research', label: 'sub.research', short: 'sub.researchShort' },
   ] },
