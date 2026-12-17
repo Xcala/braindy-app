@@ -5,7 +5,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 import { brandAccess } from '../access.js';
 import { createRequest } from '../requests.js';
-import { getProfile, normalizePhone, saveProfile, whatsappConfigured } from '../whatsapp.js';
+import { getProfile, isBsuid, normalizePhone, saveProfile, whatsappConfigured } from '../whatsapp.js';
 import { linkPhone, contactRef, unlinkPhone } from './contacts.js';
 import { storeMedia, type InMedia } from './media.js';
 import type { AuthEnv } from '../auth.js';
@@ -44,7 +44,9 @@ adminWhatsapp.post('/whatsapp/inbox/:id/assign', async (c) => {
   const phone = String(item.get('phone'));
   const taken = (await contactRef(phone).get()).get('uid') as string | null | undefined;
   if (taken && taken !== uid) return c.json({ error: 'phone_taken' }, 409);
-  await linkPhone(phone, uid, 'admin');
+  // A WhatsApp username (BSUID) is a second id for the person: it points to them without replacing their phone.
+  if (isBsuid(phone)) await contactRef(phone).set({ uid, optIn: true, optInAt: FieldValue.serverTimestamp(), source: 'admin' }, { merge: true });
+  else await linkPhone(phone, uid, 'admin');
   let requestId: string | null = null;
   if (b.file !== false) {
     const media = (item.get('media') as InMedia[]) ?? [];

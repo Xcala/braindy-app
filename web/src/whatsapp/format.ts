@@ -8,6 +8,8 @@ const CC3 = ['593', '591', '595', '598', '502', '503', '504', '505', '506', '507
 
 /** «573113511003» → «+57 311 351 1003»; «14085551234» → «+1 408 555 1234». Unknown shapes get groups of three. */
 export function fmtPhone(raw: string): string {
+  // A WhatsApp username sender has no visible number, only an id that starts with the country code (CO.…).
+  if (/^[A-Z]{2}\.[A-Za-z0-9]+$/.test(String(raw ?? ''))) return `@ WhatsApp · ${String(raw).slice(0, 2)}`;
   const d = String(raw ?? '').replace(/\D/g, '');
   if (!d) return '';
   let cc: string;
