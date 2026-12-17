@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import { LangToggle } from '../i18n/LangToggle';
 import { BrandMark } from '../brands/BrandMark';
 import { Icon } from '../components/Icon';
+import { PublicFile, showsInline } from '../requests/PublicFile';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 type F = { name: string; contentType: string; size: number | null; url: string | null; download: string | null };
@@ -32,25 +33,16 @@ export function PublicPiece() {
   if (gone) return shell(<div className="card col g8"><h1 className="h2">{t('pv.gone')}</h1><p className="t-mute">{t('pv.goneHint')}</p></div>);
   if (!data) return shell(<p className="t-mute" aria-busy="true">{t('common.loading')}…</p>);
 
-  const view = (f: F) => {
-    if (!f.url) return null;
-    if (f.contentType.startsWith('image/')) return <img src={f.url} alt={f.name} className="w-full rounded-2xl" style={{ background: '#fff' }} />;
-    if (f.contentType.startsWith('video/')) return <video src={f.url} controls playsInline className="w-full rounded-2xl" style={{ background: '#000', maxHeight: '80vh' }} />;
-    if (f.contentType.startsWith('audio/')) return <audio src={f.url} controls className="w-full" />;
-    if (f.contentType === 'application/pdf') return <iframe src={f.url} title={f.name} className="w-full rounded-2xl" style={{ height: '80vh', border: 0, background: '#fff' }} />;
-    if (f.contentType === 'text/html') return <iframe src={f.url} title={f.name} sandbox="allow-scripts allow-popups" className="w-full rounded-2xl" style={{ height: '80vh', border: 0, background: '#fff' }} />;
-    return null;
-  };
   return shell(
     <>
       <h1 className="h1" style={{ margin: 0 }}>{data.title}</h1>
       {data.files.map((f, i) => (
         <section key={i} className="col g8">
-          {view(f)}
+          <PublicFile {...f} />
           <div className="card card-tight row between g12">
             <span className="row g8 min-w-0"><Icon name="file" size={16} /><span className="w7 truncate">{f.name}</span></span>
             <span className="row g8">
-              {f.url && !view(f) && <a className="btn btn-secondary btn-sm" href={f.url} target="_blank" rel="noreferrer">{t('pv.open')}</a>}
+              {f.url && !showsInline(f.contentType) && <a className="btn btn-secondary btn-sm" href={f.url} target="_blank" rel="noreferrer">{t('pv.open')}</a>}
               {f.download && <a className="btn btn-primary btn-sm" href={f.download}><Icon name="download" size={16} />{t('pv.download')}</a>}
             </span>
           </div>

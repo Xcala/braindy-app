@@ -94,6 +94,7 @@ app.use('/public/*', cors({ origin: [...allowedOrigins, ...siteOrigins], allowHe
 app.use('/public/p/:token/accept', rateLimit('accept', 10, 10 * 60_000));
 app.use('/public/p/:token/pay', rateLimit('pay', 10, 10 * 60_000));
 app.use('/public/r/:token/decision', rateLimit('decision', 20, 10 * 60_000));
+app.use('/public/r/:token/enter', rateLimit('review-enter', 20, 10 * 60_000));
 app.use('/public/hosting/checkout', rateLimit('hosting-checkout', 20, 10 * 60_000));
 app.use('/public/booking/book', rateLimit('web-booking', 5, 60 * 60_000));
 // Upload links take files from strangers: a few hundred per sender per hour at most.
