@@ -186,7 +186,8 @@ async function runNext(): Promise<Outcome> {
       alertPc('limit', 'Braindy: Claude llegó a su límite de uso', 'Los pedidos en carta blanca esperan y se retoman solos cada 30 minutos.');
       return 'limit';
     }
-    const result = /RESULTADO:\s*(listo|fallo)([^\n]*)/i.exec(tail);
+    const result = /RESULTADO:\s*(listo|fallo|falta)([^\n]*)/i.exec(tail);
+    const missing = result?.[1]?.toLowerCase() === 'falta' ? result[2]!.replace(/^[\s:—-]+/, '').slice(0, 1000) : null;
     const ok = code === 0 && result?.[1]?.toLowerCase() === 'listo';
     // Done: whoever was still on it finished. Failed: the steps stay where they stopped.
     const left = ((await job.ref.get()).get('work.steps') as Array<{ state: string }> | undefined) ?? [];
@@ -194,6 +195,8 @@ async function runNext(): Promise<Outcome> {
       ...(ok ? { 'work.steps': left.map((s) => (s.state === 'doing' ? { ...s, state: 'done' } : s)), 'work.current': null } : {}),
       'work.state': ok ? 'done' : 'failed', 'work.finishedAt': now(), 'work.log': logFile,
       'work.summary': (result?.[2] ?? tail.slice(-600)).replace(/^[\s:—-]+/, '').slice(0, 1000),
+      // What the client must send (shown in the request with an upload box; a note with it re-queues the work).
+      'work.missing': missing,
     });
     return 'ran';
   } finally {

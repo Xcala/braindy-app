@@ -105,7 +105,7 @@ export function ReviewPanel({ brandId, r, v, comments, addenda = [], canApprove,
           {v.approval?.state === 'approved' && profile?.role !== 'admin' && <RateDelivery brandId={brandId} requestId={r.id} versionId={v.id} comments={comments} />}
           {adapting && <AdaptDialog brandId={brandId} r={r} v={v} onClose={() => setAdapting(false)} />}
           {v.approval?.state === 'changes_requested' && <span className="chip c-approve self-start">{t('req.changesChip')}</span>}
-          {canApprove && pending && isLatest && <AskedBox r={r} addenda={addenda} />}
+          {canApprove && pending && isLatest && <AskedBox r={r} addenda={addenda} brandId={brandId} />}
           {canApprove && pending && isLatest && (
             <div className="col g8" data-tour="review-decide">
               <button className="btn btn-primary w-full" disabled={busy} onClick={() => decision('approved')}><Icon name="check" />{t('req.approveV', { n: v.n })}</button>
