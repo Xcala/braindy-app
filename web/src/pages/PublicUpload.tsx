@@ -1,3 +1,4 @@
+import { droppedFiles, type Dropped } from '../assets/dropFiles';
 import { relDir } from '../assets/useUploader';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
@@ -16,7 +17,7 @@ export function PublicUpload() {
   const { t } = useI18n();
   const [brand, setBrand] = useState<PublicBrand | null>(null);
   const [gone, setGone] = useState(false);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<Dropped[]>([]);
   const [sender, setSender] = useState('');
   const [note, setNote] = useState('');
   const [step, setStep] = useState<{ i: number; p: number } | null>(null);
@@ -28,18 +29,18 @@ export function PublicUpload() {
 
   useEffect(() => { publicShareApi.upload(token).then((r) => setBrand(r.brand), () => setGone(true)); }, [token]);
 
-  const add = (list: FileList | null) => {
-    const picked = [...(list ?? [])];
-    const big = picked.find((f) => f.size > MAX);
-    setError(big ? t('ul.tooBig', { name: big.name }) : '');
-    setFiles((cur) => [...cur, ...picked.filter((f) => f.size <= MAX)].slice(0, 300));
+  const add = (list: FileList | Dropped[] | null) => {
+    const picked = [...(list ?? [])].map((x) => (x instanceof File ? { file: x, dir: relDir(x) } : x));
+    const big = picked.find((f) => f.file.size > MAX);
+    setError(big ? t('ul.tooBig', { name: big.file.name }) : '');
+    setFiles((cur) => [...cur, ...picked.filter((f) => f.file.size <= MAX)].slice(0, 300));
   };
   async function send() {
     setError('');
     try {
       for (const [i, f] of files.entries()) {
         setStep({ i, p: 0 });
-        await publicShareApi.send(token, f, { sender: sender.trim(), note: note.trim(), subPath: relDir(f) }, (p) => setStep({ i, p }));
+        await publicShareApi.send(token, f.file, { sender: sender.trim(), note: note.trim(), subPath: f.dir }, (p) => setStep({ i, p }));
       }
       setDone(files.length); setFiles([]);
     } catch { setError(t('ul.error')); } finally { setStep(null); }
@@ -73,7 +74,7 @@ export function PublicUpload() {
         <>
           <p className="t-mute">{t('ul.pageLead', { brand: brand.name })}</p>
           <div className={`pub-drop${over ? ' is-over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-            onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
+            onDrop={(e) => { e.preventDefault(); setOver(false); void droppedFiles(e.dataTransfer).then(add); }}>
             <Icon name="upload" size={28} />
             <div className="row g8 wrap" style={{ justifyContent: 'center' }}>
               <button type="button" className="btn btn-primary" onClick={() => input.current?.click()} disabled={!!step}>{t('ul.pick')}</button>
@@ -86,10 +87,10 @@ export function PublicUpload() {
           {files.length > 0 && (
             <ul className="pub-files">
               {files.map((f, i) => (
-                <li key={`${f.name}-${i}`} className="row between g8">
-                  <span className="truncate t-sm">{f.webkitRelativePath || f.name} <span className="t-mute">· {kb(f.size)}</span></span>
+                <li key={`${f.dir}/${f.file.name}-${i}`} className="row between g8">
+                  <span className="truncate t-sm">{f.dir ? `${f.dir}/` : ''}{f.file.name} <span className="t-mute">· {kb(f.file.size)}</span></span>
                   {step ? (step.i === i ? <span className="t-xs w7">{Math.round(step.p * 100)}%</span> : step.i > i ? <Icon name="check" size={16} /> : null)
-                    : <button className="btn btn-ghost btn-sm" aria-label={`${t('common.cancel')} ${f.name}`} onClick={() => setFiles((l) => l.filter((_, j) => j !== i))}><Icon name="x" size={16} /></button>}
+                    : <button className="btn btn-ghost btn-sm" aria-label={`${t('common.cancel')} ${f.file.name}`} onClick={() => setFiles((l) => l.filter((_, j) => j !== i))}><Icon name="x" size={16} /></button>}
                 </li>
               ))}
             </ul>

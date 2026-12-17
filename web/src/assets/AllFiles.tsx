@@ -13,6 +13,10 @@ import { useThumbs } from './useThumbs';
 import { useSearchAll } from './useSearchAll';
 import { CHIPS, useAllFiles, type Only } from './useAllFiles';
 import './library.css';
+import './files.css';
+import { droppedFiles } from './dropFiles';
+import { UploadStatus } from './UploadButton';
+import { useUploader } from './useUploader';
 
 /** Search results get the same one-tap filters here (the list itself comes filtered from the server). */
 const key = (f: FileItem) => normalizeSearch(`${f.title} ${f.folder ?? ''}`);
@@ -25,13 +29,21 @@ const LOCAL: Record<Exclude<Only, ''>, (f: FileItem) => boolean> = {
 
 /** Files › «Todo»: every file of the brand in one grid, newest first, by month; folders are a filter, not a place to enter. */
 /** startFolder / openId come from a link (search, chat, a delivery): filter to that folder and show that file. */
-export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '', openId }: { brandId: string; version?: number; startFolder?: string; startOnly?: string; openId?: string }) {
+export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '', openId, onUploaded }: { brandId: string; version?: number; startFolder?: string; startOnly?: string; openId?: string; onUploaded?: () => void }) {
   const { t, lang } = useI18n();
   const [q, setQ] = useState('');
   const [only, setOnly] = useState<Only>(() => (CHIPS.includes(startOnly as Only) ? (startOnly as Only) : ''));
   const [folder, setFolder] = useState(startFolder);
   const [retry, setRetry] = useState(0);
   const [preview, setPreview] = useState<FileItem | null>(null);
+  // Drag and drop from the desktop (12-17): files or whole folders, into the folder in view (if they may add there) or Uploads.
+  const [dragging, setDragging] = useState(false);
+  const drop = useUploader(brandId);
+  const dragProps = {
+    onDragOver: (e: React.DragEvent) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } },
+    onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); },
+    onDrop: (e: React.DragEvent) => { e.preventDefault(); setDragging(false); void droppedFiles(e.dataTransfer).then((l) => drop.run(l, folder || undefined)).then((ok) => ok && onUploaded?.()); },
+  };
   const { res, error, more } = useAllFiles(brandId, only, folder, version + retry);
   const hits = useSearchAll(brandId, q.trim(), true, version);
   const searching = hits !== null;
@@ -60,7 +72,9 @@ export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '
   const open = (f: FileItem) => (previewKind(f.contentType) ? setPreview(f) : download(brandId, f.id));
 
   return (
-    <section className="card lib col g20" aria-label={t('lib.viewAll')}>
+    <section className={`card lib col g20${dragging ? ' is-drop' : ''}`} aria-label={t('lib.viewAll')} style={{ position: 'relative' }} {...dragProps}>
+      {dragging && <div className="fdrop" aria-hidden="true"><Icon name="upload" size={28} />{t('lib.dropHere')}</div>}
+      {(drop.progress !== null || drop.state !== 'idle') && <div className="row g8"><UploadStatus up={drop} /></div>}
       <label className="lib-search">
         <Icon name="search" size={20} />
         <input id="lib-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.search')} aria-label={t('files.search')} />
