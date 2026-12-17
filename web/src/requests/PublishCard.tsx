@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { useI18n } from '../i18n/I18nProvider';
 import { useBrands } from '../brands/BrandProvider';
 import type { BrandRequest, Version } from './types';
+import { decide } from './api';
 
 type Job = { state: 'queued' | 'running' | 'scheduled' | 'failed'; when: Timestamp | null; networks: string[]; summary?: string };
 const NET: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', linkedin: 'LinkedIn', youtube: 'YouTube', pinterest: 'Pinterest', threads: 'Threads', twitter: 'X', gmb: 'Google' };
@@ -35,11 +36,14 @@ export function PublishCard({ brandId, r, v }: { brandId: string; r: BrandReques
     return d;
   }, [day, custom, hour]);
   const fmt = (d: Date) => d.toLocaleString(lang === 'es' ? 'es-CO' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-  if (!nets.length || !media || !['approved', 'published'].includes(r.status) || job === undefined) return null;
+  // Delivered and waiting (12-16, Nicolas: «the delivered pieces have no schedule button»): approve and schedule in one tap.
+  const pending = r.status === 'to_approve' && !!v && v.id === r.latestVersion;
+  if (!nets.length || !media || !(pending || ['approved', 'published'].includes(r.status)) || job === undefined) return null;
 
   async function send() {
     setBusy(true); setErr('');
     try {
+      if (pending && v) await decide(brandId, r.id, v.id, 'approved');
       await api(`/v1/brands/${brandId}/requests/${r.id}/publish`, { method: 'POST', body: JSON.stringify({ when: mode === 'now' ? null : when.toISOString(), networks: picked, kind: story ? 'story' : 'feed', caption }) });
     } catch { setErr(t('pub.err')); } finally { setBusy(false); }
   }
@@ -65,6 +69,7 @@ export function PublishCard({ brandId, r, v }: { brandId: string; r: BrandReques
   return (
     <div id="publicar" className="card card-tight col g12">
       {head}
+      {pending && <p className="t-xs t-mute" style={{ margin: 0 }}>{t('pub.approveToo')}</p>}
       {job?.state === 'failed' && <p className="t-sm" role="alert" style={{ margin: 0, color: 'var(--danger)' }}>{job.summary || t('pub.err')}</p>}
       <div className="row g8 wrap" role="group" aria-label={t('pub.whenLabel')}>
         <button type="button" className={chip(mode === 'now')} aria-pressed={mode === 'now'} onClick={() => setMode('now')}>{t('pub.now')}</button>
@@ -91,7 +96,7 @@ export function PublishCard({ brandId, r, v }: { brandId: string; r: BrandReques
       <textarea className="input" rows={2} maxLength={2200} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder={t('pub.captionPh')} aria-label={t('pub.caption')} />
       {err && <p className="t-sm" role="alert" style={{ margin: 0, color: 'var(--danger)' }}>{err}</p>}
       <button type="button" className="btn btn-primary self-start" disabled={busy || !picked.length || (mode === 'later' && when.getTime() < Date.now())} onClick={send}>
-        {mode === 'now' ? t('pub.goNow') : t('pub.goLater', { when: fmt(when) })}
+        {t(pending ? (mode === 'now' ? 'pub.okNow' : 'pub.okLater') : (mode === 'now' ? 'pub.goNow' : 'pub.goLater'), { when: fmt(when) })}
       </button>
     </div>
   );

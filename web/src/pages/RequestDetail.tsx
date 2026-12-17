@@ -95,7 +95,7 @@ export function RequestDetail() {
           <VersionViewer brandId={current.id} requestId={r.id} versions={versions} current={v} onPick={setVersionId}
             fileIndex={fileIndex} onFile={(i) => { setFileIndex(i); setMark(null); }}
             comments={comments} onMark={setMark} onCompare={() => setComparing(true)} seek={seek} title={r.title}
-            canPublish={(isAdmin || canApprove) && ['approved', 'published'].includes(r.status) && (current.socialNetworks?.length ?? 0) > 0} />
+            canPublish={(isAdmin || canApprove) && ['to_approve', 'approved', 'published'].includes(r.status) && (current.socialNetworks?.length ?? 0) > 0} />
           <ReviewPanel brandId={current.id} r={r} v={v} comments={comments.filter((c) => !c.versionId || c.versionId === v?.id)} addenda={addenda}
             canApprove={canApprove} pendingMark={mark} clearMark={() => setMark(null)} onShowFile={setFileIndex}
             onSeek={(i, t) => { setFileIndex(i); setSeek((s) => ({ t, n: (s?.n ?? 0) + 1 })); }} />
