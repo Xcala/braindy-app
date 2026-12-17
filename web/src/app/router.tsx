@@ -77,7 +77,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Landing /> },
           { path: 'home', element: <Home /> },
           { path: 'wrap', element: <WrapPage /> },
-          { path: 'brand', element: <MyBrand /> },
+          { path: 'brand', element: <Navigate to="/brand/visual" replace /> },
           { path: 'brand/docs', element: <Navigate to="/brand/visual" replace /> },
           { path: 'brand/brain', element: <BrandBrain /> },
           { path: 'brand/:view', element: <MyBrand /> },
