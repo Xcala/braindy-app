@@ -1,0 +1,31 @@
+/** «Publish / schedule» after approving (2026-12-16). */
+export const publishEn = {
+  'pub.title': 'Publish it on your networks',
+  'pub.now': 'Publish now', 'pub.later': 'Schedule', 'pub.whenLabel': 'When',
+  'pub.day': 'Day', 'pub.d0': 'Today', 'pub.d1': 'Tomorrow', 'pub.d2': 'Day after', 'pub.otherDay': 'Another day',
+  'pub.hour': 'Hour', 'pub.otherHour': 'Another hour', 'pub.where': 'Where',
+  'pub.story': 'As a Story', 'pub.caption': 'Caption', 'pub.captionPh': 'Caption (optional: leave it empty and the team writes it)',
+  'pub.goNow': 'Publish now', 'pub.goLater': 'Schedule for {when}',
+  'pub.working': 'Sending it to {where}…', 'pub.scheduled': 'Scheduled for {when} on {where}.', 'pub.sent': 'Publishing now on {where}.',
+  'pub.seeCal': 'See it in the calendar', 'pub.undo': 'Take it back', 'pub.err': 'It could not be scheduled. Try again.',
+  'sh.share': 'Share', 'sh.copy': 'Copy public link', 'sh.copyHint': 'Anyone with it can see and download it, no login',
+  'sh.send': 'Send to someone', 'sh.sendHint': 'WhatsApp, mail… from your phone', 'sh.wa': 'WhatsApp', 'sh.li': 'LinkedIn', 'sh.fb': 'Facebook', 'sh.x': 'X',
+  'sh.publish': 'Publish on my networks', 'sh.publishHint': 'Now or at a set day and hour', 'sh.close': 'Turn the link off', 'sh.closeHint': 'Whoever has it can no longer open it',
+  'sh.copied': 'Link copied. It stays open.', 'sh.copyHere': 'Copy the link', 'sh.closed': 'Link turned off.', 'sh.err': 'It did not work. Try again.',
+  'pv.download': 'Download', 'pv.open': 'Open', 'pv.gone': 'This link is no longer open.', 'pv.goneHint': 'Ask whoever sent it for a new one.', 'pv.by': 'Made with Braindy',
+};
+export const publishEs: Record<keyof typeof publishEn, string> = {
+  'pub.title': 'Publícalo en tus redes',
+  'pub.now': 'Publicar ya', 'pub.later': 'Programar', 'pub.whenLabel': 'Cuándo',
+  'pub.day': 'Día', 'pub.d0': 'Hoy', 'pub.d1': 'Mañana', 'pub.d2': 'Pasado mañana', 'pub.otherDay': 'Otro día',
+  'pub.hour': 'Hora', 'pub.otherHour': 'Otra hora', 'pub.where': 'Dónde',
+  'pub.story': 'Como historia', 'pub.caption': 'Texto', 'pub.captionPh': 'Texto (opcional: si lo dejas vacío, el equipo lo escribe)',
+  'pub.goNow': 'Publicar ya', 'pub.goLater': 'Programar para {when}',
+  'pub.working': 'Enviándolo a {where}…', 'pub.scheduled': 'Programado para {when} en {where}.', 'pub.sent': 'Publicándose ya en {where}.',
+  'pub.seeCal': 'Verlo en el calendario', 'pub.undo': 'Deshacer', 'pub.err': 'No se pudo programar. Intenta otra vez.',
+  'sh.share': 'Compartir', 'sh.copy': 'Copiar enlace público', 'sh.copyHint': 'Cualquiera con el enlace lo ve y lo descarga, sin entrar',
+  'sh.send': 'Enviárselo a alguien', 'sh.sendHint': 'WhatsApp, correo… desde tu celular', 'sh.wa': 'WhatsApp', 'sh.li': 'LinkedIn', 'sh.fb': 'Facebook', 'sh.x': 'X',
+  'sh.publish': 'Publicar en mis redes', 'sh.publishHint': 'Ya o el día y la hora que quieras', 'sh.close': 'Cerrar el enlace', 'sh.closeHint': 'Quien lo tenga ya no podrá abrirlo',
+  'sh.copied': 'Enlace copiado. Queda abierto.', 'sh.copyHere': 'Copia el enlace', 'sh.closed': 'Enlace cerrado.', 'sh.err': 'No funcionó. Intenta otra vez.',
+  'pv.download': 'Descargar', 'pv.open': 'Abrir', 'pv.gone': 'Este enlace ya no está abierto.', 'pv.goneHint': 'Pídele uno nuevo a quien te lo mandó.', 'pv.by': 'Hecho con Braindy',
+};

@@ -61,7 +61,6 @@ export function AskStart({ brandId, list, onPick, startCat }: { brandId: string;
   return (
     <div className="col g24">
       <BrainKnows brandId={brandId} />
-      <CatalogDoor onOpen={setShowCat} onPick={pickItem} owned={owned} />
       <div className="col g12" data-tour="ask-what">
         <div className="row between g8" style={{ alignItems: 'center' }}>
           <p className="label" style={{ margin: 0 }}>{t('as.intentsLabel')}</p>
@@ -104,6 +103,8 @@ export function AskStart({ brandId, list, onPick, startCat }: { brandId: string;
         </div>
       )}
 
+      {/* The whole catalog (logo, websites, apps…) goes last: what clients ask most is above (12-16). */}
+      <CatalogDoor onOpen={setShowCat} onPick={pickItem} owned={owned} />
       <button type="button" className="btn btn-ghost btn-sm self-start" onClick={() => onPick({ intent: '', answers: {}, text: '' })}>{t('as.direct')}</button>
     </div>
   );

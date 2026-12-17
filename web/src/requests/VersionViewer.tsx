@@ -6,6 +6,7 @@ import { downloadVersionZip, versionFileUrl } from './api';
 import { FileStrip } from './FileStrip';
 import { FileBody } from './FileBody';
 import { Popover } from './Popover';
+import { ShareMenu } from './ShareMenu';
 import { VideoMarks } from './VideoMarks';
 import { ZoomView } from './ZoomView';
 import type { Annotation, RequestComment, Version } from './types';
@@ -15,12 +16,14 @@ import './viewer.css';
  * Piece viewer with version tabs and "mark on piece": drag a box, then comment on it. A version with several files
  * gets arrows (and ← →, and a swipe on phones), a "3 of 10" counter and a strip of tiles; marks belong to one file.
  */
-export function VersionViewer({ brandId, requestId, versions, current, onPick, fileIndex, onFile, comments, onMark, onCompare, seek }: {
+export function VersionViewer({ brandId, requestId, versions, current, onPick, fileIndex, onFile, comments, onMark, onCompare, seek, title = '', canPublish = false }: {
   brandId: string; requestId: string; versions: Version[]; current?: Version; onPick: (id: string) => void;
   fileIndex: number; onFile: (i: number) => void;
   comments: RequestComment[]; onMark: (a: Annotation) => void; onCompare: () => void;
   /** A comment asked to see its moment of the video (n changes on every ask, so the same moment can be asked twice). */
   seek?: { t: number; n: number } | null;
+  /** For «Share»: the request's title and whether «Publish on my networks» applies. */
+  title?: string; canPublish?: boolean;
 }) {
   const { t, lang } = useI18n();
   const [marking, setMarking] = useState(false);
@@ -97,6 +100,7 @@ export function VersionViewer({ brandId, requestId, versions, current, onPick, f
           {kind === 'image' && <button data-tour="review-mark" className="btn btn-ghost btn-sm" aria-pressed={marking} style={marking ? { background: 'var(--hielo)' } : undefined} onClick={() => setMarking((m) => !m)} aria-label={t('req.markOnPiece')} title={t('req.markOnPiece')}><Icon name="pencil" size={16} /><span className="vw-lbl">{t('req.markOnPiece')}</span></button>}
           {kind === 'video' && <button className="btn btn-ghost btn-sm" onClick={markMoment} aria-label={t('vm.commentHere')} title={t('vm.commentHere')}><Icon name="pencil" size={16} /><span className="vw-lbl">{t('vm.commentHere')}</span></button>}
           {versions.length > 1 && (kind === 'image' || kind === 'video') && <button data-tour="review-compare" className="btn btn-ghost btn-sm" onClick={onCompare} aria-label={t('req.compare')} title={t('req.compare')}><Icon name="grid" size={16} /><span className="vw-lbl">{t('req.compare')}</span></button>}
+          {current && <ShareMenu brandId={brandId} requestId={requestId} versionId={current.id} title={title} canPublish={canPublish} />}
           {current && file && (count > 1 ? (
             <Popover align="right" className="btn btn-ghost btn-sm" label={<><Icon name="download" /><span className="vw-lbl">{t('common.download')}</span><Icon name="chevronDown" size={14} /></>}>
               {(close) => (
