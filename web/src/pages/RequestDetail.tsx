@@ -29,6 +29,7 @@ import { AddendaList, AddendumForm } from '../requests/Addenda';
 import { RequestNav } from '../requests/RequestNav';
 import { EditableTitle } from '../requests/EditableTitle';
 import { HowLink } from '../learn/tutorials';
+import { PublishCard, isMedia } from '../requests/PublishCard';
 
 export function RequestDetail() {
   const { id = '' } = useParams();
@@ -93,7 +94,9 @@ export function RequestDetail() {
         <div className="card rv-split grid grid-cols-1 overflow-hidden p-0 lg:grid-cols-[minmax(0,1fr)_400px]" style={{ padding: 0 }} data-tour="review-viewer">
           <VersionViewer brandId={current.id} requestId={r.id} versions={versions} current={v} onPick={setVersionId}
             fileIndex={fileIndex} onFile={(i) => { setFileIndex(i); setMark(null); }}
-            comments={comments} onMark={setMark} onCompare={() => setComparing(true)} seek={seek} />
+            comments={comments} onMark={setMark} onCompare={() => setComparing(true)} seek={seek} title={r.title}
+            canPublish={(isAdmin || canApprove) && ['to_approve', 'approved', 'published'].includes(r.status) && (current.socialNetworks?.length ?? 0) > 0
+              && ((versions.find((x) => x.id === r.latestVersion) ?? v)?.files ?? []).some(isMedia)} />
           <ReviewPanel brandId={current.id} r={r} v={v} comments={comments.filter((c) => !c.versionId || c.versionId === v?.id)} addenda={addenda}
             canApprove={canApprove} pendingMark={mark} clearMark={() => setMark(null)} onShowFile={setFileIndex}
             onSeek={(i, t) => { setFileIndex(i); setSeek((s) => ({ t, n: (s?.n ?? 0) + 1 })); }} />
@@ -101,12 +104,14 @@ export function RequestDetail() {
         </SafeBoundary>
       )}
 
+      {(isAdmin || canApprove) && <SafeBoundary><PublishCard brandId={current.id} r={r} v={versions.find((x) => x.id === r.latestVersion) ?? v} /></SafeBoundary>}
+
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_1.2fr]" data-tour="review-brief">
         <div className="col g12">
           <p className="label">{t('req.brief')}</p>
           <BriefSummary brandId={current.id} r={r} />
           {(addenda.length > 0 || r.status === 'in_production' || r.status === 'to_approve') && (
-            <div className="card card-tight col g16"><AddendaList items={addenda} />{r.status !== 'approved' && r.status !== 'published' && !r.cancelled && <AddendumForm brandId={current.id} requestId={r.id} />}</div>
+            <div className="card card-tight col g16"><AddendaList items={addenda} brandId={current.id} />{r.status !== 'approved' && r.status !== 'published' && !r.cancelled && <AddendumForm brandId={current.id} requestId={r.id} missing={r.work?.state === 'failed' ? r.work.missing ?? undefined : undefined} />}</div>
           )}
         </div>
         <div className="col g12">

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { brainName } from '../components/BrainStack';
-import { dateLabel, daysFrom } from '../lib/dates';
+import { dateTimeLabel, daysFrom } from '../lib/dates';
 import { STATUS_CHIP, type BrandRequest } from './types';
 import { MissingChip, TagChips } from './RequestsBoard';
 import { BulkBar } from './BulkBar';
@@ -62,7 +62,7 @@ const narrowCols = isAdmin ? '36px minmax(0,1fr)' : 'minmax(0,1fr)';
                 {r.leadBrain && <img src={`/brand/brains/${r.leadBrain}.png`} alt={brainName(r.leadBrain)} title={t('req.onIt', { brain: brainName(r.leadBrain) })} className="h-7 w-7 flex-none rounded-full" style={{ background: 'var(--niebla)' }} />}
                 <span className="col min-w-0" style={{ gap: '0.1875rem' }}>
                   <RowTitle brandId={brandId} id={r.id} title={r.title} canEdit={isAdmin || canApprove || (!!user && r.createdBy === user.uid)} />
-                  <span className="row g8 wrap t-xs t-mute rq-meta"><span className="rq-n">{chip}</span><span className="rq-n">{pieceLabel(r, lang)}</span>{asked && <span>{t(near ? 'rr.askedNear' : 'rr.askedOn', { day: dateLabel(asked, lang) })}</span>}<span className="rq-n" style={{ color: d.late ? 'var(--danger)' : undefined }}>{d.text}</span><TagChips tags={r.tags} />{isAdmin && <MissingChip r={r} />}</span>
+                  <span className="row g8 wrap t-xs t-mute rq-meta"><span className="rq-n">{chip}</span><span className="rq-n">{pieceLabel(r, lang)}</span>{asked && <span>{t(near ? 'rr.askedNear' : 'rr.askedOn', { day: dateTimeLabel(asked, lang) })}</span>}<span className="rq-n" style={{ color: d.late ? 'var(--danger)' : undefined }}>{d.text}</span><TagChips tags={r.tags} />{isAdmin && <MissingChip r={r} />}</span>
                 </span>
               </span>
               <span className="t-sm truncate rq-c">{pieceLabel(r, lang)}</span>

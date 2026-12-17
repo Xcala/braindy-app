@@ -4,7 +4,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Hono } from 'hono';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { db } from './firebase.js';
+import { adminAuth, db } from './firebase.js';
 import { brandAccess } from './access.js';
 import { URL_TTL_MS, bucket, canApprove, decide } from './requests.js';
 import { normalizePhone, waMeLink, whatsappConfigured } from './whatsapp.js';
@@ -135,7 +135,32 @@ publicReview.get('/r/:token', async (c) => {
     request: { title: req.get('title'), leadBrain: req.get('leadBrain'), approvalLevel: req.get('approvalLevel') },
     version: { n: ver.get('n'), notes: ver.get('notes') ?? '', reason: ver.get('reason') ?? '', brain: ver.get('brain') ?? null, files, approval: ver.get('approval') ?? null },
     used: !!l.link.get('usedAt'), expiresAt: (l.link.get('expiresAt') as Timestamp).toDate().toISOString(),
+    brandId, requestId, canEnter: await ownNumber(l.link),
   });
+});
+
+/** The link went to the approver's own WhatsApp (not a shared brand number): it may sign them in. Never admins. */
+async function ownNumber(link: FirebaseFirestore.DocumentSnapshot) {
+  const uid = String(link.get('approverUid') ?? '');
+  if (!uid) return false;
+  const u = await db.doc(`users/${uid}`).get();
+  const wa = u.get('whatsapp') as { phone?: string; optIn?: boolean } | undefined;
+  const phone = wa?.optIn && wa.phone ? normalizePhone(wa.phone) : null;
+  return u.get('role') !== 'admin' && !!phone && phoneHash(phone) === link.get('phoneHash');
+}
+
+/** «Every time I open the WhatsApp link I have to log in again» (2026-12-16): the delivery link, sent to the person's
+ *  own number, signs them in and the app opens the full request (navigation, comments, approve). Reusable until it
+ *  expires, like the link itself. */
+publicReview.post('/r/:token/enter', async (c) => {
+  const l = await load(c.req.param('token'));
+  if (!l) return c.json({ error: 'not_found' }, 404);
+  if (l.expired) return c.json({ error: 'expired' }, 410);
+  if (!(await ownNumber(l.link))) return c.json({ error: 'forbidden' }, 403);
+  const uid = String(l.link.get('approverUid'));
+  const customToken = await adminAuth.createCustomToken(uid);
+  await db.collection('audit').doc().set({ type: 'review_link_enter', uid, brandId: l.link.get('brandId'), requestId: l.link.get('requestId'), at: now() });
+  return c.json({ customToken });
 });
 
 export const phoneHash = (phone: string) => createHash('sha256').update(`wa:${phone}`).digest('hex');

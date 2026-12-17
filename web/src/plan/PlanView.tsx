@@ -41,6 +41,8 @@ export interface PlanViewProps {
   contract?: ReactNode;
   /** Carta blanca credits: on the summary right under the plan header and its intro (Plan UX CR2, 2026-12-04). */
   credits?: ReactNode;
+  /** «Herramientas incluidas»: on the summary right under the credits (Nicolas 2026-12-16). */
+  tools?: ReactNode;
   /** The proposal that was presented: last on the summary, after what was contracted (Nicolas, 2026-12-04). */
   proposal?: ReactNode;
   schedule: Schedule | null;
@@ -52,7 +54,7 @@ export interface PlanViewProps {
 
 /** Mi plan: the summary header, then one tab at a time. Summary (contract + what was contracted), schedule (weeks + kickoff
  *  checklist), site and apps (maintenance, the apps it runs on, hosting) and payments. */
-export function PlanView({ tab, tabs, action, credits, project, site, brand, payments, apps, openFold, intros, brandName, plan, contract, proposal, schedule, kickoff, onPackStatus, onRowStatus, onTick }: PlanViewProps) {
+export function PlanView({ tab, tabs, action, credits, tools, project, site, brand, payments, apps, openFold, intros, brandName, plan, contract, proposal, schedule, kickoff, onPackStatus, onRowStatus, onTick }: PlanViewProps) {
   const { t, lang } = useI18n();
   const p = schedule ? deliveries(schedule) : { done: 0, total: 0 };
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
@@ -98,6 +100,7 @@ export function PlanView({ tab, tabs, action, credits, project, site, brand, pay
       {tabs}
       {intros?.[tab] && <OnceIntro key={tab} id={tab}>{intros[tab]}</OnceIntro>}
       {tab === 'summary' && credits}
+      {tab === 'summary' && tools}
       {tab === 'summary' && contract}
       {tab === 'summary' && plan && <Packs c={plan} onStatus={onPackStatus} />}
       {tab === 'summary' && (schedule || (kickoff && kickoff.items.length > 0)) && (

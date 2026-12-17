@@ -11,6 +11,7 @@ const ok = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
 const media = (p: string) => `/demo-media/${String(p).split('/').pop()}`;
 const asset = (id: string) => demoStore.get(`brands/${DEMO_BRAND}/assets/${id}`) as Json | undefined;
 const R = (id: string) => `brands/${DEMO_BRAND}/requests/${id}`;
+const demoLinks = new Set<string>();
 
 export async function demoApi(path: string, init: RequestInit = {}): Promise<Response> {
   const method = (init.method ?? 'GET').toUpperCase();
@@ -85,6 +86,13 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
 
   if (/^\/(launches|brands\/[^/]+\/launches\/own)$/.test(p)) return ok({ launches: [], items: [] });
   if (/^\/brands\/[^/]+\/meetings$/.test(p)) return ok({ items: demoStore.list(`brands/${DEMO_BRAND}/meetings`) });
+  // Share a piece: one demo link per version, kept for the visit only.
+  if ((m = p.match(/\/versions\/([^/]+)\/public-link$/))) {
+    const token = `demo-${m[1]}-link`;
+    if (method === 'POST') demoLinks.add(token);
+    return ok(demoLinks.has(token) ? { token, url: `${location.origin}/v/${token}`, views: 0 } : { token: null });
+  }
+  if ((m = p.match(/\/public-links\/([^/]+)$/)) && method === 'DELETE') { demoLinks.delete(m[1]!); return ok({ ok: true }); }
   if (method !== 'GET') return ok({ ok: true, demo: true });
   // Unknown reads: «not found», which every screen already handles (empty or hidden).
   return ok({}, 404);

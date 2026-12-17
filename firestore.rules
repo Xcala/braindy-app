@@ -242,6 +242,11 @@ service cloud.firestore {
         allow read: if canReadBrand(brandId);
         allow write: if false;
       }
+      // «Publish / schedule» an approved piece (2026-12-16): the API writes it (signed media links), the worker on
+      // NickMark's PC schedules it in Metricool and writes the outcome. People of the brand only read it.
+      match /publishRequests/{requestId} {
+        allow read: if canReadBrand(brandId);
+      }
       // «Update» on the calendar (2026-11-24) and «Update ads» in Results (2026-11-30): anyone who sees the brand asks for the latest from Metricool; the worker on
       // NickMark's PC (admin SDK) does it and writes the outcome.
       match /syncRequests/{kind} {
