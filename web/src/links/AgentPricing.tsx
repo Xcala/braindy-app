@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n/I18nProvider';
 import type { StringKey } from '../i18n/strings';
+import { Fold } from '../components/Fold';
 
 /** Monthly hosting for agents and apps, approved by Nicolas 2026-12-16 (USD; COP at his rounded rate). */
 const ROWS = [
@@ -16,13 +17,8 @@ export function AgentPricing() {
   const k = (s: string) => t(`ap.${s}` as StringKey);
   const price = (usd: number, cop: number) => (lang === 'es' ? `$${cop.toLocaleString('es-CO')}` : `US$${usd}`);
   return (
-    <section className="card card-tight col g12" aria-labelledby="ap-h">
-      <div className="col g4">
-        <p className="label" style={{ margin: 0 }}>{k('label')}</p>
-        <h2 id="ap-h" className="h2">{k('title')}</h2>
-        <p className="t-sm t-mute" style={{ margin: 0 }}>{k('sub')}</p>
-      </div>
-      <div className="table overflow-x-auto" role="table" aria-labelledby="ap-h">
+    <Fold id="precios" title={k('title')} sub={k('sub')}>
+      <div className="table overflow-x-auto" role="table" aria-label={k('title')}>
         <div className="trow head label min-w-[46rem]" role="row" style={{ gridTemplateColumns: COLS }}>
           <span role="columnheader">{k('colWhat')}</span><span role="columnheader">{k('colUs')}</span>
           <span role="columnheader">{k('colMarket')}</span><span role="columnheader">{k('colDiff')}</span>
@@ -37,6 +33,6 @@ export function AgentPricing() {
         ))}
       </div>
       <p className="t-xs t-mute" style={{ margin: 0 }}>{k('extra')}</p>
-    </section>
+    </Fold>
   );
 }
