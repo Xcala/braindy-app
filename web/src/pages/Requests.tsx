@@ -96,7 +96,7 @@ export function Requests() {
           <RequestsEmpty brand={current.name} onAsk={({ text, intent }) => { const p = new URLSearchParams(params); p.set('new', '1'); if (text) p.set('text', text); if (intent) p.set('intent', intent); setParams(p); }} />
         ) : shown.length === 0 && view !== 'calendar' ? (
           <div className="card empty col g12"><p className="h3">{t('rf.none')}</p><button type="button" className="btn btn-secondary btn-sm self-start" onClick={() => setFilters(NO_FILTERS)}>{t('rf.clear')}</button></div>
-        ) : view === 'board' ? <RequestsBoard brandId={current.id} shown={shown} columns={columns} isAdmin={isAdmin} />
+        ) : view === 'board' ? <RequestsBoard brandId={current.id} shown={shown} columns={columns} isAdmin={isAdmin} archived={f.archived} tags={tags} />
         : view === 'calendar' ? <DueCalendar shown={shown} />
         : <RequestsList brandId={current.id} shown={shown} isAdmin={isAdmin} archived={f.archived} tags={tags} />}
 
