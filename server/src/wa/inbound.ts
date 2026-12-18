@@ -80,7 +80,8 @@ function partsOf(m: WaMsg): { text: string; media: InMedia[]; choice: string } {
 
 const firstLine = (t: string) => titleLine(t);
 
-// A contact marked silent (set by hand in waContacts) still files requests and comments, but gets no automatic reply.
+// A contact marked silent (set by hand in waContacts) gets no automatic reply and files nothing: their messages only
+// reach NickMark's inbox as a chat (Nicolas, 2026-12-18: Lady talks with him, she is not placing requests).
 const silent = async (phone: string) => (await contactRef(phone).get()).get('silent') === true;
 const say = async (phone: string, text: string) => { if (!(await silent(phone))) return sendText(phone, text); };
 const choose = async (...a: Parameters<typeof sendChoices>) => { if (!(await silent(a[0]))) return sendChoices(...a); };
@@ -165,6 +166,10 @@ export async function handleMessage(m: WaMsg, profileName: string) {
 
   const uid = contact?.uid ?? null;
   const brands = uid ? await brandsOf(uid) : [];
+  if (contact?.silent) {
+    if (text || media.length) await toInbox(m, profileName, text, media, uid && brands[0] ? { uid, brandId: brands[0].id } : undefined);
+    return;
+  }
   if (!uid || brands.length === 0) {
     // No automatic reply (Nicolas, 2026-11-07): unknown numbers only land in the inbox and he answers himself.
     await toInbox(m, profileName, text, media);
