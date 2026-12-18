@@ -167,6 +167,47 @@ await ref.collection('versions').doc('v1').set({ published: true, approval: { st
 await ref.update({ held: null, latestVersion: 'v1' });
 check('published edits follow the same owner', (await inbox(gpt)).includes('Cambiar el fondo') && !(await inbox(claude)).includes('Cambiar el fondo'));
 
+// Shared production queue. Use real app intake and test worker-style transactional competition.
+const { createRequest } = await import('../src/requests.js');
+const { sharedQueue } = await import('../src/connector/queue.js');
+const newJob = async () => {
+  const j = await createRequest('ipark', juan.uid, { title: 'Editorial', category: 'graphic', cards: { product: { text: 'Una portada editorial' } } });
+  if ('error' in j) throw new Error(j.error);
+  return db.doc(`brands/ipark/requests/${j.requestId}`);
+};
+const job = await newJob();
+const queue = () => tool(gpt, 'braindy_shared_queue', { action: 'list' });
+const target = { action: 'claim' as const, brandId: 'ipark', requestId: job.id };
+check('fresh queue stays with idle Claude', !(await queue()).includes(job.id));
+await legacy.update({ 'work.state': 'running' });
+const offered = await queue();
+check('busy brand offers new app intake only', offered.includes(job.id) && offered.includes('brand_busy') && !offered.includes(requestId), offered);
+const claim = JSON.parse(await tool(gpt, 'braindy_shared_queue', target));
+check('one owner after claim', claim.claimed && (await job.get()).get('work.state') === 'chatgpt_pending' && !(await inbox(claude)).includes(job.id));
+check('reserved work cannot be taken twice', (await queue()).includes('"reserved":true'));
+await tool(gpt, 'braindy_shared_queue', { action: 'release', key: claim.key });
+check('released work returns once', (await job.get()).get('work.state') === 'queued' && !(await queue()).includes(job.id));
+await legacy.update({ 'work.state': 'done' });
+const aged = await newJob();
+await aged.update({ 'work.queuedAt': new Date(Date.now() - 16 * 60_000) });
+check('aged work eligible', (await queue()).includes(aged.id));
+for (const patch of [{ cancelled: true }, { 'work.reason': 'changes' }, { automaticIntake: false }, { versionCount: 1 }, { category: 'web' }, { 'work.state': 'running' }]) {
+  const before = (await aged.get()).data()!;
+  await aged.update(patch);
+  check('protected ' + JSON.stringify(patch), !(await queue()).includes(aged.id));
+  await aged.set(before);
+}
+const race = await Promise.allSettled([
+  sharedQueue(admin.uid, { ...target, requestId: aged.id }).then(x => 'claimed' in x && x.claimed),
+  db.runTransaction(async tx => {
+    if ((await tx.get(aged)).get('work.state') !== 'queued') return false;
+    tx.update(aged, { 'work.state': 'running' });
+    return true;
+  }),
+]);
+check('only one assistant won the race', race.filter(v => v.status === 'fulfilled' && v.value).length === 1, race);
+check('no queue tool in Claude', !JSON.stringify((await rpc(claude, 'tools/list')).json).includes('braindy_shared_queue'));
+
 // 5. The admin still gets the full connector.
 const nico = await connect(admin);
 const all = await rpc(nico.access!, 'tools/list');

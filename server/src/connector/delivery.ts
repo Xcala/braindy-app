@@ -80,7 +80,7 @@ export async function deliverVersion(brandId: string, requestId: string, uid: st
     await f.write(bucket().file(storagePath), contentType);
     stored.push({ name, contentType, size: f.size, storagePath });
   }
-  const { lane, why } = await laneOf(brandId, cur, n, notes, o);
+  const { lane, why } = await laneOf(brandId, cur, n, notes, cur.get('overflow') ? { hold: true } : o);
   await reqRef.collection('versions').doc(`v${n}`).set({
     n, files: stored, notes: notes.slice(0, 4000), reason: '', brain: null, via: 'connector',
     published: false, approval: { state: 'pending' }, createdAt: FieldValue.serverTimestamp(), createdBy: uid, lane, laneWhy: why,

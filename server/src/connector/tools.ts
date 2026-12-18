@@ -1,5 +1,6 @@
 // The Braindy connector's tools, shared by the local server (stdio, Nicolas's PC) and the remote one (/mcp on Cloud Run).
 // Local mode works with paths on disk; remote mode receives files inside the message or as https links.
+import { sharedQueue } from './queue.js';
 import { assigned, known, type Producer } from '../assignment.js';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
@@ -50,6 +51,14 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
   registerBillingTools(server, ctx, APP);
   registerProposalTools(server, APP, ctx.mode);
   const producer = ctx.mode === 'local' ? 'claude' : ctx.producer;
+  if (producer === 'chatgpt') server.registerTool('braindy_shared_queue', {
+    title: 'Reparto de pedidos nuevos',
+    description: 'List eligible briefs, claim one before starting, or release an untouched claim with its key. Only claimed=true permits production. Deliver for Nico review.',
+    inputSchema: {
+      action: z.enum(['list', 'claim', 'release']), brandId: z.string().optional(),
+      requestId: z.string().optional(), key: z.string().optional(),
+    },
+  }, run(async (input) => JSON.stringify(await sharedQueue(ctx.uid, input))));
   registerStepTools(server, producer);
   registerQualityTools(server, producer);
   registerKnowledgeTools(server);
