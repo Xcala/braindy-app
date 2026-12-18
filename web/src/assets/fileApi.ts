@@ -44,10 +44,10 @@ export async function download(brandId: string, assetId: string) {
 }
 
 /** Uploads a file to the brand's Uploads folder through a signed URL, reporting progress 0–1. Returns the asset id. */
-export async function upload(brandId: string, file: File, onProgress: (p: number) => void, folder?: string): Promise<string> {
+export async function upload(brandId: string, file: File, onProgress: (p: number) => void, folder?: string, subPath?: string): Promise<string> {
   const start = await api<{ assetId: string; url: string; contentType: string }>(`/v1/brands/${brandId}/uploads`, {
     method: 'POST',
-    body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream', size: file.size, folder }),
+    body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream', size: file.size, folder, subPath }),
   });
   await new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();

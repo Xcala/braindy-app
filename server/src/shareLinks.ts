@@ -2,6 +2,7 @@
 //  · upload link: anyone with it sends files to the brand; they land in the «Recibidos» folder, never anywhere else.
 //  · showcase: a read-only page with the work the brand approved, to show it to a boss or partners.
 // NickMark and the brand's owners create and turn them off. The tokens live in backend-only collections.
+import { cleanSubPath } from './files.js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -91,14 +92,15 @@ publicShare.post('/u/:token/files', async (c) => {
   const token = c.req.param('token');
   const l = await active('upload', token);
   if (!l) return c.json({ error: 'not_found' }, 404);
-  const b = await c.req.json<{ fileName?: string; contentType?: string; size?: number; sender?: string; note?: string }>().catch(() => ({} as Record<string, never>));
+  const b = await c.req.json<{ fileName?: string; contentType?: string; size?: number; sender?: string; note?: string; subPath?: string }>().catch(() => ({} as Record<string, never>));
   const fileName = str(b.fileName, 200).replace(/[\\/\r\n]/g, '_');
   const size = Number(b.size);
   const contentType = str(b.contentType, 120) || 'application/octet-stream';
   if (!fileName || !Number.isFinite(size) || size <= 0) return c.json({ error: 'invalid' }, 400);
   if (size > MAX_UPLOAD_BYTES) return c.json({ error: 'too_large', maxBytes: MAX_UPLOAD_BYTES }, 413);
   const sender = str(b.sender, 60).replace(/[\\/\r\n]/g, ' ');
-  const folder = sender ? `${RECEIVED}/${sender}` : RECEIVED;
+  const sub = cleanSubPath(b.subPath);
+  const folder = [sender ? `${RECEIVED}/${sender}` : RECEIVED, sub].filter(Boolean).join('/').slice(0, 500);
   const id = `rcv-${randomUUID()}`;
   const storagePath = `brands/${l.brandId}/received/${id}/${fileName}`;
   await db.doc(`brands/${l.brandId}/assets/${id}`).set({
