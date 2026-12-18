@@ -24,6 +24,7 @@ import { registerStepTools } from '../brains/steps.js';
 import { registerQualityTools } from '../brains/quality.js';
 import { registerKnowledgeTools } from '../brains/knowledge.js';
 import { recordBrainEvent, recordFileEvent } from '../brains/brainEvents.js';
+import { registerAssetReadTools } from './assetRead.js';
 import { registerClientSwitch } from './clientTools.js';
 import { FieldValue } from 'firebase-admin/firestore';
 
@@ -43,6 +44,7 @@ const REMOTE_FILE = z.object({
 });
 
 export function registerTools(server: McpServer, ctx: ToolContext) {
+  registerAssetReadTools(server);
   registerSiteCommentTools(server, ctx.uid);
   registerAdTools(server, APP);
   registerPautaTools(server, APP);
