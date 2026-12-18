@@ -126,4 +126,25 @@ const nico = await connect(admin);
 const all = await rpc(nico.access!, 'tools/list');
 const adminNames = (all.json?.result?.tools ?? []).map((t: { name: string }) => t.name);
 check('admin keeps the full connector and the switch', adminNames.includes('braindy_deliver_version') && adminNames.includes('braindy_client_connector'), adminNames.length);
+
+// 6. New read tools remain admin-only and return only the selected brand's published files.
+const readNames = ['braindy_brand_identity_get', 'braindy_assets_list', 'braindy_asset_get'];
+check('admin discovers all asset read tools', readNames.every(n => adminNames.includes(n)));
+check('client discovers none of the new tools', readNames.every(n => !names.includes(n)));
+await db.doc('brands/ipark/context/identity').set({ colors: [{ hex: '#281D66' }], logos: { primary: 'https://example.com/original.svg' } });
+await db.doc('brands/ipark/assets/a-good').set({ title: 'original.svg', status: 'published', storagePath: 'brands/ipark/uploads/original.svg' });
+await db.doc('brands/ipark/assets/b-cross').set({ title: 'cross.svg', status: 'published', storagePath: 'brands/otra/uploads/secret.svg' });
+await db.doc('brands/ipark/assets/c-trash').set({ title: 'trash.svg', status: 'trashed', storagePath: 'brands/ipark/uploads/trash.svg' });
+await db.doc('brands/otra/assets/secret').set({ title: 'secret.svg', status: 'published', storagePath: 'brands/otra/uploads/secret.svg' });
+const identityRead = JSON.parse(await tool(nico.access!, 'braindy_brand_identity_get', { brandId: 'ipark' }));
+check('original identity is returned', identityRead.identity?.logos?.primary === 'https://example.com/original.svg');
+const assetsRead = JSON.parse(await tool(nico.access!, 'braindy_assets_list', { brandId: 'ipark' }));
+check('only published assets with matching storage prefix', assetsRead.assets?.map((a: { assetId: string }) => a.assetId).join() === 'a-good', assetsRead);
+for (const assetId of ['b-cross', 'c-trash', 'secret']) {
+  const denied = await rpc(nico.access!, 'tools/call', { name: 'braindy_asset_get', arguments: { brandId: 'ipark', assetId } });
+  check('asset download refused: ' + assetId, denied.json?.result?.isError === true);
+}
+const firstPage = JSON.parse(await tool(nico.access!, 'braindy_assets_list', { brandId: 'ipark', limit: 1 }));
+check('pagination returns cursor', firstPage.nextCursor === 'a-good');
+
 process.exit(process.exitCode ?? 0);
