@@ -8,6 +8,7 @@ export interface AttachedFile { assetId: string; name: string; size: number; con
 export interface Card { text?: string; links?: string[]; files?: AttachedFile[] }
 
 export interface BrandRequest {
+  producer?: 'chatgpt' | 'claude';
   id: string;
   title: string;
   /** A website adjustment (found by this, not by its title, so it can be renamed). */

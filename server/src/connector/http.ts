@@ -17,8 +17,8 @@ mcp.all('/mcp', async (c) => {
   }
   const server = new McpServer({ name: 'braindy-app', version: '2.1.0' });
   // The admin gets the full connector; a client only the tools for their own brands (clientTools.ts).
-  if (who.admin) registerTools(server, { mode: 'remote', uid: who.uid });
-  else registerClientTools(server, who.uid);
+  if (who.admin) registerTools(server, { mode: 'remote', uid: who.uid, producer: who.producer });
+  else registerClientTools(server, who.uid, who.producer);
   // Files can travel inside the message (base64), so the body limit sits just under Cloud Run's 32 MB.
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true, maxRequestBodySize: 30 * 1024 ** 2 });
   await server.connect(transport);
