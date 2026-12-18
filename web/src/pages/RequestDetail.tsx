@@ -18,6 +18,7 @@ import { VersionViewer } from '../requests/VersionViewer';
 import { ReviewPanel } from '../requests/ReviewPanel';
 import { CompareView } from '../requests/CompareView';
 import { AdminVersionPanel } from '../requests/AdminVersionPanel';
+import { RequestProducer } from '../requests/RequestProducer';
 import { EyeBanner } from '../requests/EyeBanner';
 import { STATUS_CHIP, type Annotation } from '../requests/types';
 import { dayLabel } from '../lib/dates';
@@ -86,6 +87,7 @@ export function RequestDetail() {
       <CancelledBanner brandId={current.id} r={r} canUndo={mine} />
 
       {r.status === 'in_production' && <TeamAtWork r={r} brandId={current.id} addenda={addenda} />}
+      {isAdmin && <RequestProducer key={`${current.id}/${r.id}/${r.producer}`} brandId={current.id} r={r} />}
       {isAdmin && <EyeBanner brandId={current.id} r={r} onShow={setVersionId} />}
       {isAdmin && r.quality?.checks?.length ? <QualityCard q={r.quality} /> : null}
 

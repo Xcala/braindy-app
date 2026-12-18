@@ -19,6 +19,8 @@ app.route('/', mcp);
 app.use('/v1/*', requireUser);
 app.route('/v1', connectorAuth);
 app.route('/v1/admin', adminClientConnector);
+const { adminRequests } = await import('../src/requests.js');
+app.route('/v1/admin', adminRequests);
 
 const check = (label: string, ok: boolean, extra: unknown = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} · ${label}`, ok ? '' : JSON.stringify(extra)); if (!ok) process.exitCode = 1; };
 async function user(email: string) {
@@ -41,17 +43,17 @@ await member('otra', outsider.uid, 'otro@e2e.local', true);
 await db.doc('brands/otra/requests/secret1').set({ title: 'Pedido de otra marca', status: 'in_production', updatedAt: new Date(), createdAt: new Date() });
 
 // One OAuth round as Claude does it; returns the access token or the HTTP status where it stopped.
-async function connect(person: { token: string }) {
+async function connect(person: { token: string }, callback = 'https://claude.ai/api/mcp/auth_callback') {
   const verifier = randomBytes(32).toString('base64url');
   const challenge = createHash('sha256').update(verifier).digest('base64url');
-  const reg = await (await app.request('/oauth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: ['https://claude.ai/api/mcp/auth_callback'] }) })).json() as { client_id: string };
-  const auth = await app.request(`/oauth/authorize?client_id=${reg.client_id}&redirect_uri=${encodeURIComponent('https://claude.ai/api/mcp/auth_callback')}&response_type=code&code_challenge=${challenge}&code_challenge_method=S256&state=xyz`);
+  const reg = await (await app.request('/oauth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: [callback] }) })).json() as { client_id: string };
+  const auth = await app.request(`/oauth/authorize?client_id=${reg.client_id}&redirect_uri=${encodeURIComponent(callback)}&response_type=code&code_challenge=${challenge}&code_challenge_method=S256&state=xyz`);
   const req = new URL(auth.headers.get('location')!).searchParams.get('req')!;
   const info = await (await app.request(`/v1/connector/requests/${req}`, { headers: { Authorization: `Bearer ${person.token}` } })).json() as { mode: string; brands: Array<{ name: string }> };
   const ok = await app.request(`/v1/connector/requests/${req}/approve`, { method: 'POST', headers: { Authorization: `Bearer ${person.token}`, 'Content-Type': 'application/json' }, body: '{}' });
   if (ok.status !== 200) return { info, status: ok.status };
   const code = new URL(((await ok.json()) as { redirect: string }).redirect).searchParams.get('code')!;
-  const tok = await app.request('/oauth/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: reg.client_id, redirect_uri: 'https://claude.ai/api/mcp/auth_callback', code_verifier: verifier }) });
+  const tok = await app.request('/oauth/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: reg.client_id, redirect_uri: callback, code_verifier: verifier }) });
   return { info, status: tok.status, access: tok.status === 200 ? ((await tok.json()) as { access_token: string }).access_token : null };
 }
 let id = 0;
@@ -120,6 +122,102 @@ check('a brand that is off cannot connect', out.status === 403 && out.info.mode 
 await setClientConnector('ipark', false, admin.uid);
 const cut = await rpc(access, 'tools/list');
 check('brand off again: Juan is disconnected', cut.status === 401, cut);
+
+// Same administrator, two OAuth apps. Deliberately use the same display name.
+const gpt = (await connect(admin, 'https://chatgpt.com/connector_platform_oauth_redirect')).access!;
+const claude = (await connect(admin)).access!;
+await db.doc('brands/ipark').update({ autopilot: { on: true, workspaces: { default: 'demo' } } });
+const legacy = db.doc('brands/ipark/requests/legacy');
+await legacy.set({ title: 'Pedido previo', createdAt: new Date(), status: 'in_production' });
+const created = await tool(gpt, 'braindy_create_request', { brandId: 'ipark', title: 'Nueva pieza', text: 'Post para LinkedIn de la marca, formato 4:5.' });
+const requestId = /creada \(([\w-]+)\)/.exec(created)?.[1];
+check('ChatGPT creates a request', !!requestId, created);
+const ref = db.doc(`brands/ipark/requests/${requestId}`);
+const initial = await ref.get();
+check('kept off the Claude worker queue', initial.get('producer') === 'chatgpt' && initial.get('work.state') === 'chatgpt_pending', initial.data());
+await ref.update({ held: { versionId: 'v1', note: 'Aumentar titular' }, versionCount: 1 });
+const inbox = (access: string) => tool(access, 'braindy_requests', { brandId: 'ipark', all: true });
+check('only the creator receives the note', (await inbox(gpt)).includes('Aumentar titular') && !(await inbox(claude)).includes('Aumentar titular'));
+check('legacy stays with Claude', (await inbox(claude)).includes('Pedido previo') && !(await inbox(gpt)).includes('Pedido previo'));
+check('Claude keeps its requests', (await inbox(claude)).includes(reqId) && !(await inbox(gpt)).includes(reqId));
+const move = (token: string, expected: string, producer: string) => app.request(`/v1/admin/brands/ipark/requests/${requestId}/producer`, {
+  method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ expected, producer }),
+});
+check('only admins can transfer', (await move(juan.token, 'chatgpt', 'claude')).status === 403);
+check('invalid target refused', (await move(admin.token, 'chatgpt', 'unknown')).status === 400);
+const args = { brandId: 'ipark', requestId };
+const step = (access: string) => tool(access, 'braindy_work_step', { ...args, brain: 'creator', state: 'done' });
+check('wrong connector cannot edit', (await step(claude)).includes('otro asistente'));
+check('correct connector can edit', (await step(gpt)).includes('Listo'));
+await ref.update({ productionLock: { until: new Date(Date.now() + 60_000) } });
+check('transfer blocked during upload', (await move(admin.token, 'chatgpt', 'claude')).status === 409);
+await ref.update({ productionLock: null });
+check('admin hands off', (await move(admin.token, 'chatgpt', 'claude')).status === 200);
+check('stale handoff refused', (await move(admin.token, 'chatgpt', 'claude')).status === 409);
+check('note follows the request', (await inbox(claude)).includes('Aumentar titular') && !(await inbox(gpt)).includes('Aumentar titular'));
+check('pending work moves to Claude', (await ref.get()).get('work.state') === 'queued');
+const rejected = await tool(gpt, 'braindy_deliver_version', { ...args, notes: 'v2', files: [{ name: 'test.txt', base64: 'YQ==' }] });
+check('former owner cannot deliver', rejected.includes('otro asistente') && (await ref.get()).get('versionCount') === 1, rejected);
+await ref.update({ 'work.state': 'running' });
+check('running jobs stay put', (await move(admin.token, 'claude', 'chatgpt')).status === 409);
+await ref.update({ 'work.state': 'queued' });
+check('transfer back', (await move(admin.token, 'claude', 'chatgpt')).status === 200 && (await ref.get()).get('work.state') === 'chatgpt_pending');
+
+await ref.collection('versions').doc('v1').set({ published: true, approval: { state: 'changes_requested', note: 'Cambiar el fondo' } });
+await ref.update({ held: null, latestVersion: 'v1' });
+check('published edits follow the same owner', (await inbox(gpt)).includes('Cambiar el fondo') && !(await inbox(claude)).includes('Cambiar el fondo'));
+
+// Shared production queue. Use real app intake and test worker-style transactional competition.
+const { createRequest } = await import('../src/requests.js');
+const { sharedQueue } = await import('../src/connector/queue.js');
+const newJob = async () => {
+  const j = await createRequest('ipark', juan.uid, { title: 'Editorial', category: 'graphic', cards: { product: { text: 'Una portada editorial' } } });
+  if ('error' in j) throw new Error(j.error);
+  return db.doc(`brands/ipark/requests/${j.requestId}`);
+};
+const job = await newJob();
+const queue = () => tool(gpt, 'braindy_shared_queue', { action: 'list' });
+const target = { action: 'claim' as const, brandId: 'ipark', requestId: job.id };
+check('fresh queue stays with idle Claude', !(await queue()).includes(job.id));
+await legacy.update({ 'work.state': 'running' });
+const webQueue = (token: string, body: object) => app.request('/v1/admin/shared-queue', { method: 'POST',
+  headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+check('client cannot open shared queue', (await webQueue(juan.token, { action: 'list' })).status === 403);
+check('admin sees offer', (await (await webQueue(admin.token, { action: 'list' })).text()).includes(job.id));
+const offered = await queue();
+check('busy brand offers new app intake only', offered.includes(job.id) && offered.includes('brand_busy') && !offered.includes(requestId), offered);
+const claim = JSON.parse(await tool(gpt, 'braindy_shared_queue', target));
+check('one owner after claim', claim.claimed && (await job.get()).get('work.state') === 'chatgpt_pending' && !(await inbox(claude)).includes(job.id));
+check('reserved work cannot be taken twice', (await queue()).includes('"reserved":true'));
+await tool(gpt, 'braindy_shared_queue', { action: 'release', key: claim.key });
+check('released work returns once', (await job.get()).get('work.state') === 'queued' && !(await queue()).includes(job.id));
+await legacy.update({ 'work.state': 'done' });
+const webJob = await newJob();
+await webJob.update({ 'work.queuedAt': new Date(Date.now() - 17 * 60_000) });
+const webResult = await (await webQueue(admin.token, { ...target, requestId: webJob.id })).json() as { claimed: boolean; key?: string };
+check('web claims same slot without leaking key', webResult.claimed && !webResult.key && (await queue()).includes(webJob.id));
+await db.doc('dispatch/chatgpt').update({ until: new Date(0) });
+await queue();
+check('expired untouched job returned', (await webJob.get()).get('work.state') === 'queued');
+const aged = await newJob();
+await aged.update({ 'work.queuedAt': new Date(Date.now() - 16 * 60_000) });
+check('aged work eligible', (await queue()).includes(aged.id));
+for (const patch of [{ cancelled: true }, { 'work.reason': 'changes' }, { automaticIntake: false }, { versionCount: 1 }, { category: 'web' }, { 'work.state': 'running' }]) {
+  const before = (await aged.get()).data()!;
+  await aged.update(patch);
+  check('protected ' + JSON.stringify(patch), !(await queue()).includes(aged.id));
+  await aged.set(before);
+}
+const race = await Promise.allSettled([
+  sharedQueue(admin.uid, { ...target, requestId: aged.id }).then(x => 'claimed' in x && x.claimed),
+  db.runTransaction(async tx => {
+    if ((await tx.get(aged)).get('work.state') !== 'queued') return false;
+    tx.update(aged, { 'work.state': 'running' });
+    return true;
+  }),
+]);
+check('only one assistant won the race', race.filter(v => v.status === 'fulfilled' && v.value).length === 1, race);
+check('no queue tool in Claude', !JSON.stringify((await rpc(claude, 'tools/list')).json).includes('braindy_shared_queue'));
 
 // 5. The admin still gets the full connector.
 const nico = await connect(admin);

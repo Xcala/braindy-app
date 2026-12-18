@@ -1,5 +1,7 @@
 // The Braindy connector's tools, shared by the local server (stdio, Nicolas's PC) and the remote one (/mcp on Cloud Run).
 // Local mode works with paths on disk; remote mode receives files inside the message or as https links.
+import { sharedQueue } from './queue.js';
+import { assigned, known, type Producer } from '../assignment.js';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { basename } from 'node:path';
@@ -28,7 +30,7 @@ import { registerClientSwitch } from './clientTools.js';
 import { FieldValue } from 'firebase-admin/firestore';
 
 export const APP = process.env.WEB_URL ?? 'https://braindy-app-staging.web.app';
-export interface ToolContext { mode: 'local' | 'remote'; uid: string }
+export interface ToolContext { mode: 'local' | 'remote'; uid: string; producer?: Producer }
 
 const reply = (text: string) => ({ content: [{ type: 'text' as const, text }] });
 const fail = (e: unknown) => ({ content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }], isError: true });
@@ -48,8 +50,17 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
   registerPautaTools(server, APP);
   registerBillingTools(server, ctx, APP);
   registerProposalTools(server, APP, ctx.mode);
-  registerStepTools(server);
-  registerQualityTools(server);
+  const producer = ctx.mode === 'local' ? 'claude' : ctx.producer;
+  if (producer === 'chatgpt') server.registerTool('braindy_shared_queue', {
+    title: 'Reparto de pedidos nuevos',
+    description: 'List eligible briefs, claim one before starting, or release an untouched claim with its key. Only claimed=true permits production. Deliver for Nico review.',
+    inputSchema: {
+      action: z.enum(['list', 'claim', 'release']), brandId: z.string().optional(),
+      requestId: z.string().optional(), key: z.string().optional(),
+    },
+  }, run(async (input) => JSON.stringify(await sharedQueue(ctx.uid, input))));
+  registerStepTools(server, producer);
+  registerQualityTools(server, producer);
   registerKnowledgeTools(server);
   registerClientSwitch(server, ctx.uid);
   server.registerTool('braindy_find_brand', {
@@ -274,7 +285,9 @@ Ver: ${APP}/plan`;
     },
   }, run(async ({ brandId, text, project, requestId, brain }) => {
     const name = await requireBrand(brandId);
-    await logSession(brandId, text, { project, requestId, brain });
+    const save = () => logSession(brandId, text, { project, requestId, brain });
+    if (requestId) await assigned(brandId, requestId, producer, save);
+    else await save();
     // The log itself is internal; the Brain feed only shows that a work session happened (and its project name).
     await recordBrainEvent(brandId, { kind: 'session', area: 'talks', ...(project ? { text: project } : {}) });
     return brain ? `Guardado en el cerebro de ${name}.` : `Registrado en ${name}.`;
@@ -378,12 +391,12 @@ Ver: ${APP}/brand`;
 
   server.registerTool('braindy_requests', {
     title: 'Ver las solicitudes de una marca',
-    description: 'Lists a brand\'s requests in Braindy App (id, title, state, versions). Open ones by default. Use it to get the requestId before delivering a version.',
+    description: 'Lists a brand\'s requests assigned to this assistant in Braindy App (id, title, state, versions, adjustment notes). Open ones by default. Use it to get the requestId before delivering a version.',
     inputSchema: { brandId: z.string(), all: z.boolean().optional().describe('Include approved and published ones') },
   }, run(async ({ brandId, all }) => {
     await requireBrand(brandId);
-    const list = await listRequests(brandId, all);
-    return list.length ? list.map((r) => `${r.id} · ${r.title} · ${r.status}${r.versionCount ? ` · v${r.versionCount}` : ''}${r.dueDate ? ` · para ${r.dueDate}` : ''}${r.held ? ` · EN ESPERA de Nico (${r.held.versionId})${r.held.note ? `: pide ajustar «${r.held.note}»` : ''}` : ''}`).join('\n') : 'No hay solicitudes abiertas.';
+    const list = await listRequests(brandId, all, known(producer));
+    return list.length ? list.map((r) => `${r.id} · ${r.title} · ${r.status}${r.versionCount ? ` · v${r.versionCount}` : ''}${r.dueDate ? ` · para ${r.dueDate}` : ''}${r.changes ? ` · Ajuste del cliente «${r.changes}»` : ''}${r.held ? ` · EN ESPERA de Nico (${r.held.versionId})${r.held.note ? `: pide ajustar «${r.held.note}»` : ''}` : ''}`).join('\n') : 'No hay solicitudes abiertas.';
   }));
 
   server.registerTool('braindy_create_request', {
@@ -398,7 +411,7 @@ Ver: ${APP}/brand`;
     },
   }, run(async ({ brandId, ...r }) => {
     const name = await requireBrand(brandId);
-    const id = await newRequest(brandId, ctx.uid, r);
+    const id = await newRequest(brandId, ctx.uid, r, known(producer));
     return `${name}: solicitud creada (${id}). El Brain líder ya propone el plan; apruébalo en la app.\nVer: ${APP}/requests/${id}`;
   }));
 
@@ -422,11 +435,13 @@ Ver: ${APP}/brand`;
     },
   }, run(async (a: { brandId: string; requestId: string; notes: string; nico_lo_vio?: boolean; para_nico?: boolean; paths?: string[]; files?: Array<z.infer<typeof REMOTE_FILE>> }) => {
     const name = await requireBrand(a.brandId);
-    const writers: FileWriter[] = a.paths ? await Promise.all(a.paths.map(localWriter)) : await Promise.all((a.files ?? []).map(remoteWriter));
-    const { n, lane, why, notice } = await deliverVersion(a.brandId, a.requestId, ctx.uid, writers, a.notes, { seen: a.nico_lo_vio, hold: a.para_nico });
-    const see = `\nVer: ${APP}/requests/${a.requestId}`;
-    if (lane === 'nico') return `${name}: versión ${n} subida y EN ESPERA de Nico (${why}). El cliente aún no la ve; a Nico le llegó «Para tu ojo» al celular para aprobar y enviar, o ajustar.${see}`;
-    return `${name}: versión ${n} entregada al cliente (${why}); la solicitud pasó a Por aprobar.${lane === 'after' ? ' Nico la ve en su resumen del día.' : ''}${notice && 'status' in notice ? ` Aviso: ${notice.status}.` : ''}${see}`;
+    return await assigned(a.brandId, a.requestId, producer, async () => {
+      const writers: FileWriter[] = a.paths ? await Promise.all(a.paths.map(localWriter)) : await Promise.all((a.files ?? []).map(remoteWriter));
+      const { n, lane, why, notice } = await deliverVersion(a.brandId, a.requestId, ctx.uid, writers, a.notes, { seen: a.nico_lo_vio, hold: a.para_nico });
+      const see = `\nVer: ${APP}/requests/${a.requestId}`;
+      if (lane === 'nico') return `${name}: versión ${n} subida y EN ESPERA de Nico (${why}). El cliente aún no la ve; a Nico le llegó «Para tu ojo» al celular para aprobar y enviar, o ajustar.${see}`;
+      return `${name}: versión ${n} entregada al cliente (${why}); la solicitud pasó a Por aprobar.${lane === 'after' ? ' Nico la ve en su resumen del día.' : ''}${notice && 'status' in notice ? ` Aviso: ${notice.status}.` : ''}${see}`;
+    });
   }));
 }
 
