@@ -102,11 +102,15 @@ export async function queueWork(brandId: string, requestId: string, reason: 'new
         charge = { apCredits: cost, apMonth: credits.month, ...(need ? { apBank: need } : {}) };
       }
     }
-    await ref.update({
-      ...charge,
-      work: { state: 'queued', reason, queuedAt: now },
-      ...(approvePlan ? { 'plan.approved': true, 'plan.approvedAt': now, 'plan.approvedBy': 'autopilot', stage: 'work' } : {}),
-      updatedAt: now,
+    await db.runTransaction(async tx => {
+      const current = await tx.get(ref);
+      const state = current.get('producer') === 'chatgpt' ? 'chatgpt_pending' : 'queued';
+      tx.update(ref, {
+        ...charge,
+        work: { state, reason, queuedAt: now },
+        ...(approvePlan ? { 'plan.approved': true, 'plan.approvedAt': now, 'plan.approvedBy': 'autopilot', stage: 'work' } : {}),
+        updatedAt: now,
+      });
     });
     return true;
   } catch (e) {

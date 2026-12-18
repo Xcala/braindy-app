@@ -11,6 +11,8 @@ import { cuentaTabEn, cuentaTabEs } from './cuentaTabStrings';
 import { planFormEn, planFormEs } from './planFormStrings';
 import { contractEn, contractEs } from './contractStrings';
 import { costEn, costEs } from './costStrings';
+import { toolsEn, toolsEs } from './toolsStrings';
+import { agentPriceEn, agentPriceEs } from './agentPriceStrings';
 import { uxEn, uxEs } from './uxStrings';
 import { brainEn, brainEs } from './brainStrings';
 import { polishEn, polishEs } from './polishStrings';
@@ -34,6 +36,7 @@ import { waAccessEn, waAccessEs } from './waAccessStrings';
 import { versionEn, versionEs } from './versionStrings';
 import { viewerEn, viewerEs } from './viewerStrings';
 import { karolEn, karolEs } from './karolStrings';
+import { publishEn, publishEs } from './publishStrings';
 import { reuseEn, reuseEs } from './reuseStrings';
 import { appsViewEn, appsViewEs } from './appsViewStrings';
 import { sitePanelEn, sitePanelEs } from './sitePanelStrings';
@@ -187,7 +190,7 @@ const baseEn = {
   'assets.draft': 'Draft',
   'files.root': 'All files',
   'files.none': 'No files yet. Upload the first ones.',
-  'files.upload': 'Upload',
+  'files.upload': 'Upload', 'files.uploadFolder': 'Upload a folder', 'lib.dropHere': 'Drop files or folders here to upload them', 'files.uploadingN': 'File {i} of {n}', 'files.uploadedN': '{n} files uploaded.',
   'files.uploadError': 'The upload failed. Try again.',
   'files.previewError': 'This file cannot be previewed. Download it instead.',
   'status.active': 'Active',
@@ -252,7 +255,7 @@ const baseEn = {
   'login.writeNicolas': 'Write to Nicolas',
 } as const;
 
-export const en = { ...baseEn, ...proposalsEn, ...requestsEn, ...teamHomeEn, ...accessEn, ...reviewEn, ...onboardingEn, ...contractEn, ...billingEn, ...uxEn, ...brainEn, ...polishEn, ...criterioEn, ...studioEn, ...linksEn, ...brandEditEn, ...costEn, ...planEn, ...planFormEn, ...homeGridEn, ...whatsappEn, ...pwaEn, ...alertEn, ...appsViewEn, ...sitePanelEn, ...calendarEn, ...socialStatsEn, ...webStatsEn, ...adStatsEn, ...searchStatsEn, ...commentEditEn, ...aiHealthEn, ...qualityEn, ...outcomeEn, ...requestFilterEn, ...askPanelEn, ...requestsEmptyEn, ...cricketEn, ...brainMapEn, ...brainLoopEn, ...brainToolsEn, ...viewerEn, ...reuseEn, ...versionEn, ...adminNavEn, ...waAccessEn, ...logoDlEn, ...helpEn, ...resEn, ...wishEn, ...groupHomeEn, ...pageHeadEn, ...planProposalEn, ...karolEn, ...canDoEn, ...usageEn, ...menuEn, ...uxCompEn, ...pautaEn, ...cuentasEn, ...pagosEn, ...cuentaTabEn, ...releaseEn, ...todayEn, ...brandsAdminEn, ...libraryEn, ...guideEn, ...wrapEn, ...creditsEn, ...topUpEn, ...catalogEn } as const;
+export const en = { ...baseEn, ...proposalsEn, ...requestsEn, ...teamHomeEn, ...accessEn, ...reviewEn, ...onboardingEn, ...contractEn, ...billingEn, ...uxEn, ...brainEn, ...polishEn, ...criterioEn, ...studioEn, ...linksEn, ...brandEditEn, ...costEn, ...planEn, ...planFormEn, ...homeGridEn, ...whatsappEn, ...pwaEn, ...alertEn, ...appsViewEn, ...sitePanelEn, ...calendarEn, ...socialStatsEn, ...webStatsEn, ...adStatsEn, ...searchStatsEn, ...commentEditEn, ...aiHealthEn, ...qualityEn, ...outcomeEn, ...requestFilterEn, ...askPanelEn, ...requestsEmptyEn, ...cricketEn, ...brainMapEn, ...brainLoopEn, ...brainToolsEn, ...viewerEn, ...reuseEn, ...versionEn, ...adminNavEn, ...waAccessEn, ...logoDlEn, ...helpEn, ...resEn, ...wishEn, ...groupHomeEn, ...pageHeadEn, ...planProposalEn, ...karolEn, ...canDoEn, ...usageEn, ...menuEn, ...uxCompEn, ...pautaEn, ...cuentasEn, ...pagosEn, ...cuentaTabEn, ...releaseEn, ...todayEn, ...brandsAdminEn, ...libraryEn, ...guideEn, ...wrapEn, ...creditsEn, ...topUpEn, ...catalogEn, ...publishEn, ...toolsEn, ...agentPriceEn } as const;
 
 export type StringKey = keyof typeof en;
 
@@ -373,7 +376,7 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'assets.draft': 'Borrador',
   'files.root': 'Todos los archivos',
   'files.none': 'Todavía no hay archivos. Sube los primeros.',
-  'files.upload': 'Subir',
+  'files.upload': 'Subir', 'files.uploadFolder': 'Subir carpeta', 'lib.dropHere': 'Suelta aquí archivos o carpetas para subirlos', 'files.uploadingN': 'Archivo {i} de {n}', 'files.uploadedN': '{n} archivos subidos.',
   'files.uploadError': 'La subida falló. Intenta de nuevo.',
   'files.previewError': 'Este archivo no tiene vista previa. Descárgalo.',
   'status.active': 'Activa',
@@ -438,4 +441,4 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'login.writeNicolas': 'Escríbele a Nicolas',
 };
 
-export const es: Record<StringKey, string> = { ...baseEs, ...proposalsEs, ...requestsEs, ...teamHomeEs, ...accessEs, ...reviewEs, ...onboardingEs, ...contractEs, ...billingEs, ...uxEs, ...brainEs, ...polishEs, ...criterioEs, ...studioEs, ...linksEs, ...brandEditEs, ...costEs, ...planEs, ...planFormEs, ...homeGridEs, ...whatsappEs, ...pwaEs, ...alertEs, ...appsViewEs, ...sitePanelEs, ...calendarEs, ...socialStatsEs, ...webStatsEs, ...adStatsEs, ...searchStatsEs, ...commentEditEs, ...aiHealthEs, ...qualityEs, ...outcomeEs, ...requestFilterEs, ...askPanelEs, ...requestsEmptyEs, ...cricketEs, ...brainMapEs, ...brainLoopEs, ...brainToolsEs, ...viewerEs, ...reuseEs, ...versionEs, ...adminNavEs, ...waAccessEs, ...logoDlEs, ...helpEs, ...resEs, ...wishEs, ...groupHomeEs, ...pageHeadEs, ...planProposalEs, ...karolEs, ...canDoEs, ...usageEs, ...menuEs, ...uxCompEs, ...pautaEs, ...cuentasEs, ...pagosEs, ...cuentaTabEs, ...releaseEs, ...todayEs, ...brandsAdminEs, ...libraryEs, ...guideEs, ...wrapEs, ...creditsEs, ...topUpEs, ...catalogEs };
+export const es: Record<StringKey, string> = { ...baseEs, ...proposalsEs, ...requestsEs, ...teamHomeEs, ...accessEs, ...reviewEs, ...onboardingEs, ...contractEs, ...billingEs, ...uxEs, ...brainEs, ...polishEs, ...criterioEs, ...studioEs, ...linksEs, ...brandEditEs, ...costEs, ...planEs, ...planFormEs, ...homeGridEs, ...whatsappEs, ...pwaEs, ...alertEs, ...appsViewEs, ...sitePanelEs, ...calendarEs, ...socialStatsEs, ...webStatsEs, ...adStatsEs, ...searchStatsEs, ...commentEditEs, ...aiHealthEs, ...qualityEs, ...outcomeEs, ...requestFilterEs, ...askPanelEs, ...requestsEmptyEs, ...cricketEs, ...brainMapEs, ...brainLoopEs, ...brainToolsEs, ...viewerEs, ...reuseEs, ...versionEs, ...adminNavEs, ...waAccessEs, ...logoDlEs, ...helpEs, ...resEs, ...wishEs, ...groupHomeEs, ...pageHeadEs, ...planProposalEs, ...karolEs, ...canDoEs, ...usageEs, ...menuEs, ...uxCompEs, ...pautaEs, ...cuentasEs, ...pagosEs, ...cuentaTabEs, ...releaseEs, ...todayEs, ...brandsAdminEs, ...libraryEs, ...guideEs, ...wrapEs, ...creditsEs, ...topUpEs, ...catalogEs, ...publishEs, ...toolsEs, ...agentPriceEs };

@@ -161,5 +161,7 @@ export function patchOf(p: FirebaseFirestore.DocumentData, x: Input): { patch: R
     const note = x.levelNote !== undefined ? str(x.levelNote, 400) : lv.note;
     set('levels', { ...lv, items, recommended: rec, currency, ...(note !== undefined ? { note } : {}) }, 'niveles');
   }
+  // The proposal's own currency (the offer's prices read it): a Spanish proposal in dollars used to stay in COP (2026-12-15).
+  if ((x.currency === 'usd' || x.currency === 'cop') && x.currency !== p.currency) set('currency', x.currency, 'moneda');
   return { patch, changed };
 }

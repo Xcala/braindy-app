@@ -68,6 +68,8 @@ files.post('/brands/:brandId/assets/urls', async (c) => {
   return c.json({ urls });
 });
 
+/** The folder inside an uploaded folder a file came from («Fotos/Diciembre»), at most 5 levels, no «..». */
+export const cleanSubPath = (p: unknown) => String(p ?? '').split('/').map((x) => x.replace(/[\\\r\n]/g, ' ').trim()).filter((x) => x && x !== '.' && x !== '..').slice(0, 5).join('/').slice(0, 300);
 const cleanFolder = (p: unknown) => String(p ?? '').split('/').map((x) => x.replace(/[\\\r\n]/g, ' ').trim()).filter(Boolean).join('/').slice(0, 500);
 /** Folders the client may put things in: the ones they see, except approved deliveries, internal ones and Uploads itself. */
 async function clientFolderOk(brandId: string) {
@@ -110,7 +112,7 @@ files.post('/brands/:brandId/uploads', async (c) => {
   const access = await brandAccess(uid, brandId);
   if (!access.member || !(access.sections.includes('files') || access.sections.includes('requests'))) return c.json({ error: 'forbidden' }, 403);
 
-  const body = await c.req.json<{ fileName?: string; contentType?: string; size?: number; folder?: string }>();
+  const body = await c.req.json<{ fileName?: string; contentType?: string; size?: number; folder?: string; subPath?: string }>();
   const fileName = String(body.fileName ?? '').replace(/[\\/\r\n]/g, '_').slice(0, 200);
   const size = Number(body.size);
   const contentType = String(body.contentType || 'application/octet-stream').slice(0, 120);
@@ -120,7 +122,10 @@ files.post('/brands/:brandId/uploads', async (c) => {
   // NickMark can upload straight into any folder; the client into any folder they see (not approved deliveries or
   // internal ones); everything else lands in Uploads.
   const wanted = cleanFolder(body.folder);
-  const folder = wanted && (access.admin || (await clientFolderOk(brandId))(wanted)) ? wanted : 'Uploads';
+  const base = wanted && (access.admin || (await clientFolderOk(brandId))(wanted)) ? wanted : 'Uploads';
+  // A whole folder uploaded (12-17): each file keeps its sub-folder under where it lands.
+  const sub = cleanSubPath(body.subPath);
+  const folder = sub ? `${base}/${sub}`.slice(0, 500) : base;
   const id = `upl-${randomUUID()}`;
   const storagePath = `brands/${brandId}/uploads/${id}/${fileName}`;
   await db.doc(`brands/${brandId}/assets/${id}`).set({

@@ -75,7 +75,7 @@ adminInvoicing.put('/issuers/:id', async (c) => {
   const next = pickIssuer(b, prev, ISSUERS[id]);
   // The account number comes back masked: an empty or masked value keeps the stored one.
   if (!next.bank.accountNumber || String((b.bank as Record<string, unknown> | undefined)?.accountNumber ?? '').includes('*')) next.bank.accountNumber = prev.bank?.accountNumber ?? '';
-  if (!next.name || !next.docNumber) return c.json({ error: 'name_and_document' }, 400);
+  if (!next.name || (ISSUERS[id] !== 'US' && !next.docNumber)) return c.json({ error: 'name_and_document' }, 400);
   await ref.set({ ...next, nextReceipt: prev.nextReceipt ?? 1, updatedAt: now(), updatedBy: c.get('user').uid }, { merge: true });
   await audit('billing_issuer_saved', '-', c.get('user').uid, { issuerId: ref.id });
   return c.json({ issuer: issuerView(next) });

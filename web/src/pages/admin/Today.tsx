@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { useOpenWork, type WorkItem } from '../../team/useWork';
 import { GranolaInbox } from '../../team/GranolaInbox';
 import { AiAlert } from '../../costs/AiAlert';
+import { SharedQueue } from './SharedQueue';
 import { ReleaseCard, ReleaseLine, useRelease } from './ReleaseCard';
 import { BrandGroups, Capped, TodayRow, daysSince } from './TodayParts';
 import { dayLabel, daysFrom } from '../../lib/dates';
@@ -82,6 +83,7 @@ export function AdminToday() {
         )}
       </div>
       <AiAlert />
+      <SharedQueue />
       {new Date() < new Date(2027, 0, 1) && (
         <Link to="/admin/wrap" className="card row between g16 wr-offer" style={{ textDecoration: 'none' }}>
           <span className="col"><span className="w7">{t('wra.title')}</span><span className="t-sm t-mute">{t('wra.lede')}</span></span>

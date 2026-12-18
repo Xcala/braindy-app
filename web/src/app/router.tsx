@@ -29,6 +29,7 @@ import { Home } from '../pages/Home';
 import { AdminTeam } from '../pages/admin/Team';
 import { AdminWhatsapp } from '../pages/admin/Whatsapp';
 import { PublicReview } from '../pages/PublicReview';
+import { PublicPiece } from '../pages/PublicPiece';
 import { PublicUpload } from '../pages/PublicUpload';
 import { PublicShowcase } from '../pages/PublicShowcase';
 import { Settings } from '../pages/Settings';
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
   { path: '/u/:token', element: <PublicUpload />, errorElement: <RouteError /> },
   { path: '/entrar/:token', element: <EnterLink />, errorElement: <RouteError /> },
   { path: '/s/:token', element: <PublicShowcase />, errorElement: <RouteError /> },
+  { path: '/v/:token', element: <PublicPiece />, errorElement: <RouteError /> },
   {
     element: <RequireAuth />,
     errorElement: <RouteError />,
@@ -75,7 +77,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Landing /> },
           { path: 'home', element: <Home /> },
           { path: 'wrap', element: <WrapPage /> },
-          { path: 'brand', element: <MyBrand /> },
+          { path: 'brand', element: <Navigate to="/brand/visual" replace /> },
           { path: 'brand/docs', element: <Navigate to="/brand/visual" replace /> },
           { path: 'brand/brain', element: <BrandBrain /> },
           { path: 'brand/:view', element: <MyBrand /> },

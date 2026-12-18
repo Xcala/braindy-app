@@ -9,7 +9,7 @@ import './catalog.css';
  * The catalog inside "New request" (Nicolas 2026-12-06): everything Braindy makes, grouped, each with its price in
  * credits and how many times the brand's balance covers it. Tapping an item opens the request already filled in.
  */
-export function CatalogView({ credits, onPick, onBack, start = 'brand', owned = new Set<string>() }: { credits?: Credits | null; onPick: (it: CatalogItem) => void; onBack: () => void; start?: string; owned?: Set<string> }) {
+export function CatalogView({ credits, onPick, onBack, start = 'social', owned = new Set<string>() }: { credits?: Credits | null; onPick: (it: CatalogItem) => void; onBack: () => void; start?: string; owned?: Set<string> }) {
   const { t, lang } = useI18n();
   const cat = useCatalog();
   const [group, setGroup] = useState(start);
@@ -77,14 +77,22 @@ export function CatalogDoor({ onOpen, onPick, owned }: { onOpen: (group: string)
   const cat = useCatalog();
   const left = (g: string) => cat.items.filter((i) => i.group === g && !owned.has(i.id));
   const from = (g: string) => Math.min(...left(g).map((i) => i.credits));
-  // Groups where something is missing first; the big pieces it lacks, as direct buttons (12-06).
+  // In the catalog's order (most asked first, 12-16); groups where the brand already has everything go last.
   const groups = [...cat.groups].sort((a, b) => Number(!left(a.id).length) - Number(!left(b.id).length));
   const missing = NEEDS.filter((id) => !owned.has(id)).slice(0, 3).map((id) => cat.items.find((i) => i.id === id)!).filter(Boolean);
   return (
     <section className="cat-door col g12" aria-labelledby="cat-door-h">
       <div className="row between g8" style={{ alignItems: 'flex-end' }}>
         <span className="col g4"><h3 id="cat-door-h" className="h3" style={{ margin: 0 }}>{t('cat.title')}</h3><span className="t-xs t-mute">{t('cat.doorSub')}</span></span>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpen('brand')}>{t('cat.seeAll')}<Icon name="chevronRight" size={16} /></button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpen('social')}>{t('cat.seeAll')}<Icon name="chevronRight" size={16} /></button>
+      </div>
+      <div className="cat-door-grid">
+        {groups.map((g) => (
+          <button key={g.id} type="button" className="cat-door-btn" onClick={() => onOpen(g.id)}>
+            <span className="w7">{g.name[lang]}</span>
+            <span className="t-xs t-mute">{left(g.id).length ? t('cat.from', { n: fmt(from(g.id), lang) }) : t('cat.haveAll')}</span>
+          </button>
+        ))}
       </div>
       {missing.length > 0 && (
         <div className="col g8">
@@ -97,14 +105,6 @@ export function CatalogDoor({ onOpen, onPick, owned }: { onOpen: (group: string)
           ))}
         </div>
       )}
-      <div className="cat-door-grid">
-        {groups.map((g) => (
-          <button key={g.id} type="button" className="cat-door-btn" onClick={() => onOpen(g.id)}>
-            <span className="w7">{g.name[lang]}</span>
-            <span className="t-xs t-mute">{left(g.id).length ? t('cat.from', { n: fmt(from(g.id), lang) }) : t('cat.haveAll')}</span>
-          </button>
-        ))}
-      </div>
     </section>
   );
 }

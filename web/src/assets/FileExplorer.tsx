@@ -1,3 +1,4 @@
+import { droppedFiles } from './dropFiles';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type DragEvent } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -175,7 +176,7 @@ export function FileExplorer({ brandId, brandName, startPath = '', openId, hideA
   const dragProps = canDrop ? {
     onDragOver: (e: DragEvent) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } },
     onDragLeave: (e: DragEvent) => { if (e.currentTarget === e.target) setDragging(false); },
-    onDrop: (e: DragEvent) => { e.preventDefault(); setDragging(false); void dropUp.run(e.dataTransfer.files, path); },
+    onDrop: (e: DragEvent) => { e.preventDefault(); setDragging(false); void droppedFiles(e.dataTransfer).then((l) => dropUp.run(l, path)); },
   } : {};
 
   return (

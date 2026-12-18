@@ -45,7 +45,7 @@ export function MyAssets() {
       <VersionBar brand={current} versions={versions} viewing={ver} onView={setVer} work />
       {manage
           ? <FileExplorer brandId={current.id} brandName={current.name} hideApproved />
-          : <AllFiles brandId={current.id} version={bump} startFolder={params.get('folder') ?? ''} startOnly={params.get('only') ?? ''} openId={params.get('file') ?? undefined} />}
+          : <AllFiles brandId={current.id} version={bump} startFolder={params.get('folder') ?? ''} startOnly={params.get('only') ?? ''} openId={params.get('file') ?? undefined} onUploaded={() => setBump((n) => n + 1)} />}
     </div>
   );
 }

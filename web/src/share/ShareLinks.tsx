@@ -33,7 +33,7 @@ export function ShareLinks({ brandId }: { brandId: string }) {
 
   return (
     <div className="row g8 wrap">
-      <Popover align="right" className="btn btn-secondary" label={<><Icon name="upload" />{t('ul.btn')}</>}>
+      <Popover className="btn btn-secondary" label={<><Icon name="upload" />{t('ul.btn')}</>}>
         {() => (
           <div className="col g12">
             <p className="w7">{t('ul.title')}</p>
@@ -56,7 +56,7 @@ export function ShareLinks({ brandId }: { brandId: string }) {
           </div>
         )}
       </Popover>
-      <Popover align="right" className="btn btn-secondary" label={<><Icon name="grid" />{t('sh.btn')}</>}>
+      <Popover className="btn btn-secondary" label={<><Icon name="grid" />{t('sh.btn')}</>}>
         {() => (
           <div className="col g12">
             <p className="w7">{t('sh.title')}</p>

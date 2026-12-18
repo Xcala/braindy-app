@@ -9,14 +9,16 @@ const l = (es: string, en: string): L => ({ es, en });
 
 export type CatalogItem = { id: string; group: string; credits: number; category: string; name: L; desc: L; siteAdjust?: true };
 
+// What clients ask for most comes first (Nicolas 2026-12-16; counted over every request: pieces and social first,
+// websites and apps last).
 export const CATALOG_GROUPS: Array<{ id: string; name: L }> = [
+  { id: 'social', name: l('Redes', 'Social') },
+  { id: 'video', name: l('Video', 'Video') },
+  { id: 'docs', name: l('Documentos', 'Documents') },
   { id: 'brand', name: l('Marca', 'Brand') },
   { id: 'web', name: l('Sitio web', 'Website') },
   { id: 'app', name: l('Web app', 'Web app') },
   { id: 'agents', name: l('Agentes de IA', 'AI agents') },
-  { id: 'social', name: l('Redes', 'Social') },
-  { id: 'video', name: l('Video', 'Video') },
-  { id: 'docs', name: l('Documentos', 'Documents') },
 ];
 
 const i = (id: string, group: string, credits: number, category: string, name: L, desc: L = l('', ''), extra: Partial<CatalogItem> = {}): CatalogItem =>

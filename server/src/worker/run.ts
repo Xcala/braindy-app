@@ -11,23 +11,32 @@ import { join } from 'node:path';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 import { bucket } from '../requests.js';
-import { autopilotOf, workspaceFor, type Autopilot } from '../autopilot.js';
+import { COST, autopilotOf, costOf, workspaceFor, type Autopilot } from '../autopilot.js';
+import { keepAwake } from './awake.js';
 import { buildPrompt, type Job } from './prompt.js';
 import { ensureSteps } from '../brains/steps.js';
 import { watchSocialSync } from './socialSync.js';
+import { watchPublish } from './publish.js';
 
 const HOME = process.env.BRAINDY_WORKER_DIR ?? join(homedir(), 'braindy-worker');
-const LOCK = join(HOME, 'worker.lock');
 const MAX_MS = 2 * 60 * 60 * 1000; // a session gets two hours at most
+/** Sessions at once (Nicolas 2026-12-17: «hazlo»): two, never two of the same brand. BRAINDY_WORKER_SLOTS overrides. */
+const SLOTS = Math.max(1, Math.min(3, Number(process.env.BRAINDY_WORKER_SLOTS ?? 2) || 2));
+const lockOf = (slot: number) => join(HOME, slot ? `worker-${slot}.lock` : 'worker.lock');
+/** Brands with a session running in this process: a second slot never takes the same brand (same folders). */
+const activeBrands = new Set<string>();
+// A wait this long beats the «quick first» order, so a video never waits forever behind site tweaks.
+const STARVE_MS = 30 * 60_000;
 const now = FieldValue.serverTimestamp;
 
-function takeLock(): boolean {
+function takeLock(slot: number): boolean {
   mkdirSync(join(HOME, 'logs'), { recursive: true });
-  if (existsSync(LOCK)) {
-    const since = Number(readFileSync(LOCK, 'utf8').split(' ')[1] ?? 0);
+  const lock = lockOf(slot);
+  if (existsSync(lock)) {
+    const since = Number(readFileSync(lock, 'utf8').split(' ')[1] ?? 0);
     if (Date.now() - since < MAX_MS + 10 * 60_000) return false; // another run is still working
   }
-  writeFileSync(LOCK, `${process.pid} ${Date.now()}`);
+  writeFileSync(lock, `${process.pid} ${Date.now()}`);
   return true;
 }
 
@@ -43,23 +52,35 @@ async function recoverStale(brandId: string) {
   }
 }
 
-async function nextJob(): Promise<{ brandId: string; brandName: string; auto: Autopilot; ref: FirebaseFirestore.DocumentReference } | null> {
+type Next = { brandId: string; brandName: string; auto: Autopilot; ref: FirebaseFirestore.DocumentReference; quick: boolean };
+
+/** The next job across every autopilot brand (2026-12-17): quick ones first (a site tweak before a video), then the
+ *  oldest; anything waiting over 30 minutes goes first whatever its size. Skips brands another slot is working on. */
+async function nextJob(): Promise<Next | null> {
   const brands = await db.collection('brands').where('autopilot.on', '==', true).get();
+  const all: Array<Next & { cost: number; at: number }> = [];
   for (const b of brands.docs) {
+    if (activeBrands.has(b.id)) continue;
     const auto = await autopilotOf(b.id);
     if (!auto) continue;
     await recoverStale(b.id);
     const q = await db.collection(`brands/${b.id}/requests`).where('work.state', '==', 'queued').limit(10).get();
-    const first = q.docs.sort((x, y) => (x.get('work.queuedAt')?.toMillis?.() ?? 0) - (y.get('work.queuedAt')?.toMillis?.() ?? 0))[0];
-    if (first) return { brandId: b.id, brandName: String(b.get('name') ?? b.id), auto, ref: first.ref };
+    for (const d of q.docs) {
+      if (d.get('producer') === 'chatgpt') continue;
+      // A round of changes or a comment re-uses the piece: it is quicker than the request's first round.
+      const cost = d.get('work.reason') === 'new' ? costOf(d) : Math.min(costOf(d), COST.design);
+      all.push({ brandId: b.id, brandName: String(b.get('name') ?? b.id), auto, ref: d.ref, quick: costOf(d) <= COST.site, cost, at: d.get('work.queuedAt')?.toMillis?.() ?? 0 });
+    }
   }
-  return null;
+  const late = (j: { at: number }) => Date.now() - j.at > STARVE_MS;
+  all.sort((x, y) => Number(late(y)) - Number(late(x)) || (late(x) ? 0 : x.cost - y.cost) || x.at - y.at);
+  return all[0] ?? null;
 }
 
 async function claim(ref: FirebaseFirestore.DocumentReference) {
   return db.runTransaction(async (tx) => {
     const r = await tx.get(ref);
-    if (r.get('work.state') !== 'queued') return false;
+    if (r.get('producer') === 'chatgpt' || r.get('work.state') !== 'queued') return false;
     tx.update(ref, { 'work.state': 'running', 'work.startedAt': now(), 'work.host': hostname() });
     return true;
   });
@@ -96,6 +117,7 @@ async function downloadSource(brandId: string, from: { requestId?: string; versi
 
 // When the default model runs out of quota, the session runs again on this one instead of failing.
 const FALLBACK_MODEL = 'opus';
+const QUICK_MODEL = process.env.BRAINDY_QUICK_MODEL ?? 'sonnet';
 const LIMIT = /hit your .{0,40}limit|usage limit reached|limit · resets/i;
 const LOGIN = /Failed to authenticate|Please run \/login|Invalid API key|claude auth login/i;
 
@@ -131,11 +153,15 @@ function runClaude(cwd: string, prompt: string, logFile: string, model?: string)
 
 type Outcome = 'none' | 'busy' | 'ran' | 'login' | 'limit';
 
-async function runNext(): Promise<Outcome> {
-  if (!takeLock()) { console.log('worker: another run is active'); return 'busy'; }
+async function runNext(slot = 0): Promise<Outcome> {
+  if (!takeLock(slot)) { console.log('worker: another run is active'); return 'busy'; }
+  let brand = '';
   try {
     const job = await nextJob();
     if (!job) { console.log('worker: nothing queued'); return 'none'; }
+    // Another slot took this brand while we were reading the queue: leave it to that slot.
+    if (activeBrands.has(job.brandId)) return 'busy';
+    brand = job.brandId; activeBrands.add(brand);
     if (!(await claim(job.ref))) { console.log('worker: taken by another run'); return 'ran'; }
     const r = await job.ref.get();
     const requestId = job.ref.id;
@@ -165,8 +191,9 @@ async function runNext(): Promise<Outcome> {
       versions: versions.docs.map((v) => ({ n: Number(v.get('n')), state: String(v.get('approval.state') ?? ''), note: String(v.get('approval.note') ?? '') })),
     };
     const logFile = join(HOME, 'logs', `${new Date().toISOString().replace(/[:.]/g, '-')}-${job.brandId}-${requestId}.log`);
-    console.log(`worker: ${job.brandId}/${requestId} in ${cwd}`);
-    let { code, tail } = await runClaude(cwd, buildPrompt(jobData), logFile);
+    console.log(`worker[${slot}]: ${job.brandId}/${requestId} in ${cwd}${job.quick ? ' (quick)' : ''}`);
+    // Site tweaks (the 50-credit kind) run on the lighter model: they finish sooner and spend less of the usage limit.
+    let { code, tail } = await runClaude(cwd, buildPrompt(jobData), logFile, job.quick ? QUICK_MODEL : undefined);
     // Out of quota on the default model: run again on the fallback model before giving up.
     if (LIMIT.test(tail)) {
       console.log(`worker: limit reached, retrying on ${FALLBACK_MODEL}`);
@@ -186,7 +213,8 @@ async function runNext(): Promise<Outcome> {
       alertPc('limit', 'Braindy: Claude llegó a su límite de uso', 'Los pedidos en carta blanca esperan y se retoman solos cada 30 minutos.');
       return 'limit';
     }
-    const result = /RESULTADO:\s*(listo|fallo)([^\n]*)/i.exec(tail);
+    const result = /RESULTADO:\s*(listo|fallo|falta)([^\n]*)/i.exec(tail);
+    const missing = result?.[1]?.toLowerCase() === 'falta' ? result[2]!.replace(/^[\s:—-]+/, '').slice(0, 1000) : null;
     const ok = code === 0 && result?.[1]?.toLowerCase() === 'listo';
     // Done: whoever was still on it finished. Failed: the steps stay where they stopped.
     const left = ((await job.ref.get()).get('work.steps') as Array<{ state: string }> | undefined) ?? [];
@@ -194,33 +222,40 @@ async function runNext(): Promise<Outcome> {
       ...(ok ? { 'work.steps': left.map((s) => (s.state === 'doing' ? { ...s, state: 'done' } : s)), 'work.current': null } : {}),
       'work.state': ok ? 'done' : 'failed', 'work.finishedAt': now(), 'work.log': logFile,
       'work.summary': (result?.[2] ?? tail.slice(-600)).replace(/^[\s:—-]+/, '').slice(0, 1000),
+      // What the client must send (shown in the request with an upload box; a note with it re-queues the work).
+      'work.missing': missing,
     });
     return 'ran';
   } finally {
-    rmSync(LOCK, { force: true });
+    if (brand) activeBrands.delete(brand);
+    rmSync(lockOf(slot), { force: true });
   }
 }
 
 /** --watch: stays open (started at logon) and listens for queued requests of autopilot brands, so a session starts
  *  as soon as a client's WhatsApp message queues work, with no polling. Listener errors exit; Task Scheduler restarts. */
 function watch() {
-  let busy = false, again = false, pausedUntil = 0;
-  const drain = async () => {
+  let pausedUntil = 0;
+  const busy = new Set<number>(), again = new Set<number>();
+  // One loop per slot: each takes jobs until the queue is empty (or holds only brands another slot is on).
+  const slotLoop = async (slot: number) => {
     if (Date.now() < pausedUntil) return;
-    if (busy) { again = true; return; }
-    busy = true;
+    if (busy.has(slot)) { again.add(slot); return; }
+    busy.add(slot); keepAwake(true);
     try {
       do {
-        again = false;
+        again.delete(slot);
         let r: Outcome;
-        while ((r = await runNext()) === 'ran');
+        while ((r = await runNext(slot)) === 'ran') if (slot === 0) for (let s = 1; s < SLOTS; s++) void slotLoop(s);
         if (r === 'login' || r === 'limit') {
           const wait = (r === 'login' ? 10 : 30) * 60_000;
           pausedUntil = Date.now() + wait; setTimeout(() => void drain(), wait + 1000); break;
         }
-      } while (again);
-    } catch (e) { console.error('worker failed', e); } finally { busy = false; }
+      } while (again.has(slot));
+    } catch (e) { console.error(`worker[${slot}] failed`, e); } finally { busy.delete(slot); if (!busy.size) keepAwake(false); }
   };
+  // Slots start a few seconds apart so two never read the same queue at the same instant.
+  const drain = () => { for (let s = 0; s < SLOTS; s++) setTimeout(() => void slotLoop(s), s * 4000); };
   const fail = (e: unknown) => { console.error('worker: listener failed', e); process.exit(1); };
   const subs = new Map<string, () => void>();
   db.collection('brands').where('autopilot.on', '==', true).onSnapshot((s) => {
@@ -233,8 +268,9 @@ function watch() {
   }, fail);
   // The calendar's «Update» (Metricool) runs on its own queue, next to the requests.
   watchSocialSync(fail);
-  console.log(`worker: listening (${new Date().toISOString()})`);
+  watchPublish(fail);
+  console.log(`worker: listening, ${SLOTS} at once (${new Date().toISOString()})`);
 }
 
 if (process.argv.includes('--watch')) watch();
-else runNext().then(() => process.exit(0)).catch((e) => { console.error('worker failed', e); rmSync(LOCK, { force: true }); process.exit(1); });
+else runNext().then(() => process.exit(0)).catch((e) => { console.error('worker failed', e); rmSync(lockOf(0), { force: true }); process.exit(1); });

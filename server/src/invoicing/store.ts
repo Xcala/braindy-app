@@ -59,7 +59,7 @@ export type BillingDoc = {
 const clean = (v: unknown, max = 300) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const int = (v: unknown) => { const n = Math.round(Number(String(v ?? '').replace(/[^\d-]/g, ''))); return Number.isFinite(n) ? n : 0; };
 
-const DOC_TYPES: Record<Country, DocType[]> = { CO: ['CC', 'NIT'], US: ['EIN', 'ITIN', 'SSN'] };
+const DOC_TYPES: Record<Country, DocType[]> = { CO: ['CC', 'NIT'], US: ['EIN', 'ITIN'] };
 export function pickIssuer(b: Record<string, unknown>, prev?: Partial<Issuer>, country: Country = 'CO'): Issuer {
   const bank = (b.bank ?? {}) as Record<string, unknown>;
   const docType = (DOC_TYPES[country] as string[]).includes(String(b.docType)) ? (b.docType as DocType) : DOC_TYPES[country][0];

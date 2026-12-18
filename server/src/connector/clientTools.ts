@@ -3,6 +3,7 @@
 // credits), follow their requests, approve or ask for changes if they approve in the app, and find their files.
 // Every tool goes through clientBrand (their brands only) and the same section switches and approval rights as the app.
 // Never: accesses or passwords, billing, other brands, internal notes, unpublished versions, deliveries.
+import { known, type Producer } from '../assignment.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { db } from '../firebase.js';
@@ -43,7 +44,7 @@ async function latestFiles(brandId: string, requestId: string) {
   return `Versión ${v.id} (id para aprobar o pedir cambios: ${v.id}). Archivos, enlaces válidos ${LINK_HOURS} h:\n${links.join('\n')}`;
 }
 
-export function registerClientTools(server: McpServer, uid: string) {
+export function registerClientTools(server: McpServer, uid: string, producer?: Producer) {
   server.registerTool('braindy_my_brands', {
     title: 'Mis marcas en Braindy',
     description: 'Lists the brands this person can work with from Claude, what they can do in each (ask for work, approve) and the credits left. Call it first.',
@@ -115,9 +116,9 @@ export function registerClientTools(server: McpServer, uid: string) {
     const b = await clientBrand(uid, brandId);
     needs(b, 'requests');
     const out = await createRequest(b.id, uid, {
-      title: title ?? text.split('\n')[0]!.slice(0, 80), dueDate: dueDate ?? '', source: 'claude', language: 'Español',
+      title: title ?? text.split('\n')[0]!.slice(0, 80), dueDate: dueDate ?? '', source: known(producer), language: 'Español',
       cards: { product: { text, links: links ?? [] } },
-    });
+    }, known(producer));
     if ('error' in out) {
       if (out.error === 'quota') throw new Error('Ya se usaron los ajustes del sitio de este mes. Recarga créditos en la app o espera al próximo mes.');
       if (out.error === 'invalid_category') throw new Error('No entendí qué tipo de trabajo es. Di si es diseño, video, sitio web, redes, campaña o investigación.');

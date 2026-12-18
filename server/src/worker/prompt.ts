@@ -65,5 +65,7 @@ ${j.publish
 ## Al final
 Tu última línea debe ser exactamente una de estas:
 RESULTADO: listo — <qué entregaste y dónde quedó>
-RESULTADO: fallo — <qué impidió terminar>`;
+RESULTADO: falta — <lo que necesitas del cliente, en una o dos frases dichas a él: qué foto, archivo o dato falta y para qué>
+RESULTADO: fallo — <qué impidió terminar>
+Usa «falta» solo cuando lo único que impide terminar es material o un dato que debe mandar el cliente: él lo verá en el pedido con un botón para subirlo, y el trabajo se retoma solo. Si hay un avance, déjalo en la carpeta entrega.`;
 }

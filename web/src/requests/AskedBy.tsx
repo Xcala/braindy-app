@@ -8,9 +8,9 @@ export function AskedBy({ brandId, r }: { brandId: string; r: BrandRequest }) {
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const names = useMemberNames(brandId);
-  if (!r.createdBy) return null;
-  const name = r.createdBy === user?.uid ? t('req.you').toLowerCase() : names[r.createdBy] || t('rf.team');
+  const name = !r.createdBy ? t('rf.team') : r.createdBy === user?.uid ? t('req.you').toLowerCase() : names[r.createdBy] || t('rf.team');
   const at = r.createdAt?.toDate();
+  if (!at && !r.createdBy) return null;
   const when = at ? new Intl.DateTimeFormat(lang === 'es' ? 'es-CO' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(at) : '';
   const via = r.source === 'whatsapp' ? t('req.viaWa') : '';
   return (

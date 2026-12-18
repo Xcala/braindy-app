@@ -8,6 +8,7 @@ export interface AttachedFile { assetId: string; name: string; size: number; con
 export interface Card { text?: string; links?: string[]; files?: AttachedFile[] }
 
 export interface BrandRequest {
+  producer?: 'chatgpt' | 'claude';
   id: string;
   title: string;
   /** A website adjustment (found by this, not by its title, so it can be renamed). */
@@ -26,7 +27,7 @@ export interface BrandRequest {
   helperBrains: BrainId[];
   approvalLevel: 'self' | 'nicolas';
   /** The team at work for real (server/brains/steps.ts): one step per Brain, moved by the session doing the request. */
-  work?: { state?: string; current?: BrainId | null; steps?: WorkStep[]; ask?: { brain: BrainId; text: string; at: number } | null } | null;
+  work?: { state?: string; summary?: string; missing?: string | null; current?: BrainId | null; steps?: WorkStep[]; ask?: { brain: BrainId; text: string; at: number } | null } | null;
   /** Brand check the team ran before delivering (admin). */
   quality?: { score: number; passed: boolean; round: number; checks: Array<{ id: string; text: string; critical: boolean; ok: boolean; note?: string }> } | null;
   teamNotes?: { researcher?: string; marketer?: string; creator?: string; builder?: string; ai?: boolean } | null;
@@ -83,6 +84,8 @@ export interface RequestComment {
   kind?: string;
   /** Stars 1–5 on a delivery (kind "rating"). */
   rating?: number;
+  /** Photos and files sent with a note (kind "addendum"). */
+  files?: AttachedFile[];
   resolved?: boolean;
   createdAt?: Timestamp;
   editedAt?: Timestamp;

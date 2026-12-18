@@ -4,7 +4,7 @@ import { AddendaList } from './Addenda';
 import type { BrandRequest, RequestComment } from './types';
 
 /** What the client asked for, right above Approve, so the piece is checked against the request (Karol's wish). */
-export function AskedBox({ r, addenda }: { r: BrandRequest; addenda: RequestComment[] }) {
+export function AskedBox({ r, addenda, brandId }: { r: BrandRequest; addenda: RequestComment[]; brandId?: string }) {
   const { t } = useI18n();
   const text = r.cards?.product?.text;
   if (!text && !addenda.length) return null;
@@ -13,7 +13,7 @@ export function AskedBox({ r, addenda }: { r: BrandRequest; addenda: RequestComm
       <summary className="t-sm w7" style={{ cursor: 'pointer' }}>{t('kw.asked')} <span className="t-xs t-mute w4">· {t('kw.askedSub')}</span></summary>
       <div className="col g12" style={{ marginTop: '0.5rem', maxHeight: '14rem', overflowY: 'auto' }}>
         {text && <VersionNotes text={text} />}
-        <AddendaList items={addenda} />
+        <AddendaList items={addenda} brandId={brandId} />
       </div>
     </details>
   );
