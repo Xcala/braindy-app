@@ -180,6 +180,10 @@ const queue = () => tool(gpt, 'braindy_shared_queue', { action: 'list' });
 const target = { action: 'claim' as const, brandId: 'ipark', requestId: job.id };
 check('fresh queue stays with idle Claude', !(await queue()).includes(job.id));
 await legacy.update({ 'work.state': 'running' });
+const webQueue = (token: string, body: object) => app.request('/v1/admin/shared-queue', { method: 'POST',
+  headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+check('client cannot open shared queue', (await webQueue(juan.token, { action: 'list' })).status === 403);
+check('admin sees offer', (await (await webQueue(admin.token, { action: 'list' })).text()).includes(job.id));
 const offered = await queue();
 check('busy brand offers new app intake only', offered.includes(job.id) && offered.includes('brand_busy') && !offered.includes(requestId), offered);
 const claim = JSON.parse(await tool(gpt, 'braindy_shared_queue', target));
@@ -188,6 +192,13 @@ check('reserved work cannot be taken twice', (await queue()).includes('"reserved
 await tool(gpt, 'braindy_shared_queue', { action: 'release', key: claim.key });
 check('released work returns once', (await job.get()).get('work.state') === 'queued' && !(await queue()).includes(job.id));
 await legacy.update({ 'work.state': 'done' });
+const webJob = await newJob();
+await webJob.update({ 'work.queuedAt': new Date(Date.now() - 17 * 60_000) });
+const webResult = await (await webQueue(admin.token, { ...target, requestId: webJob.id })).json() as { claimed: boolean; key?: string };
+check('web claims same slot without leaking key', webResult.claimed && !webResult.key && (await queue()).includes(webJob.id));
+await db.doc('dispatch/chatgpt').update({ until: new Date(0) });
+await queue();
+check('expired untouched job returned', (await webJob.get()).get('work.state') === 'queued');
 const aged = await newJob();
 await aged.update({ 'work.queuedAt': new Date(Date.now() - 16 * 60_000) });
 check('aged work eligible', (await queue()).includes(aged.id));
