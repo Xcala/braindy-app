@@ -36,8 +36,9 @@ const T = {
   },
 } as const;
 
+// A US invoice never shows a Social Security number (Nicolas, 2026-12-18): only an EIN/ITIN, or nothing.
 const docLabel = (i: Issuer) =>
-  i.docType === 'EIN' || i.docType === 'ITIN' || i.docType === 'SSN' ? `${i.docType} ${i.docNumber}` : `${i.docType === 'NIT' ? 'NIT' : 'C.C.'} ${i.docNumber}${i.docCity ? ` de ${i.docCity}` : ''}`;
+  !i.docNumber || i.docType === 'SSN' ? '' : i.docType === 'EIN' || i.docType === 'ITIN' ? `${i.docType} ${i.docNumber}` : `${i.docType === 'NIT' ? 'NIT' : 'C.C.'} ${i.docNumber}${i.docCity ? ` de ${i.docCity}` : ''}`;
 
 function bankRows(i: Issuer, lang: Lang): string[] {
   const bk = i.bank;
@@ -81,7 +82,7 @@ export async function renderBillingPdf(x: PdfInput): Promise<Uint8Array> {
   d.y -= 4;
   center(cuenta ? t.owes : t.paidTo, 9, false, MUTE);
   center(x.issuer.name.toUpperCase(), 12, true);
-  center(docLabel(x.issuer), 9, false, MUTE);
+  if (docLabel(x.issuer)) center(docLabel(x.issuer), 9, false, MUTE);
   if (lang === 'en' && x.issuer.address) center(x.issuer.address, 8.5, false, MUTE);
   d.y -= 10;
 
@@ -128,7 +129,7 @@ export async function renderBillingPdf(x: PdfInput): Promise<Uint8Array> {
   }
   d.page.drawLine({ start: { x: d.left, y: top - 64 }, end: { x: d.left + 200, y: top - 64 }, thickness: 0.8, color: INK });
   d.text(x.issuer.name.toUpperCase(), d.left, top - 78, 10, true);
-  d.text(docLabel(x.issuer), d.left, top - 90, 9, false, MUTE);
+  if (docLabel(x.issuer)) d.text(docLabel(x.issuer), d.left, top - 90, 9, false, MUTE);
   d.y = top - 108;
 
   // 10. Bank box (cuentas only: a receipt is already paid).
