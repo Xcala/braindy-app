@@ -27,10 +27,22 @@ export async function listRequests(brandId: string, all = false, producer: Produ
     if (docs.length === 40 || page.size < 40) break;
     page = await query.startAfter(page.docs[page.size - 1]!).get();
   }
-  return docs.map((d) => ({ id: d.id, title: String(d.get('title') ?? ''), status: String(d.get('status') ?? ''), stage: String(d.get('stage') ?? ''), versionCount: Number(d.get('versionCount') ?? 0), dueDate: d.get('dueDate') ?? null, cancelled: !!d.get('cancelled'), held: (d.get('held') ?? null) as { versionId?: string; note?: string } | null }))
-    // A request the client cancelled is not work: shown only with all, marked.
-    .filter((r) => (all || ((r.status === 'in_production' || r.status === 'to_approve') && !r.cancelled)))
-    .map((r) => (r.cancelled ? { ...r, status: `${r.status} · CANCELADO por el cliente` } : r));
+  // A client decision is stored on the published version. Nico's private note lives on held.
+  const versions = docs.filter(d => !d.get('held') && d.get('status') === 'in_production' && d.get('latestVersion'))
+    .map(d => d.ref.collection('versions').doc(d.get('latestVersion')));
+  const changes = new Map<string, string>();
+  if (versions.length) {
+    for (const v of await db.getAll(...versions, { fieldMask: ['approval'] })) {
+      if (v.get('approval.state') === 'changes_requested') changes.set(v.ref.parent.parent!.id, String(v.get('approval.note') ?? ''));
+    }
+  }
+  return docs.map(d => ({
+    id: d.id, title: String(d.get('title') ?? ''),
+    status: String(d.get('status') ?? '') + (d.get('cancelled') ? ' · CANCELADO por el cliente' : ''),
+    stage: String(d.get('stage') ?? ''), versionCount: Number(d.get('versionCount') ?? 0),
+    dueDate: d.get('dueDate') ?? null, cancelled: !!d.get('cancelled'), changes: changes.get(d.id),
+    held: (d.get('held') ?? null) as { versionId?: string; note?: string } | null,
+  }));
 }
 
 export async function newRequest(brandId: string, uid: string, r: { text: string; title?: string; category?: string; dueDate?: string; links?: string[] }, producer: Producer) {

@@ -19,6 +19,8 @@ app.route('/', mcp);
 app.use('/v1/*', requireUser);
 app.route('/v1', connectorAuth);
 app.route('/v1/admin', adminClientConnector);
+const { adminRequests } = await import('../src/requests.js');
+app.route('/v1/admin', adminRequests);
 
 const check = (label: string, ok: boolean, extra: unknown = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} · ${label}`, ok ? '' : JSON.stringify(extra)); if (!ok) process.exitCode = 1; };
 async function user(email: string) {
@@ -125,6 +127,8 @@ check('brand off again: Juan is disconnected', cut.status === 401, cut);
 const gpt = (await connect(admin, 'https://chatgpt.com/connector_platform_oauth_redirect')).access!;
 const claude = (await connect(admin)).access!;
 await db.doc('brands/ipark').update({ autopilot: { on: true, workspaces: { default: 'demo' } } });
+const legacy = db.doc('brands/ipark/requests/legacy');
+await legacy.set({ title: 'Pedido previo', createdAt: new Date(), status: 'in_production' });
 const created = await tool(gpt, 'braindy_create_request', { brandId: 'ipark', title: 'Nueva pieza', text: 'Post para LinkedIn de la marca, formato 4:5.' });
 const requestId = /creada \(([\w-]+)\)/.exec(created)?.[1];
 check('ChatGPT creates a request', !!requestId, created);
@@ -134,6 +138,7 @@ check('kept off the Claude worker queue', initial.get('producer') === 'chatgpt' 
 await ref.update({ held: { versionId: 'v1', note: 'Aumentar titular' }, versionCount: 1 });
 const inbox = (access: string) => tool(access, 'braindy_requests', { brandId: 'ipark', all: true });
 check('only the creator receives the note', (await inbox(gpt)).includes('Aumentar titular') && !(await inbox(claude)).includes('Aumentar titular'));
+check('legacy stays with Claude', (await inbox(claude)).includes('Pedido previo') && !(await inbox(gpt)).includes('Pedido previo'));
 check('Claude keeps its requests', (await inbox(claude)).includes(reqId) && !(await inbox(gpt)).includes(reqId));
 const move = (token: string, expected: string, producer: string) => app.request(`/v1/admin/brands/ipark/requests/${requestId}/producer`, {
   method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ expected, producer }),
@@ -144,6 +149,9 @@ const args = { brandId: 'ipark', requestId };
 const step = (access: string) => tool(access, 'braindy_work_step', { ...args, brain: 'creator', state: 'done' });
 check('wrong connector cannot edit', (await step(claude)).includes('otro asistente'));
 check('correct connector can edit', (await step(gpt)).includes('Listo'));
+await ref.update({ productionLock: { until: new Date(Date.now() + 60_000) } });
+check('transfer blocked during upload', (await move(admin.token, 'chatgpt', 'claude')).status === 409);
+await ref.update({ productionLock: null });
 check('admin hands off', (await move(admin.token, 'chatgpt', 'claude')).status === 200);
 check('stale handoff refused', (await move(admin.token, 'chatgpt', 'claude')).status === 409);
 check('note follows the request', (await inbox(claude)).includes('Aumentar titular') && !(await inbox(gpt)).includes('Aumentar titular'));
@@ -154,6 +162,10 @@ await ref.update({ 'work.state': 'running' });
 check('running jobs stay put', (await move(admin.token, 'claude', 'chatgpt')).status === 409);
 await ref.update({ 'work.state': 'queued' });
 check('transfer back', (await move(admin.token, 'claude', 'chatgpt')).status === 200 && (await ref.get()).get('work.state') === 'chatgpt_pending');
+
+await ref.collection('versions').doc('v1').set({ published: true, approval: { state: 'changes_requested', note: 'Cambiar el fondo' } });
+await ref.update({ held: null, latestVersion: 'v1' });
+check('published edits follow the same owner', (await inbox(gpt)).includes('Cambiar el fondo') && !(await inbox(claude)).includes('Cambiar el fondo'));
 
 // 5. The admin still gets the full connector.
 const nico = await connect(admin);

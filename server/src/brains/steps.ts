@@ -2,6 +2,7 @@
 // The session doing the request (the PC worker or Nicolas's own Claude Code) moves them with braindy_work_step:
 // each Brain starts, finishes and leaves one line for the client, which is also its handoff to the next Brain.
 // The client sees it live on the request and on Home (TeamAtWork).
+import { assigned, type Producer } from '../assignment.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { FieldValue, type DocumentReference } from 'firebase-admin/firestore';
 import { z } from 'zod';
@@ -54,8 +55,6 @@ export async function setStep(ref: DocumentReference, brain: StepBrain, state: E
 }
 
 const show = (steps: Step[]) => steps.map((s, i) => `${i + 1}. ${s.brain}: ${s.state}${s.note ? ` — ${s.note}` : ''}`).join('\n');
-
-import { assigned, type Producer } from '../assignment.js';
 
 export function registerStepTools(server: McpServer, producer?: Producer) {
   server.registerTool('braindy_work_step', {

@@ -2,6 +2,7 @@
 // voice, what to avoid, what the client corrected before, sibling brands that must not appear) plus the basics.
 // The session doing the request reviews its own files against it and reports; the result stays on the request
 // (request.quality, admin only in the app). It does not pass with a failed critical item or under 85 points.
+import { assigned, type Producer } from '../assignment.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
@@ -51,8 +52,6 @@ export function scoreOf(items: CheckItem[], checks: Array<{ id: string; ok: bool
   const criticalFailed = items.filter((i) => i.critical && ok.get(i.id) !== true).map((i) => i.id);
   return { score, passed: score >= PASS_AT && criticalFailed.length === 0, criticalFailed };
 }
-
-import { assigned, type Producer } from '../assignment.js';
 
 export function registerQualityTools(server: McpServer, producer?: Producer) {
   server.registerTool('braindy_quality_checklist', {

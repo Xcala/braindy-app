@@ -3,6 +3,7 @@
 // credits), follow their requests, approve or ask for changes if they approve in the app, and find their files.
 // Every tool goes through clientBrand (their brands only) and the same section switches and approval rights as the app.
 // Never: accesses or passwords, billing, other brands, internal notes, unpublished versions, deliveries.
+import { known, type Producer } from '../assignment.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { db } from '../firebase.js';
@@ -42,8 +43,6 @@ async function latestFiles(brandId: string, requestId: string) {
   }));
   return `Versión ${v.id} (id para aprobar o pedir cambios: ${v.id}). Archivos, enlaces válidos ${LINK_HOURS} h:\n${links.join('\n')}`;
 }
-
-import { known, type Producer } from '../assignment.js';
 
 export function registerClientTools(server: McpServer, uid: string, producer?: Producer) {
   server.registerTool('braindy_my_brands', {

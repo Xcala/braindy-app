@@ -1,5 +1,6 @@
 // The Braindy connector's tools, shared by the local server (stdio, Nicolas's PC) and the remote one (/mcp on Cloud Run).
 // Local mode works with paths on disk; remote mode receives files inside the message or as https links.
+import { assigned, known, type Producer } from '../assignment.js';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { basename } from 'node:path';
@@ -28,7 +29,6 @@ import { registerClientSwitch } from './clientTools.js';
 import { FieldValue } from 'firebase-admin/firestore';
 
 export const APP = process.env.WEB_URL ?? 'https://braindy-app-staging.web.app';
-import { assigned, known, type Producer } from '../assignment.js';
 export interface ToolContext { mode: 'local' | 'remote'; uid: string; producer?: Producer }
 
 const reply = (text: string) => ({ content: [{ type: 'text' as const, text }] });
@@ -387,7 +387,7 @@ Ver: ${APP}/brand`;
   }, run(async ({ brandId, all }) => {
     await requireBrand(brandId);
     const list = await listRequests(brandId, all, known(producer));
-    return list.length ? list.map((r) => `${r.id} · ${r.title} · ${r.status}${r.versionCount ? ` · v${r.versionCount}` : ''}${r.dueDate ? ` · para ${r.dueDate}` : ''}${r.held ? ` · EN ESPERA de Nico (${r.held.versionId})${r.held.note ? `: pide ajustar «${r.held.note}»` : ''}` : ''}`).join('\n') : 'No hay solicitudes abiertas.';
+    return list.length ? list.map((r) => `${r.id} · ${r.title} · ${r.status}${r.versionCount ? ` · v${r.versionCount}` : ''}${r.dueDate ? ` · para ${r.dueDate}` : ''}${r.changes ? ` · Ajuste del cliente «${r.changes}»` : ''}${r.held ? ` · EN ESPERA de Nico (${r.held.versionId})${r.held.note ? `: pide ajustar «${r.held.note}»` : ''}` : ''}`).join('\n') : 'No hay solicitudes abiertas.';
   }));
 
   server.registerTool('braindy_create_request', {
