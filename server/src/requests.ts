@@ -11,6 +11,7 @@ import { notifyDelivery } from './review.js';
 import { noticeToBrand } from './wa/notices.js';
 import { proposePlan } from './brains/plan.js';
 import { recordLearning } from './brains/learn.js';
+import { sharedQueue } from './connector/queue.js';
 import { busy, owner, type Producer } from './assignment.js';
 import { queueWork } from './autopilot.js';
 import type { AuthEnv } from './auth.js';
@@ -288,6 +289,22 @@ const requireAdmin: MiddlewareHandler<AuthEnv> = async (c, next) => {
   await next();
 };
 adminRequests.use('*', requireAdmin);
+
+// The admin view uses the same atomic reservation as the assistant. Never expose the release key.
+adminRequests.post('/shared-queue', async c => {
+  const b = (await c.req.json().catch(() => null) ?? {}) as Record<string, unknown>;
+  if (b.action !== 'list' && b.action !== 'claim') return c.json({ error: 'invalid' }, 400);
+  if (b.action === 'claim' && (typeof b.brandId !== 'string' || typeof b.requestId !== 'string')) return c.json({ error: 'invalid' }, 400);
+  try {
+    const result = await sharedQueue(c.get('user').uid, {
+      action: b.action, brandId: String(b.brandId ?? ''), requestId: String(b.requestId ?? ''),
+    });
+    if ('claimed' in result) return c.json({ claimed: true, brandId: result.brandId, requestId: result.requestId });
+    return c.json(result);
+  } catch {
+    return c.json({ error: 'queue_changed' }, 409);
+  }
+});
 
 // A handoff moves the pending round, never the approval gate, billed credits or versions.
 adminRequests.post('/brands/:brandId/requests/:requestId/producer', async (c) => {
