@@ -92,7 +92,7 @@ requests.post('/brands/:brandId/requests', async (c) => {
 });
 
 /** Creates a request and routes it to its lead Brain (also used by the Braindy connector). */
-export async function createRequest(brandId: string, uid: string, b: Record<string, unknown>, producer: Producer = 'claude'): Promise<{ requestId: string } | { error: string }> {
+export async function createRequest(brandId: string, uid: string, b: Record<string, unknown>, producer?: Producer): Promise<{ requestId: string } | { error: string }> {
   // A group has no work of its own: each request goes to one company in it (siblings are never mixed).
   if ((await db.doc(`brands/${brandId}`).get()).get('kind') === 'group') return { error: 'group_brand' };
   type InFile = { assetId?: string; name?: string; size?: number; contentType?: string };
@@ -119,7 +119,9 @@ export async function createRequest(brandId: string, uid: string, b: Record<stri
   const item = catalogItem(b.catalogId);
   const ref = db.collection(`brands/${brandId}/requests`).doc();
   await ref.set({
-    producer,
+    producer: producer ?? 'claude',
+    // Only new automatic intake without a specified assistant may be shared.
+    ...(producer === undefined ? { automaticIntake: true } : {}),
     ...(quota.billable ? { billable: true } : {}),
     ...(from ? { from } : {}),
     // Picked from the catalog: the item id travels with the request and sets its price (costOf).
@@ -303,7 +305,7 @@ adminRequests.post('/brands/:brandId/requests/:requestId/producer', async (c) =>
     if (busy(r)) return 'busy';
     const pending = ['queued', 'chatgpt_pending'].includes(r.get('work.state'));
     tx.update(ref, {
-      producer, updatedAt: now(),
+      producer, automaticIntake: false, overflow: FieldValue.delete(), updatedAt: now(),
       ...(pending ? { 'work.state': producer === 'chatgpt' ? 'chatgpt_pending' : 'queued' } : {}),
     });
     tx.set(db.collection('audit').doc(), { type: 'request_producer', brandId, requestId, before: expected, after: producer, by, at: now() });
