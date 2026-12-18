@@ -66,6 +66,7 @@ async function nextJob(): Promise<Next | null> {
     await recoverStale(b.id);
     const q = await db.collection(`brands/${b.id}/requests`).where('work.state', '==', 'queued').limit(10).get();
     for (const d of q.docs) {
+      if (d.get('producer') === 'chatgpt') continue;
       // A round of changes or a comment re-uses the piece: it is quicker than the request's first round.
       const cost = d.get('work.reason') === 'new' ? costOf(d) : Math.min(costOf(d), COST.design);
       all.push({ brandId: b.id, brandName: String(b.get('name') ?? b.id), auto, ref: d.ref, quick: costOf(d) <= COST.site, cost, at: d.get('work.queuedAt')?.toMillis?.() ?? 0 });
@@ -79,7 +80,7 @@ async function nextJob(): Promise<Next | null> {
 async function claim(ref: FirebaseFirestore.DocumentReference) {
   return db.runTransaction(async (tx) => {
     const r = await tx.get(ref);
-    if (r.get('work.state') !== 'queued') return false;
+    if (r.get('producer') === 'chatgpt' || r.get('work.state') !== 'queued') return false;
     tx.update(ref, { 'work.state': 'running', 'work.startedAt': now(), 'work.host': hostname() });
     return true;
   });

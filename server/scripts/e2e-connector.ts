@@ -41,17 +41,17 @@ await member('otra', outsider.uid, 'otro@e2e.local', true);
 await db.doc('brands/otra/requests/secret1').set({ title: 'Pedido de otra marca', status: 'in_production', updatedAt: new Date(), createdAt: new Date() });
 
 // One OAuth round as Claude does it; returns the access token or the HTTP status where it stopped.
-async function connect(person: { token: string }) {
+async function connect(person: { token: string }, callback = 'https://claude.ai/api/mcp/auth_callback') {
   const verifier = randomBytes(32).toString('base64url');
   const challenge = createHash('sha256').update(verifier).digest('base64url');
-  const reg = await (await app.request('/oauth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: ['https://claude.ai/api/mcp/auth_callback'] }) })).json() as { client_id: string };
-  const auth = await app.request(`/oauth/authorize?client_id=${reg.client_id}&redirect_uri=${encodeURIComponent('https://claude.ai/api/mcp/auth_callback')}&response_type=code&code_challenge=${challenge}&code_challenge_method=S256&state=xyz`);
+  const reg = await (await app.request('/oauth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_name: 'Claude', redirect_uris: [callback] }) })).json() as { client_id: string };
+  const auth = await app.request(`/oauth/authorize?client_id=${reg.client_id}&redirect_uri=${encodeURIComponent(callback)}&response_type=code&code_challenge=${challenge}&code_challenge_method=S256&state=xyz`);
   const req = new URL(auth.headers.get('location')!).searchParams.get('req')!;
   const info = await (await app.request(`/v1/connector/requests/${req}`, { headers: { Authorization: `Bearer ${person.token}` } })).json() as { mode: string; brands: Array<{ name: string }> };
   const ok = await app.request(`/v1/connector/requests/${req}/approve`, { method: 'POST', headers: { Authorization: `Bearer ${person.token}`, 'Content-Type': 'application/json' }, body: '{}' });
   if (ok.status !== 200) return { info, status: ok.status };
   const code = new URL(((await ok.json()) as { redirect: string }).redirect).searchParams.get('code')!;
-  const tok = await app.request('/oauth/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: reg.client_id, redirect_uri: 'https://claude.ai/api/mcp/auth_callback', code_verifier: verifier }) });
+  const tok = await app.request('/oauth/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: reg.client_id, redirect_uri: callback, code_verifier: verifier }) });
   return { info, status: tok.status, access: tok.status === 200 ? ((await tok.json()) as { access_token: string }).access_token : null };
 }
 let id = 0;
@@ -120,6 +120,40 @@ check('a brand that is off cannot connect', out.status === 403 && out.info.mode 
 await setClientConnector('ipark', false, admin.uid);
 const cut = await rpc(access, 'tools/list');
 check('brand off again: Juan is disconnected', cut.status === 401, cut);
+
+// Same administrator, two OAuth apps. Deliberately use the same display name.
+const gpt = (await connect(admin, 'https://chatgpt.com/connector_platform_oauth_redirect')).access!;
+const claude = (await connect(admin)).access!;
+await db.doc('brands/ipark').update({ autopilot: { on: true, workspaces: { default: 'demo' } } });
+const created = await tool(gpt, 'braindy_create_request', { brandId: 'ipark', title: 'Nueva pieza', text: 'Post para LinkedIn de la marca, formato 4:5.' });
+const requestId = /creada \(([\w-]+)\)/.exec(created)?.[1];
+check('ChatGPT creates a request', !!requestId, created);
+const ref = db.doc(`brands/ipark/requests/${requestId}`);
+const initial = await ref.get();
+check('kept off the Claude worker queue', initial.get('producer') === 'chatgpt' && initial.get('work.state') === 'chatgpt_pending', initial.data());
+await ref.update({ held: { versionId: 'v1', note: 'Aumentar titular' }, versionCount: 1 });
+const inbox = (access: string) => tool(access, 'braindy_requests', { brandId: 'ipark', all: true });
+check('only the creator receives the note', (await inbox(gpt)).includes('Aumentar titular') && !(await inbox(claude)).includes('Aumentar titular'));
+check('Claude keeps its requests', (await inbox(claude)).includes(reqId) && !(await inbox(gpt)).includes(reqId));
+const move = (token: string, expected: string, producer: string) => app.request(`/v1/admin/brands/ipark/requests/${requestId}/producer`, {
+  method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ expected, producer }),
+});
+check('only admins can transfer', (await move(juan.token, 'chatgpt', 'claude')).status === 403);
+check('invalid target refused', (await move(admin.token, 'chatgpt', 'unknown')).status === 400);
+const args = { brandId: 'ipark', requestId };
+const step = (access: string) => tool(access, 'braindy_work_step', { ...args, brain: 'creator', state: 'done' });
+check('wrong connector cannot edit', (await step(claude)).includes('otro asistente'));
+check('correct connector can edit', (await step(gpt)).includes('Listo'));
+check('admin hands off', (await move(admin.token, 'chatgpt', 'claude')).status === 200);
+check('stale handoff refused', (await move(admin.token, 'chatgpt', 'claude')).status === 409);
+check('note follows the request', (await inbox(claude)).includes('Aumentar titular') && !(await inbox(gpt)).includes('Aumentar titular'));
+check('pending work moves to Claude', (await ref.get()).get('work.state') === 'queued');
+const rejected = await tool(gpt, 'braindy_deliver_version', { ...args, notes: 'v2', files: [{ name: 'test.txt', base64: 'YQ==' }] });
+check('former owner cannot deliver', rejected.includes('otro asistente') && (await ref.get()).get('versionCount') === 1, rejected);
+await ref.update({ 'work.state': 'running' });
+check('running jobs stay put', (await move(admin.token, 'claude', 'chatgpt')).status === 409);
+await ref.update({ 'work.state': 'queued' });
+check('transfer back', (await move(admin.token, 'claude', 'chatgpt')).status === 200 && (await ref.get()).get('work.state') === 'chatgpt_pending');
 
 // 5. The admin still gets the full connector.
 const nico = await connect(admin);

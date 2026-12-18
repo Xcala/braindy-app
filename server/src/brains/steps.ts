@@ -55,7 +55,9 @@ export async function setStep(ref: DocumentReference, brain: StepBrain, state: E
 
 const show = (steps: Step[]) => steps.map((s, i) => `${i + 1}. ${s.brain}: ${s.state}${s.note ? ` — ${s.note}` : ''}`).join('\n');
 
-export function registerStepTools(server: McpServer) {
+import { assigned, type Producer } from '../assignment.js';
+
+export function registerStepTools(server: McpServer, producer?: Producer) {
   server.registerTool('braindy_work_step', {
     title: 'Mover el paso de un Brain en una solicitud',
     description: 'El equipo trabaja por turnos en cada solicitud: researcher → marketer → creator → builder. Llama esto al empezar el turno de un Brain (state "doing"; la respuesta trae el cerebro de la marca: léelo y aplícalo) y al terminarlo (state "done", con una nota de una línea para el cliente: qué encontró o hizo, en el idioma de la marca, sin claves ni datos internos). Usa "skip" si ese Brain no tiene nada que hacer en esta solicitud. Si necesitas un dato del cliente para seguir, ponlo en ask (una pregunta corta; el cliente la responde en el pedido y su respuesta llega como detalle agregado; ask vacío la quita). El cliente lo ve en vivo, en una franja compacta.',
@@ -70,18 +72,20 @@ export function registerStepTools(server: McpServer) {
   }, async (a) => {
     try {
       await requireBrand(a.brandId);
-      const ref = db.doc(`brands/${a.brandId}/requests/${a.requestId}`);
-      const steps = await setStep(ref, a.brain, a.state, a.note, a.ask);
-      // A client's site adjustment takes its real size from the monthly quota once Builder finishes it.
-      let charged = '';
-      if (a.brain === 'builder' && a.state === 'done' && (await ref.get()).get('billable') === true) {
-        const credits = a.credits ?? 100;
-        await ref.update({ credits, creditsMonth: monthOf() });
-        charged = `\nCupo: ${credits} créditos este mes.`;
-      }
-      // Every Brain starts its turn with the brand's brain in front of it.
-      const brain = a.state === 'doing' ? await brainBlock(a.brandId, `Antes de trabajar, ${a.brain}: lee y aplica el cerebro de la marca; manda sobre tus criterios generales`) : '';
-      return { content: [{ type: 'text' as const, text: `Listo. Pasos ahora:\n${show(steps)}${charged}${brain}` }] };
+      return await assigned(a.brandId, a.requestId, producer, async () => {
+        const ref = db.doc(`brands/${a.brandId}/requests/${a.requestId}`);
+        const steps = await setStep(ref, a.brain, a.state, a.note, a.ask);
+        // A client's site adjustment takes its real size from the monthly quota once Builder finishes it.
+        let charged = '';
+        if (a.brain === 'builder' && a.state === 'done' && (await ref.get()).get('billable') === true) {
+          const credits = a.credits ?? 100;
+          await ref.update({ credits, creditsMonth: monthOf() });
+          charged = `\nCupo: ${credits} créditos este mes.`;
+        }
+        // Every Brain starts its turn with the brand's brain in front of it.
+        const brain = a.state === 'doing' ? await brainBlock(a.brandId, `Antes de trabajar, ${a.brain}: lee y aplica el cerebro de la marca; manda sobre tus criterios generales`) : '';
+        return { content: [{ type: 'text' as const, text: `Listo. Pasos ahora:\n${show(steps)}${charged}${brain}` }] };
+      });
     } catch (e) {
       return { content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }], isError: true };
     }

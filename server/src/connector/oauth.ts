@@ -60,11 +60,31 @@ oauth.get('/oauth/authorize', async (c) => {
   return c.redirect(`${APP}/conectar?req=${encodeURIComponent(ref.id)}`);
 });
 
-async function issueTokens(uid: string, clientId: string) {
+type Provider = 'claude' | 'chatgpt' | 'unknown';
+
+// Routing only. Identity and permissions still come from the signed-in Braindy account.
+function providerOf(uri: string): Provider {
+  try {
+    const { origin } = new URL(uri);
+    if (origin === 'https://chatgpt.com' || origin === 'https://chat.openai.com') return 'chatgpt';
+    if (origin === 'https://claude.ai' || origin === 'https://claude.com') return 'claude';
+  } catch { /* invalid callback */ }
+  return 'unknown';
+}
+
+async function tokenProvider(tok: FirebaseFirestore.DocumentSnapshot): Promise<Provider> {
+  if (tok.get('provider')) return tok.get('provider');
+  // Existing connections predate this field. Never infer from the self-reported app name.
+  const client = await db.collection('mcpClients').doc(tok.get('clientId')).get();
+  const providers = new Set<Provider>((client.get('redirectUris') ?? []).map(providerOf));
+  return providers.size === 1 ? [...providers][0]! : 'unknown';
+}
+
+async function issueTokens(uid: string, clientId: string, provider: Provider) {
   const access = secret(), refresh = secret();
   await db.batch()
-    .set(db.doc(`mcpTokens/${sha(access)}`), { uid, clientId, kind: 'access', expiresAt: later(ACCESS_TTL), createdAt: FieldValue.serverTimestamp() })
-    .set(db.doc(`mcpTokens/${sha(refresh)}`), { uid, clientId, kind: 'refresh', expiresAt: later(REFRESH_TTL), createdAt: FieldValue.serverTimestamp() })
+    .set(db.doc(`mcpTokens/${sha(access)}`), { uid, clientId, provider, kind: 'access', expiresAt: later(ACCESS_TTL), createdAt: FieldValue.serverTimestamp() })
+    .set(db.doc(`mcpTokens/${sha(refresh)}`), { uid, clientId, provider, kind: 'refresh', expiresAt: later(REFRESH_TTL), createdAt: FieldValue.serverTimestamp() })
     .commit();
   return { access_token: access, token_type: 'Bearer', expires_in: ACCESS_TTL / 1000, refresh_token: refresh, scope: 'braindy' };
 }
@@ -79,7 +99,7 @@ oauth.post('/oauth/token', async (c) => {
     if (expired(code.get('expiresAt')) || code.get('clientId') !== f.client_id || code.get('redirectUri') !== f.redirect_uri) return c.json(oauthError('invalid_grant'), 400);
     if (createHash('sha256').update(f.code_verifier ?? '').digest('base64url') !== code.get('codeChallenge')) return c.json(oauthError('invalid_grant', 'PKCE check failed'), 400);
     if (!(await mayConnect(code.get('uid')))) return c.json(oauthError('access_denied'), 403);
-    return c.json(await issueTokens(code.get('uid'), code.get('clientId')));
+    return c.json(await issueTokens(code.get('uid'), code.get('clientId'), providerOf(code.get('redirectUri'))));
   }
   if (f.grant_type === 'refresh_token') {
     const ref = db.doc(`mcpTokens/${sha(f.refresh_token ?? '')}`);
@@ -87,20 +107,22 @@ oauth.post('/oauth/token', async (c) => {
     if (!tok.exists || tok.get('kind') !== 'refresh' || expired(tok.get('expiresAt')) || (f.client_id && tok.get('clientId') !== f.client_id)) return c.json(oauthError('invalid_grant'), 400);
     await ref.delete(); // rotation: each refresh token works once
     if (!(await mayConnect(tok.get('uid')))) return c.json(oauthError('access_denied'), 403);
-    return c.json(await issueTokens(tok.get('uid'), tok.get('clientId')));
+    return c.json(await issueTokens(tok.get('uid'), tok.get('clientId'), await tokenProvider(tok)));
   }
   return c.json(oauthError('unsupported_grant_type'), 400);
 });
 
 /** The person behind a Bearer token on /mcp, or null. Re-checks the role on every call: admin, client (a brand switched on), or neither. */
-export async function tokenUser(header?: string): Promise<{ uid: string; admin: boolean } | null> {
+export async function tokenUser(header?: string): Promise<{ uid: string; admin: boolean; producer?: 'claude' | 'chatgpt' } | null> {
   const m = /^Bearer\s+(.+)$/i.exec(header ?? '');
   if (!m) return null;
   const tok = await db.doc(`mcpTokens/${sha(m[1].trim())}`).get();
   if (!tok.exists || tok.get('kind') !== 'access' || expired(tok.get('expiresAt'))) return null;
   const uid = String(tok.get('uid'));
-  if (await isAdmin(uid)) return { uid, admin: true };
-  return (await clientBrands(uid)).length ? { uid, admin: false } : null;
+  const provider = await tokenProvider(tok);
+  const producer = provider === 'unknown' ? undefined : provider;
+  if (await isAdmin(uid)) return { uid, admin: true, producer };
+  return (await clientBrands(uid)).length ? { uid, admin: false, producer } : null;
 }
 
 /** Signed-in endpoints used by the /conectar page in the web app (under /v1, so the Firebase user is known). */

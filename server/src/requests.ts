@@ -11,6 +11,7 @@ import { notifyDelivery } from './review.js';
 import { noticeToBrand } from './wa/notices.js';
 import { proposePlan } from './brains/plan.js';
 import { recordLearning } from './brains/learn.js';
+import { busy, owner, type Producer } from './assignment.js';
 import { queueWork } from './autopilot.js';
 import type { AuthEnv } from './auth.js';
 import { fileApproved } from './approvedFiles.js';
@@ -91,7 +92,7 @@ requests.post('/brands/:brandId/requests', async (c) => {
 });
 
 /** Creates a request and routes it to its lead Brain (also used by the Braindy connector). */
-export async function createRequest(brandId: string, uid: string, b: Record<string, unknown>): Promise<{ requestId: string } | { error: string }> {
+export async function createRequest(brandId: string, uid: string, b: Record<string, unknown>, producer: Producer = 'claude'): Promise<{ requestId: string } | { error: string }> {
   // A group has no work of its own: each request goes to one company in it (siblings are never mixed).
   if ((await db.doc(`brands/${brandId}`).get()).get('kind') === 'group') return { error: 'group_brand' };
   type InFile = { assetId?: string; name?: string; size?: number; contentType?: string };
@@ -118,6 +119,7 @@ export async function createRequest(brandId: string, uid: string, b: Record<stri
   const item = catalogItem(b.catalogId);
   const ref = db.collection(`brands/${brandId}/requests`).doc();
   await ref.set({
+    producer,
     ...(quota.billable ? { billable: true } : {}),
     ...(from ? { from } : {}),
     // Picked from the catalog: the item id travels with the request and sets its price (costOf).
@@ -284,6 +286,33 @@ const requireAdmin: MiddlewareHandler<AuthEnv> = async (c, next) => {
   await next();
 };
 adminRequests.use('*', requireAdmin);
+
+// A handoff moves the pending round, never the approval gate, billed credits or versions.
+adminRequests.post('/brands/:brandId/requests/:requestId/producer', async (c) => {
+  const { brandId, requestId } = c.req.param();
+  const { expected, producer } = (await c.req.json().catch(() => null) ?? {}) as Record<string, unknown>;
+  if (brandId.includes('/') || requestId.includes('/') || (producer !== 'claude' && producer !== 'chatgpt') ||
+      (expected !== 'claude' && expected !== 'chatgpt')) return c.json({ error: 'invalid' }, 400);
+  const ref = db.doc(`brands/${brandId}/requests/${requestId}`);
+  const by = c.get('user').uid;
+  const result = await db.runTransaction(async tx => {
+    const r = await tx.get(ref);
+    if (!r.exists) return 'missing';
+    if (owner(r) !== expected) return 'stale';
+    if (expected === producer) return 'ok';
+    if (busy(r)) return 'busy';
+    const pending = ['queued', 'chatgpt_pending'].includes(r.get('work.state'));
+    tx.update(ref, {
+      producer, updatedAt: now(),
+      ...(pending ? { 'work.state': producer === 'chatgpt' ? 'chatgpt_pending' : 'queued' } : {}),
+    });
+    tx.set(db.collection('audit').doc(), { type: 'request_producer', brandId, requestId, before: expected, after: producer, by, at: now() });
+    return 'ok';
+  });
+  if (result === 'missing') return c.json({ error: result }, 404);
+  if (result !== 'ok') return c.json({ error: result }, 409);
+  return c.json({ producer });
+});
 
 /** Plan: scope, first delivery date, note. Approving it lets the Brains start and the client see it. */
 adminRequests.post('/brands/:brandId/requests/:requestId/plan', async (c) => {
