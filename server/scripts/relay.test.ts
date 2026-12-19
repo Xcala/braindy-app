@@ -107,3 +107,18 @@ test('hosted transport, missing tokens stay unknown and budget stops further wor
   assert.ok(events.every(e=>Reflect.get(e,'tokens')===null));
   await assert.rejects(chatgptDraft(j,'',async t=>({...await reply(t),tokens:{input:99,output:4}}),'a/b',()=>{},50),/budget/);
 });
+import { compact, meter } from '../src/worker/contextMeter.js';
+test('routing preserves the brief, comments and exclusions and deduplicates rules',()=>{
+  const turn:Turn={role:'marketer',system:'Test. El JSON',specialty:'copy',turns:1,
+    input:JSON.stringify({brief:'Brief',brandContext:'Avoid: X\nAvoid: X\nTypography: Y\nVoice: Z',
+      team:{},comments:[{text:'Cambiar'}]})};
+  const packet=JSON.parse(compact(turn).input);
+  assert.deepEqual(packet.context,['Avoid: X','Voice: Z']);
+  assert.equal(packet.comments[0].text,'Cambiar');
+  assert.equal(packet.brief,'Brief');
+});
+test('wrong vocabulary fails closed',()=>assert.throws(()=>meter(new URL(import.meta.url).pathname),/invalid o200k/));
+test('o200k examples',{skip:!process.env.BRAINDY_O200K},()=>{
+  const count=meter(process.env.BRAINDY_O200K!);
+  assert.deepEqual(['','hello world','antidisestablishmentarianism','お誕生日おめでとう','2 + 2 = 4'].map(count),[0,2,6,8,7]);
+});
