@@ -4,6 +4,8 @@
 // version through the Braindy connector. Uses his gcloud login (application default credentials), like the connector.
 // Run: node node_modules/tsx/dist/cli.mjs server/src/worker/run.ts [--watch]   (from the main checkout; without
 // --watch it takes one job and exits)
+import {randomUUID} from 'node:crypto';
+import {appendFileSync} from 'node:fs';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, createWriteStream } from 'node:fs';
 import { homedir, hostname } from 'node:os';
@@ -14,7 +16,11 @@ import { bucket } from '../requests.js';
 import { COST, autopilotOf, costOf, workspaceFor, type Autopilot } from '../autopilot.js';
 import { keepAwake } from './awake.js';
 import { buildPrompt, type Job } from './prompt.js';
-import { ensureSteps } from '../brains/steps.js';
+import { smallEdit } from './savings.js';
+import { selected } from './relay.js';
+import { pilot } from './pilot.js';
+import { brandContext } from '../brains/context.js';
+import { ensureSteps, setStep, seedSteps } from '../brains/steps.js';
 import { watchSocialSync } from './socialSync.js';
 import { watchPublish } from './publish.js';
 
@@ -115,8 +121,6 @@ async function downloadSource(brandId: string, from: { requestId?: string; versi
   return out;
 }
 
-// When the default model runs out of quota, the session runs again on this one instead of failing.
-const FALLBACK_MODEL = 'opus';
 const QUICK_MODEL = process.env.BRAINDY_QUICK_MODEL ?? 'sonnet';
 const LIMIT = /hit your .{0,40}limit|usage limit reached|limit · resets/i;
 const LOGIN = /Failed to authenticate|Please run \/login|Invalid API key|claude auth login/i;
@@ -136,11 +140,11 @@ function alertPc(kind: string, title: string, body: string) {
   console.log(`worker: alert ${kind}: ${title}`);
 }
 
-function runClaude(cwd: string, prompt: string, logFile: string, model?: string): Promise<{ code: number | null; tail: string }> {
+function runClaude(cwd: string, prompt: string, logFile: string, sessionId: string, model?: string): Promise<{ code: number | null; tail: string }> {
   return new Promise((resolve) => {
     const log = createWriteStream(logFile);
     let tail = '';
-    const p = spawn('claude', ['-p', '--permission-mode', 'bypassPermissions', '--output-format', 'text', ...(model ? ['--model', model] : [])], {
+    const p = spawn('claude', ['-p', '--session-id', sessionId, '--permission-mode', 'bypassPermissions', '--output-format', 'text', ...(model ? ['--model', model] : [])], {
       cwd, shell: true, env: { ...process.env, BRAINDY_UID: 'autopilot' },
     });
     const keep = (d: Buffer) => { log.write(d); tail = (tail + d.toString()).slice(-4000); };
@@ -178,7 +182,8 @@ async function runNext(slot = 0): Promise<Outcome> {
       ...comments.docs.flatMap((c) => ((c.get('files') as Array<{ assetId?: string }> | undefined) ?? []).map((f) => f.assetId ?? '')),
     ].filter(Boolean);
     // A new round of work: the four Brains start again from the top (the client sees them move).
-    const steps = await ensureSteps(job.ref, true);
+    const trial = selected({brandId:job.brandId, requestId}, process.env.BRAINDY_RELAY_TARGET);
+    const steps = seedSteps(r.data()!);
     const folder = join(cwd, '_braindy', requestId);
     const files = await download(job.brandId, assetIds, join(folder, 'archivos'));
     const source = await downloadSource(job.brandId, r.get('from'), join(folder, 'pieza-aprobada'));
@@ -193,21 +198,55 @@ async function runNext(slot = 0): Promise<Outcome> {
     const logFile = join(HOME, 'logs', `${new Date().toISOString().replace(/[:.]/g, '-')}-${job.brandId}-${requestId}.log`);
     console.log(`worker[${slot}]: ${job.brandId}/${requestId} in ${cwd}${job.quick ? ' (quick)' : ''}`);
     // Site tweaks (the 50-credit kind) run on the lighter model: they finish sooner and spend less of the usage limit.
-    let { code, tail } = await runClaude(cwd, buildPrompt(jobData), logFile, job.quick ? QUICK_MODEL : undefined);
-    // Out of quota on the default model: run again on the fallback model before giving up.
-    if (LIMIT.test(tail)) {
-      console.log(`worker: limit reached, retrying on ${FALLBACK_MODEL}`);
-      ({ code, tail } = await runClaude(cwd, buildPrompt(jobData), logFile.replace(/\.log$/, `-${FALLBACK_MODEL}.log`), FALLBACK_MODEL));
+    let code: number | null;
+    let tail: string;
+    if (trial) {
+      try {
+        const ctx = await brandContext(job.brandId);
+        tail = await pilot(jobData, HOME, logFile, ctx.text,
+          async (role,state,reused) => {
+            const live = await job.ref.get();
+            if (live.get('producer') === 'chatgpt' || live.get('work.state') !== 'running') throw Error('ownership');
+            if (role === 'researcher' && state === 'doing') await ensureSteps(job.ref,true);
+            await setStep(job.ref,role,state,reused ? (ctx.lang === 'es' ? 'Reutilizado' : 'Reused') : undefined);
+          },
+          team => buildPrompt({ ...jobData, publish:false }, team));
+        code = 0;
+        writeFileSync(logFile, 'Pilot finished. See pilot/usage.jsonl.\n',{mode:0o600});
+      } catch {
+        await db.runTransaction(async tx => {
+          const live = await tx.get(job.ref);
+          if (live.get('producer') !== 'chatgpt' && live.get('work.state') === 'running') {
+            tx.update(job.ref, { 'work.state':'failed', 'work.current':null, 'work.finishedAt':now(),
+              'work.summary':'Piloto detenido. Revisar antes de continuar.' });
+          }
+        });
+        return 'ran';
+      }
+    } else {
+      const previous = r.get('work.steps') as Job['steps'] | undefined;
+      const minor = !assetIds.length && !r.get('from') && comments.size===1 && smallEdit(jobData)
+        && previous?.length===4 && previous.every(s=>s.state==='done');
+      if (minor && previous) {
+        jobData.steps=previous.map(s=>s.brain==='creator'||s.brain==='builder'
+          ? {brain:s.brain,state:'todo',task:s.task} : s);
+        await job.ref.update({'work.steps':jobData.steps,'work.current':null,quality:FieldValue.delete()});
+      } else jobData.steps=await ensureSteps(job.ref,true);
+      const sessionId=randomUUID();
+      try {
+        appendFileSync(join(HOME,'orders.jsonl'),JSON.stringify({session:sessionId,brand:job.brandId,request:requestId,at:new Date().toISOString()})+'\n',{mode:0o600});
+      } catch { console.warn('Could not record order attribution'); }
+      ({ code, tail } = await runClaude(cwd, buildPrompt(jobData,undefined,!!minor), logFile, sessionId, job.quick ? QUICK_MODEL : undefined));
     }
     // Claude Code logged out on this PC: nothing was done, so the request waits for the next run.
-    if (LOGIN.test(tail)) {
+    if (!trial && LOGIN.test(tail)) {
       await job.ref.update({ 'work.state': 'queued', 'work.summary': 'Claude Code no tiene sesión iniciada en el PC (claude → /login).', 'work.log': logFile });
       console.log('worker: Claude Code needs /login');
       alertPc('login', 'Braindy: el robot no tiene sesión de Claude', 'Los pedidos en carta blanca están en espera. Abre una terminal y escribe: claude setup-token');
       return 'login';
     }
-    // Both models out of quota: the request waits and the worker pauses; nothing is marked failed.
-    if (LIMIT.test(tail)) {
+    // Quota exhaustion never launches a second model.
+    if (!trial && LIMIT.test(tail)) {
       await job.ref.update({ 'work.state': 'queued', 'work.summary': 'En espera: Claude llegó a su límite de uso; se retoma solo.', 'work.log': logFile });
       console.log('worker: usage limit on every model');
       alertPc('limit', 'Braindy: Claude llegó a su límite de uso', 'Los pedidos en carta blanca esperan y se retoman solos cada 30 minutos.');

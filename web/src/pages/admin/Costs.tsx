@@ -1,3 +1,4 @@
+import { Operations } from '../../costs/Operations';
 import { useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { money } from '../../billing/useBilling';
@@ -57,6 +58,7 @@ export function AdminCosts() {
         </div>
       </div>
 
+      <Operations rows={c?.ledger} />
       {!c ? (
         <div className="col g16" aria-busy="true" aria-label={t('common.loading')}>
           <div className="skel" style={{ height: '8.5rem' }} />
