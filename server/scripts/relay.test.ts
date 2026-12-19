@@ -86,3 +86,24 @@ test('extra instructions force reanalysis',async t=>{
   await f.run({...change,comments:[{kind:'comment',text:'Aumentar el logo un 10% y cambiar el precio'}]});
   assert.equal(f.calls.length,8);
 });
+
+import { chatgptDraft } from '../src/worker/chatgpt.js';
+test('hosted draft cannot publish, cross requests or accept stale turns',async()=>{
+  let calls=0;
+  const bad=async()=>{calls++;return {id:'stale',text:'x'};};
+  await assert.rejects(chatgptDraft({...j,publish:true},'',bad,'a/b',()=>{}));
+  await assert.rejects(chatgptDraft(j,'',bad,'a/c',()=>{}));
+  assert.equal(calls,0);
+  await assert.rejects(chatgptDraft(j,'',bad,'a/b',()=>{}));
+  assert.equal(calls,1);
+});
+test('hosted transport, missing tokens stay unknown and budget stops further work',async()=>{
+  const events:object[]=[];
+  const reply=async(t:{id:string;role:string})=>({id:t.id,text:t.role==='builder'?'local draft':
+    JSON.stringify({decision:'pass',brief:t.role,check:'ok'})});
+  const out=await chatgptDraft(j,'',reply,'a/b',e=>events.push(e));
+  assert.equal(out.draft,'local draft');
+  assert.equal(events.length,4);
+  assert.ok(events.every(e=>Reflect.get(e,'tokens')===null));
+  await assert.rejects(chatgptDraft(j,'',async t=>({...await reply(t),tokens:{input:99,output:4}}),'a/b',()=>{},50),/budget/);
+});

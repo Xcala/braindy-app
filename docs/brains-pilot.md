@@ -24,3 +24,9 @@ Researcher contrasta los datos disponibles, Marketer revisa hechos y prepara el 
 ## Evaluación sin entregas reales
 
 Comparar en pruebas diez encargos emparejados de distintas especialidades. Revisar identidad, precisión, composición, cumplimiento del encargo y exportación a ciegas. Registrar aprobaciones a la primera, correcciones, llamadas, tokens de entrada y salida, caché por separado y duración. Comparar con el flujo de una sesión usando el mismo modelo y recursos. Rechazar la ampliación si empeora la calidad o el consumo por pieza aprobada. Cuatro sesiones pueden consumir más que una.
+
+## ChatGPT en sesión supervisada
+
+Desde server, `npx tsx scripts/chatgpt-draft.ts marca/pedido` conecta el coordinador a un anfitrión ChatGPT por JSONL. La primera línea contiene job (tipo Job con publish false) y context (texto de marca). Por cada turn el anfitrión encarga system e input a una sesión independiente del rol indicado y responde con id, text y, si existen, tokens con input y output. Los asesores responden con Advice en JSON dentro de text. Builder crea archivos en un directorio de prueba, devuelve un resumen y no recibe funciones de entrega. El anfitrión controla acceso a archivos, red y facturación. Usar una copia local de los originales y un contexto mínimo. No reenviar datos privados en la respuesta.
+
+La salida contiene registros usage y el draft con longitud del prompt anterior. Los tokens ausentes permanecen desconocidos. El umbral acumulado solo opera con mediciones aportadas. No hay conexión a API, cola, credenciales ni proveedor alterno. Este modo requiere orquestación desde ChatGPT y no lanza trabajos autónomos. La ejecución de una sesión usa cuota del plan. Usar pruebas offline si la cuenta tiene cobros adicionales habilitados.
