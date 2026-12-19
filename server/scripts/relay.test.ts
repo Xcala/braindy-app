@@ -122,3 +122,21 @@ test('o200k examples',{skip:!process.env.BRAINDY_O200K},()=>{
   const count=meter(process.env.BRAINDY_O200K!);
   assert.deepEqual(['','hello world','antidisestablishmentarianism','お誕生日おめでとう','2 + 2 = 4'].map(count),[0,2,6,8,7]);
 });
+import {memory,smallEdit} from '../src/worker/savings.js';
+test('small edits preserve QA, additional instructions and files force full flow',()=>{
+  assert.ok(smallEdit(change));
+  assert.ok(smallEdit({...change,comments:[{kind:'comment',text:'Centrar el titular'}]}));
+  assert.ok(!smallEdit({...change,comments:change.comments.concat(change.comments)}));
+  assert.ok(!smallEdit({...change,files:['new']}));
+  assert.match(buildPrompt(change,undefined,true),/Solo ejecuta Creator y Builder/);
+  assert.match(buildPrompt(change,undefined,true),/braindy_quality_report/);
+});
+test('brand and revision isolation',t=>{
+  const root=mkdtempSync(join(tmpdir(),'brain-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const m=memory(root,'a','one');
+  m.save('k',{decision:'pass',brief:'ok',check:'x'});
+  assert.equal(memory(root,'a','one').recall('k')?.brief,'ok');
+  assert.equal(memory(root,'b','one').recall('k'),undefined);
+  assert.equal(memory(root,'a','two').recall('k'),undefined);
+});

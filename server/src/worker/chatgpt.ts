@@ -1,4 +1,5 @@
 // Host-mediated ChatGPT transport. No API keys, child processes, automatic retries or delivery.
+import {memory} from './savings.js';
 import {compact,meter} from './contextMeter.js';
 import { relay, roles, type Turn } from './relay.js';
 import type { Job } from './prompt.js';
@@ -15,8 +16,15 @@ export async function chatgptDraft(j:Job, context:string, exchange:Exchange, tar
   const count=process.env.BRAINDY_O200K ? meter(process.env.BRAINDY_O200K) : null;
   let used=0;
   const runId=crypto.randomUUID();
+  const memo=process.env.BRAINDY_MEMORY_DIR && !j.files.length && !j.source?.length
+    ? memory(process.env.BRAINDY_MEMORY_DIR,j.brandId,context) : undefined;
   const result = await relay(j,context,{
-    recall:()=>undefined, save:()=>{}, step:async()=>{},
+    recall:k=>memo?.recall(k), save:(k,v)=>memo?.save(k,v), step:async(role,state,reused)=>{
+      if(state==='done' && reused){
+        seen.add(role);
+        record({runId,brand:j.brandId,request:j.requestId,role,reused:true,provider:'chatgpt',at:new Date().toISOString()});
+      }
+    },
     build:team=>JSON.stringify({title:j.title,brief:j.text,comments:j.comments,
       versions:j.versions.slice(-1),files:j.files,source:j.source,team,brand:context.slice(0,2400)}),
     call:async t=>{

@@ -1,7 +1,10 @@
 // JSON lines over stdin/stdout for a ChatGPT host. An explicit snapshot only, never watches a queue.
+import {join} from 'node:path';
+import {homedir} from 'node:os';
 import { createInterface } from 'node:readline';
 import { chatgptDraft } from '../src/worker/chatgpt.js';
 async function run(){
+  process.env.BRAINDY_MEMORY_DIR ??= join(homedir(),'braindy-worker','chatgpt-memory');
   const lines=createInterface({input:process.stdin,terminal:false});
   const iter=lines[Symbol.asyncIterator]();
   async function read(){

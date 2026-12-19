@@ -1,5 +1,6 @@
 // No model coordinates the team. Each invocation has one specialty and its own context.
 import { createHash } from 'node:crypto';
+import {smallEdit} from './savings.js';
 import type { Job } from './prompt.js';
 
 export const roles = ['researcher', 'marketer', 'creator', 'builder'] as const;
@@ -55,10 +56,7 @@ export function parseAdvice(raw: string): Advice {
 export async function relay(j: Job, context: string, h: Hooks) {
   const skills = specialties(j);
   const team: Partial<Team> = {};
-  // Only a strictly visual logo resize may reuse the previous strategic work.
-  // Creator and Builder still receive the complete change and must recheck the layout.
-  const resize = j.reason === 'changes' && j.versions.length > 0 && !j.files.length && !j.source?.length &&
-    !j.versions.at(-1)?.note && /^(aumentar|reducir) (el )?logo (un )?([1-9]|[12][0-9])%[.]?$/i.test(j.comments.at(-1)?.text.trim() ?? '');
+  const resize = smallEdit(j);
   const identity = context.split('\n').filter(line =>
     /^(Brand:|Rebranded:|Avoid:|Criterio |Colors:|Typography:)/.test(line));
   const briefContext = [...identity,...context.split('\n').filter(line=>!identity.includes(line))].join('\n');

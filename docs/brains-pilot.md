@@ -1,6 +1,6 @@
 # Piloto de producción por pedido
 
-Este cambio solo afecta al trabajador local cuando BRAINDY_RELAY_TARGET coincide exactamente con marca/pedido. No cambia la reunión inicial, el servidor de ChatGPT, las asignaciones ni las credenciales. Sin esa variable se conserva el flujo anterior, incluido su reintento con Opus.
+Este cambio solo afecta al trabajador local cuando BRAINDY_RELAY_TARGET coincide exactamente con marca/pedido. No cambia la reunión inicial, el servidor de ChatGPT, las asignaciones ni las credenciales. Sin esa variable se conserva el flujo anterior, sin reintentar con Opus.
 
 ## Antes de activarlo
 
@@ -38,3 +38,13 @@ Definir BRAINDY_O200K con la ruta local a o200k_base.tiktoken, publicado en http
 Agrupar usage por runId. local.input suma los campos system e input por separado. local.output mide el texto devuelto. local.before representa la entrada anterior reconstruida con las mismas respuestas. Es una comparación de contexto, sin una segunda inferencia. No incluye herramientas, razonamiento, imágenes, historial de sesión ni sobrecarga del modelo. tokens solo contiene telemetría del proveedor si se recibe. No sumar ambos contadores. El freno presupuestario prefiere la telemetría del anfitrión y usa el conteo de texto cuando falta. No limita cobros.
 
 El paquete conserva las instrucciones del cliente, comentarios y restricciones para todos. Filtra líneas etiquetadas según disciplina, elimina reglas idénticas y envía a Creator el control factual de Researcher junto con el mensaje de Marketer. Builder recibe las revisiones completas. Las reglas obligatorias deben ir en el brief o en Avoid, nunca solo en una etiqueta opcional.
+
+## Operación y actualización
+
+La recarga automática se controla en la cuenta personal de Claude. Este código no modifica ajustes de pago. En el trabajador normal, un límite deja el pedido en espera y conserva la pausa de 30 minutos, sin escalar a Opus. La ruta corta exige cuatro etapas previas completadas, una única corrección visual reconocida y ningún adjunto. El piloto de cuatro procesos continúa limitado al identificador configurado.
+
+El trabajador y el importador corren en el PC. Una vez integrada la rama, esperar a que terminen las sesiones en curso, actualizar la copia de main sin sobrescribir modificaciones locales y reiniciar el trabajador existente una vez. No lanzar dos instancias. Ejecutar primero desde server `npx tsx scripts/usage/import-sessions.ts --dry-run`. El importador convencional ahora consulta orders.jsonl y pilot/usage.jsonl en BRAINDY_WORKER_DIR para asociar sesiones a pedidos al importar. No infiere identificadores históricos. La web no instala el trabajador.
+
+Desde server ejecutar `npx tsx --test scripts/relay.test.ts scripts/operations.test.ts`. En ChatGPT, el anfitrión local usa una caché por contexto, marca y pedido en ~/braindy-worker/chatgpt-memory. BRAINDY_MEMORY_DIR vacío la desactiva. No se reutilizan entradas con archivos ni objeciones. Se dejan de leer tras 24 horas. Conservar el directorio privado.
+
+Costos de IA permite abrir un registro ChatGPT local sin enviarlo a la nube. Los totales de la suscripción no se modifican. Las plantillas tipográficas conservan colores, formato, fuente y textos en JSON. El SVG requiere la fuente instalada. La comprobación de márgenes, contraste y contenido no sustituye la revisión de marca.
