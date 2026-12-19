@@ -1,0 +1,32 @@
+# Piloto de producción por pedido
+
+Este cambio solo afecta al trabajador local cuando BRAINDY_RELAY_TARGET coincide exactamente con marca/pedido. No cambia la reunión inicial, el servidor de ChatGPT, las asignaciones ni las credenciales. Sin esa variable se conserva el flujo anterior, incluido su reintento con Opus.
+
+## Antes de activarlo
+
+1. Desde server ejecutar `npx tsx --test scripts/relay.test.ts` y `npm run typecheck`. Las pruebas inyectan un proveedor simulado y no envían datos.
+2. Usar un entorno aislado con una marca de prueba, sin publicación ni notificaciones a clientes. El trabajador normal sigue procesando otros pedidos si se usa sobre una cola compartida. No arrancar un segundo trabajador sobre la cola real.
+3. Verificar que el binario nativo claude esté en PATH y admita los argumentos de pilot.ts. Usar la sesión existente y comprobar la facturación y los límites del proveedor antes de gastar. No habilitar recargas. Builder requiere permisos previos sobre la carpeta y el conector. Si faltan, revisar el bloqueo sin ampliar permisos automáticamente.
+4. Solo en ese proceso definir BRAINDY_RELAY_TARGET con el identificador exacto, por ejemplo demo/pedido-interno-01. Eliminar la variable y reiniciar el proceso entre trabajos para volver al flujo habitual.
+
+## Responsabilidades
+
+Researcher contrasta los datos disponibles, Marketer revisa hechos y prepara el mensaje, Creator revisa el mensaje y concreta la dirección visual. Cada uno corre en un proceso distinto de Sonnet con una única respuesta sin herramientas. No inspeccionan archivos ni investigan en internet. Builder recibe los tres criterios y trabaja con los originales. Conserva la revisión visual y los controles de entrega existentes. La instrucción de no publicar no sustituye permisos de prueba. Una objeción detiene el proceso para revisión humana. No hay debate ilimitado ni un quinto agente.
+
+## Límites y auditoría
+
+- Contexto de marca de hasta 2400 caracteres con prioridad a identidad. Si el material compartido supera 9500 caracteres o el encargo final supera 24000, se detiene antes de enviar ese bloque.
+- En las tres primeras etapas se comprueba el consumo declarado tras cada respuesta. Si el acumulado supera 24000 tokens incluyendo caché, o falta la medición de entrada o salida, se detiene. Es un freno posterior. Builder tiene hasta 24 turnos y 45 minutos. No existe un límite monetario garantizado.
+- Una reserva local por revisión evita repeticiones. Ante error comprobar versiones, archivos y registros antes de decidir una recuperación manual. No retirar reservas durante trabajos activos.
+- El directorio pilot dentro de BRAINDY_WORKER_DIR (por defecto ~/braindy-worker) contiene usage.jsonl con fecha UTC, marca, pedido, rol, modelo, tokens y equivalente API cuando está disponible. No sumar el equivalente a los pagos ni duplicarlo con el importador. Los registros son locales y no cambian el panel.
+- Cada subdirectorio privado contiene decisiones y objeciones de la marca y pedido. No subirlos a Git. Las decisiones se reutilizan durante 24 horas. Los archivos permanecen hasta su eliminación local. Un cambio exclusivo de tamaño del logo del 1 al 29 por ciento puede conservar investigación y estrategia si sigue coincidiendo el contexto. Cualquier instrucción adicional exige rehacer el análisis.
+
+## Evaluación sin entregas reales
+
+Comparar en pruebas diez encargos emparejados de distintas especialidades. Revisar identidad, precisión, composición, cumplimiento del encargo y exportación a ciegas. Registrar aprobaciones a la primera, correcciones, llamadas, tokens de entrada y salida, caché por separado y duración. Comparar con el flujo de una sesión usando el mismo modelo y recursos. Rechazar la ampliación si empeora la calidad o el consumo por pieza aprobada. Cuatro sesiones pueden consumir más que una.
+
+## ChatGPT en sesión supervisada
+
+Desde server, `npx tsx scripts/chatgpt-draft.ts marca/pedido` conecta el coordinador a un anfitrión ChatGPT por JSONL. La primera línea contiene job (tipo Job con publish false) y context (texto de marca). Por cada turn el anfitrión encarga system e input a una sesión independiente del rol indicado y responde con id, text y, si existen, tokens con input y output. Los asesores responden con Advice en JSON dentro de text. Builder crea archivos en un directorio de prueba, devuelve un resumen y no recibe funciones de entrega. El anfitrión controla acceso a archivos, red y facturación. Usar una copia local de los originales y un contexto mínimo. No reenviar datos privados en la respuesta.
+
+La salida contiene registros usage y el draft con longitud del prompt anterior. Los tokens ausentes permanecen desconocidos. El umbral acumulado solo opera con mediciones aportadas. No hay conexión a API, cola, credenciales ni proveedor alterno. Este modo requiere orquestación desde ChatGPT y no lanza trabajos autónomos. La ejecución de una sesión usa cuota del plan. Usar pruebas offline si la cuenta tiene cobros adicionales habilitados.
