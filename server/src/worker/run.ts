@@ -17,7 +17,7 @@ import { buildPrompt, type Job } from './prompt.js';
 import { selected } from './relay.js';
 import { pilot } from './pilot.js';
 import { brandContext } from '../brains/context.js';
-import { ensureSteps, setStep } from '../brains/steps.js';
+import { ensureSteps, setStep, seedSteps } from '../brains/steps.js';
 import { watchSocialSync } from './socialSync.js';
 import { watchPublish } from './publish.js';
 
@@ -181,7 +181,8 @@ async function runNext(slot = 0): Promise<Outcome> {
       ...comments.docs.flatMap((c) => ((c.get('files') as Array<{ assetId?: string }> | undefined) ?? []).map((f) => f.assetId ?? '')),
     ].filter(Boolean);
     // A new round of work: the four Brains start again from the top (the client sees them move).
-    const steps = await ensureSteps(job.ref, true);
+    const trial = selected({brandId:job.brandId, requestId}, process.env.BRAINDY_RELAY_TARGET);
+    const steps = trial ? seedSteps(r.data()!) : await ensureSteps(job.ref, true);
     const folder = join(cwd, '_braindy', requestId);
     const files = await download(job.brandId, assetIds, join(folder, 'archivos'));
     const source = await downloadSource(job.brandId, r.get('from'), join(folder, 'pieza-aprobada'));
@@ -196,7 +197,6 @@ async function runNext(slot = 0): Promise<Outcome> {
     const logFile = join(HOME, 'logs', `${new Date().toISOString().replace(/[:.]/g, '-')}-${job.brandId}-${requestId}.log`);
     console.log(`worker[${slot}]: ${job.brandId}/${requestId} in ${cwd}${job.quick ? ' (quick)' : ''}`);
     // Site tweaks (the 50-credit kind) run on the lighter model: they finish sooner and spend less of the usage limit.
-    const trial = selected(jobData, process.env.BRAINDY_RELAY_TARGET);
     let code: number | null;
     let tail: string;
     if (trial) {
@@ -206,6 +206,7 @@ async function runNext(slot = 0): Promise<Outcome> {
           async (role,state,reused) => {
             const live = await job.ref.get();
             if (live.get('producer') === 'chatgpt' || live.get('work.state') !== 'running') throw Error('ownership');
+            if (role === 'researcher' && state === 'doing') await ensureSteps(job.ref,true);
             await setStep(job.ref,role,state,reused ? (ctx.lang === 'es' ? 'Reutilizado' : 'Reused') : undefined);
           },
           team => buildPrompt({ ...jobData, publish:false }, team));

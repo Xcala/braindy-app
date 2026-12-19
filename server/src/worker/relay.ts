@@ -59,9 +59,12 @@ export async function relay(j: Job, context: string, h: Hooks) {
   // Creator and Builder still receive the complete change and must recheck the layout.
   const resize = j.reason === 'changes' && j.versions.length > 0 && !j.files.length && !j.source?.length &&
     !j.versions.at(-1)?.note && /^(aumentar|reducir) (el )?logo (un )?([1-9]|[12][0-9])%[.]?$/i.test(j.comments.at(-1)?.text.trim() ?? '');
+  const identity = context.split('\n').filter(line =>
+    /^(Brand:|Rebranded:|Avoid:|Criterio |Colors:|Typography:)/.test(line));
+  const briefContext = [...identity,...context.split('\n').filter(line=>!identity.includes(line))].join('\n');
   const shared = {
     brand:j.brandId, request:j.requestId, title:j.title, category:j.category, reason:j.reason,
-    brief:j.text, comments:j.comments, latest:j.versions.at(-1), brandContext:context.slice(0,2400),
+    brief:j.text, comments:j.comments, latest:j.versions.at(-1), brandContext:briefContext.slice(0,2400),
     attachments:[...j.files,...(j.source ?? [])].map(f => f.split(/[\\/]/).pop()),
   };
   // Never silently truncate client instructions. Oversize jobs require human routing.
@@ -83,7 +86,10 @@ export async function relay(j: Job, context: string, h: Hooks) {
     const prior = h.recall(key);
     await h.step(role,'doing');
     const advice = prior ?? parseAdvice(await h.call(turn));
-    if (advice.decision === 'block') throw Error('blocked:' + role);
+    if (advice.decision === 'block') {
+      h.save(key + '-objection', advice);
+      throw Error('blocked:' + role);
+    }
     if (!prior && !reusable) h.save(key, advice);
     team[role] = advice;
     await h.step(role,'done',!!prior);

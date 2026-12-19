@@ -71,3 +71,18 @@ test('new evidence, brand or context invalidates reuse',async t=>{
   await f.run({...change,files:['new.pdf']});
   assert.equal(f.calls.length,16);
 });
+test('identity remains visible even with long history and new strategic work stays isolated',async t=>{
+  const f=fixture(t);
+  await f.run(j,'History: '+'x'.repeat(5000)+'\nTypography: Example\nColors: #abc');
+  const shared=JSON.parse(f.calls[0].input);
+  assert.match(shared.brandContext,/Typography: Example/);
+  assert.match(shared.brandContext,/Colors: #abc/);
+  assert.equal(shared.brandContext.length,2400);
+  assert.ok(f.calls.slice(0,3).every(c=>args(c).includes('--tools') && !args(c).includes('bypassPermissions')));
+});
+test('extra instructions force reanalysis',async t=>{
+  const f=fixture(t);
+  await f.run();
+  await f.run({...change,comments:[{kind:'comment',text:'Aumentar el logo un 10% y cambiar el precio'}]});
+  assert.equal(f.calls.length,8);
+});
