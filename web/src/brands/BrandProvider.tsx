@@ -103,7 +103,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     if (!profile) return;
     if (isAdmin) {
       return onSnapshot(collection(db, 'brands'), (snap) => {
-        setBrands(snap.docs.map((d) => toBrand(d.id, d.data())).sort((a, b) => a.name.localeCompare(b.name)));
+        setBrands(snap.docs.filter((d) => !d.get('deleted')).map((d) => toBrand(d.id, d.data())).sort((a, b) => a.name.localeCompare(b.name)));
         setLoading(false);
       });
     }
@@ -114,7 +114,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     const watch = (id: string) => {
       if (unsubs.has(id)) return;
       unsubs.set(id, onSnapshot(doc(db, 'brands', id), (snap) => {
-        if (snap.exists()) {
+        if (snap.exists() && !snap.get('deleted')) {
           const data = snap.data();
           found.set(id, toBrand(id, data));
           if (data.kind === 'group') ((data.descendants as string[]) ?? []).forEach(watch);

@@ -14,6 +14,9 @@ export const brandsAdminEn = {
   'brandsA.archiveBody': 'Its team keeps its files, but it leaves the active list and stops receiving work. You can activate it again anytime.',
   'brandsA.archiveCta': 'Archive brand', 'brandsA.archiveGroupCta': 'Archive group',
   'brandsA.archivedNote': 'Archived: it does not receive work.', 'brandsA.reactivate': 'Activate again',
+  'brandsA.deleteCta': 'Delete brand', 'brandsA.deleteTitle': 'Delete {name}?',
+  'brandsA.deleteBody': 'It disappears from every list, for you and its team. Use it for brands created by mistake.',
+  'brandsA.deleted': '{name} deleted',
 };
 
 export const brandsAdminEs: Record<keyof typeof brandsAdminEn, string> = {
@@ -31,4 +34,7 @@ export const brandsAdminEs: Record<keyof typeof brandsAdminEn, string> = {
   'brandsA.archiveBody': 'Su equipo conserva sus archivos, pero sale de las activas y deja de recibir trabajo. Puedes volver a activarla cuando quieras.',
   'brandsA.archiveCta': 'Archivar marca', 'brandsA.archiveGroupCta': 'Archivar grupo',
   'brandsA.archivedNote': 'Archivada: no recibe trabajo.', 'brandsA.reactivate': 'Activar de nuevo',
+  'brandsA.deleteCta': 'Borrar marca', 'brandsA.deleteTitle': '¿Borrar {name}?',
+  'brandsA.deleteBody': 'Desaparece de todas las listas, para ti y para su equipo. Úsalo con marcas creadas por error.',
+  'brandsA.deleted': '{name} borrada',
 };
