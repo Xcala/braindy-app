@@ -274,7 +274,7 @@ async function runNext(slot = 0): Promise<Outcome> {
 /** --watch: stays open (started at logon) and listens for queued requests of autopilot brands, so a session starts
  *  as soon as a client's WhatsApp message queues work, with no polling. Listener errors exit; Task Scheduler restarts. */
 function watch() {
-  let pausedUntil = 0;
+  let pausedUntil = 0, limits = 0;
   const busy = new Set<number>(), again = new Set<number>();
   // One loop per slot: each takes jobs until the queue is empty (or holds only brands another slot is on).
   const slotLoop = async (slot: number) => {
@@ -284,11 +284,15 @@ function watch() {
     try {
       do {
         again.delete(slot);
-        let r: Outcome;
-        while ((r = await runNext(slot)) === 'ran') if (slot === 0) for (let s = 1; s < SLOTS; s++) void slotLoop(s);
+        let r: Outcome | undefined;
+        // A slot that started before another one hit the limit checks the pause again before each job; else it took the
+        // job the other had just put back and spent a second session on the same limit (PequeLoop, 12-19: 21 sessions).
+        while (Date.now() >= pausedUntil && (r = await runNext(slot)) === 'ran') { limits = 0; if (slot === 0) for (let s = 1; s < SLOTS; s++) void slotLoop(s); }
+        if (Date.now() < pausedUntil) break;
         if (r === 'login' || r === 'limit') {
-          const wait = (r === 'login' ? 10 : 30) * 60_000;
-          pausedUntil = Date.now() + wait; setTimeout(() => void drain(), wait + 1000); break;
+          // On the limit, wait longer each time it is still there (30 min, 1 h, 2 h, up to 4 h), so a weekly cap is not retried all day.
+          const wait = r === 'login' ? 10 * 60_000 : Math.min(240, 30 * 2 ** limits++) * 60_000;
+          pausedUntil = Date.now() + wait; console.log(`worker: paused ${wait / 60_000} min (${r})`); setTimeout(() => void drain(), wait + 1000); break;
         }
       } while (again.has(slot));
     } catch (e) { console.error(`worker[${slot}] failed`, e); } finally { busy.delete(slot); if (!busy.size) keepAwake(false); }
