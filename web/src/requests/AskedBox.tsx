@@ -13,7 +13,7 @@ export function AskedBox({ r, addenda, brandId }: { r: BrandRequest; addenda: Re
       <summary className="t-sm w7" style={{ cursor: 'pointer' }}>{t('kw.asked')} <span className="t-xs t-mute w4">· {t('kw.askedSub')}</span></summary>
       <div className="col g12" style={{ marginTop: '0.5rem', maxHeight: '14rem', overflowY: 'auto' }}>
         {text && <VersionNotes text={text} />}
-        <AddendaList items={addenda} brandId={brandId} />
+        <AddendaList items={addenda} brandId={brandId} requestId={r.id} />
       </div>
     </details>
   );

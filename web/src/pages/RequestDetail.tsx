@@ -113,7 +113,7 @@ export function RequestDetail() {
           <p className="label">{t('req.brief')}</p>
           <BriefSummary brandId={current.id} r={r} />
           {(addenda.length > 0 || r.status === 'in_production' || r.status === 'to_approve') && (
-            <div className="card card-tight col g16"><AddendaList items={addenda} brandId={current.id} />{r.status !== 'approved' && r.status !== 'published' && !r.cancelled && <AddendumForm brandId={current.id} requestId={r.id} missing={r.work?.state === 'failed' ? r.work.missing ?? undefined : undefined} />}</div>
+            <div className="card card-tight col g16"><AddendaList items={addenda} brandId={current.id} requestId={r.id} />{r.status !== 'approved' && r.status !== 'published' && !r.cancelled && <AddendumForm brandId={current.id} requestId={r.id} missing={r.work?.state === 'failed' ? r.work.missing ?? undefined : undefined} />}</div>
           )}
         </div>
         <div className="col g12">

@@ -12,7 +12,7 @@ import { AttachedFiles } from './AttachedFiles';
 /** Details added to a request after it was sent (Karol's wish): comments of kind "addendum", listed under the brief
  *  and beside Approve. A note can carry photos and any file. The worker reads them with the rest of the comments, and a
  *  note on a request whose work stopped (or was delivered) puts it back to work on brands with free action. */
-export function AddendaList({ items, brandId }: { items: RequestComment[]; brandId?: string }) {
+export function AddendaList({ items, brandId, requestId }: { items: RequestComment[]; brandId?: string; requestId?: string }) {
   const { t, lang } = useI18n();
   if (!items.length) return null;
   return (
@@ -22,7 +22,7 @@ export function AddendaList({ items, brandId }: { items: RequestComment[]; brand
         {items.map((c) => (
           <li key={c.id} className="t-sm" style={{ whiteSpace: 'pre-line' }}>
             {c.text} <span className="t-xs t-mute">· {c.createdAt?.toDate().toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'short' })}</span>
-            {brandId && <AttachedFiles brandId={brandId} files={c.files} />}
+            {brandId && <AttachedFiles brandId={brandId} files={c.files} requestId={requestId} commentId={c.id} owner={c.author} />}
           </li>
         ))}
       </ul>

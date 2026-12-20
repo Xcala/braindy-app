@@ -1,5 +1,5 @@
 import {useMemo,useState} from 'react';
-import {group,readUsage,initial,layout,type Row,type Design} from './operations';
+import {group,readUsage,initial,layout,type Row,type Design} from './operationsData';
 
 function Ledger({rows}:{rows:Row[]}){
   const list=useMemo(()=>group(rows),[rows]);
