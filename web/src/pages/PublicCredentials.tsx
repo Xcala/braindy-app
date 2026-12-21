@@ -5,7 +5,7 @@ import { LangToggle } from '../i18n/LangToggle';
 import { Icon } from '../components/Icon';
 import type { PublicBrand } from '../share/api';
 import { publicCredApi, type CredItem } from '../credentials/api';
-import { CATALOG, GROUPS, GROUP_LABEL, type CredPlatform } from '../credentials/catalog';
+import { CATALOG, GROUPS, GROUP_LABEL, type CredGroup, type CredPlatform } from '../credentials/catalog';
 import { CredCard } from '../credentials/CredCard';
 import { looksLikeSecret } from '../accesses/secretNotes';
 import '../share/share.css';
@@ -32,7 +32,7 @@ export function PublicCredentials() {
   const toggle = (p: CredPlatform) => setRows((cur) => picked(p.name) ? cur.filter((r) => r.custom || r.platform !== p.name)
     : [...cur, blank({ key: p.name, platform: p.name, link: p.url, group: GROUP_LABEL[p.group],
       signIn: /analytics|ads|business/i.test(p.name) ? 'google' : 'password' })]);
-  const addOther = () => setRows((cur) => [...cur, blank({ key: `o-${Date.now()}`, custom: true, group: GROUP_LABEL.apps })]);
+  const addOther = (g: CredGroup) => setRows((cur) => [...cur, blank({ key: `o-${Date.now()}`, custom: true, group: GROUP_LABEL[g] })]);
   const patch = (key: string, p: Partial<Row>) => setRows((cur) => cur.map((r) => (r.key === key ? { ...r, ...p } : r)));
   const remove = (key: string) => setRows((cur) => cur.filter((r) => r.key !== key));
 
@@ -108,7 +108,7 @@ export function PublicCredentials() {
                   {picked(p.name) && <Icon name="check" size={14} />}{p.name}
                 </button>
               ))}
-              {g === 'apps' && <button type="button" className="kf-chip is-add" onClick={addOther}>+ {t('kf.other')}</button>}
+              <button type="button" className="kf-chip is-add" onClick={() => addOther(g)}>+ {t(`kf.other.${g}`)}</button>
             </div>
           </div>
         ))}
