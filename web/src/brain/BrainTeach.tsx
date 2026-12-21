@@ -14,13 +14,18 @@ const GAP_TOPIC: Partial<Record<string, Topic>> = {
 export const AREA_TOPICS: Record<Area, Topic[]> = {
   voice: ['voice'], strategy: ['position', 'audiences', 'goals', 'competitors'], rules: ['avoid'], identity: [], work: [], talks: [],
 };
+/** Teaching never closes: once a gap is filled, there is always room to add more. */
+export const ALL_TOPICS: Topic[] = ['voice', 'position', 'audiences', 'goals', 'competitors', 'avoid'];
 
 /** «Lo que aún no sabe»: each gap with its way to teach it (a question in words, or a request for files). */
 export function BrainGaps({ gaps, onTeach }: { gaps: StringKey[]; onTeach: (topics: Topic[]) => void }) {
   const { t } = useI18n();
   return (
     <section className="card card-tight col g12" aria-labelledby="h-bb-gaps">
-      <div className="col g4"><h2 className="h3" id="h-bb-gaps">{t('bb.gaps')}</h2><p className="t-sm t-mute">{t('bb.gapsSub')}</p></div>
+      <div className="row between g8 wrap">
+        <div className="col g4"><h2 className="h3" id="h-bb-gaps">{t('bb.gaps')}</h2><p className="t-sm t-mute">{t('bb.gapsSub')}</p></div>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => onTeach(ALL_TOPICS)}>{t('bb.teachMore')}</button>
+      </div>
       {gaps.length ? (
         <ul className="bb-gaps">
           {gaps.slice(0, 8).map((g) => {
