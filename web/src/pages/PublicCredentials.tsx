@@ -20,11 +20,15 @@ export function PublicCredentials() {
   const { t } = useI18n();
   const [brand, setBrand] = useState<PublicBrand | null>(null);
   const [gone, setGone] = useState(false);
-  const [sender, setSender] = useState('');
+  const nameKey = `kf-name-${token.slice(0, 8)}`;
+  const [sender, setSenderState] = useState(() => { try { return localStorage.getItem(nameKey) ?? ''; } catch { return ''; } });
+  const setSender = (v: string) => { setSenderState(v); try { localStorage.setItem(nameKey, v); } catch { /* storage blocked */ } };
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  /** Sent in this visit, and in the last send. The form never waits for all of them: what is ready goes, the rest stays. */
   const [done, setDone] = useState(0);
+  const [last, setLast] = useState(0);
 
   useEffect(() => { setGone(false); setBrand(null); publicCredApi.get(token).then((r) => setBrand(r.brand), () => setGone(true)); }, [token]);
 
@@ -36,18 +40,19 @@ export function PublicCredentials() {
   const patch = (key: string, p: Partial<Row>) => setRows((cur) => cur.map((r) => (r.key === key ? { ...r, ...p } : r)));
   const remove = (key: string) => setRows((cur) => cur.filter((r) => r.key !== key));
 
-  const ready = rows.filter((r) => r.platform.trim());
+  const isReady = (r: Row) => !!r.platform.trim() && (r.signIn === 'password' ? !!(r.username.trim() || r.password) : !!r.username.trim());
+  const ready = rows.filter(isReady);
+  const pending = rows.length - ready.length;
   async function send() {
     setError('');
     if (!sender.trim()) return setError(t('kf.needName'));
-    const empty = ready.find((r) => r.signIn === 'password' ? !r.username.trim() && !r.password : !r.username.trim());
-    if (empty) return setError(`${empty.platform}: ${t('kf.needOne')}`);
     const secret = ready.find((r) => looksLikeSecret(r.notes));
     if (secret) return setError(t('kf.secretNote', { platform: secret.platform }));
     setBusy(true);
     try {
       const r = await publicCredApi.send(token, sender.trim(), ready.map(({ key: _k, custom: _c, ...i }) => i));
-      setDone(r.saved); setRows([]);
+      const sent = new Set(ready.map((x) => x.key));
+      setDone((n) => n + r.saved); setLast(r.saved); setRows((cur) => cur.filter((x) => !sent.has(x.key)));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       const b = (e as { body?: { error?: string; platform?: string } }).body;
@@ -78,13 +83,14 @@ export function PublicCredentials() {
     </div>
   );
 
-  if (done) return shell(
+  if (done && !rows.length) return shell(
     <div className="col g16">
       {head}
       <div className="card col g12" role="status">
         <p className="h3 row g8" style={{ margin: 0 }}><Icon name="check" />{t('kf.doneTitle')}</p>
         <p className="t-mute" style={{ margin: 0 }}>{t('kf.doneLead', { n: String(done) })}</p>
-        <button className="btn btn-secondary self-start" onClick={() => setDone(0)}>{t('kf.more')}</button>
+        <p className="t-sm" style={{ margin: 0 }}>{t('kf.comeBack')}</p>
+        <button className="btn btn-secondary self-start" onClick={() => { setDone(0); setLast(0); }}>{t('kf.more')}</button>
       </div>
     </div>,
   );
@@ -92,6 +98,12 @@ export function PublicCredentials() {
   return shell(
     <div className="col g16 kf-page">
       {head}
+      {last > 0 && (
+        <div className="card col g6 kf-partial" role="status">
+          <p className="w7 row g8" style={{ margin: 0 }}><Icon name="check" />{t('kf.partialTitle', { n: String(last) })}</p>
+          <p className="t-sm t-mute" style={{ margin: 0 }}>{t('kf.partialLead')}</p>
+        </div>
+      )}
       <label className="card col g6">
         <span className="w7">{t('kf.you')}</span>
         <input className="input" value={sender} placeholder={t('kf.youPh')} autoComplete="name" onChange={(e) => setSender(e.target.value)} />
@@ -122,8 +134,9 @@ export function PublicCredentials() {
 
       <div className="kf-bar">
         {error && <p className="kf-err t-sm" role="alert">{error}</p>}
+        {!error && pending > 0 && <p className="kf-hint t-xs t-mute">{t('kf.pendingHint', { n: String(pending) })}</p>}
         <button className="btn btn-primary kf-send" disabled={busy || !ready.length} onClick={send}>
-          <Icon name="lock" size={16} />{busy ? t('kf.sending') : t('kf.send', { n: String(ready.length) })}
+          <Icon name="lock" size={16} />{busy ? t('kf.sending') : (ready.length === 1 ? t('kf.send1') : t('kf.send', { n: String(ready.length) }))}
         </button>
       </div>
     </div>,
