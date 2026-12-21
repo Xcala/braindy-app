@@ -28,6 +28,7 @@ describe('Brand links', () => {
   it('only the admin creates, edits and deletes links', async () => {
     await assertSucceeds(setDoc(doc(as(env, ADMIN), 'brands/brand-a/links/app1'), link({ title: 'App de pedidos' })));
     await assertSucceeds(setDoc(doc(as(env, ADMIN), 'brands/brand-a/links/r1'), link({ section: 'research', title: 'Market map' })));
+    await assertSucceeds(setDoc(doc(as(env, ADMIN), 'brands/brand-a/links/ag1'), link({ section: 'agents', title: 'Agente de WhatsApp' })));
     await assertFails(setDoc(doc(as(env, OWNER), 'brands/brand-a/links/app2'), link()));
     await assertFails(deleteDoc(doc(as(env, OWNER), 'brands/brand-a/links/web')));
     await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'brands/brand-a/links/web')));

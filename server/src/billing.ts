@@ -7,8 +7,11 @@ import { brandAccess } from './access.js';
 import { stripe, stripeConfigured, toMinor, verifyWebhook } from './stripe.js';
 import { notify } from './notify.js';
 import { recordHostingSignup } from './hosting.js';
-import { isHostingEvent, onHostingEvent } from './hostingBrand.js';
+import { isHostingEvent, onHostingEvent, renewsAt } from './hostingBrand.js';
 import type { AuthEnv } from './auth.js';
+import { addPack } from './adjustQuota.js';
+import { addApPack } from './apCredits.js';
+import { onCuentaPaid } from './invoicing/card.js';
 
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
 const now = () => FieldValue.serverTimestamp();
@@ -215,6 +218,24 @@ stripeWebhook.post('/stripe', async (c) => {
   const seen = db.doc(`stripeEvents/${evt.id}`);
   if ((await seen.get()).exists) return c.json({ ok: true, duplicate: true });
   const o = evt.data.object;
+  // A cuenta de cobro paid by card: recorded on the cuenta with its recibo; touches nothing of the plan.
+  if (o.metadata?.kind === 'cuenta') {
+    if (evt.type === 'checkout.session.completed' || evt.type === 'checkout.session.async_payment_succeeded') await onCuentaPaid(o);
+    await seen.set({ type: evt.type, brandId: o.metadata.brandId ?? null, at: now() });
+    return c.json({ ok: true });
+  }
+  // A pack of extra site adjustments: adds its units to that month and touches nothing else of the plan.
+  if (o.metadata?.kind === 'adjust_pack') {
+    if (evt.type === 'checkout.session.completed' && o.payment_status === 'paid') await addPack(o);
+    await seen.set({ type: evt.type, brandId: o.metadata.brandId ?? null, at: now() });
+    return c.json({ ok: true });
+  }
+  // A carta blanca refill: adds its credits to that month and touches nothing else of the plan.
+  if (o.metadata?.kind === 'ap_pack') {
+    if (evt.type === 'checkout.session.completed' && o.payment_status === 'paid') await addApPack(o);
+    await seen.set({ type: evt.type, brandId: o.metadata.brandId ?? null, at: now() });
+    return c.json({ ok: true });
+  }
   const brandId = (o.metadata?.brandId as string) || (await brandOfCustomer(o.customer));
   if (!brandId && o.metadata?.kind === 'hosting' && evt.type === 'checkout.session.completed' && o.payment_status === 'paid') {
     await recordHostingSignup(o);
@@ -233,12 +254,12 @@ stripeWebhook.post('/stripe', async (c) => {
         status: evt.type === 'invoice.paid' ? 'paid' : 'failed', date: new Date((o.created ?? Date.now() / 1000) * 1000),
         pdfUrl: o.invoice_pdf ?? null, hostedUrl: o.hosted_invoice_url ?? null, source: 'stripe',
       }, { merge: true });
-      if (!hosting) await planRef(brandId).set({ status: evt.type === 'invoice.paid' ? 'active' : 'past_due', ...(o.period_end ? { nextChargeAt: new Date(o.period_end * 1000) } : {}) }, { merge: true });
+      if (!hosting) await planRef(brandId).set({ status: evt.type === 'invoice.paid' ? 'active' : 'past_due', ...(renewsAt(o) ? { nextChargeAt: renewsAt(o) } : {}) }, { merge: true });
     }
     if (!hosting && (evt.type === 'customer.subscription.updated' || evt.type === 'customer.subscription.deleted')) {
       await planRef(brandId).set({
         status: evt.type === 'customer.subscription.deleted' ? 'canceled' : o.status === 'past_due' ? 'past_due' : 'active',
-        ...(o.current_period_end ? { nextChargeAt: new Date(o.current_period_end * 1000) } : {}),
+        ...(renewsAt(o) ? { nextChargeAt: renewsAt(o) } : {}),
       }, { merge: true });
     }
   }

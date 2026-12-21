@@ -11,10 +11,15 @@ import { notifyDelivery } from './review.js';
 import { noticeToBrand } from './wa/notices.js';
 import { proposePlan } from './brains/plan.js';
 import { recordLearning } from './brains/learn.js';
+import { sharedQueue } from './connector/queue.js';
+import { busy, owner, type Producer } from './assignment.js';
 import { queueWork } from './autopilot.js';
 import type { AuthEnv } from './auth.js';
 import { fileApproved } from './approvedFiles.js';
 import { zipStream } from './zip.js';
+import { quotaCheck } from './adjustQuota.js';
+import { catalogItem } from './catalog.js';
+import { chargeRound } from './rounds.js';
 
 const BUCKET = process.env.FILES_BUCKET ?? 'braindy-app-files';
 export const URL_TTL_MS = 15 * 60 * 1000;
@@ -84,11 +89,13 @@ requests.post('/brands/:brandId/requests', async (c) => {
   const uid = c.get('user').uid;
   if (!(await brandAccess(uid, brandId)).member) return c.json({ error: 'forbidden' }, 403);
   const r = await createRequest(brandId, uid, await c.req.json<Record<string, unknown>>());
-  return 'error' in r ? c.json(r, 400) : c.json(r);
+  return 'error' in r ? c.json(r, r.error === 'quota' ? 409 : 400) : c.json(r);
 });
 
 /** Creates a request and routes it to its lead Brain (also used by the Braindy connector). */
-export async function createRequest(brandId: string, uid: string, b: Record<string, unknown>): Promise<{ requestId: string } | { error: string }> {
+export async function createRequest(brandId: string, uid: string, b: Record<string, unknown>, producer?: Producer): Promise<{ requestId: string } | { error: string }> {
+  // A group has no work of its own: each request goes to one company in it (siblings are never mixed).
+  if ((await db.doc(`brands/${brandId}`).get()).get('kind') === 'group') return { error: 'group_brand' };
   type InFile = { assetId?: string; name?: string; size?: number; contentType?: string };
   const cards = (b.cards ?? {}) as Record<string, { text?: string; links?: string[]; files?: InFile[] }>;
   // "Ask" can be one free-text box: without a type, the category is read from the words.
@@ -107,9 +114,23 @@ export async function createRequest(brandId: string, uid: string, b: Record<stri
   const fromIn = (b.from ?? {}) as { requestId?: unknown; versionId?: unknown };
   const fromReq = str(fromIn.requestId, 80), fromVer = str(fromIn.versionId, 80);
   const from = fromReq && fromVer && (await db.doc(`brands/${brandId}/requests/${fromReq}/versions/${fromVer}`).get()).exists ? { requestId: fromReq, versionId: fromVer } : null;
+  // Site adjustments count toward the brand's monthly quota (hosting plan); when it is used up, the client waits for next month or buys more.
+  const quota = await quotaCheck(brandId, uid, category);
+  if (quota.full) return { error: 'quota' };
+  const item = catalogItem(b.catalogId);
   const ref = db.collection(`brands/${brandId}/requests`).doc();
   await ref.set({
+    producer: producer ?? 'claude',
+    // Only new automatic intake without a specified assistant may be shared.
+    ...(producer === undefined ? { automaticIntake: true } : {}),
+    ...(quota.billable ? { billable: true } : {}),
     ...(from ? { from } : {}),
+    // Picked from the catalog: the item id travels with the request and sets its price (costOf).
+    ...(item ? { catalogId: item.id } : {}),
+    // Site adjustments are found by this flag, so the person can give them any title.
+    ...(b.siteAdjust === true || item?.siteAdjust ? { siteAdjust: true } : {}),
+    // A campaign says how many pieces it has (one per channel): carta blanca credits charge per piece.
+    ...(category === 'marketing' && Number(b.pieces) > 1 ? { pieces: Math.min(12, Math.floor(Number(b.pieces))) } : {}),
     title: str(b.title, 160) || str(b.formatType, 160),
     category, subcategory, formatType: str(b.formatType, 160),
     cards: { product: { ...card('product'), files: attachments(cards.product?.files) }, application: card('application'), scene: card('scene') },
@@ -147,7 +168,8 @@ export async function decide(brandId: string, requestId: string, versionId: stri
     await fileApproved(brandId, requestId, versionId).catch((e) => console.error('fileApproved', brandId, requestId, e));
     await noticeToBrand(brandId, 'approved', requestId);
   }
-  else await queueWork(brandId, requestId, 'changes');
+  // Past the 3 included rounds the round is charged (rounds.ts); without credits it waits for NickMark.
+  else if (await chargeRound(brandId, reqRef)) await queueWork(brandId, requestId, 'changes');
   return 'ok';
 }
 
@@ -160,6 +182,28 @@ requests.post('/brands/:brandId/requests/:requestId/versions/:versionId/decision
   if (!state) return c.json({ error: 'invalid' }, 400);
   const r = await decide(brandId, requestId, versionId, uid, state, str(b.note, 4000));
   return r === 'ok' ? c.json({ ok: true }) : c.json({ error: r }, r === 'not_found' ? 404 : 400);
+});
+
+/** Rename a request: the person who asked, anyone who can approve, or NickMark. */
+requests.patch('/brands/:brandId/requests/:requestId', async (c) => {
+  const { brandId, requestId } = c.req.param();
+  const uid = c.get('user').uid;
+  const b = await c.req.json<{ title?: unknown }>().catch(() => ({} as { title?: unknown }));
+  const title = str(b.title, 160).replace(/\s+/g, ' ').trim();
+  if (!title) return c.json({ error: 'title_required' }, 400);
+  const ref = db.doc(`brands/${brandId}/requests/${requestId}`);
+  const snap = await ref.get();
+  if (!snap.exists) return c.json({ error: 'not_found' }, 404);
+  const access = await brandAccess(uid, brandId);
+  if (!access.member) return c.json({ error: 'forbidden' }, 403);
+  if (!access.admin && snap.get('createdBy') !== uid && !(await canApprove(uid, brandId))) return c.json({ error: 'forbidden' }, 403);
+  const before = String(snap.get('title') ?? '');
+  if (before === title) return c.json({ ok: true, title });
+  // Old site adjustments were recognised by their title prefix: keep them recognised after a rename.
+  const keepSite = snap.get('category') === 'web' && /^(Ajuste del sitio|Site adjustment)/.test(before);
+  await ref.update({ title, titleBy: uid, ...(keepSite ? { siteAdjust: true } : {}), updatedAt: now() });
+  await db.collection('audit').doc().set({ type: 'request_renamed', brandId, requestId, before, after: title, by: uid, at: now() });
+  return c.json({ ok: true, title });
 });
 
 /** Approve a month of posts at once. */
@@ -246,6 +290,49 @@ const requireAdmin: MiddlewareHandler<AuthEnv> = async (c, next) => {
 };
 adminRequests.use('*', requireAdmin);
 
+// The admin view uses the same atomic reservation as the assistant. Never expose the release key.
+adminRequests.post('/shared-queue', async c => {
+  const b = (await c.req.json().catch(() => null) ?? {}) as Record<string, unknown>;
+  if (b.action !== 'list' && b.action !== 'claim') return c.json({ error: 'invalid' }, 400);
+  if (b.action === 'claim' && (typeof b.brandId !== 'string' || typeof b.requestId !== 'string')) return c.json({ error: 'invalid' }, 400);
+  try {
+    const result = await sharedQueue(c.get('user').uid, {
+      action: b.action, brandId: String(b.brandId ?? ''), requestId: String(b.requestId ?? ''),
+    });
+    if ('claimed' in result) return c.json({ claimed: true, brandId: result.brandId, requestId: result.requestId });
+    return c.json(result);
+  } catch {
+    return c.json({ error: 'queue_changed' }, 409);
+  }
+});
+
+// A handoff moves the pending round, never the approval gate, billed credits or versions.
+adminRequests.post('/brands/:brandId/requests/:requestId/producer', async (c) => {
+  const { brandId, requestId } = c.req.param();
+  const { expected, producer } = (await c.req.json().catch(() => null) ?? {}) as Record<string, unknown>;
+  if (brandId.includes('/') || requestId.includes('/') || (producer !== 'claude' && producer !== 'chatgpt') ||
+      (expected !== 'claude' && expected !== 'chatgpt')) return c.json({ error: 'invalid' }, 400);
+  const ref = db.doc(`brands/${brandId}/requests/${requestId}`);
+  const by = c.get('user').uid;
+  const result = await db.runTransaction(async tx => {
+    const r = await tx.get(ref);
+    if (!r.exists) return 'missing';
+    if (owner(r) !== expected) return 'stale';
+    if (expected === producer) return 'ok';
+    if (busy(r)) return 'busy';
+    const pending = ['queued', 'chatgpt_pending'].includes(r.get('work.state'));
+    tx.update(ref, {
+      producer, automaticIntake: false, overflow: FieldValue.delete(), updatedAt: now(),
+      ...(pending ? { 'work.state': producer === 'chatgpt' ? 'chatgpt_pending' : 'queued' } : {}),
+    });
+    tx.set(db.collection('audit').doc(), { type: 'request_producer', brandId, requestId, before: expected, after: producer, by, at: now() });
+    return 'ok';
+  });
+  if (result === 'missing') return c.json({ error: result }, 404);
+  if (result !== 'ok') return c.json({ error: result }, 409);
+  return c.json({ producer });
+});
+
 /** Plan: scope, first delivery date, note. Approving it lets the Brains start and the client see it. */
 adminRequests.post('/brands/:brandId/requests/:requestId/plan', async (c) => {
   const { brandId, requestId } = c.req.param();
@@ -310,7 +397,7 @@ export async function publishVersion(brandId: string, requestId: string, version
   }
   await db.batch()
     .update(verRef, { published: true, publishedAt: now(), reviewedBy: uid })
-    .update(reqRef, { status: 'to_approve', stage: 'clientApproval', latestVersion: versionId, updatedAt: now() })
+    .update(reqRef, { status: 'to_approve', stage: 'clientApproval', latestVersion: versionId, held: FieldValue.delete(), updatedAt: now() })
     .commit();
   // Review link to the brand's WhatsApp approver (sent by the API, or a wa.me link for Nicolas).
   const notice = await notifyDelivery(brandId, requestId, versionId, uid).catch(() => ({ status: 'error' as const }));

@@ -1,0 +1,9 @@
+/* «¿Para quién es?» / «¿Empresa o grupo?» as rows (Nicolas, 2026-12-13): one list, a radio dot, title and hint. */
+.pkind-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; background: #fff; }
+.pkind-row { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .75rem 1rem; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; color: var(--ink); }
+.pkind-row:first-child { border-top: 0; }
+.pkind-row:hover { background: var(--niebla, #F4F6FB); }
+.pkind-row.is-on { background: var(--hielo, #EAF0FF); }
+.pkind-row:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
+.pkind-dot { flex: none; width: 1.125rem; height: 1.125rem; border-radius: 999px; border: 2px solid var(--line-strong, #C9D0DE); background: #fff; }
+.pkind-row.is-on .pkind-dot { border-color: var(--azul); box-shadow: inset 0 0 0 3px #fff; background: var(--azul); }

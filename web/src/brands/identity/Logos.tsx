@@ -7,7 +7,10 @@ import { loadSvg, recolorSvg, slug, svgDataUrl, type Tone } from './logoExport';
 
 const FIRST = 5;
 
-type LogoSet = { primary?: string; secondary?: string; icon?: string; variations?: string[] } | null;
+type Slot = 'primary' | 'secondary' | 'icon';
+/** Files the brand made for a ground: shown as they are, instead of the automatic recolor. */
+type GroundSet = Partial<Record<Slot, string>> & { bg?: string };
+type LogoSet = Partial<Record<Slot, string>> & { variations?: string[]; grounds?: { dark?: GroundSet; fog?: GroundSet } } | null;
 type Ground = { key: 'white' | 'darkColor' | 'dark' | 'fog' | 'mono'; bg: string; border?: boolean; dark?: boolean; tone: Tone; filter?: string };
 
 const GROUNDS: Ground[] = [
@@ -39,32 +42,40 @@ function useDarkColor(urls: string[]) {
 /** Each logo shown on its grounds, as in the design's logo matrix; every cell downloads in the format asked. */
 export function Logos({ logos, name = 'logo' }: { logos: LogoSet; name?: string }) {
   const { t } = useI18n();
-  const rows = [
-    [t('brand.logoPrimary'), logos?.primary],
-    [t('brand.logoSecondary'), logos?.secondary],
-    [t('brand.logoIcon'), logos?.icon],
-  ].filter((r): r is [string, string] => typeof r[1] === 'string' && r[1].startsWith('http'));
+  const rows = ([
+    [t('brand.logoPrimary'), logos?.primary, 'primary'],
+    [t('brand.logoSecondary'), logos?.secondary, 'secondary'],
+    [t('brand.logoIcon'), logos?.icon, 'icon'],
+  ] as const).filter((r): r is readonly [string, string, Slot] => typeof r[1] === 'string' && r[1].startsWith('http'));
+  // The brand's own files for a ground win over the automatic recolor (e.g. orange icon and white text on the brand blue).
+  const own = (key: 'dark' | 'fog', slot: Slot) => { const u = logos?.grounds?.[key]?.[slot]; return typeof u === 'string' && u.startsWith('http') ? u : undefined; };
+  const ownDark = rows.some(([, , s]) => own('dark', s));
+  const darkBg = logos?.grounds?.dark?.bg && /^#[0-9a-f]{6}$/i.test(logos.grounds.dark.bg) ? logos.grounds.dark.bg : undefined;
   // Variations are often full artworks with their own background: never recolored; the viewer switches the ground behind them.
   const variations = (logos?.variations ?? []).filter((v) => typeof v === 'string' && v.startsWith('http'));
   const [all, setAll] = useState(false);
   const darkColor = useDarkColor(rows.map((r) => r[1]));
   if (!rows.length && !variations.length) return null;
 
-  const withColor = Object.keys(darkColor).length > 0;
-  const grounds = GROUNDS.filter((g) => g.key !== 'darkColor' || withColor);
+  // With the brand's own dark files, that column shows them and the automatic «in color» one is not needed.
+  const withColor = !ownDark && Object.keys(darkColor).length > 0;
+  const grounds = GROUNDS.filter((g) => g.key !== 'darkColor' || withColor).map((g) => (g.key === 'dark' && darkBg ? { ...g, bg: darkBg } : g));
   const groundName = (g: Ground) => t(`brand.ground.${g.key === 'dark' && withColor ? 'darkWhite' : g.key}` as StringKey);
-  const cell = (g: Ground, url: string, label: string, showGround: boolean) => (
-    <Cell key={g.key} g={g} url={url} label={label} ground={groundName(g)} showGround={showGround}
-      src={g.key === 'darkColor' ? darkColor[url] : undefined} file={`${slug(name)}-${slug(label)}-${slug(groundName(g))}`} />
-  );
+  const cell = (g: Ground, url: string, slot: Slot, label: string, showGround: boolean) => {
+    const mine = g.key === 'dark' || g.key === 'fog' ? own(g.key, slot) : undefined;
+    return (
+      <Cell key={g.key} g={mine ? { ...g, tone: 'none', filter: undefined } : g} url={mine ?? url} label={label} ground={groundName(g)} showGround={showGround}
+        src={g.key === 'darkColor' ? darkColor[url] : undefined} file={`${slug(name)}-${slug(label)}-${slug(groundName(g))}`} />
+    );
+  };
 
   return (
     <div className="col g24">
     {rows.length > 0 && <div className="logos-m col g20">
-      {rows.map(([label, url]) => (
+      {rows.map(([label, url, slot]) => (
         <div key={url} className="col g8">
           <span className="w7">{label}</span>
-          <div className="grid grid-cols-2 gap-2">{grounds.map((g) => cell(g, url, label, true))}</div>
+          <div className="grid grid-cols-2 gap-2">{grounds.map((g) => cell(g, url, slot, label, true))}</div>
         </div>
       ))}
     </div>}
@@ -72,10 +83,10 @@ export function Logos({ logos, name = 'logo' }: { logos: LogoSet; name?: string 
       <div className="vgrid" style={{ gridTemplateColumns: `160px repeat(${grounds.length},minmax(0,1fr))`, minWidth: `${(180 * grounds.length) / 16}rem` }}>
         <span />
         {grounds.map((g) => <span key={g.key} className="label" style={{ textAlign: 'center' }}>{groundName(g)}</span>)}
-        {rows.map(([label, url]) => (
+        {rows.map(([label, url, slot]) => (
           <div key={url} style={{ display: 'contents' }}>
             <div className="col g4" style={{ justifyContent: 'center' }}><span className="w7">{label}</span></div>
-            {grounds.map((g) => cell(g, url, label, false))}
+            {grounds.map((g) => cell(g, url, slot, label, false))}
           </div>
         ))}
       </div>

@@ -8,15 +8,20 @@ export const createSend = (id: string, channel: 'link' | 'whatsapp', to: string,
     method: 'POST', body: JSON.stringify({ channel, to, message }),
   });
 
+/** Nicolas's private preview of the 3D experience (works as a draft, never counts as an open). */
+export const previewLink = (id: string) => api<{ token: string; url: string }>(`/v1/admin/proposals/${id}/preview`, { method: 'POST', body: '{}' });
+
 export const convertToBrand = (id: string) =>
   api<{ brandId: string }>(`/v1/admin/proposals/${id}/convert`, { method: 'POST', body: '{}' });
+
+export const deleteProposal = (id: string) => api<{ ok: true }>(`/v1/admin/proposals/${id}`, { method: 'DELETE' });
 
 export const proposalFileUrl = (id: string, fileId: string) =>
   api<{ url: string }>(`/v1/admin/proposals/${id}/files/${fileId}/url`).then((r) => r.url);
 
-export async function uploadProposalFile(id: string, file: File, onProgress: (p: number) => void) {
+export async function uploadProposalFile(id: string, file: File, onProgress: (p: number) => void, internal = false) {
   const start = await api<{ fileId: string; url: string; contentType: string }>(`/v1/admin/proposals/${id}/uploads`, {
-    method: 'POST', body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream', size: file.size }),
+    method: 'POST', body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream', size: file.size, internal }),
   });
   await new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -29,6 +34,7 @@ export async function uploadProposalFile(id: string, file: File, onProgress: (p:
   });
   const token = await auth.currentUser?.getIdToken();
   await fetch(`${API_URL}/v1/admin/proposals/${id}/uploads/${start.fileId}/complete`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+  return start.fileId;
 }
 
 // ---------- public (no login) ----------
@@ -47,3 +53,4 @@ export const publicApi = {
   fileUrl: (t: string, fileId: string) =>
     fetch(`${API_URL}/public/p/${t}/files/${fileId}`).then((r) => r.json()).then((r: { url: string }) => r.url),
 };
+

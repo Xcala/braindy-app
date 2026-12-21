@@ -24,9 +24,9 @@ export function Credentials({ lang }: { lang: Lang }) {
           <img src={`${SITE}/reality-una-app.webp`} alt={s('Nicolas en el reality Una APP en mi Cabeza', 'Nicolas on the reality show Una APP en mi Cabeza')} loading="lazy" />
           <span className="cred-play" aria-hidden="true">▶</span>
           <div className="cred-over col g8">
-            <span className="day-pill">Canal Trece · Silicon Valley</span>
-            <span className="h2 w9" style={{ margin: 0 }}>{s('Un reality en Silicon Valley.', 'A reality show in Silicon Valley.')}</span>
-            <span className="t-sm">{s('Braindy protagonizó «Una APP en mi Cabeza», el reality de emprendimiento de Canal Trece, y llevó su startup a Silicon Valley.', 'Braindy starred in «Una APP en mi Cabeza», Canal Trece’s startup reality show, and took its startup to Silicon Valley.')}</span>
+            <span className="day-pill">Canal Trece · Una APP en mi Cabeza</span>
+            <span className="h2 w9" style={{ margin: 0 }}>{s('Un reality en Canal Trece.', 'A reality show on Canal Trece.')}</span>
+            <span className="t-sm">{s('Braindy protagonizó «Una APP en mi Cabeza», el reality de emprendimiento de Canal Trece.', 'Braindy starred in «Una APP en mi Cabeza», Canal Trece’s startup reality show.')}</span>
             <span className="w7 t-sm">▶ {s('Ver el reality', 'Watch the show')}</span>
           </div>
         </a>

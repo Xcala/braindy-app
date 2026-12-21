@@ -34,3 +34,5 @@ jobs:
           VITE_RELEASE: ${{ github.sha }}
       - name: Firestore rules (emulator)
         run: npm run test:rules
+      - name: MCP connector (emulators)
+        run: npm run test:connector

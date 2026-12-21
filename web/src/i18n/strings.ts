@@ -7,9 +7,12 @@ import { reviewEn, reviewEs } from './reviewStrings';
 import { onboardingEn, onboardingEs } from './onboardingStrings';
 import { billingEn, billingEs } from './billingStrings';
 import { planEn, planEs } from './planStrings';
+import { cuentaTabEn, cuentaTabEs } from './cuentaTabStrings';
 import { planFormEn, planFormEs } from './planFormStrings';
 import { contractEn, contractEs } from './contractStrings';
 import { costEn, costEs } from './costStrings';
+import { toolsEn, toolsEs } from './toolsStrings';
+import { agentPriceEn, agentPriceEs } from './agentPriceStrings';
 import { uxEn, uxEs } from './uxStrings';
 import { brainEn, brainEs } from './brainStrings';
 import { polishEn, polishEs } from './polishStrings';
@@ -20,38 +23,60 @@ import { linksEn, linksEs } from './linksStrings';
 import { brandEditEn, brandEditEs } from './brandEditStrings';
 import { whatsappEn, whatsappEs } from './whatsappStrings';
 import { pwaEn, pwaEs } from './pwaStrings';
+import { canDoEn, canDoEs } from './canDoStrings';
+import { pautaEn, pautaEs } from './pautaStrings';
+import { cuentasEn, cuentasEs } from './cuentasStrings';
+import { pagosEn, pagosEs } from './pagosStrings';
+import { releaseEn, releaseEs } from './releaseStrings';
+import { todayEn, todayEs } from './todayStrings';
+import { menuEn, menuEs } from './menuStrings';
+import { alertEn, alertEs } from './alertStrings';
 import { adminNavEn, adminNavEs } from './adminNavStrings';
 import { waAccessEn, waAccessEs } from './waAccessStrings';
+import { credFormEn, credFormEs } from './credFormStrings';
 import { versionEn, versionEs } from './versionStrings';
 import { viewerEn, viewerEs } from './viewerStrings';
 import { karolEn, karolEs } from './karolStrings';
+import { publishEn, publishEs } from './publishStrings';
 import { reuseEn, reuseEs } from './reuseStrings';
 import { appsViewEn, appsViewEs } from './appsViewStrings';
 import { sitePanelEn, sitePanelEs } from './sitePanelStrings';
+import { creditsEn, creditsEs } from './creditsStrings';
+import { catalogEn, catalogEs } from './catalogStrings';
+import { topUpEn, topUpEs } from './topUpStrings';
 import { calendarEn, calendarEs } from './calendarStrings';
 import { socialStatsEn, socialStatsEs } from './socialStatsStrings';
 import { webStatsEn, webStatsEs } from './webStatsStrings';
 import { adStatsEn, adStatsEs } from './adStatsStrings';
+import { guideEn, guideEs } from './guideStrings';
+import { wrapEn, wrapEs } from './wrapStrings';
 import { logoDlEn, logoDlEs } from './logoDlStrings';
 import { helpEn, helpEs } from './helpStrings';
+import { libraryEn, libraryEs } from './libraryStrings';
 import { resEn, resEs } from './resourceStrings';
 import { searchStatsEn, searchStatsEs } from './searchStatsStrings';
 import { commentEditEn, commentEditEs } from './commentEditStrings';
 import { aiHealthEn, aiHealthEs } from './aiHealthStrings';
+import { usageEn, usageEs } from './usageStrings';
 import { qualityEn, qualityEs } from './qualityStrings';
 import { outcomeEn, outcomeEs } from './outcomeStrings';
 import { requestFilterEn, requestFilterEs } from './requestFilterStrings';
 import { askPanelEn, askPanelEs } from './askPanelStrings';
+import { requestsEmptyEn, requestsEmptyEs } from './requestsEmptyStrings';
+import { cricketEn, cricketEs } from './cricketStrings';
 import { brainMapEn, brainMapEs } from './brainMapStrings';
 import { brainLoopEn, brainLoopEs } from './brainLoopStrings';
 import { brainToolsEn, brainToolsEs } from './brainToolsStrings';
 import { wishEn, wishEs } from './wishStrings';
+import { groupHomeEn, groupHomeEs } from './groupHomeStrings';
 import { pageHeadEn, pageHeadEs } from './pageHeadStrings';
 import { planProposalEn, planProposalEs } from './planProposalStrings';
+import { uxCompEn, uxCompEs } from './uxCompStrings';
+import { brandsAdminEn, brandsAdminEs } from './brandsAdminStrings';
 
 const baseEn = {
   'nav.brand': 'My brand',
-  'nav.orders': 'Requests', 'nav.deliveries': 'Deliveries', 'nav.deliveriesShort': 'Deliveries', 'nav.reportShort': 'Results', 'sub.identity': 'Identity', 'sub.essence': 'Essence', 'sub.visual': 'Visual', 'sub.docs': 'Documents', 'sub.research': 'Research', 'sub.files': 'Files', 'sub.apps': 'Apps / Web', 'sub.kit': 'Brand kit', 'sub.deliveries': 'Deliveries', 'sub.library': 'Library', 'sub.sites': 'Sites and apps', 'sub.strategy': 'Strategy', 'sub.stats': 'Stats', 'sub.socialCal': 'Social calendar',
+  'nav.orders': 'Requests', 'nav.deliveries': 'Deliveries', 'nav.deliveriesShort': 'Deliveries', 'nav.reportShort': 'Results', 'sub.identity': 'Identity', 'sub.essence': 'Essence', 'sub.visual': 'Visual', 'sub.docs': 'Documents', 'sub.research': 'Research', 'sub.files': 'Files', 'sub.apps': 'Apps / Web', 'sub.kit': 'Brand kit', 'sub.deliveries': 'Deliveries', 'sub.library': 'Library', 'sub.sites': 'Sites and apps', 'sub.agents': 'Agents', 'sub.strategy': 'Strategy', 'sub.stats': 'Stats', 'sub.socialCal': 'Social calendar',
   'nav.assets': 'My assets',
   'nav.ask': 'Ask for something',
   'nav.requests': 'Requests',
@@ -90,7 +115,7 @@ const baseEn = {
   'files.uploadsName': 'Uploaded by your team', 'files.approvedName': 'Approved deliveries', 'fa.none': 'Your client sees none of these folders. They only see what they upload.', 'fa.asClient': 'View as client', 'fa.asClientOn': 'Viewing as your client: this is exactly what they see.', 'fa.exitClient': 'Back to my view', 'files.folderRename': 'Rename folder', 'files.folderTrash': 'Folder to the trash', 'files.folderTrashConfirm': 'Send “{name}” and everything inside to the trash? Only in Braindy: Drive does not change. You can restore the files for 30 days.', 'fa.clientSees': 'The client sees {n} of {m} folders', 'fa.showAll': 'Show all', 'fa.hideAll': 'Hide all', 'fa.hideAllConfirm': 'Hide every folder from the client? You can show them again anytime.', 'fa.on': 'Client sees it', 'fa.off': 'Hidden from client', 'fa.toggleLabel': 'Visible to the client: {name}', 'fa.onHint': 'The client sees this folder. Tap to hide it.', 'fa.offHint': 'Hidden from the client. Tap to show it.', 'fa.root': 'Loose files', 'fa.error': 'Could not save. Try again.', 'fa.hiddenTag': 'hidden from the client',
   'bf.title': 'Brand documents', 'bf.sub': 'The brand book and everything made around the brand.', 'files.delete': 'Delete', 'files.more': 'More actions', 'files.rename': 'Rename', 'files.renamePrompt': 'New name', 'files.share': 'Copy link (7 days)', 'files.shareDone': 'Link copied. It works for 7 days.', 'files.move': 'Move to…', 'files.moveTo': 'Move to', 'files.moveBtn': 'Move', 'files.moved': 'Moved.', 'files.rootFolder': 'Main folder', 'files.zip': 'Download .zip', 'files.zipTooBig': 'Too much for one .zip (2 GB max). Pick fewer files.', 'files.toTrash': 'Move to trash', 'files.trash': 'Trash', 'files.trashSub': 'Files stay here {days} days, then they are gone for good.', 'files.trashEmpty': 'The trash is empty.', 'files.restore': 'Restore', 'files.purge': 'Delete for good', 'files.purgeConfirm': 'Delete “{name}” for good? It cannot be undone.', 'files.back': 'Back to files', 'files.dups': '{n} repeated copies here (same name and size).', 'files.dupsPick': 'Select the copies', 'files.everywhere': 'All folders', 'files.inFolder': 'in {name}', 'files.uploadHere': 'Upload here', 'files.dropHere': 'Drop files to upload them to {name}', 'files.actionError': 'Something failed. Try again.', 'files.trashedN': '{n} moved to the trash.', 'files.restoredN': '{n} restored.', 'files.purged': 'Deleted for good.', 'files.renamed': 'Name changed.', 'files.rangeHint': 'Tip: hold Shift to tick a whole range.', 'files.sort': 'Sort', 'files.sort.name': 'Name A–Z', 'files.sort.new': 'Newest first', 'files.sort.old': 'Oldest first', 'files.sort.big': 'Largest first', 'files.selected': '{n} selected', 'files.selectAll': 'Select all', 'files.clearSel': 'Cancel', 'files.deleteSel': 'Delete {n}', 'files.deleteSelConfirm': 'Move {n} files to the trash? You can restore them for 30 days.', 'files.select': 'Select', 'files.deleteConfirm': 'Move “{name}” to the trash? You can restore it for 30 days.', 'files.deleteError': 'Could not delete the file. Try again.', 'bf.pin': 'Add to My brand', 'bf.pinned': 'In My brand', 'bf.unpin': 'Remove from My brand', 'bf.unpinConfirm': 'Remove this document from My brand? The file stays in Files.',
   'bsec.title': 'What this brand can use', 'bsec.hint': 'Switch a part off for everyone in the brand, for example Requests when the contract ends. Home is always on.',
-  'perm.profile': 'What they can see', 'perm.all': 'Sees everything', 'perm.team': 'Team', 'perm.view': 'View only', 'perm.custom': 'Custom', 'perm.allHint': 'Everything, including Accesses and Billing. Can invite their team.', 'perm.teamHint': 'Everything except Accesses and Billing.', 'perm.viewHint': 'Sees the brand, files, apps, research and results. Does not request or approve.', 'perm.sections': 'Sections', 'perm.billing': 'Billing', 'perm.hint': 'Pick a profile or tap each section to open or close it. Home is always open.', 'perm.groupHint': 'This is a group: what you give here applies to all its brands. For someone from one brand only, invite them from that brand.', 'perm.error': 'Could not save the change. Try again.',
+  'perm.profile': 'What they can see', 'perm.all': 'Sees everything', 'perm.team': 'Team', 'perm.view': 'View only', 'perm.custom': 'Custom', 'perm.allHint': 'Everything, including Third-party apps and Payments. Can invite their team.', 'perm.teamHint': 'Everything except Third-party apps and Payments.', 'perm.viewHint': 'Sees the brand, files, apps, research and results. Does not request or approve.', 'perm.sections': 'Sections', 'perm.billing': 'Payments', 'perm.hint': 'Pick a profile or tap each section to open or close it. Home is always open.', 'perm.groupHint': 'This is a group: what you give here applies to all its brands. For someone from one brand only, invite them from that brand.', 'perm.error': 'Could not save the change. Try again.',
   'brand.voice': 'Voice',
   'brand.essence': 'Essence',
   'brand.tone': 'Tone principles',
@@ -150,6 +175,7 @@ const baseEn = {
   'files.noMatch': 'No file matches.',
   'files.showMore': 'Show {n} more', 'req.moreN': 'See {n} more', 'req.filter.all': 'All', 'req.filter.to_approve': 'To approve', 'req.filter.in_production': 'In progress', 'req.filter.done': 'Delivered',
   'files.uploadsHint': 'Your team drops files here',
+  'files.newFolder': 'New folder', 'files.newFolderPh': 'Folder name', 'files.newFolderCreate': 'Create', 'files.newFolderError': 'The folder could not be created. Try again.',
   'files.uploaded': 'Uploaded.',
   'files.kind.all': 'All',
   'files.kind.image': 'Images',
@@ -165,7 +191,7 @@ const baseEn = {
   'assets.draft': 'Draft',
   'files.root': 'All files',
   'files.none': 'No files yet. Upload the first ones.',
-  'files.upload': 'Upload',
+  'files.upload': 'Upload', 'files.uploadFolder': 'Upload a folder', 'att.remove': 'Remove {name}', 'att.removeAsk': 'Remove «{name}» from this request? It goes to the trash for 30 days.', 'lib.dropHere': 'Drop files or folders here to upload them', 'files.uploadingN': 'File {i} of {n}', 'files.uploadedN': '{n} files uploaded.',
   'files.uploadError': 'The upload failed. Try again.',
   'files.previewError': 'This file cannot be previewed. Download it instead.',
   'status.active': 'Active',
@@ -217,6 +243,7 @@ const baseEn = {
   'login.google': 'Continue with Google',
   'login.orEmail': 'or with email',
   'login.email': 'Email',
+  'login.emailPlaceholder': 'you@yourcompany.com',
   'login.password': 'Password',
   'login.passwordPlaceholder': 'Your password',
   'login.forgot': 'Forgot password?',
@@ -229,13 +256,13 @@ const baseEn = {
   'login.writeNicolas': 'Write to Nicolas',
 } as const;
 
-export const en = { ...baseEn, ...proposalsEn, ...requestsEn, ...teamHomeEn, ...accessEn, ...reviewEn, ...onboardingEn, ...contractEn, ...billingEn, ...uxEn, ...brainEn, ...polishEn, ...criterioEn, ...studioEn, ...linksEn, ...brandEditEn, ...costEn, ...planEn, ...planFormEn, ...homeGridEn, ...whatsappEn, ...pwaEn, ...appsViewEn, ...sitePanelEn, ...calendarEn, ...socialStatsEn, ...webStatsEn, ...adStatsEn, ...searchStatsEn, ...commentEditEn, ...aiHealthEn, ...qualityEn, ...outcomeEn, ...requestFilterEn, ...askPanelEn, ...brainMapEn, ...brainLoopEn, ...brainToolsEn, ...viewerEn, ...reuseEn, ...versionEn, ...adminNavEn, ...waAccessEn, ...logoDlEn, ...helpEn, ...resEn, ...wishEn, ...pageHeadEn, ...planProposalEn, ...karolEn } as const;
+export const en = { ...baseEn, ...proposalsEn, ...requestsEn, ...teamHomeEn, ...accessEn, ...reviewEn, ...onboardingEn, ...contractEn, ...billingEn, ...uxEn, ...brainEn, ...polishEn, ...criterioEn, ...studioEn, ...linksEn, ...brandEditEn, ...costEn, ...planEn, ...planFormEn, ...homeGridEn, ...whatsappEn, ...pwaEn, ...alertEn, ...appsViewEn, ...sitePanelEn, ...calendarEn, ...socialStatsEn, ...webStatsEn, ...adStatsEn, ...searchStatsEn, ...commentEditEn, ...aiHealthEn, ...qualityEn, ...outcomeEn, ...requestFilterEn, ...askPanelEn, ...requestsEmptyEn, ...cricketEn, ...brainMapEn, ...brainLoopEn, ...brainToolsEn, ...viewerEn, ...reuseEn, ...versionEn, ...adminNavEn, ...waAccessEn, ...logoDlEn, ...helpEn, ...resEn, ...wishEn, ...groupHomeEn, ...pageHeadEn, ...planProposalEn, ...karolEn, ...canDoEn, ...usageEn, ...menuEn, ...uxCompEn, ...pautaEn, ...cuentasEn, ...pagosEn, ...cuentaTabEn, ...releaseEn, ...todayEn, ...brandsAdminEn, ...libraryEn, ...guideEn, ...wrapEn, ...creditsEn, ...topUpEn, ...catalogEn, ...publishEn, ...toolsEn, ...agentPriceEn, ...credFormEn } as const;
 
 export type StringKey = keyof typeof en;
 
 const baseEs: Record<keyof typeof baseEn, string> = {
   'nav.brand': 'Mi marca',
-  'nav.orders': 'Pedidos', 'nav.deliveries': 'Entregas', 'nav.deliveriesShort': 'Entregas', 'nav.reportShort': 'Resultados', 'sub.identity': 'Identidad', 'sub.essence': 'Esencia', 'sub.visual': 'Visual', 'sub.docs': 'Documentos', 'sub.research': 'Investigación', 'sub.files': 'Archivos', 'sub.apps': 'Apps / Web', 'sub.kit': 'Kit de marca', 'sub.deliveries': 'Entregas', 'sub.library': 'Biblioteca', 'sub.sites': 'Sitios y apps', 'sub.strategy': 'Estrategia', 'sub.stats': 'Estadísticas', 'sub.socialCal': 'Calendario de redes',
+  'nav.orders': 'Pedidos', 'nav.deliveries': 'Entregas', 'nav.deliveriesShort': 'Entregas', 'nav.reportShort': 'Resultados', 'sub.identity': 'Identidad', 'sub.essence': 'Esencia', 'sub.visual': 'Visual', 'sub.docs': 'Documentos', 'sub.research': 'Investigación', 'sub.files': 'Archivos', 'sub.apps': 'Apps / Web', 'sub.kit': 'Kit de marca', 'sub.deliveries': 'Entregas', 'sub.library': 'Biblioteca', 'sub.sites': 'Sitios y apps', 'sub.agents': 'Agentes', 'sub.strategy': 'Estrategia', 'sub.stats': 'Estadísticas', 'sub.socialCal': 'Calendario de redes',
   'nav.assets': 'Mis archivos',
   'nav.ask': 'Pedir algo',
   'nav.requests': 'Pedidos',
@@ -274,7 +301,7 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'files.uploadsName': 'Subidos por tu equipo', 'files.approvedName': 'Entregas aprobadas', 'fa.none': 'Tu cliente no ve ninguna de estas carpetas. Solo ve lo que sube.', 'fa.asClient': 'Ver como cliente', 'fa.asClientOn': 'Estás viendo como tu cliente: esto es exactamente lo que ve.', 'fa.exitClient': 'Volver a mi vista', 'files.folderRename': 'Renombrar carpeta', 'files.folderTrash': 'Carpeta a la papelera', 'files.folderTrashConfirm': '¿Mandar «{name}» y todo lo que tiene a la papelera? Solo en Braindy: Drive no cambia. Puedes recuperar los archivos durante 30 días.', 'fa.clientSees': 'El cliente ve {n} de {m} carpetas', 'fa.showAll': 'Mostrar todas', 'fa.hideAll': 'Ocultar todas', 'fa.hideAllConfirm': '¿Ocultar todas las carpetas al cliente? Puedes volver a mostrarlas cuando quieras.', 'fa.on': 'El cliente la ve', 'fa.off': 'Oculta al cliente', 'fa.toggleLabel': 'Visible para el cliente: {name}', 'fa.onHint': 'El cliente ve esta carpeta. Toca para ocultarla.', 'fa.offHint': 'Oculta al cliente. Toca para mostrársela.', 'fa.root': 'Archivos sueltos', 'fa.error': 'No se pudo guardar. Intenta de nuevo.', 'fa.hiddenTag': 'oculta al cliente',
   'bf.title': 'Documentos de marca', 'bf.sub': 'El manual de marca y todo lo que creamos en torno a la marca.', 'files.delete': 'Borrar', 'files.more': 'Más acciones', 'files.rename': 'Renombrar', 'files.renamePrompt': 'Nuevo nombre', 'files.share': 'Copiar enlace (7 días)', 'files.shareDone': 'Enlace copiado. Funciona 7 días.', 'files.move': 'Mover a…', 'files.moveTo': 'Mover a', 'files.moveBtn': 'Mover', 'files.moved': 'Movido.', 'files.rootFolder': 'Carpeta principal', 'files.zip': 'Descargar .zip', 'files.zipTooBig': 'Es demasiado para un .zip (máx. 2 GB). Elige menos archivos.', 'files.toTrash': 'Mover a la papelera', 'files.trash': 'Papelera', 'files.trashSub': 'Los archivos quedan aquí {days} días y luego se borran para siempre.', 'files.trashEmpty': 'La papelera está vacía.', 'files.restore': 'Recuperar', 'files.purge': 'Borrar para siempre', 'files.purgeConfirm': '¿Borrar «{name}» para siempre? No se puede deshacer.', 'files.back': 'Volver a archivos', 'files.dups': '{n} copias repetidas aquí (mismo nombre y peso).', 'files.dupsPick': 'Seleccionar las copias', 'files.everywhere': 'Todas las carpetas', 'files.inFolder': 'en {name}', 'files.uploadHere': 'Subir aquí', 'files.dropHere': 'Suelta los archivos para subirlos a {name}', 'files.actionError': 'Algo falló. Intenta de nuevo.', 'files.trashedN': '{n} a la papelera.', 'files.restoredN': '{n} recuperados.', 'files.purged': 'Borrado para siempre.', 'files.renamed': 'Nombre cambiado.', 'files.rangeHint': 'Truco: mantén Shift para marcar un rango completo.', 'files.sort': 'Ordenar', 'files.sort.name': 'Nombre A–Z', 'files.sort.new': 'Más recientes', 'files.sort.old': 'Más antiguos', 'files.sort.big': 'Más pesados', 'files.selected': '{n} seleccionados', 'files.selectAll': 'Seleccionar todos', 'files.clearSel': 'Cancelar', 'files.deleteSel': 'Borrar {n}', 'files.deleteSelConfirm': '¿Mover {n} archivos a la papelera? Puedes recuperarlos durante 30 días.', 'files.select': 'Seleccionar', 'files.deleteConfirm': '¿Mover «{name}» a la papelera? Puedes recuperarlo durante 30 días.', 'files.deleteError': 'No se pudo borrar el archivo. Intenta de nuevo.', 'bf.pin': 'Agregar a Mi marca', 'bf.pinned': 'En Mi marca', 'bf.unpin': 'Quitar de Mi marca', 'bf.unpinConfirm': '¿Quitar este documento de Mi marca? El archivo sigue en Archivos.',
   'bsec.title': 'Lo que esta marca puede usar', 'bsec.hint': 'Apaga una parte para todas las personas de la marca, por ejemplo Pedidos cuando termina el contrato. Inicio siempre queda.',
-  'perm.profile': 'Qué puede ver', 'perm.all': 'Ve todo', 'perm.team': 'Equipo', 'perm.view': 'Solo ver', 'perm.custom': 'Personalizado', 'perm.allHint': 'Todo, incluidos Accesos y Facturación. Puede invitar a su equipo.', 'perm.teamHint': 'Todo menos Accesos y Facturación.', 'perm.viewHint': 'Mira la marca, archivos, apps, investigación y resultados. No pide ni aprueba.', 'perm.sections': 'Secciones', 'perm.billing': 'Facturación', 'perm.hint': 'Elige un perfil o toca cada sección para abrirla o cerrarla. Inicio siempre está abierto.', 'perm.groupHint': 'Este es un grupo: lo que des aquí vale para todas sus marcas. Para alguien de una sola marca, invítalo desde esa marca.', 'perm.error': 'No se pudo guardar el cambio. Intenta de nuevo.',
+  'perm.profile': 'Qué puede ver', 'perm.all': 'Ve todo', 'perm.team': 'Equipo', 'perm.view': 'Solo ver', 'perm.custom': 'Personalizado', 'perm.allHint': 'Todo, incluidos Apps de terceros y Pagos. Puede invitar a su equipo.', 'perm.teamHint': 'Todo menos Apps de terceros y Pagos.', 'perm.viewHint': 'Mira la marca, archivos, apps, investigación y resultados. No pide ni aprueba.', 'perm.sections': 'Secciones', 'perm.billing': 'Pagos', 'perm.hint': 'Elige un perfil o toca cada sección para abrirla o cerrarla. Inicio siempre está abierto.', 'perm.groupHint': 'Este es un grupo: lo que des aquí vale para todas sus marcas. Para alguien de una sola marca, invítalo desde esa marca.', 'perm.error': 'No se pudo guardar el cambio. Intenta de nuevo.',
   'brand.voice': 'Voz',
   'brand.essence': 'Esencia',
   'brand.tone': 'Principios de tono',
@@ -334,6 +361,7 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'files.noMatch': 'Ningún archivo coincide.',
   'files.showMore': 'Ver {n} más', 'req.moreN': 'Ver {n} más', 'req.filter.all': 'Todas', 'req.filter.to_approve': 'Por aprobar', 'req.filter.in_production': 'En curso', 'req.filter.done': 'Entregadas',
   'files.uploadsHint': 'Aquí sube archivos tu equipo',
+  'files.newFolder': 'Nueva carpeta', 'files.newFolderPh': 'Nombre de la carpeta', 'files.newFolderCreate': 'Crear', 'files.newFolderError': 'No se pudo crear la carpeta. Intenta de nuevo.',
   'files.uploaded': 'Subido.',
   'files.kind.all': 'Todo',
   'files.kind.image': 'Imágenes',
@@ -349,7 +377,7 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'assets.draft': 'Borrador',
   'files.root': 'Todos los archivos',
   'files.none': 'Todavía no hay archivos. Sube los primeros.',
-  'files.upload': 'Subir',
+  'files.upload': 'Subir', 'files.uploadFolder': 'Subir carpeta', 'att.remove': 'Quitar {name}', 'att.removeAsk': '¿Quitar «{name}» de este pedido? Queda 30 días en la papelera.', 'lib.dropHere': 'Suelta aquí archivos o carpetas para subirlos', 'files.uploadingN': 'Archivo {i} de {n}', 'files.uploadedN': '{n} archivos subidos.',
   'files.uploadError': 'La subida falló. Intenta de nuevo.',
   'files.previewError': 'Este archivo no tiene vista previa. Descárgalo.',
   'status.active': 'Activa',
@@ -401,6 +429,7 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'login.google': 'Continuar con Google',
   'login.orEmail': 'o con correo',
   'login.email': 'Correo',
+  'login.emailPlaceholder': 'tu@tuempresa.com',
   'login.password': 'Contraseña',
   'login.passwordPlaceholder': 'Tu contraseña',
   'login.forgot': '¿Olvidaste tu contraseña?',
@@ -413,4 +442,4 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'login.writeNicolas': 'Escríbele a Nicolas',
 };
 
-export const es: Record<StringKey, string> = { ...baseEs, ...proposalsEs, ...requestsEs, ...teamHomeEs, ...accessEs, ...reviewEs, ...onboardingEs, ...contractEs, ...billingEs, ...uxEs, ...brainEs, ...polishEs, ...criterioEs, ...studioEs, ...linksEs, ...brandEditEs, ...costEs, ...planEs, ...planFormEs, ...homeGridEs, ...whatsappEs, ...pwaEs, ...appsViewEs, ...sitePanelEs, ...calendarEs, ...socialStatsEs, ...webStatsEs, ...adStatsEs, ...searchStatsEs, ...commentEditEs, ...aiHealthEs, ...qualityEs, ...outcomeEs, ...requestFilterEs, ...askPanelEs, ...brainMapEs, ...brainLoopEs, ...brainToolsEs, ...viewerEs, ...reuseEs, ...versionEs, ...adminNavEs, ...waAccessEs, ...logoDlEs, ...helpEs, ...resEs, ...wishEs, ...pageHeadEs, ...planProposalEs, ...karolEs };
+export const es: Record<StringKey, string> = { ...baseEs, ...proposalsEs, ...requestsEs, ...teamHomeEs, ...accessEs, ...reviewEs, ...onboardingEs, ...contractEs, ...billingEs, ...uxEs, ...brainEs, ...polishEs, ...criterioEs, ...studioEs, ...linksEs, ...brandEditEs, ...costEs, ...planEs, ...planFormEs, ...homeGridEs, ...whatsappEs, ...pwaEs, ...alertEs, ...appsViewEs, ...sitePanelEs, ...calendarEs, ...socialStatsEs, ...webStatsEs, ...adStatsEs, ...searchStatsEs, ...commentEditEs, ...aiHealthEs, ...qualityEs, ...outcomeEs, ...requestFilterEs, ...askPanelEs, ...requestsEmptyEs, ...cricketEs, ...brainMapEs, ...brainLoopEs, ...brainToolsEs, ...viewerEs, ...reuseEs, ...versionEs, ...adminNavEs, ...waAccessEs, ...logoDlEs, ...helpEs, ...resEs, ...wishEs, ...groupHomeEs, ...pageHeadEs, ...planProposalEs, ...karolEs, ...canDoEs, ...usageEs, ...menuEs, ...uxCompEs, ...pautaEs, ...cuentasEs, ...pagosEs, ...cuentaTabEs, ...releaseEs, ...todayEs, ...brandsAdminEs, ...libraryEs, ...guideEs, ...wrapEs, ...creditsEs, ...topUpEs, ...catalogEs, ...publishEs, ...toolsEs, ...agentPriceEs, ...credFormEs };

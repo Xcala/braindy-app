@@ -10,7 +10,7 @@ import { runBrain } from './run.js';
 
 const PRIVATE = [/^127\./, /^10\./, /^192\.168\./, /^172\.(1[6-9]|2\d|3[01])\./, /^169\.254\./, /^0\./, /^::1$/, /^f[cd]/i, /^fe80/i];
 
-async function safeUrl(raw: string): Promise<URL | null> {
+export async function safeUrl(raw: string): Promise<URL | null> {
   let u: URL;
   try { u = new URL(raw.startsWith('http') ? raw : `https://${raw}`); } catch { return null; }
   if (!['http:', 'https:'].includes(u.protocol) || /(^|\.)(localhost|internal|local)$/i.test(u.hostname)) return null;
@@ -18,7 +18,7 @@ async function safeUrl(raw: string): Promise<URL | null> {
   return addrs.length && !addrs.some((a) => PRIVATE.some((p) => p.test(a))) ? u : null;
 }
 
-async function pageText(start: URL) {
+export async function pageText(start: URL) {
   // Redirects are followed by hand (max 3) so every hop goes through the private-host check again.
   let u: URL | null = start; let r: Response | null = null;
   for (let hop = 0; u && hop < 4; hop++) {
@@ -31,7 +31,12 @@ async function pageText(start: URL) {
   if (!r) return null;
   if (!r.ok || !String(r.headers.get('content-type')).includes('html')) return null;
   const html = (await r.text()).slice(0, 600_000);
-  return html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ')
+  // Sites built only with JavaScript have almost no visible text: their title, meta tags and JSON-LD still say who they are.
+  const meta = [...html.matchAll(/<title[^>]*>([^<]*)<\/title>|<meta[^>]+(?:name|property)=["'](?:description|og:title|og:description|og:site_name)["'][^>]*content=["']([^"']*)["']/gi)]
+    .map((m) => (m[1] ?? m[2] ?? '').trim()).filter(Boolean);
+  const ld = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1].replace(/\s+/g, ' ').slice(0, 3000));
+  const head = [...new Set(meta)].join(' · ') + (ld.length ? ` · Datos: ${ld.join(' ')}` : '');
+  return (head ? `${head} — ` : '') + html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ')
     .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20_000);
 }
 

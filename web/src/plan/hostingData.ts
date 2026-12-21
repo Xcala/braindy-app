@@ -9,7 +9,7 @@ export type Term = 'mcp' | 'cms' | 'transfer' | 'https' | 'dns' | 'pwa' | 'sla' 
 export const CHECKOUT = 'https://braindy-api-283103160183.us-central1.run.app/public/hosting/checkout';
 
 export interface PlanCard {
-  id: string; name: string; price: Record<Cur, number>; badge?: Tx; color: string; top?: boolean; ideal: Tx; lead?: Tx;
+  id: string; name: string; /** English name, when it differs. */ nameEn?: string; price: Record<Cur, number>; badge?: Tx; color: string; top?: boolean; ideal: Tx; lead?: Tx;
   features: Array<{ b: Tx; rest?: Tx; small?: Tx; term?: Term }>; specs: Array<[Tx, Tx]>;
 }
 
@@ -27,20 +27,20 @@ export const WEB_PLANS: Array<PlanCard & { id: WebPlan }> = [
     specs: [[['Editores', 'Editors'], ['1 persona', '1 person']], [['Visitas', 'Visits'], ['~5.000 / mes', '~5,000 / month']], [['Espacio', 'Storage'], ['1 GB', '1 GB']], [['Respuesta', 'Reply'], ['2 días hábiles', '2 business days']]],
   },
   {
-    id: 'pro', name: 'Pro', price: { usd: 15, cop: 59900 }, color: '#8B5CF6', badge: ['Recomendado para crecer', 'Best to grow'],
+    id: 'pro', name: 'Pro', price: { usd: 15, cop: 59900 }, color: '#8B5CF6', top: true, badge: ['Más popular', 'Most popular'],
     ideal: ['marcas que publican seguido: blog, catálogo, landings de campaña o una tienda pequeña.', 'brands that publish often: blog, catalog, campaign landings or a small store.'],
     lead: ['Todo lo de Esencial, más:', 'Everything in Esencial, plus:'],
     features: [
       { b: ['Páginas y landings propias', 'Your own pages and landings'], rest: [' a partir de plantillas', ' from templates'] },
       { b: ['CMS:', 'CMS:'], rest: [' blog, catálogo o colecciones, hasta 1.000 entradas', ' blog, catalog or collections, up to 1,000 entries'], term: 'cms' },
       { b: ['Varias personas editando', 'Several people editing'], rest: [', cada una con su acceso', ', each with their own access'] },
-      { b: ['Pídele ajustes a los Brains', 'Ask the Brains for changes'], rest: [' desde el editor de Braindy App: los hacen solos y quedan en borrador', ' from the Braindy App editor: they make them on their own and leave them as a draft'], small: ['Hasta 30 créditos al mes (≈ USD 4,90). Cada ajuste usa créditos según su tamaño.', 'Up to 30 credits a month (≈ USD 4.90). Each change uses credits by size.'] },
+      { b: ['Pídele ajustes a los Brains', 'Ask the Brains for changes'], rest: [' desde el editor de Braindy App: los hacen solos y quedan en borrador', ' from the Braindy App editor: they make them on their own and leave them as a draft'], small: ['2.000 créditos al mes (≈ 20 ajustes pequeños). Cada ajuste usa créditos según su tamaño, y puedes recargar más.', '2,000 credits a month (≈ 20 small changes). Each change uses credits by size, and you can top up.'] },
       { b: ['Tienda en línea opcional', 'Optional online store'], rest: [' y tutoriales intermedios', ' and intermediate tutorials'] },
     ],
     specs: [[['Editores', 'Editors'], ['Hasta 3', 'Up to 3']], [['Visitas', 'Visits'], ['~10.000 / mes', '~10,000 / month']], [['Espacio', 'Storage'], ['5 GB', '5 GB']], [['Respuesta', 'Reply'], ['1 día hábil', '1 business day']]],
   },
   {
-    id: 'ultra', name: 'Ultra', price: { usd: 35, cop: 139900 }, color: '#2A7FFF', top: true, badge: ['El que todos quieren', 'The one everyone wants'],
+    id: 'ultra', name: 'Ultra', price: { usd: 35, cop: 139900 }, color: '#2A7FFF',
     ideal: ['equipos que quieren cambiar el sitio pidiéndolo en sus palabras, desde su IA o su WhatsApp.', 'teams that change the site by asking in their own words, from their AI or WhatsApp.'],
     lead: ['Todo lo de Pro, más:', 'Everything in Pro, plus:'],
     features: [
@@ -61,7 +61,7 @@ export const COMPARE: Array<{ group: Tx; rows: Array<[Tx, Tx, Tx, Tx]> }> = [
     [['Páginas y landings propias', 'Your own pages and landings'], ['–', '–'], ['✓', '✓'], ['✓', '✓']],
     [['CMS (blog, catálogo, colecciones)', 'CMS (blog, catalog, collections)'], ['300 entradas', '300 entries'], ['1.000 entradas', '1,000 entries'], ['3.000 entradas', '3,000 entries']],
     [['Tienda en línea', 'Online store'], ['–', '–'], ['Complemento', 'Add-on'], ['Complemento', 'Add-on']],
-    [['Ajustes con los Brains desde el editor', 'Changes by the Brains from the editor'], ['–', '–'], ['30 créditos / mes', '30 credits / month'], ['30 créditos / mes', '30 credits / month']],
+    [['Ajustes con los Brains desde el editor', 'Changes by the Brains from the editor'], ['–', '–'], ['2.000 créditos / mes', '2,000 credits / month'], ['4.000 créditos / mes', '4,000 credits / month']],
     [['Edición desde Claude o ChatGPT (MCP)', 'Editing from Claude or ChatGPT (MCP)'], ['–', '–'], ['–', '–'], ['✓', '✓']],
     [['Edición desde WhatsApp', 'Editing from WhatsApp'], ['–', '–'], ['–', '–'], ['300 mensajes / mes', '300 messages / month']],
     [['Personas con acceso', 'People with access'], ['1', '1'], ['Hasta 3', 'Up to 3'], ['Hasta 5', 'Up to 5']],
@@ -92,17 +92,17 @@ export const ADDONS: Array<{ name: Tx; for: string; price: Record<Cur, number>; 
 ];
 
 export const ENTERPRISE: PlanCard[] = [
-  { id: 'plataforma', name: 'Plataforma', price: { usd: 89, cop: 349900 }, color: '#F5B301',
+  { id: 'plataforma', name: 'Plataforma', nameEn: 'Platform', price: { usd: 89, cop: 349900 }, color: '#F5B301',
     ideal: ['revistas, medios y sitios con mucho contenido, tráfico alto y un equipo editorial.', 'magazines, media and content-heavy sites with high traffic and an editorial team.'],
     lead: ['Todo lo de Ultra, más:', 'Everything in Ultra, plus:'],
     features: [{ b: ['Flujo editorial', 'Editorial flow'], rest: [': autor, editor y publicador', ': author, editor and publisher'] }, { b: ['Ambiente de pruebas', 'Staging environment'] }, { b: ['Respaldo diario', 'Daily backup'], rest: [' de la base de datos', ' of the database'] }, { b: ['SEO técnico', 'Technical SEO'], rest: [' y panel de métricas', ' and metrics panel'] }],
     specs: [[['Editores', 'Editors'], ['Hasta 15', 'Up to 15']], [['Visitas', 'Visits'], ['~150.000 / mes', '~150,000 / month']]] },
   { id: 'app', name: 'App', price: { usd: 179, cop: 699900 }, color: '#06B6D4',
     ideal: ['convertir tu web en una app con usuarios registrados y herramientas para clientes o equipo.', 'turning your site into an app with signed-in users and tools for clients or team.'],
-    lead: ['Todo lo de Plataforma, más:', 'Everything in Plataforma, plus:'],
+    lead: ['Todo lo de Plataforma, más:', 'Everything in Platform, plus:'],
     features: [{ b: ['App instalable', 'Installable app'], rest: [' en el celular, con notificaciones', ' on the phone, with notifications'], term: 'pwa' }, { b: ['Área privada con login', 'Private area with login'] }, { b: ['Servicio propio en Cloud Run', 'Its own Cloud Run service'] }, { b: ['Módulos', 'Modules'], rest: [': emailing, onboarding, dashboards', ': emailing, onboarding, dashboards'] }],
     specs: [[['Usuarios', 'Users'], ['Hasta 5.000', 'Up to 5,000']], [['Visitas', 'Visits'], ['~250.000 / mes', '~250,000 / month']]] },
-  { id: 'medida', name: 'A medida', price: { usd: 349, cop: 1389900 }, color: '#2A7FFF', top: true, badge: ['Hecho a tu escala', 'Built to your scale'],
+  { id: 'medida', name: 'A medida', nameEn: 'Custom', price: { usd: 349, cop: 1389900 }, color: '#2A7FFF', top: true, badge: ['Hecho a tu escala', 'Built to your scale'],
     ideal: ['apps en tiendas, integraciones con tus sistemas y agentes de IA, con acuerdo de servicio.', 'store apps, integrations with your systems and AI agents, with a service agreement.'],
     lead: ['Todo lo de App, más:', 'Everything in App, plus:'],
     features: [{ b: ['App Store y Google Play', 'App Store and Google Play'] }, { b: ['Integraciones', 'Integrations'], rest: [' con CRM, ERP o facturación', ' with CRM, ERP or invoicing'] }, { b: ['Agentes de IA', 'AI agents'], rest: [' y automatizaciones', ' and automations'] }, { b: ['Acuerdo de servicio (SLA)', 'Service agreement (SLA)'], rest: [' por contrato, con atención de caídas fuera de horario', ' by contract, with outage response after hours'], term: 'sla' }],

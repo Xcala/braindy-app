@@ -1,5 +1,6 @@
 import { appCheck, auth } from './firebase';
 import { getToken } from 'firebase/app-check';
+import { noteMoment } from '../tour/guide';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 
@@ -28,5 +29,6 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     const detail = typeof body?.message === 'string' ? body.message : '';
     throw Object.assign(new Error(detail ? `API ${res.status} · ${detail}` : `API ${res.status}`), { status: res.status, body });
   }
+  noteMoment(path, init.method ?? 'GET');
   return res.json() as Promise<T>;
 }

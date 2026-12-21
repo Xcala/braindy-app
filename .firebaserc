@@ -10,6 +10,9 @@
         ],
         "production": [
           "braindy-app"
+        ],
+        "demo": [
+          "braindy-demo"
         ]
       }
     }

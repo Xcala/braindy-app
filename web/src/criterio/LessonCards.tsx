@@ -22,10 +22,10 @@ export function LessonTile({ l, kicker }: { l: Lesson; kicker?: string }) {
   );
 }
 
-/** Home: one lesson per week. */
+/** Home: one lesson per week, from the Criterio only (how-to tutorials have their own kind and live in Learn, IN5). */
 export function LessonOfTheWeek() {
   const { t } = useI18n();
-  const l = lessonOfWeek(useLessons().list);
+  const l = lessonOfWeek(useLessons().list.filter((x) => !x.kind));
   if (!l) return null;
   return <div data-tour="home-lesson"><LessonTile l={l} kicker={`${t('cr.name')} · ${t('cr.weekly')}`} /></div>;
 }

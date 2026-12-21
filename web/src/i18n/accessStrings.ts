@@ -1,5 +1,9 @@
 /** Strings for Accesses (wave D). */
 export const accessEn = {
+  'acc.purpose': 'What it is for', 'acc.purposeHint': 'E.g. website, delivery orders, newsletter', 'acc.payer': 'Who pays it', 'acc.payClient': 'You pay directly', 'acc.payBraindy': 'Through Braindy', 'acc.payNone': 'Free / not set',
+  'acc.usage': 'pay per use', 'acc.once': 'one payment', 'acc.renews': 'Renews on', 'acc.status': 'Status', 'acc.statusActive': 'Active', 'acc.statusPaused': 'Paused', 'acc.statusCancelled': 'Cancelled',
+  'acc.introMerged': 'Each app your brand runs on: what it is for, what it costs, who pays it and how to get in. Passwords are encrypted: only owners and Nicolas can reveal them, the Brains never see them.',
+  'acc.safetyFold': 'Security and access log',
   'acc.tagline': 'Encrypted. Only owners and Nicolas can reveal them. The Brains never see them.',
   'acc.addAccess': 'Add app',
   'acc.ownersOnly': 'Only the brand owners and Nicolas can see the accesses. Ask an owner if you need one.',
@@ -10,7 +14,7 @@ export const accessEn = {
   'acc.empty': 'No apps yet. Add the first one.',
   'acc.shared': 'Shared with Braindy',
   'acc.missing': 'Missing',
-  'acc.signIn': 'How you sign in', 'acc.signInPassword': 'Password', 'acc.signInGoogle': 'With Google', 'acc.signInMicrosoft': 'With Outlook', 'acc.signInHelp': 'No password to keep: you sign in with that account.',
+  'acc.signIn': 'How you sign in', 'acc.signInPassword': 'Password', 'acc.signInGoogle': 'With Google', 'acc.signInMicrosoft': 'With Outlook', 'acc.signInFacebook': 'With Facebook', 'acc.signInNone': 'No password', 'acc.signInHelp': 'No password to keep: you sign in with that account.',
   'acc.add': 'Add',
   'acc.edit': 'Edit',
   'acc.revealPw': 'Show password', 'acc.retry': 'Try again', 'acc.columns': 'Show', 'acc.revealNote': 'Each password shows for 30 seconds and every view or copy is logged with name and time.',
@@ -54,6 +58,10 @@ export const accessEn = {
 } as const;
 
 export const accessEs: Record<keyof typeof accessEn, string> = {
+  'acc.purpose': 'Para qué sirve', 'acc.purposeHint': 'Ej.: sitio web, pedidos a domicilio, boletín', 'acc.payer': 'Quién la paga', 'acc.payClient': 'Lo pagas directo', 'acc.payBraindy': 'A través de Braindy', 'acc.payNone': 'Gratis / sin definir',
+  'acc.usage': 'pago por uso', 'acc.once': 'pago único', 'acc.renews': 'Renueva el', 'acc.status': 'Estado', 'acc.statusActive': 'Activa', 'acc.statusPaused': 'Pausada', 'acc.statusCancelled': 'Cancelada',
+  'acc.introMerged': 'Cada app con la que funciona tu marca: para qué sirve, cuánto cuesta, quién la paga y cómo se entra. Las contraseñas van cifradas: solo los dueños y Nicolas pueden verlas, los Brains nunca las ven.',
+  'acc.safetyFold': 'Seguridad y registro de accesos',
   'acc.tagline': 'Cifrados. Solo los dueños y Nicolas pueden verlos. Los Brains nunca los ven.',
   'acc.addAccess': 'Agregar app',
   'acc.ownersOnly': 'Solo los dueños de la marca y Nicolas ven los accesos. Pídele a un dueño si necesitas uno.',
@@ -64,7 +72,7 @@ export const accessEs: Record<keyof typeof accessEn, string> = {
   'acc.empty': 'Todavía no hay apps. Agrega la primera.',
   'acc.shared': 'Compartido con Braindy',
   'acc.missing': 'Falta',
-  'acc.signIn': 'Cómo se ingresa', 'acc.signInPassword': 'Contraseña', 'acc.signInGoogle': 'Con Google', 'acc.signInMicrosoft': 'Con Outlook', 'acc.signInHelp': 'No hay contraseña que guardar: se entra con esa cuenta.',
+  'acc.signIn': 'Cómo se ingresa', 'acc.signInPassword': 'Contraseña', 'acc.signInGoogle': 'Con Google', 'acc.signInMicrosoft': 'Con Outlook', 'acc.signInFacebook': 'Con Facebook', 'acc.signInNone': 'Sin contraseña', 'acc.signInHelp': 'No hay contraseña que guardar: se entra con esa cuenta.',
   'acc.add': 'Agregar',
   'acc.edit': 'Editar',
   'acc.revealPw': 'Ver contraseña', 'acc.retry': 'Reintentar', 'acc.columns': 'Mostrar', 'acc.revealNote': 'Cada contraseña se muestra 30 segundos y cada vez que alguien la ve o la copia queda registrado con nombre y hora.',

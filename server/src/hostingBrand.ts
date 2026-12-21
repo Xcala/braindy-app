@@ -70,6 +70,13 @@ brandHosting.post('/brands/:brandId/billing/hosting', async (c) => {
 });
 
 /** The hosting kind travels in the session, subscription or (via its parent) invoice metadata. */
+/** When the subscription renews. Stripe's invoice.period_end is the period already billed (the day of the first charge), and
+ *  newer API versions moved current_period_end from the subscription to its items: read the line's service period instead. */
+export function renewsAt(o: Record<string, any>): Date | null {
+  const t = o.lines?.data?.[0]?.period?.end ?? o.current_period_end ?? o.items?.data?.[0]?.current_period_end;
+  return typeof t === 'number' ? new Date(t * 1000) : null;
+}
+
 export function isHostingEvent(o: Record<string, any>, plan: Record<string, any>) {
   const kind = o.metadata?.kind ?? o.subscription_details?.metadata?.kind ?? o.parent?.subscription_details?.metadata?.kind;
   if (kind) return kind === 'hosting';
@@ -91,7 +98,7 @@ export async function onHostingEvent(brandId: string, type: string, o: Record<st
     await onHostingPayment(brandId, true);
   }
   if (type === 'invoice.paid' || type === 'invoice.payment_failed') {
-    await ref.set({ hostingStatus: type === 'invoice.paid' ? 'active' : 'past_due', ...(o.period_end ? { hostingNextChargeAt: new Date(o.period_end * 1000) } : {}) }, { merge: true });
+    await ref.set({ hostingStatus: type === 'invoice.paid' ? 'active' : 'past_due', ...(renewsAt(o) ? { hostingNextChargeAt: renewsAt(o) } : {}) }, { merge: true });
     // A $0 invoice (e.g. a proration credit) is not a payment that should start or stop the clock.
     if (type === 'invoice.payment_failed' || (o.amount_paid ?? 0) > 0) await onHostingPayment(brandId, type === 'invoice.paid');
   }
@@ -99,7 +106,7 @@ export async function onHostingEvent(brandId: string, type: string, o: Record<st
     await ref.set({
       hostingStatus: type === 'customer.subscription.deleted' ? 'canceled' : o.status === 'past_due' ? 'past_due' : 'active',
       ...(o.metadata?.plan && type === 'customer.subscription.updated' ? { hosting: o.metadata.plan } : {}),
-      ...(o.current_period_end ? { hostingNextChargeAt: new Date(o.current_period_end * 1000) } : {}),
+      ...(renewsAt(o) ? { hostingNextChargeAt: renewsAt(o) } : {}),
     }, { merge: true });
     // Hosting ended without a payment failure (canceled): the same clock starts, so the site pauses 15 days later.
     if (type === 'customer.subscription.deleted' && !(await ref.get()).get('hostingFailedAt')) await ref.set({ hostingFailedAt: now(), hostingDunning: 0 }, { merge: true });

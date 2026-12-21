@@ -1,3 +1,4 @@
+import { droppedFiles } from './dropFiles';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type DragEvent } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -12,7 +13,9 @@ import { Preview } from './Preview';
 import { useThumbs } from './useThumbs';
 import { useAuth } from '../auth/AuthProvider';
 import { useBrands } from '../brands/BrandProvider';
-import { APPROVED, folderVisible, UPLOADS } from './folderRules';
+import { APPROVED, canAddTo, folderVisible, UPLOADS } from './folderRules';
+import { useOpenFolder } from './openFolder';
+import { NewFolderButton } from './NewFolderButton';
 
 import { useFolderShare } from './useFolderShare';
 import { pinBrandFile, unpinBrandFile, type BrandFile } from '../brands/identity/BrandFiles';
@@ -29,6 +32,7 @@ import { UploadButton, UploadStatus } from './UploadButton';
 import { useUploader } from './useUploader';
 import { useSearchAll } from './useSearchAll';
 import './files.css';
+import { CricketEmpty } from '../components/CricketEmpty';
 
 /** Top folders every brand version shares (server/src/brandVersions.ts SHARED). */
 const SHARED_TOPS = new Set([APPROVED, 'Interno Braindy']);
@@ -54,10 +58,10 @@ function repeatedCopies(files: FileItem[]) {
 }
 
 /** startPath/openId come from a search result: open that folder and show that file. */
-/** hideApproved: Library leaves out the approved-deliveries folder at the root (it has its own tab, Deliveries). */
+/** hideApproved: the folder manager leaves out the approved-deliveries folder at the root (it is filled only by approvals). */
 export function FileExplorer({ brandId, brandName, startPath = '', openId, hideApproved = false }: { brandId: string; brandName: string; startPath?: string; openId?: string; hideApproved?: boolean }) {
   const { t } = useI18n();
-  const [path, setPath] = useState(startPath);
+  const [path, setPath] = useOpenFolder(brandId);
   const [files, setFiles] = useState<FileItem[]>([]);
   const [q, setQ] = useState('');
   const [everywhere, setEverywhere] = useState(false);
@@ -75,7 +79,23 @@ export function FileExplorer({ brandId, brandName, startPath = '', openId, hideA
   const [dragging, setDragging] = useState(false);
   const [hideAsk, setHideAsk] = useState(false);
   const index = useBrandDoc(brandId, 'context/fileIndex');
-  const folders = (index.data?.folders as Folder[] | undefined) ?? [];
+  // Indexed folders plus the ones made empty (fileIndex.made, with their parents) until a file lands in them.
+  const folders = useMemo(() => {
+    const list = (index.data?.folders as Folder[] | undefined) ?? [];
+    const have = new Set(list.map((f) => f.path));
+    const extra: Folder[] = [];
+    for (const m of (index.data?.made as string[] | undefined) ?? []) {
+      const parts = m.split('/');
+      for (let i = 1; i <= parts.length; i++) {
+        const p = parts.slice(0, i).join('/');
+        if (!have.has(p)) { have.add(p); extra.push({ path: p, files: 0, bytes: 0 }); }
+      }
+    }
+    return extra.length ? [...list, ...extra] : list;
+  }, [index.data]);
+  // Folders the client team made: theirs to rename and send to the trash (server/src/folderOps.ts mayManage).
+  const clientMade = (index.data?.clientMade as string[] | undefined) ?? [];
+  const ownFolder = (p: string) => clientMade.some((m) => p === m || p.startsWith(`${m}/`));
   const realAdmin = useAuth().profile?.role === 'admin';
   // "View as client": NickMark sees exactly the client's page, without his controls.
   const [asClient, setAsClient] = useState(false);
@@ -149,19 +169,24 @@ export function FileExplorer({ brandId, brandName, startPath = '', openId, hideA
   }, [openId, files]);
   const open = (f: FileItem) => (previewKind(f.contentType) ? setPreview(f) : download(brandId, f.id));
   const goFolder = (p: string) => { setEverywhere(false); setQ(''); setPath(p); };
-  // NickMark drops files from the desktop straight into the open folder.
-  const canDrop = isAdmin && !!path && path !== UPLOADS && !trashOpen;
+  // Files dropped from the desktop go straight into the open folder (NickMark anywhere, the client where they may add).
+  const addable = canAddTo(brand ?? { fileAccess: null }, isAdmin);
+  const canDrop = addable(path) && !trashOpen;
+  const canMake = !trashOpen && !needle && (!path || addable(path));
   const dragProps = canDrop ? {
     onDragOver: (e: DragEvent) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } },
     onDragLeave: (e: DragEvent) => { if (e.currentTarget === e.target) setDragging(false); },
-    onDrop: (e: DragEvent) => { e.preventDefault(); setDragging(false); void dropUp.run(e.dataTransfer.files, path); },
+    onDrop: (e: DragEvent) => { e.preventDefault(); setDragging(false); void droppedFiles(e.dataTransfer).then((l) => dropUp.run(l, path)); },
   } : {};
 
   return (
     <section className={`card fx${dragging ? ' is-drop' : ''}`} style={{ padding: 0, overflow: 'clip', position: 'relative' }} aria-labelledby="files-crumbs" {...dragProps}>
       <ExplorerToolbar path={path} setPath={goFolder} q={q} setQ={setQ} everywhere={everywhere} setEverywhere={setEverywhere}
         filter={filter} setFilter={setFilter} sort={sort} setSort={setSort} view={view} setView={setView}
-        actions={canDrop ? <UploadButton brandId={brandId} folder={path} label={t('files.uploadHere')} secondary /> : undefined} />
+        actions={(canMake || (isAdmin && canDrop)) ? <>
+          {isAdmin && canDrop && <UploadButton brandId={brandId} folder={path} label={t('files.uploadHere')} secondary />}
+          {canMake && <NewFolderButton brandId={brandId} parent={path} onMade={goFolder} />}
+        </> : undefined} />
       {dragging && <div className="fdrop" aria-hidden="true"><Icon name="upload" size={28} />{t('files.dropHere', { name: path.split('/').pop() ?? '' })}</div>}
       <div className="col g24 p-4 sm:p-6">
         {asClient && (
@@ -170,23 +195,31 @@ export function FileExplorer({ brandId, brandName, startPath = '', openId, hideA
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAsClient(false)}>{t('fa.exitClient')}</button>
           </div>
         )}
-        {trashOpen ? <TrashView brandId={brandId} onBack={() => setTrashOpen(false)} /> : <>
+        {trashOpen ? <TrashView brandId={brandId} canPurge={isAdmin} onBack={() => setTrashOpen(false)} /> : <>
         {subfolders.length > 0 && !needle && (
           <div className="col g12">
-            <div className="row between g8 wrap">
-              <p className="label">{t('files.folders')} · {subfolders.length}</p>
-              {isAdmin && !path && (
-                <span className="t-xs t-mute row g8" role="status">
-                  {tops.length > 0 && <>
+            <p className="label">{t('files.folders')} · {subfolders.length}</p>
+            {isAdmin && !path && (
+              <div className="fbar">
+                {tops.length > 0 && (
+                  <span className="fbar-stat t-sm" role="status">
+                    <Icon name="eye" size={16} />
                     {shareError ? <span style={{ color: 'var(--danger)' }}>{t('fa.error')}</span> : t('fa.clientSees', { n: String(share.count), m: String(tops.length) })}
-                    {share.count < tops.length && <button type="button" className="t-xs w7" style={{ color: 'var(--azul)' }} onClick={() => share.showAll().catch(() => setShareError(true))}>{t('fa.showAll')}</button>}
-                    {share.count > 0 && <button type="button" className="t-xs w7" style={{ color: 'var(--azul)' }} onClick={() => setHideAsk(true)}>{t('fa.hideAll')}</button>}
-                  </>}
-                  <button type="button" className="t-xs w7 row g4" style={{ color: 'var(--ink)' }} onClick={() => setTrashOpen(true)}><Icon name="trash" size={14} />{t('files.trash')}</button>
-                  <button type="button" className="t-xs w7" style={{ color: 'var(--azul)' }} onClick={() => setAsClient(true)}>{t('fa.asClient')}</button>
-                </span>
-              )}
-            </div>
+                  </span>
+                )}
+                <div className="fbar-actions">
+                  {tops.length > 0 && share.count < tops.length && <button type="button" className="btn btn-secondary btn-sm" onClick={() => share.showAll().catch(() => setShareError(true))}>{t('fa.showAll')}</button>}
+                  {tops.length > 0 && share.count > 0 && <button type="button" className="btn btn-secondary btn-sm" onClick={() => setHideAsk(true)}>{t('fa.hideAll')}</button>}
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAsClient(true)}><Icon name="eye" size={16} />{t('fa.asClient')}</button>
+                  <button type="button" className="btn btn-secondary btn-sm btn-icon fbar-trash" aria-label={t('files.trash')} title={t('files.trash')} onClick={() => setTrashOpen(true)}><Icon name="trash" size={16} /></button>
+                </div>
+              </div>
+            )}
+            {!realAdmin && !path && (
+              <div className="row g8" style={{ justifyContent: 'flex-end' }}>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTrashOpen(true)}><Icon name="trash" size={16} />{t('files.trash')}</button>
+              </div>
+            )}
             {isAdmin && !path && tops.length > 0 && share.count === 0 && (
               <div className="fnote" role="status">
                 <span className="t-sm">{t('fa.none')}</span>
@@ -194,7 +227,8 @@ export function FileExplorer({ brandId, brandName, startPath = '', openId, hideA
               </div>
             )}
             <FolderGrid folders={allFolders ? subfolders : subfolders.slice(0, FOLDERS_FIRST)} onOpen={setPath}
-              menu={isAdmin ? (p) => <FolderMenu path={p} actions={actions} canRename={p !== APPROVED} /> : undefined} />
+              menu={(p) => (isAdmin ? <FolderMenu path={p} actions={actions} canRename={p !== APPROVED} />
+                : ownFolder(p) && !asClient ? <FolderMenu path={p} actions={actions} canRename /> : null)} />
             {subfolders.length > FOLDERS_FIRST && (
               <button type="button" className="btn btn-secondary btn-sm self-start" onClick={() => setAllFolders((a) => !a)}>
                 {allFolders ? t('common.showLess') : t('common.showAll', { n: String(subfolders.length) })}
@@ -220,7 +254,7 @@ export function FileExplorer({ brandId, brandName, startPath = '', openId, hideA
           {index.loading ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: '14.375rem' }} />)}</div>
           ) : shown.length === 0 ? (
-            <div className="empty"><Icon name="folder" size={32} /><p className="t-mute">{needle ? t('files.noMatch') : t('assets.empty')}</p></div>
+            needle ? <div className="empty"><Icon name="folder" size={32} /><p className="t-mute">{t('files.noMatch')}</p></div> : <CricketEmpty tab="files" />
           ) : view === 'grid' && !searchingAll ? (
             <FileGrid files={page} thumbs={thumbs} onOpen={open} pin={pin} menu={menu} sel={sel} />
           ) : (
