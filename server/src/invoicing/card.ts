@@ -14,8 +14,13 @@ import { audit, docsCol, type BillingDoc } from './store.js';
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
 const OPEN = ['issued', 'sent', 'overdue'];
 /** The card fee the client pays on top, in % (CARD_FEE_PCT, default 5: Stripe card + international + conversion). */
-export const cardFeePct = () => { const v = Number(process.env.CARD_FEE_PCT); return Number.isFinite(v) && v >= 0 && v < 20 ? v : 5; };
-export const cardFee = (owed: number) => Math.round((owed * cardFeePct()) / 100);
+const okPct = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 20;
+export const cardFeePct = () => { const v = Number(process.env.CARD_FEE_PCT); return okPct(v) ? v : 5; };
+/** A brand can have its own % in billing/profile.cardFeePct (e.g. 0 when Nicolas takes the fee, PLS 2026-12-21). */
+export const brandFeePct = async (brandId: string) => {
+  const v = (await db.doc(`brands/${brandId}/billing/profile`).get()).get('cardFeePct');
+  return okPct(v) ? (v as number) : cardFeePct();
+};
 
 /** COP is kept in pesos and USD in cents; Stripe wants hundredths for both. */
 const stripeAmount = (n: number, cur: 'COP' | 'USD') => (cur === 'USD' ? Math.round(n) : Math.round(n) * 100);
@@ -31,14 +36,15 @@ export async function cuentaCheckout(brandId: string, docId: string, uid: string
   const [brand, profile] = await Promise.all([db.doc(`brands/${brandId}`).get(), db.doc(`brands/${brandId}/billing/profile`).get()]);
   const name = String(brand.get('name') ?? '');
   const what = cur === 'USD' ? `Invoice ${d.number}` : `Cuenta de cobro ${d.number}`;
-  const fee = cardFee(owed);
+  const pct = okPct(profile.get('cardFeePct')) ? (profile.get('cardFeePct') as number) : cardFeePct();
+  const fee = Math.round((owed * pct) / 100);
   const meta = { kind: 'cuenta', brandId, docId, amount: String(owed), fee: String(fee), currency: cur };
   const back = `${PUBLIC_BASE}/plan?brand=${encodeURIComponent(brandId)}&tab=payments`;
   const s = await stripe<{ id: string; url: string }>('POST', 'checkout/sessions', {
     mode: 'payment',
     line_items: [
       { quantity: 1, price_data: { currency: cur.toLowerCase(), unit_amount: stripeAmount(owed, cur), product_data: { name: `${what} · ${name}` } } },
-      ...(fee > 0 ? [{ quantity: 1, price_data: { currency: cur.toLowerCase(), unit_amount: stripeAmount(fee, cur), product_data: { name: lang === 'en' ? `Card fee (${cardFeePct()}%)` : `Comisión por pago con tarjeta (${cardFeePct()} %)` } } }] : []),
+      ...(fee > 0 ? [{ quantity: 1, price_data: { currency: cur.toLowerCase(), unit_amount: stripeAmount(fee, cur), product_data: { name: lang === 'en' ? `Card fee (${pct}%)` : `Comisión por pago con tarjeta (${pct} %)` } } }] : []),
     ],
     metadata: meta, payment_intent_data: { metadata: meta, description: `${what} · ${name}` },
     customer_email: (profile.get('accountingEmail') as string) || undefined,

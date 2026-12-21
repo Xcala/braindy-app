@@ -15,7 +15,7 @@ import { activate, issueDoc, pdfLink, scheduleSend, sendDoc } from './issue.js';
 import { sendBatch } from './sendBatch.js';
 import { billingPeople as peopleWithBilling } from './notifyBilling.js';
 import { billingFileRoutes, dataFile } from './files.js';
-import { cardFeePct, cuentaCheckout } from './card.js';
+import { brandFeePct, cuentaCheckout } from './card.js';
 import { claimPaid, confirmClaim, recordPayment, setOverdue, voidDoc } from './payments.js';
 import { extractSample } from './importSample.js';
 import {
@@ -267,7 +267,7 @@ invoicing.get('/brands/:brandId/cuentas', async (c) => {
       next: next ? { number: next.number, date: next.scheduledDate, amount: next.amount } : null,
     };
   }).filter((p) => p.totalAmount > 0);
-  return c.json({ cardFeePct: cardFeePct(), docs, projects });
+  return c.json({ cardFeePct: await brandFeePct(brandId), docs, projects });
 });
 invoicing.get('/brands/:brandId/cuentas/:docId/pdf', async (c) => {
   const d = (await docsCol(c.req.param('brandId')).doc(c.req.param('docId')).get()).data() as BillingDoc | undefined;
