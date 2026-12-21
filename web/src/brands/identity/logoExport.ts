@@ -32,10 +32,33 @@ function isDark([r, g, b]: [number, number, number]) {
   const light = (max + min) / 510, sat = max === min ? 0 : (max - min) / (255 - Math.abs(max + min - 255));
   return light < 0.3 || (light < 0.42 && sat < 0.35);
 }
-function paintOf(el: Element, prop: 'fill' | 'stroke'): string | null {
+type Paints = Map<string, { fill?: string; stroke?: string }>;
+/** Colors set by class in the SVG's own <style> (Illustrator writes `.cls-1 { fill: #f81; }`), by class name. */
+function classPaints(doc: Document): Paints {
+  const map: Paints = new Map();
+  doc.querySelectorAll('style').forEach((s) => {
+    const css = (s.textContent ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const decl: { fill?: string; stroke?: string } = {};
+      for (const prop of ['fill', 'stroke'] as const) {
+        const m = body.match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`));
+        if (m) decl[prop] = m[1].replace(/!important/i, '').trim();
+      }
+      if (!decl.fill && !decl.stroke) continue;
+      sel.split(',').map((x) => x.trim()).forEach((x) => {
+        const c = x.match(/^\.([\w-]+)$/)?.[1];
+        if (c) map.set(c, { ...map.get(c), ...decl });
+      });
+    }
+  });
+  return map;
+}
+/** The color an element is painted with, in CSS order: its style attribute, then a class rule, then the plain attribute; inherited from its parents. */
+function paintOf(el: Element, prop: 'fill' | 'stroke', classes: Paints): string | null {
   for (let e: Element | null = el; e && e.nodeType === 1; e = e.parentElement) {
     const style = e.getAttribute('style')?.match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`));
-    const v = style?.[1] ?? e.getAttribute(prop);
+    const byClass = (e.getAttribute('class') ?? '').split(/\s+/).reverse().map((c) => classes.get(c)?.[prop]).find(Boolean);
+    const v = style?.[1] ?? byClass ?? e.getAttribute(prop);
     if (v) return v;
   }
   return prop === 'fill' ? '#000' : null;
@@ -46,15 +69,21 @@ export function recolorSvg(text: string, tone: Tone): string | null {
   if (tone === 'none') return text;
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
   if (doc.querySelector('parsererror')) return null;
+  const classes = classPaints(doc);
   let changed = false;
   doc.querySelectorAll(SHAPES).forEach((el) => {
     for (const prop of ['fill', 'stroke'] as const) {
-      const rgb = rgbOf(paintOf(el, prop) ?? 'none');
-      if (!rgb) continue;
-      const to = tone === 'white' ? '#FFFFFF' : tone === 'black' ? '#000000' : isDark(rgb) ? '#FFFFFF' : null;
+      const paint = paintOf(el, prop, classes) ?? 'none';
+      const rgb = rgbOf(paint);
+      // A gradient has no single color: one ink (white or black) paints over it; «dark to white» leaves it.
+      const gradient = /^url\(/i.test(paint.trim()) && (tone === 'white' || tone === 'black');
+      if (!rgb && !gradient) continue;
+      const to = tone === 'white' ? '#FFFFFF' : tone === 'black' ? '#000000' : rgb && isDark(rgb) ? '#FFFFFF' : null;
       if (!to) continue;
       el.setAttribute(prop, to);
-      el.setAttribute('style', (el.getAttribute('style') ?? '').replace(new RegExp(`${prop}\\s*:[^;]+;?`, 'g'), ''));
+      // In the style attribute too: it wins over the class rules of the SVG's <style>, the attribute does not.
+      const rest = (el.getAttribute('style') ?? '').replace(new RegExp(`${prop}\\s*:[^;]+;?`, 'g'), '').trim();
+      el.setAttribute('style', `${rest}${rest && !rest.endsWith(';') ? ';' : ''}${prop}:${to}`);
       changed = true;
     }
   });
