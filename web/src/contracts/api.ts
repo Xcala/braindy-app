@@ -1,4 +1,5 @@
 import { api } from '../lib/api';
+import { track } from '../consent/track';
 import type { ChecklistItem, ClientData, Schedule } from './types';
 
 const b = (id: string) => `/v1/brands/${encodeURIComponent(id)}`;
@@ -16,7 +17,7 @@ export const contractsApi = {
   reopen: (brandId: string, id: string) => api(`${a(brandId)}/contracts/${id}/reopen`, post()),
   saveSchedule: (brandId: string, schedule: Schedule) => api(`${a(brandId)}/schedule`, post({ schedule })),
   sign: (brandId: string, id: string, body: { client: Omit<ClientData, 'correo'>; signature: string; consent: boolean; textHash: string }) =>
-    api<{ textHash: string }>(`${b(brandId)}/contracts/${id}/sign`, post(body)),
+    api<{ textHash: string }>(`${b(brandId)}/contracts/${id}/sign`, post(body)).then((r) => { track('sign_up', { method: 'contract' }); return r; }),
   amendmentUrl: (brandId: string, id: string, aid: string) => api<{ url: string }>(`${b(brandId)}/contracts/${id}/amendments/${aid}/pdf`),
   pdfUrl: (brandId: string, id: string) => api<{ url: string }>(`${b(brandId)}/contracts/${id}/pdf`),
   tick: (brandId: string, itemId: string, done: boolean) => api(`${b(brandId)}/kickoff/${itemId}`, post({ done })),

@@ -12,6 +12,7 @@ import { usePauta } from '../pauta/usePauta';
 import { DayBands, PautaLegend, runsOn } from '../pauta/CalendarBands';
 import '../calendar/calendar.css';
 import '../pauta/pauta.css';
+import { CricketEmpty } from '../components/CricketEmpty';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const DOT: Record<string, string> = { published: 'var(--success)', scheduled: 'var(--azul)', error: '#D93025', draft: 'var(--graphite)' };
@@ -100,7 +101,6 @@ export function Calendar() {
       <MiniMonth days={days} month={month} selected={sel} onSelect={setSel}
         dots={new Map([...byDay].map(([k, l]) => [k, l.map((p) => DOT[p.status] ?? DOT.draft)]))} />
       <div className="cal-agenda">
-        {!sel && inMonth.length === 0 && !loading && <div className="card t-mute">{t('cal.empty')}</div>}
         {(sel ? [sel] : [...new Set(inMonth.map((p) => dayKey(p.date)))]).map((k) => {
           const list = byDay.get(k) ?? [];
           return (
@@ -119,7 +119,7 @@ export function Calendar() {
           );
         })}
       </div>
-      {inMonth.length === 0 && !loading && <p className="t-sm t-mute cal-empty-desk">{t('cal.empty')}</p>}
+      {!sel && inMonth.length === 0 && !loading && <CricketEmpty tab="cal" />}
       <p className="t-xs t-mute">{t('cal.note')}</p>
       {open && <PostDetail post={open} stat={statFor(stats.list, open)} onClose={() => setOpen(null)} />}
     </div>

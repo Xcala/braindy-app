@@ -9,6 +9,7 @@ import { Invoices } from '../settings/Invoices';
 import { HostingStatus } from './HostingStatus';
 import { Subscription } from './Subscription';
 import { Cuentas } from '../cuentas/Cuentas';
+import { AdReceipts } from '../cuentas/AdReceipts';
 import { CARD_PLAN_ID } from '../cuentas/admin/CuentasAdmin';
 import '../cuentas/cuentas.css';
 import { markCuentas } from '../cuentas/hasCuentas';
@@ -29,6 +30,7 @@ export function PaymentsTab({ brand }: { brand: Brand }) {
   return (
     <div className="col g24">
       <Cuentas brandId={brand.id} onHas={onHas} />
+      <AdReceipts brandId={brand.id} />
       <HostingStatus plan={plan} compact onAct={() => { setParams({ tab: 'site' }, { replace: true }); window.scrollTo({ top: 0 }); }} />
       {design ? <BillingCard brandId={brand.id} />
         // NickMark without a card plan or invoices: the plan offer folded (the empty «Aún no hay cobros» card opens it),

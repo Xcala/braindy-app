@@ -10,9 +10,12 @@ import { TAXONOMY, findCategory } from '../taxonomy';
 import { AskDetails, type AskDetailValue } from '../AskDetails';
 import { AskAttachments } from '../AskAttachments';
 import { createRequest } from '../api';
+import { CostLine } from '../../credits/CreditsPill';
+import { costFor, useCredits } from '../../credits/useCredits';
 import type { AttachedFile } from '../types';
 import { LessonForCategory } from '../../criterio/LessonCards';
 import { VoiceNote } from './VoiceNote';
+import { AssistWrite } from './AssistWrite';
 import { checklist, intentById, quickDates, type Answers, type Check, type QKey } from './intents';
 import type { Seed } from './AskStart';
 import { useRequests } from '../useRequests';
@@ -45,6 +48,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
   const [picked, setPicked] = useState('');
   const [noMaterial, setNoMaterial] = useState(false);
   const [more, setMore] = useState(false);
+  const { credits } = useCredits(brandId);
   const [cat, setCat] = useState(seed.category ?? intent?.category ?? '');
   const [detail, setDetail] = useState<AskDetailValue>({ sub: seed.sub ?? '', type: seed.formatType ?? '', application: {}, scene: {}, format: '', language: '' });
   const [busy, setBusy] = useState(false);
@@ -67,6 +71,8 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
   });
   const addLink = () => { const v = link.trim(); if (/^https?:\/\//i.test(v)) { setLinks((l) => [...l, v].slice(0, 10)); setLink(''); } };
   const format = answers.format?.[0] ?? detail.type ?? '';
+  // A campaign pays one design per channel it goes out on (Nicolas 2026-12-04).
+  const pieces = cat === 'marketing' ? Math.max(1, answers.where?.length ?? 1) : undefined;
   const firstLine = titleLine(text);
   const summary = [
     format || intent?.label[lang] || t('as.aRequest'),
@@ -97,7 +103,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
       const { requestId } = await createRequest(brandId, {
         category: cat, subcategory: detail.sub, formatType: format, title,
         cards: { product: { text: text.trim() || summary, links, files }, application: { ...detail.application, text: lines.join('\n') }, scene: detail.scene },
-        dueDate, format: detail.format, language: detail.language,
+        dueDate, format: detail.format, language: detail.language, ...(pieces ? { pieces } : {}), ...(seed.catalogId ? { catalogId: seed.catalogId } : {}),
       });
       const n = dueDate ? daysFrom(dueDate) : null;
       const day = n === 0 || n === 1 ? dayLabel(dueDate, lang) : t('as.on', { day: dayLabel(dueDate, lang) });
@@ -109,7 +115,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
   return (
     <div className="col g20">
       <div className="row between g8">
-        <span className="chip chip-plain" style={{ background: 'var(--hielo)', color: 'var(--azul)' }}>{intent ? intent.label[lang] : t('as.direct')}</span>
+        <span className="chip chip-plain" style={{ background: 'var(--hielo)', color: 'var(--azul)' }}>{intent ? intent.label[lang] : seed.catalogId ? seed.formatType : t('as.direct')}</span>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}><Icon name="arrowLeft" size={16} />{t('as.change')}</button>
       </div>
 
@@ -121,6 +127,9 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
 
       <textarea className="input" autoFocus aria-label={t('ask.need')} data-tour="ask-what" style={{ minHeight: '7.5rem', padding: '0.875rem 1rem', resize: 'vertical', fontSize: '1rem', lineHeight: 1.5 }}
         placeholder={intent?.ph[lang] ?? t('ask.simplePh')} value={text} onChange={(e) => setText(e.target.value)} />
+      <AssistWrite brandId={brandId} piece={intent ? intent.label[lang] : seed.formatType ?? ''} catalogId={seed.catalogId}
+        answers={Object.values(answers).flat().join(', ')} title={customTitle} text={text}
+        onDraft={(d) => { setCustomTitle(d.title); setText(d.text); }} />
 
       {intent?.questions.map((x) => (
         <div key={x.key} className="col g8" role="group" aria-label={x.label[lang]}>
@@ -193,6 +202,7 @@ export function AskCompose({ brandId, seed, onBack }: { brandId: string; seed: S
       {error && <p className="t-sm" role="alert" style={{ color: 'var(--danger)', margin: 0 }}>{t('ask.error')}</p>}
       <div className="row between g12 wrap">
         <span className="t-xs t-mute" style={{ maxWidth: '18.75rem' }}>{missing.length ? t('as.missingNote', { what: missing.map((k) => t(`as.c.${k}`).toLowerCase()).join(', ') }) : t('as.allClear')}</span>
+        {credits && <CostLine cost={seed.catalogCredits ?? costFor(credits, { title: customTitle || autoTitle, category: cat, pieces })} left={credits.left} />}
         <button type="button" className="btn btn-primary" disabled={!ready || busy} onClick={send}>{busyFiles ? `${t('ask.uploading')}${upPct != null ? ` ${upPct}%` : ''}` : t(missing.length ? 'as.sendAnyway' : 'ask.sendSimple')}</button>
       </div>
       {dup && (

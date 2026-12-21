@@ -10,7 +10,7 @@ export type VoiceDoc = {
   example?: string;
 };
 
-export function Voice({ voice }: { voice: VoiceDoc | null }) {
+export function Voice({ voice, hideTitle }: { voice: VoiceDoc | null; hideTitle?: boolean }) {
   const { t } = useI18n();
   if (!voice) return null;
   const { essence, tonePrinciples = [], howItSounds, toneBalance, example } = voice;
@@ -21,7 +21,7 @@ export function Voice({ voice }: { voice: VoiceDoc | null }) {
       <div className={`grid gap-5 ${toneBalance || keyLanguage.length ? 'lg:grid-cols-[1.2fr_1fr]' : ''}`}>
         <div className="card col g20">
           <p className="label">{t('brand.essence')}</p>
-          {essence?.title && <p className="d-lg d-fit"><span className="w9">{essence.title}</span></p>}
+          {essence?.title && !hideTitle && <p className="d-lg d-fit"><span className="w9">{essence.title}</span></p>}
           {essence?.description && <Scan text={essence.description} points className="" />}
           {example && <p className="t-lg w7">{example}</p>}
           {(howItSounds?.is?.length || howItSounds?.isNot?.length) ? (

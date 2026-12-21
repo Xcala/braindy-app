@@ -10,6 +10,7 @@ import { recordHostingSignup } from './hosting.js';
 import { isHostingEvent, onHostingEvent, renewsAt } from './hostingBrand.js';
 import type { AuthEnv } from './auth.js';
 import { addPack } from './adjustQuota.js';
+import { addApPack } from './apCredits.js';
 import { onCuentaPaid } from './invoicing/card.js';
 
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
@@ -226,6 +227,12 @@ stripeWebhook.post('/stripe', async (c) => {
   // A pack of extra site adjustments: adds its units to that month and touches nothing else of the plan.
   if (o.metadata?.kind === 'adjust_pack') {
     if (evt.type === 'checkout.session.completed' && o.payment_status === 'paid') await addPack(o);
+    await seen.set({ type: evt.type, brandId: o.metadata.brandId ?? null, at: now() });
+    return c.json({ ok: true });
+  }
+  // A carta blanca refill: adds its credits to that month and touches nothing else of the plan.
+  if (o.metadata?.kind === 'ap_pack') {
+    if (evt.type === 'checkout.session.completed' && o.payment_status === 'paid') await addApPack(o);
     await seen.set({ type: evt.type, brandId: o.metadata.brandId ?? null, at: now() });
     return c.json({ ok: true });
   }

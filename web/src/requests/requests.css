@@ -30,3 +30,14 @@
   .rq-bar .fx-row > .seg-scroll { grid-column: 1 / -1; grid-row: 2; }
   .rq-bar .fx-actions { display: none; }
 }
+
+/* Empty Requests (Plan UX #pedidos-vacio): joke, a sentence to finish, the ways to start. */
+.rq-empty { padding: 2.5rem 1.5rem; }
+.rq-empty-emoji { font-size: 2.75rem; line-height: 1; animation: rq-chirp 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes rq-chirp { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-9deg); } 84% { transform: rotate(8deg); } 92% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .rq-empty-emoji { animation: none; } }
+.rq-empty-form { width: 100%; max-width: 46rem; margin: 0 auto; }
+.rq-empty-row { display: flex; gap: 0.5rem; }
+.rq-empty-row .input { height: 3.25rem; font-size: 1rem; }
+.rq-empty-row .btn { height: 3.25rem; flex: none; }
+@media (max-width: 520px) { .rq-empty-row { flex-direction: column; } .rq-empty-row .btn { width: 100%; } .rq-empty { padding: 1.75rem 1rem; } }

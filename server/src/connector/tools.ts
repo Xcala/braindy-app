@@ -1,5 +1,7 @@
 // The Braindy connector's tools, shared by the local server (stdio, Nicolas's PC) and the remote one (/mcp on Cloud Run).
 // Local mode works with paths on disk; remote mode receives files inside the message or as https links.
+import { sharedQueue } from './queue.js';
+import { assigned, known, type Producer } from '../assignment.js';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { basename } from 'node:path';
@@ -13,6 +15,7 @@ import { syncSocialStats } from './socialStats.js';
 import { registerAdTools } from './adStats.js';
 import { registerPautaTools } from './adCreatives.js';
 import { registerBillingTools } from './billing.js';
+import { registerProposalTools } from './proposals.js';
 import { syncAllWebStats, syncWebStats } from '../webStats.js';
 import { syncAllSearchStats, syncSearchStats } from '../searchStats.js';
 import { db } from '../firebase.js';
@@ -23,9 +26,11 @@ import { registerStepTools } from '../brains/steps.js';
 import { registerQualityTools } from '../brains/quality.js';
 import { registerKnowledgeTools } from '../brains/knowledge.js';
 import { recordBrainEvent, recordFileEvent } from '../brains/brainEvents.js';
+import { registerClientSwitch } from './clientTools.js';
+import { FieldValue } from 'firebase-admin/firestore';
 
 export const APP = process.env.WEB_URL ?? 'https://braindy-app-staging.web.app';
-export interface ToolContext { mode: 'local' | 'remote'; uid: string }
+export interface ToolContext { mode: 'local' | 'remote'; uid: string; producer?: Producer }
 
 const reply = (text: string) => ({ content: [{ type: 'text' as const, text }] });
 const fail = (e: unknown) => ({ content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }], isError: true });
@@ -44,9 +49,20 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
   registerAdTools(server, APP);
   registerPautaTools(server, APP);
   registerBillingTools(server, ctx, APP);
-  registerStepTools(server);
-  registerQualityTools(server);
+  registerProposalTools(server, APP, ctx.mode);
+  const producer = ctx.mode === 'local' ? 'claude' : ctx.producer;
+  if (producer === 'chatgpt') server.registerTool('braindy_shared_queue', {
+    title: 'Reparto de pedidos nuevos',
+    description: 'List eligible briefs, claim one before starting, or release an untouched claim with its key. Only claimed=true permits production. Deliver for Nico review.',
+    inputSchema: {
+      action: z.enum(['list', 'claim', 'release']), brandId: z.string().optional(),
+      requestId: z.string().optional(), key: z.string().optional(),
+    },
+  }, run(async (input) => JSON.stringify(await sharedQueue(ctx.uid, input))));
+  registerStepTools(server, producer);
+  registerQualityTools(server, producer);
   registerKnowledgeTools(server);
+  registerClientSwitch(server, ctx.uid);
   server.registerTool('braindy_find_brand', {
     title: 'Buscar marca en Braindy App',
     description: 'Finds a brand in Braindy App by name or id. Use it first to get the brandId the other tools need (e.g. "sanuteam").',
@@ -65,7 +81,8 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
       brandId: z.string(),
       title: z.string().describe('Card title, e.g. "Revista Level"'),
       url: z.string().describe('https URL'),
-      kind: z.enum(['web', 'app', 'dashboard', 'research', 'marketmap']).optional().describe('web = sitio web (default), app = web app, dashboard'),
+      kind: z.enum(['web', 'app', 'dashboard', 'research', 'marketmap', 'agent']).optional().describe('web = sitio web (default), app = web app, dashboard, agent = agente de IA'),
+      section: z.enum(['apps', 'research', 'agents']).optional().describe('apps = Sitios y apps (default), research = Investigación, agents = Agentes (los agentes de IA de la marca)'),
       description: z.string().optional().describe('One sentence in Spanish'),
       status: z.enum(['live', 'building']).optional().describe('live = Publicado (default), building = En construcción'),
       editorAuth: z.object({ projectId: z.string(), serviceAccount: z.string() }).optional()
@@ -74,7 +91,8 @@ export function registerTools(server: McpServer, ctx: ToolContext) {
   }, run(async ({ brandId, ...l }) => {
     const name = await requireBrand(brandId);
     const r = await setLink(brandId, l);
-    return `${name}: enlace ${r.created ? 'agregado' : 'actualizado'} en Mis apps.\n${r.editing ? `${r.editing}\n` : ''}Ver: ${APP}/apps`;
+    const where = l.section === 'agents' ? 'Agentes' : l.section === 'research' ? 'Investigación' : 'Mis apps';
+    return `${name}: enlace ${r.created ? 'agregado' : 'actualizado'} en ${where}.\n${r.editing ? `${r.editing}\n` : ''}Ver: ${APP}/${l.section ?? 'apps'}`;
   }));
 
   server.registerTool('braindy_plan', {
@@ -267,7 +285,9 @@ Ver: ${APP}/plan`;
     },
   }, run(async ({ brandId, text, project, requestId, brain }) => {
     const name = await requireBrand(brandId);
-    await logSession(brandId, text, { project, requestId, brain });
+    const save = () => logSession(brandId, text, { project, requestId, brain });
+    if (requestId) await assigned(brandId, requestId, producer, save);
+    else await save();
     // The log itself is internal; the Brain feed only shows that a work session happened (and its project name).
     await recordBrainEvent(brandId, { kind: 'session', area: 'talks', ...(project ? { text: project } : {}) });
     return brain ? `Guardado en el cerebro de ${name}.` : `Registrado en ${name}.`;
@@ -276,25 +296,27 @@ Ver: ${APP}/plan`;
   if (ctx.mode === 'local') {
     server.registerTool('braindy_upload', {
       title: 'Subir archivos a Braindy App',
-      description: 'Uploads a local file or folder (up to 200 files, 500 MB each) to the brand\'s files in Braindy App (Mis archivos › Uploads). '
+      description: 'Uploads a local file or folder (up to 200 files, 500 MB each) to the brand\'s files in Braindy App (Mis archivos › Uploads; any other folder you name is shared with the client team too, except "Interno Braindy"). '
         + 'Use when Nicolas says "súbelo a Braindy App" or "grábalo en Braindy App".',
       inputSchema: { brandId: z.string(), path: z.string().describe('Absolute path to a file or folder'), folder: z.string().optional().describe('Folder in My files (default "Uploads")') },
     }, run(async ({ brandId, path, folder }) => {
       const name = await requireBrand(brandId);
       const { done, skipped } = await uploadPath(brandId, path, folder);
+      await shareUploadFolder(brandId, folder);
       await recordFileEvent(brandId, folder ?? 'Uploads', done.map((d) => d.name));
       return `${name}: ${done.length} archivo(s) subidos${skipped.length ? ` · omitidos: ${skipped.join(', ')}` : ''}.\nVer: ${APP}/assets`;
     }));
   } else {
     server.registerTool('braindy_upload', {
       title: 'Subir archivos a Braindy App',
-      description: 'Uploads files to the brand\'s files in Braindy App (Mis archivos › Uploads). Each file goes inside the message as base64 (up to 25 MB) '
+      description: 'Uploads files to the brand\'s files in Braindy App (Mis archivos › Uploads; any other folder you name is shared with the client team too, except "Interno Braindy"). Each file goes inside the message as base64 (up to 25 MB) '
         + 'or as an https link the server downloads. Use when Nicolas says "súbelo a Braindy App" or "grábalo en Braindy App".',
       inputSchema: { brandId: z.string(), files: z.array(REMOTE_FILE).min(1).max(20), folder: z.string().optional().describe('Folder in My files (default "Uploads")') },
     }, run(async ({ brandId, files, folder }) => {
       const name = await requireBrand(brandId);
       const done = [];
       for (const f of files) done.push(await uploadContent(brandId, f, folder));
+      await shareUploadFolder(brandId, folder);
       await recordFileEvent(brandId, folder ?? 'Uploads', done.map((d) => d.name));
       return `${name}: ${done.length} archivo(s) subidos (${done.map((d) => d.name).join(', ')}).\nVer: ${APP}/assets`;
     }));
@@ -320,6 +342,12 @@ Ver: ${APP}/plan`;
         secondary: IMAGE.optional().describe('Secondary lockup (stacked, etc.)'),
         icon: IMAGE.optional().describe('Symbol / isotype alone'),
         variations: z.array(IMAGE).max(40).optional().describe('Other versions (colors, negatives, one ink…): replaces the list'),
+        grounds: z.object({
+          dark: z.object({ primary: IMAGE.optional(), secondary: IMAGE.optional(), icon: IMAGE.optional(), bg: z.string().optional().describe('#RRGGBB, e.g. the brand blue') })
+            .optional().describe('Own files for the "On dark" column (e.g. orange icon, white text), shown as they are instead of the automatic white version'),
+          fog: z.object({ primary: IMAGE.optional(), secondary: IMAGE.optional(), icon: IMAGE.optional() })
+            .optional().describe('Own files for the "On light gray" column (e.g. the all-blue versions)'),
+        }).optional().describe('Logos per ground: only the files sent change; the columns without files keep the automatic version'),
       }).optional(),
       colors: z.array(z.object({ name: z.string().optional(), hex: z.string().describe('#RRGGBB'), pantone: z.string().optional() })).max(24).optional().describe('Brand palette, main color first: replaces the list'),
       typography: z.array(z.object({
@@ -363,12 +391,12 @@ Ver: ${APP}/brand`;
 
   server.registerTool('braindy_requests', {
     title: 'Ver las solicitudes de una marca',
-    description: 'Lists a brand\'s requests in Braindy App (id, title, state, versions). Open ones by default. Use it to get the requestId before delivering a version.',
+    description: 'Lists a brand\'s requests assigned to this assistant in Braindy App (id, title, state, versions, adjustment notes). Open ones by default. Use it to get the requestId before delivering a version.',
     inputSchema: { brandId: z.string(), all: z.boolean().optional().describe('Include approved and published ones') },
   }, run(async ({ brandId, all }) => {
     await requireBrand(brandId);
-    const list = await listRequests(brandId, all);
-    return list.length ? list.map((r) => `${r.id} · ${r.title} · ${r.status}${r.versionCount ? ` · v${r.versionCount}` : ''}${r.dueDate ? ` · para ${r.dueDate}` : ''}${r.held ? ` · EN ESPERA de Nico (${r.held.versionId})${r.held.note ? `: pide ajustar «${r.held.note}»` : ''}` : ''}`).join('\n') : 'No hay solicitudes abiertas.';
+    const list = await listRequests(brandId, all, known(producer));
+    return list.length ? list.map((r) => `${r.id} · ${r.title} · ${r.status}${r.versionCount ? ` · v${r.versionCount}` : ''}${r.dueDate ? ` · para ${r.dueDate}` : ''}${r.changes ? ` · Ajuste del cliente «${r.changes}»` : ''}${r.held ? ` · EN ESPERA de Nico (${r.held.versionId})${r.held.note ? `: pide ajustar «${r.held.note}»` : ''}` : ''}`).join('\n') : 'No hay solicitudes abiertas.';
   }));
 
   server.registerTool('braindy_create_request', {
@@ -383,7 +411,7 @@ Ver: ${APP}/brand`;
     },
   }, run(async ({ brandId, ...r }) => {
     const name = await requireBrand(brandId);
-    const id = await newRequest(brandId, ctx.uid, r);
+    const id = await newRequest(brandId, ctx.uid, r, known(producer));
     return `${name}: solicitud creada (${id}). El Brain líder ya propone el plan; apruébalo en la app.\nVer: ${APP}/requests/${id}`;
   }));
 
@@ -407,11 +435,13 @@ Ver: ${APP}/brand`;
     },
   }, run(async (a: { brandId: string; requestId: string; notes: string; nico_lo_vio?: boolean; para_nico?: boolean; paths?: string[]; files?: Array<z.infer<typeof REMOTE_FILE>> }) => {
     const name = await requireBrand(a.brandId);
-    const writers: FileWriter[] = a.paths ? await Promise.all(a.paths.map(localWriter)) : await Promise.all((a.files ?? []).map(remoteWriter));
-    const { n, lane, why, notice } = await deliverVersion(a.brandId, a.requestId, ctx.uid, writers, a.notes, { seen: a.nico_lo_vio, hold: a.para_nico });
-    const see = `\nVer: ${APP}/requests/${a.requestId}`;
-    if (lane === 'nico') return `${name}: versión ${n} subida y EN ESPERA de Nico (${why}). El cliente aún no la ve; a Nico le llegó «Para tu ojo» al celular para aprobar y enviar, o ajustar.${see}`;
-    return `${name}: versión ${n} entregada al cliente (${why}); la solicitud pasó a Por aprobar.${lane === 'after' ? ' Nico la ve en su resumen del día.' : ''}${notice && 'status' in notice ? ` Aviso: ${notice.status}.` : ''}${see}`;
+    return await assigned(a.brandId, a.requestId, producer, async () => {
+      const writers: FileWriter[] = a.paths ? await Promise.all(a.paths.map(localWriter)) : await Promise.all((a.files ?? []).map(remoteWriter));
+      const { n, lane, why, notice } = await deliverVersion(a.brandId, a.requestId, ctx.uid, writers, a.notes, { seen: a.nico_lo_vio, hold: a.para_nico });
+      const see = `\nVer: ${APP}/requests/${a.requestId}`;
+      if (lane === 'nico') return `${name}: versión ${n} subida y EN ESPERA de Nico (${why}). El cliente aún no la ve; a Nico le llegó «Para tu ojo» al celular para aprobar y enviar, o ajustar.${see}`;
+      return `${name}: versión ${n} entregada al cliente (${why}); la solicitud pasó a Por aprobar.${lane === 'after' ? ' Nico la ve en su resumen del día.' : ''}${notice && 'status' in notice ? ` Aviso: ${notice.status}.` : ''}${see}`;
+    });
   }));
 }
 
@@ -432,4 +462,14 @@ async function remoteWriter(f: z.infer<typeof REMOTE_FILE>): Promise<FileWriter>
   } else throw new Error(`Falta el contenido de ${f.name}.`);
   if (!buf.length || buf.length > REMOTE_MAX_FILE) throw new Error(`${f.name}: vacío o de más de 25 MB.`);
   return { name: f.name, size: buf.length, write: (file, contentType) => file.save(buf, { contentType, resumable: false }) };
+}
+
+/** What NickMark asks Claude to upload is for everyone (2026-12-15, a Milohas photo landed in a new folder the client could not see):
+    the top folder joins the brand's shared folders, except Braindy's internal one. */
+async function shareUploadFolder(brandId: string, folder?: string) {
+  const top = (folder ?? 'Uploads').split('/')[0]?.trim() ?? '';
+  if (!top || top === 'Uploads' || top === 'Interno Braindy') return;
+  const ref = db.doc(`brands/${brandId}`);
+  const fa = (await ref.get()).get('fileAccess') as { mode?: string; folders?: string[] } | undefined;
+  if (fa?.mode === 'selected' && !fa.folders?.includes(top)) await ref.update({ 'fileAccess.folders': FieldValue.arrayUnion(top) });
 }

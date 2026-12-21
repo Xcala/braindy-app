@@ -19,7 +19,8 @@ export const linksEn = {
   'links.url': 'Link (https://…)',
   'links.description': 'Short description (optional)',
   'links.kind': 'Type',
-  'links.kind.web': 'Website', 'links.kind.app': 'Web app', 'links.kind.dashboard': 'Dashboard', 'links.kind.research': 'Research', 'links.kind.marketmap': 'Market map',
+  'links.kind.web': 'Website', 'links.kind.app': 'Web app', 'links.kind.dashboard': 'Dashboard', 'links.kind.research': 'Research', 'links.kind.marketmap': 'Market map', 'links.kind.agent': 'AI agent',
+  'agents.tagline': 'The AI agents we design for your brand.',
   'links.status': 'Status',
   'links.status.live': 'Live', 'links.status.building': 'In progress',
   'links.open': 'Open',
@@ -55,6 +56,9 @@ export const linksEn = {
   'connect.title': '{client} wants to use Braindy App as NickMark', 'connect.sub': 'Allow it and, from any Claude (chat, Cowork, phone), you can say "upload it to Braindy App" and it happens.',
   'connect.can1': 'Upload files and the site triage to a brand', 'connect.can2': 'Save session summaries in the internal work log', 'connect.can3': 'Create requests and deliver versions to clients when you say so',
   'connect.never': 'It never reads or changes client accesses or passwords. You can disconnect it at any time.', 'connect.returnTo': 'You will return to {host}.',
+  'connect.cTitle': '{client} wants to work with {brands} in Braindy', 'connect.cSub': 'Allow it and ask for work, follow your requests and approve deliveries from your own Claude. NickMark makes it; his Brains speed it up.',
+  'connect.cCan1': 'Ask for new work, using your brand credits (Claude shows you the cost first)', 'connect.cCan2': 'See how your requests are going and download what was delivered', 'connect.cCan3': 'Approve or ask for changes, if you approve in Braindy App',
+  'connect.cNever': 'It never sees passwords, billing or other brands. You can disconnect it at any time in Claude.', 'connect.noBrand': 'Your brand does not have the Claude connector yet. Ask NickMark to switch it on.',
   'connect.allow': 'Allow', 'connect.expired': 'This request expired. Connect Braindy App again from Claude.', 'connect.done': 'Done. You can go back to Claude.', 'connect.adminOnly': 'Only the Braindy administrator can connect Claude.',
 };
 
@@ -78,7 +82,8 @@ export const linksEs: Record<keyof typeof linksEn, string> = {
   'links.url': 'Enlace (https://…)',
   'links.description': 'Descripción corta (opcional)',
   'links.kind': 'Tipo',
-  'links.kind.web': 'Sitio web', 'links.kind.app': 'Web app', 'links.kind.dashboard': 'Dashboard', 'links.kind.research': 'Investigación', 'links.kind.marketmap': 'Market map',
+  'links.kind.web': 'Sitio web', 'links.kind.app': 'Web app', 'links.kind.dashboard': 'Dashboard', 'links.kind.research': 'Investigación', 'links.kind.marketmap': 'Market map', 'links.kind.agent': 'Agente de IA',
+  'agents.tagline': 'Los agentes de IA que diseñamos para tu marca.',
   'links.status': 'Estado',
   'links.status.live': 'Publicado', 'links.status.building': 'En construcción',
   'links.open': 'Abrir',
@@ -114,5 +119,8 @@ export const linksEs: Record<keyof typeof linksEn, string> = {
   'connect.title': '{client} quiere usar Braindy App como NicoMarca', 'connect.sub': 'Permítelo y, desde cualquier Claude (chat, Cowork, celular), podrás decir «súbelo a Braindy App» y sucede.',
   'connect.can1': 'Subir archivos y el triage del sitio a una marca', 'connect.can2': 'Guardar resúmenes de sesión en el registro interno', 'connect.can3': 'Crear solicitudes y entregar versiones a clientes cuando tú lo digas',
   'connect.never': 'Nunca lee ni cambia los accesos ni las contraseñas de clientes. Puedes desconectarlo cuando quieras.', 'connect.returnTo': 'Volverás a {host}.',
+  'connect.cTitle': '{client} quiere trabajar con {brands} en Braindy', 'connect.cSub': 'Permítelo y pide trabajo, sigue tus pedidos y aprueba entregas desde tu propio Claude. Lo hace NicoMarca; sus Brains lo aceleran.',
+  'connect.cCan1': 'Hacer pedidos nuevos con los créditos de tu marca (Claude te muestra el costo antes)', 'connect.cCan2': 'Ver cómo van tus pedidos y descargar lo entregado', 'connect.cCan3': 'Aprobar o pedir cambios, si apruebas en Braindy App',
+  'connect.cNever': 'Nunca ve contraseñas, pagos ni otras marcas. Puedes desconectarlo en Claude cuando quieras.', 'connect.noBrand': 'Tu marca todavía no tiene el conector de Claude. Pídele a NicoMarca que lo active.',
   'connect.allow': 'Permitir', 'connect.expired': 'Esta solicitud venció. Vuelve a conectar Braindy App desde Claude.', 'connect.done': 'Listo. Ya puedes volver a Claude.', 'connect.adminOnly': 'Solo el administrador de Braindy puede conectar Claude.',
 };

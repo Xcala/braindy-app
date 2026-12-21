@@ -41,6 +41,7 @@ export const LOCAL_FOLDERS: Record<string, string> = {
   'rusmila-okuale': 'Marcas Personales/Rusmila Okuale',
   'andrea-perez': 'Marcas Personales/Andrea Pérez',
   'rocio-suarez': 'Marcas Personales/Rocío Suárez',
+  'principled-learning-strategies': 'Clientes Antiguos/PLS',
   'claudia-rojas': 'Marcas Personales/Claudia Rojas',
   cote: 'Marcas Personales/Coté',
   ivana: 'Marcas Personales/Ivana',

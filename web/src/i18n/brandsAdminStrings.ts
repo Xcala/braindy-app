@@ -9,10 +9,14 @@ export const brandsAdminEn = {
   'brandsA.noOpen': 'No open requests', 'brandsA.inGroup': 'in {group}',
   'brandsA.none': 'No brands here yet.', 'brandsA.noMatch': 'Nothing here matches «{q}».',
   'brandsA.details': 'Details',
+  'brandsA.claudeHead': 'Claude connector', 'brandsA.claudeOn': 'On: this brand’s people can connect their own Claude with their Braindy login to ask for work, follow requests, approve and find files, using the brand’s credits. Send them this address.', 'brandsA.claudeOff': 'Off: switch it on so this brand’s people can ask for work from their own Claude.', 'brandsA.claudeCopy': 'Copy address', 'brandsA.claudeCopied': 'Copied',
   'brandsA.archiveHead': 'Archive {name}',
   'brandsA.archiveBody': 'Its team keeps its files, but it leaves the active list and stops receiving work. You can activate it again anytime.',
   'brandsA.archiveCta': 'Archive brand', 'brandsA.archiveGroupCta': 'Archive group',
   'brandsA.archivedNote': 'Archived: it does not receive work.', 'brandsA.reactivate': 'Activate again',
+  'brandsA.deleteCta': 'Delete brand', 'brandsA.deleteTitle': 'Delete {name}?',
+  'brandsA.deleteBody': 'It disappears from every list, for you and its team. Use it for brands created by mistake.',
+  'brandsA.deleted': '{name} deleted',
 };
 
 export const brandsAdminEs: Record<keyof typeof brandsAdminEn, string> = {
@@ -25,8 +29,12 @@ export const brandsAdminEs: Record<keyof typeof brandsAdminEn, string> = {
   'brandsA.noOpen': 'Sin pedidos abiertos', 'brandsA.inGroup': 'en {group}',
   'brandsA.none': 'Todavía no hay marcas aquí.', 'brandsA.noMatch': 'Nada aquí coincide con «{q}».',
   'brandsA.details': 'Datos',
+  'brandsA.claudeHead': 'Conector de Claude', 'brandsA.claudeOn': 'Activo: las personas de esta marca conectan su propio Claude con su login de Braindy para pedir trabajo, seguir pedidos, aprobar y buscar archivos, con los créditos de la marca. Mándales esta dirección.', 'brandsA.claudeOff': 'Apagado: actívalo para que las personas de esta marca pidan trabajo desde su propio Claude.', 'brandsA.claudeCopy': 'Copiar dirección', 'brandsA.claudeCopied': 'Copiada',
   'brandsA.archiveHead': 'Archivar {name}',
   'brandsA.archiveBody': 'Su equipo conserva sus archivos, pero sale de las activas y deja de recibir trabajo. Puedes volver a activarla cuando quieras.',
   'brandsA.archiveCta': 'Archivar marca', 'brandsA.archiveGroupCta': 'Archivar grupo',
   'brandsA.archivedNote': 'Archivada: no recibe trabajo.', 'brandsA.reactivate': 'Activar de nuevo',
+  'brandsA.deleteCta': 'Borrar marca', 'brandsA.deleteTitle': '¿Borrar {name}?',
+  'brandsA.deleteBody': 'Desaparece de todas las listas, para ti y para su equipo. Úsalo con marcas creadas por error.',
+  'brandsA.deleted': '{name} borrada',
 };

@@ -20,6 +20,7 @@ import { LearnedMoment } from '../brain/BrainLearned';
 import { AskedBox } from './AskedBox';
 import { RateDelivery } from './RateDelivery';
 import { useDraft } from '../lib/useDraft';
+import { RoundsNote } from './RoundsNote';
 
 /** Right panel of the review screen: who made it and why, the decision, and the comments. */
 export function ReviewPanel({ brandId, r, v, comments, addenda = [], canApprove, pendingMark, clearMark, onShowFile, onSeek }: {
@@ -104,13 +105,15 @@ export function ReviewPanel({ brandId, r, v, comments, addenda = [], canApprove,
           {v.approval?.state === 'approved' && profile?.role !== 'admin' && <RateDelivery brandId={brandId} requestId={r.id} versionId={v.id} comments={comments} />}
           {adapting && <AdaptDialog brandId={brandId} r={r} v={v} onClose={() => setAdapting(false)} />}
           {v.approval?.state === 'changes_requested' && <span className="chip c-approve self-start">{t('req.changesChip')}</span>}
-          {canApprove && pending && isLatest && <AskedBox r={r} addenda={addenda} />}
+          {canApprove && pending && isLatest && <AskedBox r={r} addenda={addenda} brandId={brandId} />}
           {canApprove && pending && isLatest && (
             <div className="col g8" data-tour="review-decide">
               <button className="btn btn-primary w-full" disabled={busy} onClick={() => decision('approved')}><Icon name="check" />{t('req.approveV', { n: v.n })}</button>
               <button className="btn btn-secondary w-full" disabled={busy} onClick={() => decision('changes_requested')}>{t('req.requestChanges')}</button>
+              <RoundsNote brandId={brandId} requestId={r.id} versionId={v.id} />
             </div>
           )}
+          {profile?.role === 'admin' && <RoundsNote brandId={brandId} requestId={r.id} versionId={v.id} admin />}
           {canApprove && pending && isLatest && (
             <button type="button" className="btn btn-ghost btn-sm self-start" disabled={busy} title={t('req.doneHint')} onClick={() => done()}><Icon name="archive" size={16} />{t('req.done')}</button>
           )}

@@ -1,8 +1,10 @@
 import { api, apiResponse } from '../lib/api';
+import { track } from '../consent/track';
 import type { Notice } from '../review/api';
 
 export const createRequest = (brandId: string, body: Record<string, unknown>) =>
-  api<{ requestId: string }>(`/v1/brands/${brandId}/requests`, { method: 'POST', body: JSON.stringify(body) });
+  api<{ requestId: string }>(`/v1/brands/${brandId}/requests`, { method: 'POST', body: JSON.stringify(body) })
+    .then((r) => { track('request_created', { category: String(body.category ?? '') }); return r; });
 
 /** Gives the request the title the person chooses (instead of the automatic one). */
 export const renameRequest = (brandId: string, requestId: string, title: string) =>

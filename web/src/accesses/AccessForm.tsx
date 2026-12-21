@@ -5,9 +5,9 @@ import type { StringKey } from '../i18n/strings';
 import { accessesApi, signInOf, type Access, type SignIn } from './useAccesses';
 import { looksLikeSecret, splitSecretLines } from './secretNotes';
 import { AccessCost, type Cost } from './AccessCost';
+import { PLATFORMS, platformUrl } from './platforms';
 
 const SIGN_IN: [SignIn, StringKey][] = [['password', 'acc.signInPassword'], ['google', 'acc.signInGoogle'], ['microsoft', 'acc.signInMicrosoft'], ['facebook', 'acc.signInFacebook'], ['none', 'acc.signInNone']];
-const PLATFORMS = ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'YouTube', 'X', 'Google', 'Gmail', 'Webflow', 'WordPress', 'Shopify', 'Metricool', 'Meta Business', 'Hosting', 'Domain'];
 
 /** Add or edit an access (design 17). The password is sent once to the backend, encrypted before saving. */
 export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId: string; editing: Access | null; groups?: string[]; onClose: () => void }) {
@@ -27,6 +27,13 @@ export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId
   const [error, setError] = useState<false | 'save' | 'vault'>(false);
   const [deleting, setDeleting] = useState(false);
   const first = useRef<HTMLInputElement>(null);
+  // A known platform fills its usual link, unless a different link was typed by hand.
+  const pickPlatform = (v: string) => {
+    const before = platformUrl(platform), next = platformUrl(v);
+    setPlatform(v);
+    if (next && (!link.trim() || link === before)) setLink(next);
+    else if (!next && before && link === before) setLink('');
+  };
   const secretInNotes = looksLikeSecret(notes);
   // Notes are not encrypted: a key pasted there moves to the password field (added to what is already typed).
   const moveToPassword = () => {
@@ -56,14 +63,14 @@ export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId
 
   return (
     <div className="scrim fixed inset-0 z-50 flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="modal w-full max-w-[32.5rem]" role="dialog" aria-modal="true" aria-labelledby="acc-form-title" onSubmit={save} autoComplete="off">
+      <form className="modal w-full max-w-[32.5rem] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain" role="dialog" aria-modal="true" aria-labelledby="acc-form-title" onSubmit={save} autoComplete="off">
         <div className="row between g12">
           <h2 className="h2" id="acc-form-title">{editing ? t('acc.editTitle') : t('acc.addTitle')}</h2>
           <span className="chip c-active">{t('acc.encryptedBefore')}</span>
         </div>
         <div className="field">
           <label htmlFor="acc-platform">{t('acc.platform')}</label>
-          <input ref={first} id="acc-platform" className="input" list="acc-platforms" value={platform} onChange={(e) => setPlatform(e.target.value)} required maxLength={80} />
+          <input ref={first} id="acc-platform" className="input" list="acc-platforms" value={platform} onChange={(e) => pickPlatform(e.target.value)} required maxLength={80} />
           <datalist id="acc-platforms">{PLATFORMS.map((p) => <option key={p} value={p} />)}</datalist>
         </div>
         <div className="field">

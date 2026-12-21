@@ -7,6 +7,7 @@ import type { Area } from './knowledge';
 import type { Item } from './items';
 import { BrainFeed } from './BrainFeed';
 import type { BrainEvent } from './useBrainEvents';
+import { AREA_TOPICS } from './BrainTeach';
 
 type T = (key: StringKey, vars?: Record<string, string | number>) => string;
 
@@ -21,9 +22,9 @@ export function itemLabel(x: Item, t: T) {
  * Beside the map: what the tapped dot is (where it came from, whether it goes into each piece, what it links to,
  * «Esto ya no aplica»), or the list of an area, or the feed of what it learned.
  */
-export function BrainSide({ brandId, items, selected, focus, found, events, fresh, onPick, onArea, onClear, canEditRules }: {
+export function BrainSide({ brandId, items, selected, focus, found, events, fresh, onPick, onArea, onClear, onTeach, canEditRules }: {
   brandId: string; items: Item[]; selected: string | null; focus: Area | null; found: Item[] | null; events: BrainEvent[]; fresh: Set<string>;
-  onPick: (id: string | null) => void; onArea: (a: Area | null) => void; onClear: () => void; canEditRules: boolean;
+  onPick: (id: string | null) => void; onArea: (a: Area | null) => void; onClear: () => void; onTeach: (a: Area) => void; canEditRules: boolean;
 }) {
   const { t, lang } = useI18n();
   const it = selected ? items.find((x) => x.id === selected) : undefined;
@@ -84,6 +85,7 @@ export function BrainSide({ brandId, items, selected, focus, found, events, fres
           <div className="col g4"><h2 className="h3">{t(`bb.area.${focus}` as StringKey)}</h2><p className="t-sm t-mute">{t('bb.areaSub', { n: list.filter((x) => !x.retired).length, used })}</p></div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => onArea(null)}>{t('bb.all')}</button>
         </div>
+        {AREA_TOPICS[focus].length > 0 && <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => onTeach(focus)}>{t('bb.teachMore')}</button>}
         <ul className="bb-links bb-scroll">{list.map(row)}</ul>
       </section>
     );

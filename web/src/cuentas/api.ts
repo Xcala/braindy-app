@@ -11,6 +11,8 @@ export type Cuenta = {
 export type ClientProject = { id: string; title: string; totalAmount: number; currency: Currency; installments: number; paid: number; next: { number: string; date: string; amount: number } | null };
 /** A document NickMark leaves for the client's accounting (RUT, bank certificate…). */
 export type BillingFile = { id: string; name: string; type: string; size: number };
+/** What an ad platform (Meta, Google…) charged for the brand's campaigns, with its PDF. */
+export type AdReceipt = { id: string; platform: string; date: string; from: string; to: string; amount: number; currency: Currency; ref: string; campaigns: string[]; name: string; size: number };
 /** What «Enviar» did: channels that went out, a wa.me fallback, and how many people got the notice in the app. */
 export type SendResult = { via?: string[]; waMe?: string | null; people?: number; email?: string | null; whatsapp?: string | null };
 export type Profile ={ legalName: string; taxId: string; address?: string; city?: string; accountingEmail?: string; accountingWhatsApp?: string };
@@ -46,6 +48,8 @@ export const cuentasApi = {
   checkout: (b: string, id: string, lang: string) => api<{ url: string }>(`/v1/brands/${b}/cuentas/${id}/checkout`, json({ lang })),
   files: (b: string) => api<{ files: BillingFile[] }>(`/v1/brands/${b}/cuentas/files`),
   file: (b: string, id: string) => api<{ url: string }>(`/v1/brands/${b}/cuentas/files/${id}`),
+  adReceipts: (b: string, admin?: boolean) => api<{ receipts: AdReceipt[] }>(admin ? `${A(b)}/ad-receipts` : `/v1/brands/${b}/cuentas/ad-receipts`),
+  adReceipt: (b: string, id: string, admin?: boolean) => api<{ url: string }>(admin ? `${A(b)}/ad-receipts/${id}` : `/v1/brands/${b}/cuentas/ad-receipts/${id}`),
   // admin
   adminFiles: (b: string) => api<{ files: BillingFile[] }>(`${A(b)}/files`),
   adminFile: (b: string, id: string) => api<{ url: string }>(`${A(b)}/files/${id}`),

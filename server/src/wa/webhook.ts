@@ -50,11 +50,15 @@ whatsappWebhook.post('/whatsapp/:key', async (c) => {
     }
     // Only our own number; history sync and echoes of messages sent from the phone app are not requests.
     if (ch.field !== 'messages' || (ownPhoneId() && ch.value?.metadata?.phone_number_id !== ownPhoneId())) continue;
-    const names = Object.fromEntries((ch.value?.contacts ?? []).map((x) => [x.wa_id, x.profile?.name ?? '']));
-    for (const m of ch.value?.messages ?? []) {
-      if (!(await firstTime(m.id))) continue;
+    const contacts = ch.value?.contacts ?? [];
+    for (const raw of ch.value?.messages ?? []) {
+      if (!(await firstTime(raw.id))) continue;
       messages++;
-      await inOrder(m.from, () => handleMessage(m, names[m.from] ?? '').then(() => undefined)).catch((e) => fail('inbound', e));
+      // A WhatsApp username sender may come without `from`: the phone, when Meta shares it, is in contacts[].wa_id;
+      // otherwise the business-scoped user id (from_user_id) is the person's id on this channel.
+      const who = contacts.find((x) => (raw.from && x.wa_id === raw.from) || (raw.from_user_id && x.user_id === raw.from_user_id));
+      const m: WaMsg = { ...raw, from: raw.from || who?.wa_id || raw.from_user_id || '' };
+      await inOrder(m.from, () => handleMessage(m, who?.profile?.name ?? '').then(() => undefined)).catch((e) => fail('inbound', e));
     }
     for (const s of ch.value?.statuses ?? []) await status(s).catch((e) => fail('status', e));
   }
@@ -68,7 +72,7 @@ whatsappWebhook.post('/whatsapp/:key', async (c) => {
 type Change = {
   field?: string;
   value?: {
-    metadata?: { phone_number_id?: string }; contacts?: Array<{ wa_id: string; profile?: { name?: string } }>;
+    metadata?: { phone_number_id?: string }; contacts?: Array<{ wa_id?: string; user_id?: string; profile?: { name?: string } }>;
     messages?: WaMsg[]; message_echoes?: Array<{ to?: string; text?: { body?: string } }>; statuses?: Array<{ id: string; status: string; errors?: Array<{ code?: number; title?: string }> }>;
   };
 };

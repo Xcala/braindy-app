@@ -8,6 +8,7 @@ import { OAuth2Client } from 'google-auth-library';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 import { adminUids, brandPeople, pushTo, type PushMsg } from './send.js';
+import { queueWork } from '../autopilot.js';
 
 const oidc = new OAuth2Client();
 async function fromEventarc(authorization?: string) {
@@ -100,6 +101,17 @@ export async function onCommentCreate({ brandId, requestId, commentId }: Ids) {
   return (await pushTo(to, msg)).sent;
 }
 
+/** A note added to a request (text, photos, any file) on a brand with free action: if the work stopped for want of
+ *  something, or was already delivered, it goes back to the queue so the worker picks up the new material. */
+async function retryOnAddendum({ brandId, requestId, commentId }: Ids) {
+  const c = await db.doc(`brands/${brandId}/requests/${requestId}/comments/${commentId}`).get();
+  if (c.get('kind') !== 'addendum') return;
+  const r = await db.doc(`brands/${brandId}/requests/${requestId}`).get();
+  const state = r.get('work.state');
+  if (r.get('cancelled') || ['approved', 'published'].includes(String(r.get('status')))) return;
+  if (state === 'failed' || state === 'done') await queueWork(brandId, requestId, 'comment');
+}
+
 export const events = new Hono();
 events.use('*', async (c, next) => ((await fromEventarc(c.req.header('Authorization'))) ? next() : c.json({ error: 'unauthorized' }, 401)));
 events.post('/firestore', async (c) => {
@@ -113,6 +125,7 @@ events.post('/firestore', async (c) => {
       const first = await db.doc(`pushEvents/${id}`).create({ at: FieldValue.serverTimestamp(), expireAt: Timestamp.fromMillis(Date.now() + 7 * 864e5) }).then(() => true, () => false);
       if (!first) return c.json({ ok: true, duplicate: true });
     }
+    await retryOnAddendum(ids).catch((e) => console.warn('addendum retry failed', String(e)));
     return c.json({ ok: true, sent: await onCommentCreate(ids) });
   } catch (e) {
     console.warn('push event failed', String(e));

@@ -23,6 +23,7 @@ export const studioEn = {
   'st.launches': 'Just launched', 'st.community': 'Brainders community', 'st.latest': 'Latest launches', 'st.close': 'Close', 'st.launchesOwnSub': 'The latest work NickMark and his Brains finished for your brand.', 'st.launchesSub': 'What NickMark and his Brains just launched for other brands.', 'st.react': 'React', 'st.react.fire': 'On fire', 'st.react.love': 'Love it', 'st.react.clap': 'Applause', 'st.react.idea': 'Gives me ideas',
   'st.launchMark': 'Show as a launch', 'st.launchUnmark': 'Stop showing as a launch', 'st.launchTitle': 'Launch headline (other clients see it)', 'st.launchTitlePh': 'New logo for {brand}', 'st.launchOn': 'Shown to every client beside the studio.', 'st.launchErr': 'Could not save the launch: the version needs an image or a video.',
   'st.homeTitle': 'Your team, at work', 'st.homeSub': 'NickMark and his Brains, live from San Francisco, on what you asked for. Tap anyone to see what they are doing.',
+  'st.ask.nico': 'Ask him for what you need', 'st.ask.researcher': 'Ask for research', 'st.ask.marketer': 'Ask for a post or a plan', 'st.ask.creator': 'Ask for a piece', 'st.ask.builder': 'Ask for a site adjustment',
 };
 
 export const studioEs: Record<keyof typeof studioEn, string> = {
@@ -49,4 +50,5 @@ export const studioEs: Record<keyof typeof studioEn, string> = {
   'st.launches': 'Recién lanzado', 'st.community': 'Brainders community', 'st.latest': 'Últimos lanzamientos', 'st.close': 'Cerrar', 'st.launchesOwnSub': 'Lo último que NicoMarca y sus Brains terminaron para tu marca.', 'st.launchesSub': 'Lo que NicoMarca y sus Brains acaban de lanzar para otras marcas.', 'st.react': 'Reaccionar', 'st.react.fire': 'Está brutal', 'st.react.love': 'Me encanta', 'st.react.clap': 'Aplausos', 'st.react.idea': 'Me da ideas',
   'st.launchMark': 'Mostrar como lanzamiento', 'st.launchUnmark': 'Dejar de mostrarlo', 'st.launchTitle': 'Titular del lanzamiento (lo ven los demás clientes)', 'st.launchTitlePh': 'Nuevo logo de {brand}', 'st.launchOn': 'Se muestra a todos los clientes al lado del estudio.', 'st.launchErr': 'No se pudo guardar el lanzamiento: la versión necesita una imagen o un video.',
   'st.homeTitle': 'Tu equipo, trabajando', 'st.homeSub': 'NicoMarca y sus Brains, en vivo desde San Francisco, en lo que pediste. Toca a cualquiera para ver qué hace.',
+  'st.ask.nico': 'Pídele lo que necesites', 'st.ask.researcher': 'Pídele una investigación', 'st.ask.marketer': 'Pídele un post o un plan', 'st.ask.creator': 'Pídele una pieza', 'st.ask.builder': 'Pídele un ajuste del sitio',
 };

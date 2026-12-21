@@ -32,10 +32,8 @@ export function HomeProduction({ items }: { items: ScopedRequest[] }) {
         <p className="t-sm t-mute">{t('hg.prodSub')}</p>
       </div>
       {items.length === 0 && (
-        <div className="card col g12">
-          <p className="t-mute">{t('hg.nothingProd')}</p>
-          <Link to="/ask" className="btn btn-primary btn-sm self-start">{t('hg.askCta')}</Link>
-        </div>
+        // One line, no button: «Make a request» is already at the top of Home and in the menu (Plan UX IN3, 2026-12-06).
+        <p className="card t-mute">{t('hg.nothingProd')}</p>
       )}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {items.slice(0, FIRST).map((r) => {

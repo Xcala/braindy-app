@@ -27,7 +27,7 @@ export const publicShareApi = {
   upload: (token: string) => call<{ brand: PublicBrand; label: string }>(`/u/${encodeURIComponent(token)}`),
   showcase: (token: string) => call<{ brand: PublicBrand; label: string; items: ShowcaseItem[] }>(`/s/${encodeURIComponent(token)}`),
   /** Sends one file: asks for a signed URL, PUTs the bytes (with progress), then confirms. */
-  async send(token: string, f: File, meta: { sender: string; note: string }, onProgress: (p: number) => void) {
+  async send(token: string, f: File, meta: { sender: string; note: string; subPath?: string }, onProgress: (p: number) => void) {
     const t = encodeURIComponent(token);
     const start = await call<{ assetId: string; url: string; contentType: string }>(`/u/${t}/files`, {
       method: 'POST', body: JSON.stringify({ fileName: f.name, contentType: f.type || 'application/octet-stream', size: f.size, ...meta }),

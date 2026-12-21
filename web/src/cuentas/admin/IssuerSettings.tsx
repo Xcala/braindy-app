@@ -56,7 +56,7 @@ export function IssuerSettings({ onlyIfMissing = false }: { onlyIfMissing?: bool
         {f('name', t('cc.i.name'), i.name, (v) => setI({ ...i, name: v }))}
         <div className="field"><label htmlFor="is-dt">{t('cc.i.docType')}</label>
           <select id="is-dt" className="input" value={i.docType} onChange={(e) => setI({ ...i, docType: e.target.value as Issuer['docType'] })}>
-            {us ? <><option value="EIN">EIN</option><option value="ITIN">ITIN</option><option value="SSN">SSN</option></> : <><option value="CC">C.C.</option><option value="NIT">NIT</option></>}
+            {us ? <><option value="EIN">EIN</option><option value="ITIN">ITIN</option></> : <><option value="CC">C.C.</option><option value="NIT">NIT</option></>}
           </select></div>
         {f('dn', t('cc.i.docNumber'), i.docNumber, (v) => setI({ ...i, docNumber: v }))}
         {us ? f('ad', t('cc.i.address'), i.address ?? '', (v) => setI({ ...i, address: v })) : f('dc', t('cc.i.docCity'), i.docCity, (v) => setI({ ...i, docCity: v }))}

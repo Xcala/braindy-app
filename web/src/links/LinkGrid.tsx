@@ -8,7 +8,7 @@ import { useSiteChanges } from './SiteChanges';
 import { useToast } from '../components/Toaster';
 import { addLink, isHttps, removeLink, restoreLink, saveLink, type BrandLink, type LinkInput, type LinkKind, type LinkSection } from './useBrandLinks';
 
-const KINDS: Record<LinkSection, LinkKind[]> = { apps: ['web', 'app', 'dashboard'], research: ['research', 'marketmap'] };
+const KINDS: Record<LinkSection, LinkKind[]> = { apps: ['web', 'app', 'dashboard'], research: ['research', 'marketmap'], agents: ['agent'] };
 
 /** Cards for My apps / My research. Everyone in the brand opens them; NickMark adds, edits and deletes.
  *  A site or app card shows its adjustments; opening it puts the page beside its triage. */

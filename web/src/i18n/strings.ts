@@ -11,6 +11,8 @@ import { cuentaTabEn, cuentaTabEs } from './cuentaTabStrings';
 import { planFormEn, planFormEs } from './planFormStrings';
 import { contractEn, contractEs } from './contractStrings';
 import { costEn, costEs } from './costStrings';
+import { toolsEn, toolsEs } from './toolsStrings';
+import { agentPriceEn, agentPriceEs } from './agentPriceStrings';
 import { uxEn, uxEs } from './uxStrings';
 import { brainEn, brainEs } from './brainStrings';
 import { polishEn, polishEs } from './polishStrings';
@@ -31,12 +33,17 @@ import { menuEn, menuEs } from './menuStrings';
 import { alertEn, alertEs } from './alertStrings';
 import { adminNavEn, adminNavEs } from './adminNavStrings';
 import { waAccessEn, waAccessEs } from './waAccessStrings';
+import { credFormEn, credFormEs } from './credFormStrings';
 import { versionEn, versionEs } from './versionStrings';
 import { viewerEn, viewerEs } from './viewerStrings';
 import { karolEn, karolEs } from './karolStrings';
+import { publishEn, publishEs } from './publishStrings';
 import { reuseEn, reuseEs } from './reuseStrings';
 import { appsViewEn, appsViewEs } from './appsViewStrings';
 import { sitePanelEn, sitePanelEs } from './sitePanelStrings';
+import { creditsEn, creditsEs } from './creditsStrings';
+import { catalogEn, catalogEs } from './catalogStrings';
+import { topUpEn, topUpEs } from './topUpStrings';
 import { calendarEn, calendarEs } from './calendarStrings';
 import { socialStatsEn, socialStatsEs } from './socialStatsStrings';
 import { webStatsEn, webStatsEs } from './webStatsStrings';
@@ -55,6 +62,8 @@ import { qualityEn, qualityEs } from './qualityStrings';
 import { outcomeEn, outcomeEs } from './outcomeStrings';
 import { requestFilterEn, requestFilterEs } from './requestFilterStrings';
 import { askPanelEn, askPanelEs } from './askPanelStrings';
+import { requestsEmptyEn, requestsEmptyEs } from './requestsEmptyStrings';
+import { cricketEn, cricketEs } from './cricketStrings';
 import { brainMapEn, brainMapEs } from './brainMapStrings';
 import { brainLoopEn, brainLoopEs } from './brainLoopStrings';
 import { brainToolsEn, brainToolsEs } from './brainToolsStrings';
@@ -67,7 +76,7 @@ import { brandsAdminEn, brandsAdminEs } from './brandsAdminStrings';
 
 const baseEn = {
   'nav.brand': 'My brand',
-  'nav.orders': 'Requests', 'nav.deliveries': 'Deliveries', 'nav.deliveriesShort': 'Deliveries', 'nav.reportShort': 'Results', 'sub.identity': 'Identity', 'sub.essence': 'Essence', 'sub.visual': 'Visual', 'sub.docs': 'Documents', 'sub.research': 'Research', 'sub.files': 'Files', 'sub.apps': 'Apps / Web', 'sub.kit': 'Brand kit', 'sub.deliveries': 'Deliveries', 'sub.library': 'Library', 'sub.sites': 'Sites and apps', 'sub.strategy': 'Strategy', 'sub.stats': 'Stats', 'sub.socialCal': 'Social calendar',
+  'nav.orders': 'Requests', 'nav.deliveries': 'Deliveries', 'nav.deliveriesShort': 'Deliveries', 'nav.reportShort': 'Results', 'sub.identity': 'Identity', 'sub.essence': 'Essence', 'sub.visual': 'Visual', 'sub.docs': 'Documents', 'sub.research': 'Research', 'sub.files': 'Files', 'sub.apps': 'Apps / Web', 'sub.kit': 'Brand kit', 'sub.deliveries': 'Deliveries', 'sub.library': 'Library', 'sub.sites': 'Sites and apps', 'sub.agents': 'Agents', 'sub.strategy': 'Strategy', 'sub.stats': 'Stats', 'sub.socialCal': 'Social calendar',
   'nav.assets': 'My assets',
   'nav.ask': 'Ask for something',
   'nav.requests': 'Requests',
@@ -182,7 +191,7 @@ const baseEn = {
   'assets.draft': 'Draft',
   'files.root': 'All files',
   'files.none': 'No files yet. Upload the first ones.',
-  'files.upload': 'Upload',
+  'files.upload': 'Upload', 'files.uploadFolder': 'Upload a folder', 'att.remove': 'Remove {name}', 'att.removeAsk': 'Remove «{name}» from this request? It goes to the trash for 30 days.', 'lib.dropHere': 'Drop files or folders here to upload them', 'files.uploadingN': 'File {i} of {n}', 'files.uploadedN': '{n} files uploaded.',
   'files.uploadError': 'The upload failed. Try again.',
   'files.previewError': 'This file cannot be previewed. Download it instead.',
   'status.active': 'Active',
@@ -247,13 +256,13 @@ const baseEn = {
   'login.writeNicolas': 'Write to Nicolas',
 } as const;
 
-export const en = { ...baseEn, ...proposalsEn, ...requestsEn, ...teamHomeEn, ...accessEn, ...reviewEn, ...onboardingEn, ...contractEn, ...billingEn, ...uxEn, ...brainEn, ...polishEn, ...criterioEn, ...studioEn, ...linksEn, ...brandEditEn, ...costEn, ...planEn, ...planFormEn, ...homeGridEn, ...whatsappEn, ...pwaEn, ...alertEn, ...appsViewEn, ...sitePanelEn, ...calendarEn, ...socialStatsEn, ...webStatsEn, ...adStatsEn, ...searchStatsEn, ...commentEditEn, ...aiHealthEn, ...qualityEn, ...outcomeEn, ...requestFilterEn, ...askPanelEn, ...brainMapEn, ...brainLoopEn, ...brainToolsEn, ...viewerEn, ...reuseEn, ...versionEn, ...adminNavEn, ...waAccessEn, ...logoDlEn, ...helpEn, ...resEn, ...wishEn, ...groupHomeEn, ...pageHeadEn, ...planProposalEn, ...karolEn, ...canDoEn, ...usageEn, ...menuEn, ...uxCompEn, ...pautaEn, ...cuentasEn, ...pagosEn, ...cuentaTabEn, ...releaseEn, ...todayEn, ...brandsAdminEn, ...libraryEn, ...guideEn, ...wrapEn } as const;
+export const en = { ...baseEn, ...proposalsEn, ...requestsEn, ...teamHomeEn, ...accessEn, ...reviewEn, ...onboardingEn, ...contractEn, ...billingEn, ...uxEn, ...brainEn, ...polishEn, ...criterioEn, ...studioEn, ...linksEn, ...brandEditEn, ...costEn, ...planEn, ...planFormEn, ...homeGridEn, ...whatsappEn, ...pwaEn, ...alertEn, ...appsViewEn, ...sitePanelEn, ...calendarEn, ...socialStatsEn, ...webStatsEn, ...adStatsEn, ...searchStatsEn, ...commentEditEn, ...aiHealthEn, ...qualityEn, ...outcomeEn, ...requestFilterEn, ...askPanelEn, ...requestsEmptyEn, ...cricketEn, ...brainMapEn, ...brainLoopEn, ...brainToolsEn, ...viewerEn, ...reuseEn, ...versionEn, ...adminNavEn, ...waAccessEn, ...logoDlEn, ...helpEn, ...resEn, ...wishEn, ...groupHomeEn, ...pageHeadEn, ...planProposalEn, ...karolEn, ...canDoEn, ...usageEn, ...menuEn, ...uxCompEn, ...pautaEn, ...cuentasEn, ...pagosEn, ...cuentaTabEn, ...releaseEn, ...todayEn, ...brandsAdminEn, ...libraryEn, ...guideEn, ...wrapEn, ...creditsEn, ...topUpEn, ...catalogEn, ...publishEn, ...toolsEn, ...agentPriceEn, ...credFormEn } as const;
 
 export type StringKey = keyof typeof en;
 
 const baseEs: Record<keyof typeof baseEn, string> = {
   'nav.brand': 'Mi marca',
-  'nav.orders': 'Pedidos', 'nav.deliveries': 'Entregas', 'nav.deliveriesShort': 'Entregas', 'nav.reportShort': 'Resultados', 'sub.identity': 'Identidad', 'sub.essence': 'Esencia', 'sub.visual': 'Visual', 'sub.docs': 'Documentos', 'sub.research': 'Investigación', 'sub.files': 'Archivos', 'sub.apps': 'Apps / Web', 'sub.kit': 'Kit de marca', 'sub.deliveries': 'Entregas', 'sub.library': 'Biblioteca', 'sub.sites': 'Sitios y apps', 'sub.strategy': 'Estrategia', 'sub.stats': 'Estadísticas', 'sub.socialCal': 'Calendario de redes',
+  'nav.orders': 'Pedidos', 'nav.deliveries': 'Entregas', 'nav.deliveriesShort': 'Entregas', 'nav.reportShort': 'Resultados', 'sub.identity': 'Identidad', 'sub.essence': 'Esencia', 'sub.visual': 'Visual', 'sub.docs': 'Documentos', 'sub.research': 'Investigación', 'sub.files': 'Archivos', 'sub.apps': 'Apps / Web', 'sub.kit': 'Kit de marca', 'sub.deliveries': 'Entregas', 'sub.library': 'Biblioteca', 'sub.sites': 'Sitios y apps', 'sub.agents': 'Agentes', 'sub.strategy': 'Estrategia', 'sub.stats': 'Estadísticas', 'sub.socialCal': 'Calendario de redes',
   'nav.assets': 'Mis archivos',
   'nav.ask': 'Pedir algo',
   'nav.requests': 'Pedidos',
@@ -368,7 +377,7 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'assets.draft': 'Borrador',
   'files.root': 'Todos los archivos',
   'files.none': 'Todavía no hay archivos. Sube los primeros.',
-  'files.upload': 'Subir',
+  'files.upload': 'Subir', 'files.uploadFolder': 'Subir carpeta', 'att.remove': 'Quitar {name}', 'att.removeAsk': '¿Quitar «{name}» de este pedido? Queda 30 días en la papelera.', 'lib.dropHere': 'Suelta aquí archivos o carpetas para subirlos', 'files.uploadingN': 'Archivo {i} de {n}', 'files.uploadedN': '{n} archivos subidos.',
   'files.uploadError': 'La subida falló. Intenta de nuevo.',
   'files.previewError': 'Este archivo no tiene vista previa. Descárgalo.',
   'status.active': 'Activa',
@@ -433,4 +442,4 @@ const baseEs: Record<keyof typeof baseEn, string> = {
   'login.writeNicolas': 'Escríbele a Nicolas',
 };
 
-export const es: Record<StringKey, string> = { ...baseEs, ...proposalsEs, ...requestsEs, ...teamHomeEs, ...accessEs, ...reviewEs, ...onboardingEs, ...contractEs, ...billingEs, ...uxEs, ...brainEs, ...polishEs, ...criterioEs, ...studioEs, ...linksEs, ...brandEditEs, ...costEs, ...planEs, ...planFormEs, ...homeGridEs, ...whatsappEs, ...pwaEs, ...alertEs, ...appsViewEs, ...sitePanelEs, ...calendarEs, ...socialStatsEs, ...webStatsEs, ...adStatsEs, ...searchStatsEs, ...commentEditEs, ...aiHealthEs, ...qualityEs, ...outcomeEs, ...requestFilterEs, ...askPanelEs, ...brainMapEs, ...brainLoopEs, ...brainToolsEs, ...viewerEs, ...reuseEs, ...versionEs, ...adminNavEs, ...waAccessEs, ...logoDlEs, ...helpEs, ...resEs, ...wishEs, ...groupHomeEs, ...pageHeadEs, ...planProposalEs, ...karolEs, ...canDoEs, ...usageEs, ...menuEs, ...uxCompEs, ...pautaEs, ...cuentasEs, ...pagosEs, ...cuentaTabEs, ...releaseEs, ...todayEs, ...brandsAdminEs, ...libraryEs, ...guideEs, ...wrapEs };
+export const es: Record<StringKey, string> = { ...baseEs, ...proposalsEs, ...requestsEs, ...teamHomeEs, ...accessEs, ...reviewEs, ...onboardingEs, ...contractEs, ...billingEs, ...uxEs, ...brainEs, ...polishEs, ...criterioEs, ...studioEs, ...linksEs, ...brandEditEs, ...costEs, ...planEs, ...planFormEs, ...homeGridEs, ...whatsappEs, ...pwaEs, ...alertEs, ...appsViewEs, ...sitePanelEs, ...calendarEs, ...socialStatsEs, ...webStatsEs, ...adStatsEs, ...searchStatsEs, ...commentEditEs, ...aiHealthEs, ...qualityEs, ...outcomeEs, ...requestFilterEs, ...askPanelEs, ...requestsEmptyEs, ...cricketEs, ...brainMapEs, ...brainLoopEs, ...brainToolsEs, ...viewerEs, ...reuseEs, ...versionEs, ...adminNavEs, ...waAccessEs, ...logoDlEs, ...helpEs, ...resEs, ...wishEs, ...groupHomeEs, ...pageHeadEs, ...planProposalEs, ...karolEs, ...canDoEs, ...usageEs, ...menuEs, ...uxCompEs, ...pautaEs, ...cuentasEs, ...pagosEs, ...cuentaTabEs, ...releaseEs, ...todayEs, ...brandsAdminEs, ...libraryEs, ...guideEs, ...wrapEs, ...creditsEs, ...topUpEs, ...catalogEs, ...publishEs, ...toolsEs, ...agentPriceEs, ...credFormEs };

@@ -5,6 +5,7 @@
 // The conversation is kept per number in waThreads/{phone} (backend only). Never log bodies or phone numbers.
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
+import { isWaId } from '../whatsapp.js';
 import { brandAccess } from '../access.js';
 import { claudeTurn, type Block, type Tool } from '../ai.js';
 import { brandBasics, findFiles, getRequest, listPosts, listRequests, results, siteChanges, type Ctx } from '../help/reads.js';
@@ -147,7 +148,7 @@ export async function handOff(phone: string, brandId: string, brandName: string,
 
 /** NickMark wrote from the WhatsApp Business app (coexistence echo): the agent goes quiet and remembers what he said. */
 export async function nickWrote(to: string, text: string) {
-  if (!/^\d{8,15}$/.test(to)) return;
+  if (!isWaId(to)) return;
   await db.doc(`waContacts/${to}`).set({ agentPausedUntil: Timestamp.fromMillis(Date.now() + PAUSE_MS) }, { merge: true });
   const brandId = (await threadRef(to).get()).get('brandId') as string | undefined;
   if (brandId && text) await remember(to, brandId, [{ role: 'assistant', content: `[NicoMarca escribió] ${text}` }]);

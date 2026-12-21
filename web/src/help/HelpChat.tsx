@@ -50,9 +50,9 @@ const save = (brandId: string, s: Saved) => { try { sessionStorage.setItem(KEY(b
 
 const BRAINS = ['researcher', 'marketer', 'creator', 'builder'] as const;
 const DESK = '(min-width: 768px)';
-// 2026-11-23: on computers the chat opens with the app, unless it was closed in this visit. Phones start closed, as before.
+// 2026-12-06 (Nicolas: people hardly use it): it starts closed everywhere and opens on a tap; once opened in this visit, it stays open.
 const SHUT = 'bd-help-shut';
-const startOpen = () => { try { return window.matchMedia(DESK).matches && sessionStorage.getItem(SHUT) !== '1'; } catch { return false; } };
+const startOpen = () => { try { return window.matchMedia(DESK).matches && sessionStorage.getItem(SHUT) === '0'; } catch { return false; } };
 
 /** The AI assistant: a chat that knows how Braindy works and hands off to Nick when it can't help. On computers it docks as a
  * tinted panel on the left that pushes the app (open with the app; closing it lasts the visit); on phones it is a bottom sheet. */
@@ -218,7 +218,7 @@ export function HelpChat() {
                 <p>{t('help.welcomeSub')}</p>
               </div>
             )}
-            {s.msgs.length === 0 && <CanDo brandId={brandId} client={profile?.role !== 'admin'} onAsk={(q) => void ask(q)} onHist={() => setHist(true)} />}
+            {s.msgs.length === 0 && <CanDo brandId={brandId} client={profile?.role !== 'admin'} onAsk={(q) => void ask(q)} onHist={() => setHist(true)} onNavigate={close} />}
             {s.msgs.map((m, i) => (
               <div key={i} className={`help-msg ${m.role === 'user' ? 'is-me' : 'is-bot'}`}>
                 {m.role === 'user' ? <p>{m.content}</p> : <HelpText text={m.content} onNavigate={close} />}

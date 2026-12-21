@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
 import { useBrands, type Brand } from '../brands/BrandProvider';
 import { useBrandDoc } from '../brands/useBrandDoc';
 import { BrandHero } from '../brands/BrandHero';
@@ -16,7 +15,7 @@ import { GroupWork } from '../brands/GroupWork';
 import { GroupAnalysis, LearningsSection } from '../brains/BrainPanels';
 import { useAuth } from '../auth/AuthProvider';
 import { useCanApprove } from '../requests/useCanApprove';
-import { BrandFiles, type BrandFile } from '../brands/identity/BrandFiles';
+import type { BrandFile } from '../brands/identity/BrandFiles';
 import { SectionHead } from '../components/SectionHead';
 import { useI18n } from '../i18n/I18nProvider';
 import { BrandEditor, type EditableIdentity } from '../brands/edit/BrandEditor';
@@ -28,7 +27,7 @@ import { Icon } from '../components/Icon';
 import { useVersionView } from '../brands/versions/versionView';
 
 type Identity = {
-  logos?: { primary?: string; secondary?: string; icon?: string; variations?: string[] };
+  logos?: { primary?: string; secondary?: string; icon?: string; variations?: string[]; grounds?: Partial<Record<'dark' | 'fog', { primary?: string; secondary?: string; icon?: string; bg?: string }>> };
   colors?: Color[];
   typography?: Array<Record<string, string>>;
   galleryAssets?: Array<{ id?: string; url?: string; name?: string; chosen?: boolean }>;
@@ -52,8 +51,6 @@ export function MyBrand() {
   const versions = useBrandVersions(current?.id).list;
   const [ver, setVer] = useVersionView(current?.id, versions.map((v) => v.id));
   const old = versions.find((v) => v.id === ver) ?? null;
-  // My brand is split in views (see SubNav): essence (the default), visual and documents. Research is its own page.
-  const { view = 'essence' } = useParams<{ view?: string }>();
 
   if (!current) return <p className="t-mute">{t('brand.none')}</p>;
   const id = ((old ? old.identity : identity.data) ?? {}) as Identity;
@@ -68,25 +65,26 @@ export function MyBrand() {
   const primal = (old ? old.primal : primalDoc.data) as PrimalDoc | null;
   const shown = old ? { ...current, name: old.name, logoUrl: old.logoUrl } : current;
 
-  const sections: Array<{ id: string; label: StringKey; show: boolean; view: 'essence' | 'visual' | 'docs' }> = [
-    { id: 'family', label: 'brand.children', show: children.length > 0, view: 'essence' },
-    { id: 'overview', label: 'group.overview', show: children.length > 0, view: 'essence' },
-    { id: 'primal', label: 'primal.title', show: current.kind !== 'group', view: 'essence' },
-    { id: 'logos', label: 'brand.logos', show: !!id.logos, view: 'visual' },
-    { id: 'docs', label: 'bf.title', show: (id.documents ?? []).length > 0, view: 'docs' },
-    { id: 'concept', label: 'brand.concept', show: shots.length > 0, view: 'visual' },
-    { id: 'strategy', label: 'brand.strategy', show: hasStrategy(brain), view: 'essence' },
-    { id: 'colors', label: 'brand.colors', show: colors.length > 0, view: 'visual' },
-    { id: 'type', label: 'brand.typography', show: (id.typography ?? []).length > 0, view: 'visual' },
-    { id: 'voice', label: 'brand.voice', show: !!voice, view: 'essence' },
+  // One page since 2026-12-16 (Nicolas: «fusionar esencia con kit de marca, sin redundancias»): the kit first, ready to use,
+  // then who the brand is. The hero carries the essence line, so the voice card no longer repeats it.
+  const sections: Array<{ id: string; label: StringKey; show: boolean }> = [
+    { id: 'family', label: 'brand.children', show: children.length > 0 },
+    { id: 'overview', label: 'group.overview', show: children.length > 0 },
+    { id: 'logos', label: 'brand.logos', show: !!id.logos },
+    { id: 'colors', label: 'brand.colors', show: colors.length > 0 },
+    { id: 'type', label: 'brand.typography', show: (id.typography ?? []).length > 0 },
+    { id: 'voice', label: 'brand.voice', show: !!voice },
+    { id: 'concept', label: 'brand.concept', show: shots.length > 0 },
+    { id: 'primal', label: 'primal.title', show: current.kind !== 'group' },
+    { id: 'strategy', label: 'brand.strategy', show: hasStrategy(brain) },
   ];
-  const visible = sections.filter((s) => s.show && s.view === view);
+  const visible = sections.filter((s) => s.show);
   const on = (key: string) => visible.some((s) => s.id === key);
   const num = (key: string) => visible.findIndex((s) => s.id === key) + 1;
 
   return (
     <div className="col g48 brandpage">
-      <PageHeader title={t(view === 'essence' ? 'sub.essence' : 'sub.kit')} sub={t(view === 'essence' ? 'ph.essence' : 'ph.kit')}
+      <PageHeader title={t('sub.kit')} sub={t('ph.kit')}
         actions={isAdmin && !old && <>
           <button type="button" className="btn btn-primary" onClick={() => setEditing(true)}>{t('be.open')}</button>
           <button type="button" className="btn btn-secondary btn-icon" aria-expanded={more} aria-label={t('files.more')} title={t('files.more')} onClick={() => setMore((m) => !m)}><Icon name="more" /></button>
@@ -94,7 +92,7 @@ export function MyBrand() {
       {/* One button (Edit); the rarely used «New brand version» sits under «⋯», as in Library. */}
       {isAdmin && !old && more && <div className="row g8 wrap"><NewVersionButton brand={current} /></div>}
       <VersionBar brand={current} versions={versions} viewing={ver} onView={setVer} />
-      {view === 'essence' && <BrandHero brand={shown} logo={id.logos?.primary ?? shown.logoUrl ?? undefined}
+      {<BrandHero brand={shown} logo={id.logos?.primary ?? shown.logoUrl ?? undefined}
         essence={voice?.essence?.title} tags={(voice?.archetype ?? []).slice(0, 3)} accent={colors[0]?.hex} />}
       {editing && <BrandEditor key={current.id} brandId={current.id} identity={id as EditableIdentity} voice={voice} brain={brain} primal={primal} onClose={() => setEditing(false)} />}
 
@@ -114,34 +112,10 @@ export function MyBrand() {
           <GroupAnalysis groupId={current.id} canAsk={canAsk} />
         </section>
       )}
-      {on('primal') && (
-        <section className="col g24" id="primal" aria-labelledby="h-primal">
-          <SectionHead id="primal" num={num('primal')} title={t('primal.title')} subtitle={t('primal.sub')} />
-          <Primal primal={primal} />
-        </section>
-      )}
       {on('logos') && id.logos && (
         <section className="col g24" id="logos" aria-labelledby="h-logos">
           <SectionHead id="logos" num={num('logos')} title={t('brand.logos')} subtitle={t('brand.logosSub')} />
           <Logos logos={id.logos} name={shown.name} />
-        </section>
-      )}
-      {on('docs') && (
-        <section className="col g24" id="docs" aria-labelledby="h-docs">
-          <SectionHead id="docs" num={num('docs')} title={t('bf.title')} subtitle={t('bf.sub')} />
-          <BrandFiles brandId={current.id} files={id.documents ?? []} isAdmin={isAdmin && !old} />
-        </section>
-      )}
-      {on('concept') && (
-        <section className="col g24" id="concept" aria-labelledby="h-concept">
-          <SectionHead id="concept" num={num('concept')} title={t('brand.concept')} subtitle={t('brand.conceptSub')} />
-          <DeckConcept shots={shots} />
-        </section>
-      )}
-      {on('strategy') && (
-        <section className="col g24" id="strategy" aria-labelledby="h-strategy">
-          <SectionHead id="strategy" num={num('strategy')} title={t('brand.strategy')} subtitle={t('brand.strategySub')} />
-          <Strategy brain={brain!} />
         </section>
       )}
       {on('colors') && (
@@ -159,10 +133,28 @@ export function MyBrand() {
       {on('voice') && voice && (
         <section className="col g24" id="voice" aria-labelledby="h-voice">
           <SectionHead id="voice" num={num('voice')} title={t('brand.voice')} />
-          <Voice voice={voice} />
+          <Voice voice={voice} hideTitle={!!voice.essence?.title} />
         </section>
       )}
-      {view === 'essence' && !old && <LearningsSection brandId={current.id} />}
+      {on('concept') && (
+        <section className="col g24" id="concept" aria-labelledby="h-concept">
+          <SectionHead id="concept" num={num('concept')} title={t('brand.concept')} subtitle={t('brand.conceptSub')} />
+          <DeckConcept shots={shots} />
+        </section>
+      )}
+      {on('primal') && (
+        <section className="col g24" id="primal" aria-labelledby="h-primal">
+          <SectionHead id="primal" num={num('primal')} title={t('primal.title')} subtitle={t('primal.sub')} />
+          <Primal primal={primal} />
+        </section>
+      )}
+      {on('strategy') && (
+        <section className="col g24" id="strategy" aria-labelledby="h-strategy">
+          <SectionHead id="strategy" num={num('strategy')} title={t('brand.strategy')} subtitle={t('brand.strategySub')} />
+          <Strategy brain={brain!} />
+        </section>
+      )}
+      {!old && <LearningsSection brandId={current.id} />}
     </div>
   );
 }

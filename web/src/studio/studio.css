@@ -97,3 +97,11 @@
   .home-studio .sd-bubble { padding: 0.25rem 0.4375rem; border-radius: 0.5625rem; max-width: 28%; }
   .home-studio .sd-bubble .say { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* Home's last row (Plan UX IN5, 2026-12-06): the lesson alone takes the width, cover on the left on large screens. */
+.home-pair > :only-child { grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+  .home-pair > :only-child .lesson-card { flex-direction: row; }
+  .home-pair > :only-child .lesson-card > :first-child { flex: 0 0 45%; }
+  .home-pair > :only-child .lesson-card .lc-body { justify-content: center; }
+}

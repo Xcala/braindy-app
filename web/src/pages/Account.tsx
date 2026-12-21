@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { promptInstall, usePwa } from '../pwa/pwa';
 import { IosSteps } from '../pwa/PwaBar';
 import { QuotaCard } from '../links/QuotaCard';
+import { CreditsMini, CreditsRing } from '../credits/CreditsPill';
 import { useAdjustQuota } from '../links/useAdjustQuota';
 
 const svg = (d: React.ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
@@ -89,10 +90,11 @@ export function AccountBody({ onPick }: { onPick?: () => void }) {
   return (
     <div className="acct col w-full">
       <div className="col items-center g8" style={{ textAlign: 'center' }}>
-        {user?.photoURL ? <img className="acct-photo" src={user.photoURL} alt="" /> : <span className="acct-photo acct-initials">{initials}</span>}
+        <CreditsRing>{user?.photoURL ? <img className="acct-photo" src={user.photoURL} alt="" /> : <span className="acct-photo acct-initials">{initials}</span>}</CreditsRing>
         <h1 className="h2">{profile?.name ?? name}</h1>
         <span className="t-sm t-mute">{user?.email} · {isAdmin ? t('role.admin') : t('role.client')}</span>
       </div>
+      {current && <CreditsMini />}
       {current && quota && <QuotaCard brandId={current.id} quota={quota} />}
       {current && brand.length > 0 && <Group title={current.name} rows={brand} onPick={onPick} />}
       {more.length > 0 && <Group title={t('acct.more')} rows={more} onPick={onPick} />}

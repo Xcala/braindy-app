@@ -5,6 +5,7 @@ import { brainName } from '../components/BrainStack';
 import type { BrandRequest, RequestStatus } from './types';
 import { moveRequest } from './moveRequest';
 import { missingOf, pieceLabel, smartDate } from './requestBits';
+import { BulkBar } from './BulkBar';
 import './board.css';
 
 export const COLUMNS: Array<{ status: RequestStatus; bg: string }> = [
@@ -31,12 +32,16 @@ export function MissingChip({ r }: { r: BrandRequest }) {
  * Board by status. NickMark drags a card to another column to move it. Cards are compact (2026-11-12): title, kind · date on one
  * line, chips, then the Brain and «Review». On wide screens an empty column shrinks to a strip so the busy ones get the width.
  */
-export function RequestsBoard({ brandId, shown, columns, isAdmin }: { brandId: string; shown: BrandRequest[]; columns: typeof COLUMNS; isAdmin: boolean }) {
+export function RequestsBoard({ brandId, shown, columns, isAdmin, archived = false, tags = [] }: { brandId: string; shown: BrandRequest[]; columns: typeof COLUMNS; isAdmin: boolean; archived?: boolean; tags?: string[] }) {
   const { t, lang } = useI18n();
   const [dragId, setDragId] = useState<string | null>(null);
   const [overCol, setOverCol] = useState<RequestStatus | null>(null);
   const [moveError, setMoveError] = useState(false);
   const [openCols, setOpenCols] = useState<RequestStatus[]>([]);
+  // Tick cards (12-18, Nicolas: «seleccionar los pedidos de acá y poderlos editar y borrar»): the same bar as the list.
+  const [picked, setPicked] = useState<string[]>([]);
+  const ids = picked.filter((id) => shown.some((r) => r.id === id));
+  const tick = (id: string) => setPicked((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   const drop = (status: RequestStatus) => {
     const r = shown.find((x) => x.id === dragId);
     setDragId(null); setOverCol(null); setMoveError(false);
@@ -49,6 +54,7 @@ export function RequestsBoard({ brandId, shown, columns, isAdmin }: { brandId: s
 
   return (
     <div className="col g8">
+      {isAdmin && ids.length > 0 && <BulkBar brandId={brandId} ids={ids} archived={archived} tags={tags} clear={() => setPicked([])} />}
       {isAdmin && <p className="t-xs t-mute">{t(moveError ? 'req.moveError' : 'req.dragHint')}</p>}
       <div className={`rb-grid grid grid-cols-1 items-start gap-4 md:grid-cols-2 ${columns.length > 2 ? 'xl:grid-cols-4' : ''}`} style={{ '--rb-cols': cols } as CSSProperties}>
         {columns.map(({ status, bg }) => {
@@ -62,7 +68,11 @@ export function RequestsBoard({ brandId, shown, columns, isAdmin }: { brandId: s
           return (
             <section key={status} {...target} className="col g8 rounded-[1.25rem] p-3" aria-label={t(`req.status.${status}`)}
               style={{ background: bg, minHeight: all.length || dragId ? '12rem' : undefined, outline: overCol === status ? '2px dashed var(--azul)' : undefined, outlineOffset: -2 }}>
-              <div className="row between g8" style={{ padding: '0.125rem 0.25rem' }}><h3 className={`rb-head ${status === 'to_approve' ? 'is-act' : ''}`} style={{ margin: 0 }}>{t(`req.status.${status}`)} <span className="rb-n">· {all.length}</span></h3></div>
+              <div className="row between g8" style={{ padding: '0.125rem 0.25rem' }}><h3 className={`rb-head ${status === 'to_approve' ? 'is-act' : ''}`} style={{ margin: 0 }}>{t(`req.status.${status}`)} <span className="rb-n">· {all.length}</span></h3>
+                {isAdmin && all.length > 0 && (() => { const on = all.every((r) => ids.includes(r.id)); return (
+                  <label className="fx-check" title={t('rb.pickCol')}><input type="checkbox" checked={on} aria-label={`${t('rb.pickCol')}: ${t(`req.status.${status}`)}`}
+                    onChange={() => setPicked((l) => (on ? l.filter((x) => !all.some((r) => r.id === x)) : [...new Set([...l, ...all.map((r) => r.id)])]))} /></label>); })()}
+              </div>
               {items.map((r) => {
                 const d = smartDate(r, lang, t);
                 const kind = pieceLabel(r, lang);
@@ -70,8 +80,12 @@ export function RequestsBoard({ brandId, shown, columns, isAdmin }: { brandId: s
                   <Link key={r.id} to={`/requests/${r.id}`} className="card col rb-card" draggable={isAdmin}
                     onDragStart={isAdmin ? (e) => { setDragId(r.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', r.id); } : undefined}
                     onDragEnd={() => { setDragId(null); setOverCol(null); }}
-                    style={{ cursor: isAdmin ? 'grab' : undefined, opacity: dragId === r.id ? 0.5 : 1 }}>
-                    <span className="rb-title" title={r.title}>{r.title}</span>
+                    style={{ cursor: isAdmin ? 'grab' : undefined, opacity: dragId === r.id ? 0.5 : 1, outline: ids.includes(r.id) ? '2px solid var(--azul)' : undefined }}>
+                    <span className="row between g8" style={{ alignItems: 'flex-start' }}>
+                      <span className="rb-title" title={r.title}>{r.title}</span>
+                      {isAdmin && <label className="fx-check flex-none" onClick={(e) => { e.preventDefault(); e.stopPropagation(); tick(r.id); }}>
+                        <input type="checkbox" checked={ids.includes(r.id)} readOnly aria-label={r.title} /></label>}
+                    </span>
                     <span className="t-xs t-mute">
                       {kind}{kind && d.text ? ' · ' : ''}{d.text && <span style={{ color: d.late ? 'var(--danger)' : undefined }}>{d.text}</span>}
                     </span>

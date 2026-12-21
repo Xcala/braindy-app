@@ -6,7 +6,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 import { createRequest } from '../requests.js';
 import { decideWithLink } from '../review.js';
-import { sendChoices, sendText } from '../whatsapp.js';
+import { isWaId, sendChoices, sendText } from '../whatsapp.js';
 import { brandsOf, contactRef, getContact, type Contact, type Pending } from './contacts.js';
 import { agentOn, agentTurn, handOff, remember } from './agent.js';
 import { storeMedia, type InMedia } from './media.js';
@@ -21,7 +21,7 @@ const now = () => FieldValue.serverTimestamp();
 
 type MediaPart = { id: string; mime_type?: string; filename?: string; caption?: string };
 export type WaMsg = {
-  id: string; from: string; type: string; context?: { id?: string };
+  id: string; from: string; from_user_id?: string; type: string; context?: { id?: string };
   text?: { body?: string }; button?: { payload?: string };
   interactive?: { button_reply?: { id?: string }; list_reply?: { id?: string } };
   image?: MediaPart; document?: MediaPart; video?: MediaPart; audio?: MediaPart;
@@ -80,7 +80,8 @@ function partsOf(m: WaMsg): { text: string; media: InMedia[]; choice: string } {
 
 const firstLine = (t: string) => titleLine(t);
 
-// A contact marked silent (set by hand in waContacts) still files requests and comments, but gets no automatic reply.
+// A contact marked silent (set by hand in waContacts) gets no automatic reply and files nothing: their messages only
+// reach NickMark's inbox as a chat (Nicolas, 2026-12-18: Lady talks with him, she is not placing requests).
 const silent = async (phone: string) => (await contactRef(phone).get()).get('silent') === true;
 const say = async (phone: string, text: string) => { if (!(await silent(phone))) return sendText(phone, text); };
 const choose = async (...a: Parameters<typeof sendChoices>) => { if (!(await silent(a[0]))) return sendChoices(...a); };
@@ -135,7 +136,7 @@ async function decideByButton(phone: string, token: string, state: 'approved' | 
 
 export async function handleMessage(m: WaMsg, profileName: string) {
   const phone = m.from;
-  if (!/^\d{8,15}$/.test(String(phone ?? '')) || tooMany(phone)) {
+  if (!isWaId(phone) || tooMany(phone)) {
     // The shape of the sender id only (digits masked), never the number: tells a username id from a phone.
     console.warn('whatsapp inbound skipped', JSON.stringify({ type: m.type, from: String(phone ?? '(none)').replace(/\d/g, '9').slice(0, 40), keys: Object.keys(m) }));
     return;
@@ -165,6 +166,10 @@ export async function handleMessage(m: WaMsg, profileName: string) {
 
   const uid = contact?.uid ?? null;
   const brands = uid ? await brandsOf(uid) : [];
+  if (contact?.silent) {
+    if (text || media.length) await toInbox(m, profileName, text, media, uid && brands[0] ? { uid, brandId: brands[0].id } : undefined);
+    return;
+  }
   if (!uid || brands.length === 0) {
     // No automatic reply (Nicolas, 2026-11-07): unknown numbers only land in the inbox and he answers himself.
     await toInbox(m, profileName, text, media);

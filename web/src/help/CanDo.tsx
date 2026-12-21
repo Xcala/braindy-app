@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n/I18nProvider';
 import { useRequests } from '../requests/useRequests';
 import { STEPS, useFirstSteps } from './firstSteps';
+import { CatalogLine } from '../catalog/CatalogLine';
 
 /** What a card does when tapped: ask a real example question, open «Your chats», or start the composer's tool. */
 type Act = { kind: 'ask'; q: string } | { kind: 'hist' } | { kind: 'tool'; tool: 'attach' | 'dictate' };
@@ -14,7 +15,7 @@ const CARDS = [
  * example on the person's brand; what is waiting for them goes first («You have 2 to approve»). Clients also see their
  * first five steps, ticked when they really do each one, gone once all are done.
  */
-export function CanDo({ brandId, client, onAsk, onHist }: { brandId: string; client: boolean; onAsk: (q: string) => void; onHist: () => void }) {
+export function CanDo({ brandId, client, onAsk, onHist, onNavigate }: { brandId: string; client: boolean; onAsk: (q: string) => void; onHist: () => void; onNavigate?: () => void }) {
   const { t } = useI18n();
   const { list } = useRequests(brandId);
   const done = useFirstSteps();
@@ -42,6 +43,7 @@ export function CanDo({ brandId, client, onAsk, onHist }: { brandId: string; cli
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </button>
       )}
+      <CatalogLine onOpen={onNavigate} />
       <h3 className="cd-h">{t('cd.title')}</h3>
       <div className="cd-grid">
         {order.map((k) => {

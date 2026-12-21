@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useBrands } from '../brands/BrandProvider';
 import { Scene } from '../studio/Scene';
-import { buildSeats } from '../studio/useStudio';
+import { BRAINS, buildSeats } from '../studio/useStudio';
 import { useI18n } from '../i18n/I18nProvider';
 import type { WorkItem } from '../team/useWork';
 import type { ScopedRequest } from '../requests/useBrandsRequests';
@@ -13,7 +13,17 @@ export function HomeStudio({ requests }: { requests: ScopedRequest[] }) {
   const { current } = useBrands();
   const { t } = useI18n();
   const items = useMemo(() => requests.filter((r) => r.status === 'in_production' || r.status === 'to_approve') as WorkItem[], [requests]);
-  const seats = useMemo(() => buildSeats(items, [], []), [items]);
+  // A Brain also works on a request it does not lead, when its step there is «doing» (IN2: the studio and «In production»
+  // must say the same thing).
+  const seats = useMemo(() => {
+    const out = buildSeats(items, [], []);
+    for (const b of BRAINS) {
+      if (out[b].state !== 'free') continue;
+      const r = items.find((i) => i.status === 'in_production' && i.work?.steps?.some((st) => st.brain === b && st.state === 'doing'));
+      if (r) out[b] = { ...out[b], state: 'working', now: { title: r.title, brandId: r.brandId } };
+    }
+    return out;
+  }, [items]);
   return (
     <section className="home-studio col g8" aria-labelledby="h-studio">
       <h2 className="h3" id="h-studio">{t('home.studioTitle')}</h2>

@@ -3,8 +3,8 @@ import { addDoc, collection, deleteDoc, doc, onSnapshot, setDoc, query, serverTi
 import { db } from '../lib/firebase';
 import { api } from '../lib/api';
 
-export type LinkSection = 'apps' | 'research';
-export type LinkKind = 'web' | 'app' | 'dashboard' | 'research' | 'marketmap';
+export type LinkSection = 'apps' | 'research' | 'agents';
+export type LinkKind = 'web' | 'app' | 'dashboard' | 'research' | 'marketmap' | 'agent';
 export interface BrandLink {
   id: string; section: LinkSection; kind: LinkKind; title: string; url: string;
   description?: string; status?: 'live' | 'building'; ogImage?: string | null; /** Whether the site lets the app show it inside (null or missing: not checked yet). */ embeddable?: boolean | null;

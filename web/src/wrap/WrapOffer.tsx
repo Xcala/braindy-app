@@ -8,7 +8,8 @@ import './wrap.css';
 
 /** Home's card for the Braindy Wrap: offered, never opened on arrival (same rule as the guides). Until 31 Dec.
  *  NickMark (12-04) also gets it: «el de todos» (his year with every brand), the general video (burst of pieces and every
- *  figure, kept on brand «braindy») and, with a brand picked, that brand's wrap. */
+ *  figure, kept on brand «braindy») and, with a brand picked, that brand's wrap. Inside a brand that has its wrap, the card is
+ *  that brand's (Plan UX IN5, 2026-12-06) and «el de todos» stays one button away. */
 export function WrapOffer() {
   const { profile } = useAuth();
   const { current } = useBrands();
@@ -20,16 +21,17 @@ export function WrapOffer() {
   const [play, setPlay] = useState(false);
   const brand = w.state === 'ok';
   if (!wrapSeason() || (!admin && !brand)) return null;
+  const mine = brand || !admin;
   return (
     <section className="card row between g16 wrap wr-offer" aria-labelledby="h-wrap-offer">
       <span className="col" style={{ minWidth: 0 }}>
-        <span className="w7" id="h-wrap-offer" style={{ fontSize: '1.0625rem' }}>{t(admin ? 'wr.offerAllTitle' : 'wr.offerTitle')}</span>
-        <span className="t-sm t-mute">{t(admin ? 'wr.offerAllSub' : 'wr.offerSub')}</span>
+        <span className="w7" id="h-wrap-offer" style={{ fontSize: '1.0625rem' }}>{t(mine ? 'wr.offerTitle' : 'wr.offerAllTitle')}</span>
+        <span className="t-sm t-mute">{t(mine ? 'wr.offerSub' : 'wr.offerAllSub')}</span>
       </span>
       <span className="row g8 wrap">
-        {admin && brand && current && <Link to="/wrap" className="btn btn-ghost btn-sm">{current.name}</Link>}
-        {film?.videoUrl && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPlay(true)}>{t('wr.offerVideo')}</button>}
-        <Link to={admin ? '/wrap?me=1&from=home' : '/wrap'} className="btn btn-primary btn-sm">{t('wr.offerGo')}</Link>
+        {admin && brand && <Link to="/wrap?me=1&from=home" className="btn btn-ghost btn-sm">{t('wr.offerAllBtn')}</Link>}
+        {admin && film?.videoUrl && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPlay(true)}>{t('wr.offerVideo')}</button>}
+        <Link to={mine ? '/wrap' : '/wrap?me=1&from=home'} className="btn btn-primary btn-sm">{t('wr.offerGo')}</Link>
       </span>
       {play && film?.videoUrl && (
         <div className="wr-film" role="dialog" aria-modal="true" aria-label={t('wr.offerVideo')} onClick={() => setPlay(false)}

@@ -13,6 +13,11 @@ import { useThumbs } from './useThumbs';
 import { useSearchAll } from './useSearchAll';
 import { CHIPS, useAllFiles, type Only } from './useAllFiles';
 import './library.css';
+import './files.css';
+import { droppedFiles } from './dropFiles';
+import { UploadStatus } from './UploadButton';
+import { useUploader } from './useUploader';
+import { CategorizeBar } from './CategorizeBar';
 
 /** Search results get the same one-tap filters here (the list itself comes filtered from the server). */
 const key = (f: FileItem) => normalizeSearch(`${f.title} ${f.folder ?? ''}`);
@@ -25,13 +30,25 @@ const LOCAL: Record<Exclude<Only, ''>, (f: FileItem) => boolean> = {
 
 /** Files › «Todo»: every file of the brand in one grid, newest first, by month; folders are a filter, not a place to enter. */
 /** startFolder / openId come from a link (search, chat, a delivery): filter to that folder and show that file. */
-export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '', openId }: { brandId: string; version?: number; startFolder?: string; startOnly?: string; openId?: string }) {
+export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '', openId, onUploaded }: { brandId: string; version?: number; startFolder?: string; startOnly?: string; openId?: string; onUploaded?: () => void }) {
   const { t, lang } = useI18n();
   const [q, setQ] = useState('');
   const [only, setOnly] = useState<Only>(() => (CHIPS.includes(startOnly as Only) ? (startOnly as Only) : ''));
   const [folder, setFolder] = useState(startFolder);
   const [retry, setRetry] = useState(0);
   const [preview, setPreview] = useState<FileItem | null>(null);
+  // Sorting by hand: a select mode with tick boxes on the cards and the category bar.
+  const [sorting, setSorting] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const tick = (id: string) => setPicked((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  // Drag and drop from the desktop (12-17): files or whole folders, into the folder in view (if they may add there) or Uploads.
+  const [dragging, setDragging] = useState(false);
+  const drop = useUploader(brandId);
+  const dragProps = {
+    onDragOver: (e: React.DragEvent) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } },
+    onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); },
+    onDrop: (e: React.DragEvent) => { e.preventDefault(); setDragging(false); void droppedFiles(e.dataTransfer).then((l) => drop.run(l, folder || undefined)).then((ok) => ok && onUploaded?.()); },
+  };
   const { res, error, more } = useAllFiles(brandId, only, folder, version + retry);
   const hits = useSearchAll(brandId, q.trim(), true, version);
   const searching = hits !== null;
@@ -60,7 +77,9 @@ export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '
   const open = (f: FileItem) => (previewKind(f.contentType) ? setPreview(f) : download(brandId, f.id));
 
   return (
-    <section className="card lib col g20" aria-label={t('lib.viewAll')}>
+    <section className={`card lib col g20${dragging ? ' is-drop' : ''}`} aria-label={t('lib.viewAll')} style={{ position: 'relative' }} {...dragProps}>
+      {dragging && <div className="fdrop" aria-hidden="true"><Icon name="upload" size={28} />{t('lib.dropHere')}</div>}
+      {(drop.progress !== null || drop.state !== 'idle') && <div className="row g8"><UploadStatus up={drop} /></div>}
       <label className="lib-search">
         <Icon name="search" size={20} />
         <input id="lib-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.search')} aria-label={t('files.search')} />
@@ -80,7 +99,11 @@ export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '
         </span>
       </div>
 
-      <p className="t-sm t-mute" role="status">{res || searching ? t('lib.count', { n: total.toLocaleString(locale) }) : ''}</p>
+      <div className="row between g8 wrap">
+        <p className="t-sm t-mute" role="status" style={{ margin: 0 }}>{res || searching ? t('lib.count', { n: total.toLocaleString(locale) }) : ''}</p>
+        {!sorting && <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSorting(true)}><Icon name="check" size={14} />{t('cat.start')}</button>}
+      </div>
+      {sorting && <CategorizeBar brandId={brandId} picked={files.filter((f) => picked.includes(f.id))} onClear={() => { setSorting(false); setPicked([]); }} onDone={() => setRetry((n) => n + 1)} />}
 
       {error ? (
         <div className="empty"><p className="t-mute">{t('files.actionError')}</p>
@@ -95,8 +118,9 @@ export function AllFiles({ brandId, version = 0, startFolder = '', startOnly = '
               {g.files.map((f) => {
                 const kind = kindOf(f);
                 return (
-                  <div key={f.id} className="lib-card">
-                    <button type="button" className="lib-open" onClick={() => open(f)} title={f.title}>
+                  <div key={f.id} className={`lib-card${picked.includes(f.id) ? ' is-picked' : ''}`}>
+                    {sorting && <label className="lib-pick"><input type="checkbox" checked={picked.includes(f.id)} onChange={() => tick(f.id)} aria-label={f.title} /></label>}
+                    <button type="button" className="lib-open" onClick={() => (sorting ? tick(f.id) : open(f))} title={f.title}>
                       <span className={`lib-th thumb ${thumbs[f.id] ? '' : thumbClass[kind]}`}>
                         {thumbs[f.id] ? <img src={thumbs[f.id]} alt="" loading="lazy" /> : <Icon name={kind === 'video' ? 'external' : kind === 'image' ? 'grid' : 'file'} size={28} className="ico" />}
                         {kind === 'video' && thumbs[f.id] && <span className="lib-play">▶</span>}

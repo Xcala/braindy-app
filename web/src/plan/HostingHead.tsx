@@ -30,7 +30,7 @@ export function HostingHead({ billing, brandName, action }: { billing: Plan; bra
         {action}
       </div>
       <div className="col g4">
-        <h1 className="h1" style={{ color: '#fff' }}><span className="w3">{L(['Hosting de tu sitio web · ', 'Your website hosting · '])}</span><span className="w9">{L(['Plan ', 'Plan '])}{card.name}</span></h1>
+        <h1 className="h1" style={{ color: '#fff' }}><span className="w3">{L(['Hosting de tu sitio web · ', 'Your website hosting · '])}</span><span className="w9">{L(['Plan ', 'Plan '])}{L([card.name, card.nameEn ?? card.name])}</span></h1>
         <p style={soft}>
           <b style={{ color: '#fff' }}>{money(price, cur, lang)}{cur === 'cop' ? ' COP' : ''} {yearly ? L(['al año', 'a year']) : L(['al mes', 'a month'])}</b>
           {since ? ` · ${L(['desde el', 'since'])} ${since}` : ''}

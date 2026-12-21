@@ -11,6 +11,7 @@ const ok = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
 const media = (p: string) => `/demo-media/${String(p).split('/').pop()}`;
 const asset = (id: string) => demoStore.get(`brands/${DEMO_BRAND}/assets/${id}`) as Json | undefined;
 const R = (id: string) => `brands/${DEMO_BRAND}/requests/${id}`;
+const demoLinks = new Set<string>();
 
 export async function demoApi(path: string, init: RequestInit = {}): Promise<Response> {
   const method = (init.method ?? 'GET').toUpperCase();
@@ -45,6 +46,18 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
 
   // Requests
   if (/^\/brands\/[^/]+\/requests$/.test(p) && method === 'POST') return ok({ requestId: await newRequest(body) });
+  // Credits (2026-12-06): the demo brand is on plan Pro, partly used, so prices, the ring and «te alcanza» show.
+  if (/^\/brands\/[^/]+\/credits$/.test(p)) return ok({ admin: false, credits: { limit: 20000, extra: 0, used: 10600, planLeft: 9400, bank: 0, bankUntil: null, left: 9400,
+    month: new Date().toISOString().slice(0, 7), plan: 'pro', resets: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString().slice(0, 10),
+    costs: { site: 50, design: 200, video: 1000 }, pack: { credits: 3000, price: 49, currency: 'usd' },
+    packs: [{ credits: 3000, price: 49, currency: 'usd' }], moves: [] } });
+  // «Help me write it» (2026-12-06): a fixed draft, the demo has no AI.
+  if (/^\/brands\/[^/]+\/requests\/assist$/.test(p) && body.mode === 'chat') return ok({ title: '', text: `${String(body.text ?? '').trim().replace(/^./, (c) => c.toUpperCase()).replace(/[.?!]?$/, '.')} ¿Me ayudas con eso esta semana?` });
+  if (/^\/brands\/[^/]+\/requests\/assist$/.test(p)) return ok({ title: 'Agente de WhatsApp para pedidos de Aurora', text: [
+    'Quiero un agente que conteste el WhatsApp de Aurora Café.', 'Que tome pedidos para llevar y a domicilio, con el menú y los precios de [fecha de menú].',
+    'Que diga horarios y dirección, y me avise cuando alguien tenga un reclamo.', 'Tono cálido, como hablamos en la barra.'].join('\n') });
+  // Rounds of changes (2026-12-06): the demo brand has used the 3 included ones, so the next is paid.
+  if (/^\/brands\/[^/]+\/requests\/[^/]+\/rounds$/.test(p)) return ok({ used: 3, included: 3, next: 200, metered: true, left: 9400, paid: [] });
   if ((m = p.match(/^\/brands\/[^/]+\/requests\/([^/]+)\/versions\/([^/]+)\/decision$/))) {
     await decide(m[1]!, m[2]!, String(body.state), String(body.note ?? ''));
     return ok({ ok: true });
@@ -73,6 +86,13 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
 
   if (/^\/(launches|brands\/[^/]+\/launches\/own)$/.test(p)) return ok({ launches: [], items: [] });
   if (/^\/brands\/[^/]+\/meetings$/.test(p)) return ok({ items: demoStore.list(`brands/${DEMO_BRAND}/meetings`) });
+  // Share a piece: one demo link per version, kept for the visit only.
+  if ((m = p.match(/\/versions\/([^/]+)\/public-link$/))) {
+    const token = `demo-${m[1]}-link`;
+    if (method === 'POST') demoLinks.add(token);
+    return ok(demoLinks.has(token) ? { token, url: `${location.origin}/v/${token}`, views: 0 } : { token: null });
+  }
+  if ((m = p.match(/\/public-links\/([^/]+)$/)) && method === 'DELETE') { demoLinks.delete(m[1]!); return ok({ ok: true }); }
   if (method !== 'GET') return ok({ ok: true, demo: true });
   // Unknown reads: «not found», which every screen already handles (empty or hidden).
   return ok({}, 404);

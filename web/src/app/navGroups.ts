@@ -19,7 +19,7 @@ export const NAV: NavGroup[] = [
     { to: '/calendar', label: 'sub.socialCal' },
     { to: '/pauta', label: 'sub.pauta' },
     { to: '/apps', label: 'sub.sites' },
-    { to: '/brand', label: 'sub.essence' },
+    { to: '/agents', label: 'sub.agents' },
     { to: '/brand/brain', label: 'sub.brain' },
     { to: '/research', label: 'sub.research', short: 'sub.researchShort' },
   ] },

@@ -9,6 +9,7 @@ import { AccessForm } from '../accesses/AccessForm';
 import { useAccessLog, useAccesses, type Access } from '../accesses/useAccesses';
 import { BackToAccount } from './Account';
 import { Scan } from '../components/Scan';
+import { CredLinkDialog } from '../credentials/CredLinkDialog';
 
 /** Third party apps (design 07; since 2026-11-17 folded inside Mi plan › Hosting and access, `embedded`): encrypted credentials, reveal on demand, search, groups, grid, read-only log. */
 export function Accesses({ embedded = false }: { embedded?: boolean }) {
@@ -17,6 +18,7 @@ export function Accesses({ embedded = false }: { embedded?: boolean }) {
   const { list, loading, denied } = useAccesses(current?.id);
   const log = useAccessLog(denied ? undefined : current?.id);
   const [editing, setEditing] = useState<Access | null | 'new'>(null);
+  const [asking, setAsking] = useState(false);
   const [cols, setCols] = useState<AccessCol[]>(loadCols);
   const toggle = (c: AccessCol) => setCols((now) => { const next = now.includes(c) ? now.filter((x) => x !== c) : ALL_COLS.filter((x) => x === c || now.includes(x)); saveCols(next); return next; });
   const [view, setView] = useState<AppsView>(loadView);
@@ -54,7 +56,12 @@ export function Accesses({ embedded = false }: { embedded?: boolean }) {
             <span className="t-xs t-mute">{t('acc.subsTotal', { n: String(subs) })}</span>
           </div>
         )}
-        {!denied && <button className="btn btn-primary" onClick={() => setEditing('new')}>{t('acc.addAccess')}</button>}
+        {!denied && (
+          <div className="row g8 wrap">
+            <button className="btn btn-secondary" onClick={() => setAsking(true)}>{t('kf.ask')}</button>
+            <button className="btn btn-primary" onClick={() => setEditing('new')}>{t('acc.addAccess')}</button>
+          </div>
+        )}
       </div>
 
       {denied ? <div className="card t-mute">{t('acc.ownersOnly')}</div> : (
@@ -100,6 +107,7 @@ export function Accesses({ embedded = false }: { embedded?: boolean }) {
           </details>
         </div>
       )}
+      {asking && <CredLinkDialog brandId={current.id} brandName={current.name} onClose={() => setAsking(false)} />}
       {editing && <AccessForm brandId={current.id} editing={editing === 'new' ? null : editing} groups={groupNames} onClose={() => setEditing(null)} />}
     </div>
   );

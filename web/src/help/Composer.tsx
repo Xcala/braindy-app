@@ -1,6 +1,8 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { Icon } from '../components/Icon';
+import { api } from '../lib/api';
+import { useToast } from '../components/Toaster';
 import { upload } from '../assets/fileApi';
 import type { AttachedFile } from '../requests/types';
 import { markStep } from './firstSteps';
@@ -28,6 +30,19 @@ export const Composer = forwardRef<HTMLTextAreaElement, { brandId: string; busy:
   const [error, setError] = useState(false);
   const [listening, setListening] = useState(false);
   const [over, setOver] = useState(false);
+  // «Mejóralo con IA» in the assistant too (12-06): the message made clearer on the server; undo puts it back.
+  const [improving, setImproving] = useState(false);
+  const toast = useToast();
+  async function improve() {
+    const before = text;
+    setImproving(true);
+    try {
+      const d = await api<{ text: string }>(`/v1/brands/${brandId}/requests/assist`, { method: 'POST', body: JSON.stringify({ mode: 'chat', lang, text }) });
+      if (!d.text) throw new Error('empty');
+      setText(d.text.slice(0, 1500));
+      toast({ text: t('aw.done'), undo: () => setText(before) });
+    } catch { toast({ text: t('aw.error') }); } finally { setImproving(false); }
+  }
   // Small local previews of the photos and videos attached (from the file itself, nothing uploaded twice).
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const clearThumbs = () => setThumbs((m) => { Object.values(m).forEach((u) => URL.revokeObjectURL(u)); return {}; });
@@ -122,6 +137,11 @@ export const Composer = forwardRef<HTMLTextAreaElement, { brandId: string; busy:
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
         <input ref={pick} type="file" multiple hidden onChange={(e) => { void add(e.target.files); e.target.value = ''; }} />
+        {text.trim().length > 3 && (
+          <button type="button" className="help-tool" disabled={improving || busy} onClick={() => void improve()} aria-label={t('aw.improve')} title={t('aw.improve')}>
+            <span aria-hidden="true" style={{ fontSize: '1.125rem', lineHeight: 1 }}>✦</span>
+          </button>
+        )}
         <span className="help-gap" />
         {SR() && (
           <button type="button" className={`help-tool${listening ? ' is-on' : ''}`} data-tour="help-mic" onClick={() => dictate()} aria-pressed={listening} aria-label={t(listening ? 'help.dictateStop' : 'help.dictate')} title={t(listening ? 'help.dictateStop' : 'help.dictate')}>

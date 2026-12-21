@@ -17,12 +17,12 @@ export function homeSteps(lang: Lang, videos?: string): Paso[] {
     { logo: true, titulo: es ? 'Bienvenido a Braindy' : 'Welcome to Braindy',
       texto: (es ? '<p>En un minuto te mostramos cómo funciona tu app: <b>qué te necesita</b>, quién está trabajando y cómo pedir algo nuevo.</p><p>No hay nada que configurar. Todo lo que hagas se guarda solo.</p>'
         : '<p>In one minute we show you how your app works: <b>what needs you</b>, who is working, and how to ask for something new.</p><p>There is nothing to set up. Everything you do saves itself.</p>') + videoLink(es, videos) },
-    { el: '[data-tour="home-needs"]', titulo: es ? '1 · Lo que te necesita y WhatsApp' : '1 · What needs you and WhatsApp',
-      texto: es ? '<p>Arriba ves si algo espera tu respuesta. A la derecha, el <b>grupo de WhatsApp</b> de tu marca y el WhatsApp directo de Nicolas.</p><p>Responde el mismo día si puedes: cada día de espera corre la entrega un día.</p>'
-        : '<p>At the top you see whether something is waiting for your answer. On the right, your brand’s <b>WhatsApp group</b> and Nick’s direct WhatsApp.</p><p>Answer the same day if you can: every day of waiting moves the delivery one day.</p>' },
-    { el: '[data-tour="home-ask"]', titulo: es ? '2 · Pregunta o pide lo que sea' : '2 · Ask or request anything',
-      texto: es ? '<p>Escribe como por WhatsApp: «¿cómo va mi sitio?», «aprueba el video», «un post para el viernes». Te responde al momento.</p><p><b>Nicolas</b> hace tu marca y firma cada pieza; sus cuatro <b>Brains</b> lo aceleran.</p>'
-        : '<p>Write like you would on WhatsApp: "how is my site going?", "approve the video", "a post for Friday". It answers right away.</p><p><b>Nicolas</b> makes your brand and signs every piece; his four <b>Brains</b> speed him up.</p>' },
+    { el: '[data-tour="home-needs"]', titulo: es ? '1 · Lo que te necesita' : '1 · What needs you',
+      texto: es ? '<p>Arriba ves si algo espera tu respuesta.</p><p>Responde el mismo día si puedes: cada día de espera corre la entrega un día.</p>'
+        : '<p>At the top you see whether something is waiting for your answer.</p><p>Answer the same day if you can: every day of waiting moves the delivery one day.</p>' },
+    { el: '[data-tour="home-request"]', titulo: es ? '2 · Hacer un pedido' : '2 · Make a request',
+      texto: es ? '<p>Toca <b>Hacer un pedido</b>, escoge qué necesitas y NicoMarca te devuelve un plan.</p><p><b>Nicolas</b> hace tu marca y firma cada pieza; sus cuatro <b>Brains</b> lo aceleran.</p>'
+        : '<p>Tap <b>Make a request</b>, pick what you need and NickMark sends back a plan.</p><p><b>Nicolas</b> makes your brand and signs every piece; his four <b>Brains</b> speed him up.</p>' },
     { el: '[data-tour="home-delivered"]', titulo: es ? '3 · Entregado, por aprobar' : '3 · Delivered, to approve',
       texto: es ? '<p>Las piezas que ya te entregamos y esperan tu aprobación. Toca <b>Revisar</b> para aprobar o pedir cambios.</p><p>Lo aprobado pasa a <b>Recién lanzado</b>.</p>'
         : '<p>Pieces we delivered that are waiting for your approval. Tap <b>Review</b> to approve or ask for changes.</p><p>What you approve moves to <b>Just launched</b>.</p>' },
