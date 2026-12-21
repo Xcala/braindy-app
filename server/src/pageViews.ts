@@ -13,7 +13,7 @@ const BRAND_TTL = 10 * 60_000;
 
 /** First path segments the app has; anything else is counted as /other so random paths cannot grow the doc. */
 const TOP = new Set(['home', 'brand', 'assets', 'deliveries', 'apps', 'calendar', 'research', 'ask', 'requests', 'accesses',
-  'settings', 'onboarding', 'report', 'learn', 'resources', 'wishlist', 'plan', 'account', 'alerts', 'pay', 'team', 'admin', 'open', 'conectar']);
+  'settings', 'onboarding', 'report', 'learn', 'resources', 'wishlist', 'plan', 'account', 'cards', 'alerts', 'pay', 'team', 'admin', 'open', 'conectar']);
 const PATH_RE = /^\/[a-z0-9:_-]{1,30}(\/[a-z0-9:_-]{1,30}){0,2}$/;
 const SECTION_RE = /^[a-z]{1,20}$/;
 const BRAND_RE = /^[A-Za-z0-9_-]{1,64}$/;

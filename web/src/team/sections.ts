@@ -35,7 +35,7 @@ export function profileOf(m: MemberLike): Profile {
 /** Which section each client route belongs to. */
 export const ROUTE_SECTION: Record<string, Section> = {
   '/brand': 'brand', '/requests': 'requests', '/assets': 'files', '/deliveries': 'files', '/apps': 'apps', '/agents': 'apps', '/calendar': 'files', '/pauta': 'files', '/research': 'research',
-  '/report': 'results', '/learn': 'learn', '/accesses': 'accesses', '/pay': 'billing', '/plan': 'billing',
+  '/report': 'results', '/learn': 'learn', '/accesses': 'accesses', '/pay': 'billing', '/plan': 'billing', '/cards': 'billing',
 };
 export const sectionOfPath = (path: string) => ROUTE_SECTION[`/${path.split('/')[1] ?? ''}`];
 
