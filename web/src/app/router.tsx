@@ -31,6 +31,7 @@ import { AdminWhatsapp } from '../pages/admin/Whatsapp';
 import { PublicReview } from '../pages/PublicReview';
 import { PublicPiece } from '../pages/PublicPiece';
 import { PublicUpload } from '../pages/PublicUpload';
+import { PublicCredentials } from '../pages/PublicCredentials';
 import { PublicShowcase } from '../pages/PublicShowcase';
 import { Settings } from '../pages/Settings';
 import { Onboarding } from '../pages/Onboarding';
@@ -59,6 +60,7 @@ export const router = createBrowserRouter([
   { path: '/p/:token', element: <PublicProposal />, errorElement: <RouteError /> },
   { path: '/r/:token', element: <PublicReview />, errorElement: <RouteError /> },
   { path: '/u/:token', element: <PublicUpload />, errorElement: <RouteError /> },
+  { path: '/k/:token', element: <PublicCredentials />, errorElement: <RouteError /> },
   { path: '/entrar/:token', element: <EnterLink />, errorElement: <RouteError /> },
   { path: '/s/:token', element: <PublicShowcase />, errorElement: <RouteError /> },
   { path: '/v/:token', element: <PublicPiece />, errorElement: <RouteError /> },

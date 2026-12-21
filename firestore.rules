@@ -486,6 +486,10 @@ service cloud.firestore {
     match /showcaseLinks/{token} {
       allow read, write: if false;
     }
+    // «Pedir claves al cliente»: write-only links, backend only
+    match /credentialLinks/{token} {
+      allow read, write: if false;
+    }
 
     // ---------- onboarding sessions with Nicolas (slot bookings): admin reads, backend writes ----------
     match /sessions/{slotId} {
