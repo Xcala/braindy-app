@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import { phoneHint } from '../lib/phoneHint';
 import { useI18n } from '../i18n/I18nProvider';
 import { fmtPhone } from './format';
 import { LoadFail } from './LoadFail';
@@ -64,7 +65,7 @@ export function AccessBrand({ brandId, onSummary }: { brandId: string; onSummary
                 <span className="w7 truncate">{label}</span>
                 {editing === p.uid ? (
                   <form className="row g8 wrap" onSubmit={(e) => { e.preventDefault(); save(p, { phone }); }}>
-                    <input className="input wa-phone" type="tel" inputMode="tel" placeholder="+57 300 000 0000" autoFocus
+                    <input className="input wa-phone" type="tel" inputMode="tel" placeholder={phoneHint().example} autoFocus
                       aria-label={`${t('mywa.number')} · ${label}`} value={phone} onChange={(e) => setPhone(e.target.value)} />
                     <button type="submit" className="btn btn-secondary btn-sm">{t('mywa.save')}</button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(null)}>{t('wa.cancel')}</button>

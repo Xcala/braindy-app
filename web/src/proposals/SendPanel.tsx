@@ -6,6 +6,7 @@ import { createSend } from './api';
 import type { Proposal } from './types';
 import { ReadyCard } from './editor/ReadyCard';
 import type { Need } from './editor/readiness';
+import { phoneHint } from '../lib/phoneHint';
 
 type Channel = 'link' | 'whatsapp';
 
@@ -53,7 +54,7 @@ export function SendPanel({ p, onFix }: { p: Proposal; onFix: (n: Need) => void 
       <>
           {channel === 'whatsapp' && (
             <div className="field"><label htmlFor="to">{t('proposals.toPhone')}</label>
-              <input className="input" id="to" type="tel" value={to} onChange={(e) => setTo(e.target.value)} placeholder="+57 300 000 0000" /></div>
+              <input className="input" id="to" type="tel" value={to} onChange={(e) => setTo(e.target.value)} placeholder={phoneHint().example} /></div>
           )}
           {channel === 'link' && (
             <div className="field"><label htmlFor="to">{t('proposals.linkFor')}</label>

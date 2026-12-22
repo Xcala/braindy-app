@@ -3,6 +3,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useI18n } from '../i18n/I18nProvider';
 import { noticesApi, type NoticeSettings } from '../review/api';
+import { phoneHint, withPrefix } from '../lib/phoneHint';
 
 type Card = 'wa' | 'notices';
 type Approver = { uid: string; email: string; role: string };
@@ -62,7 +63,7 @@ export function NoticesCard({ brandId }: { brandId: string }) {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="field">
             <label htmlFor="wa-num">{t('set.number')}</label>
-            <input id="wa-num" className="input" inputMode="tel" placeholder="+57 300 000 0000" value={s.whatsapp ?? ''} onChange={(e) => set({ whatsapp: e.target.value })} />
+            <input id="wa-num" className="input" inputMode="tel" placeholder={phoneHint().example} value={s.whatsapp ?? ''} onFocus={() => set({ whatsapp: withPrefix(s.whatsapp ?? '') })} onChange={(e) => set({ whatsapp: e.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="wa-who">{t('set.whoApproves')}</label>
