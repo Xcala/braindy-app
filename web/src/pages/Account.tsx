@@ -23,6 +23,7 @@ const svg = (d: React.ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke=
 const I = {
   plan: svg(<><path d="M12 3l2.4 5.6L20 9.5l-4.3 3.9L17 19l-5-3-5 3 1.3-5.6L4 9.5l5.6-.9z" /></>),
   billing: svg(<><path d="M12 3v18" /><path d="M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3S9.5 10.5 12 11s4.5 1.3 4.5 3.5-2 3-4.5 3-4.5-1.3-4.5-3" /></>),
+  cards: svg(<><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 10h19M6.5 15h4" /></>),
   connectors: svg(<><rect x="3" y="12" width="9" height="9" rx="2" /><rect x="12" y="12" width="9" height="9" rx="2" /><rect x="12" y="3" width="9" height="9" rx="2" /></>),
   team: svg(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.2 2.5 3.5 5.5" /></>),
   group: svg(<><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" /><path d="M9 10.5c.5 2 2 3.5 4.5 4.5l1.3-1.2 2 1-.6 1.6c-3.5.3-7.8-3.5-8.1-7l1.6-.6 1 2z" /></>),
@@ -66,6 +67,7 @@ export function AccountBody({ onPick }: { onPick?: () => void }) {
   const brand = ([
     { to: '/plan', icon: I.plan, label: 'nav.plan', value: plan?.path ? t(`bill.path.${plan.path}`) : undefined },
     { to: '/plan?tab=payments', icon: I.billing, label: 'set.tab.billing' },
+    { to: '/cards', icon: I.cards, label: 'card.nav' },
     { to: '/accesses', icon: I.connectors, label: 'nav.accesses', value: acc.loading || acc.denied ? undefined : t('acct.connected', { n: String(acc.list.length) }) },
     { to: '/settings?tab=team', icon: I.team, label: 'set.tab.team' },
     { to: '/settings?tab=notices', icon: I.notices, label: 'set.tab.notices' },
