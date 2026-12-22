@@ -17,7 +17,8 @@
     "migrate:accesses": "tsx scripts/migrate/accesses.ts",
     "test": "tsx --test src/**/*.test.ts",
     "e2e:billing": "tsx scripts/e2e-billing.ts",
-    "e2e:connector": "tsx scripts/e2e-connector.ts"
+    "e2e:connector": "tsx scripts/e2e-connector.ts",
+    "e2e:proposals": "tsx scripts/e2e-proposals.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.3",

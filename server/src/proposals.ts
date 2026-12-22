@@ -10,6 +10,7 @@ import { createCheckout, planFromProposal } from './billing.js';
 import { stripeConfigured } from './stripe.js';
 import type { AuthEnv } from './auth.js';
 import { publicCases, publicLogos } from './cases.js';
+import { alertAccepted, linkedBrandId } from './proposalClient.js';
 
 const BUCKET = process.env.FILES_BUCKET ?? 'braindy-app-files';
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
@@ -64,12 +65,26 @@ adminProposals.post('/proposals/:id/sends', async (c) => {
   return c.json({ sendId: sendRef.id, url, whatsapp });
 });
 
-/** Won → create client: a new brand that remembers the proposal it came from. Idempotent. */
+/** Won. New client: a new brand that remembers the proposal it came from. Current client (the proposal is tied to a brand):
+ *  that brand, never a second one. Idempotent. */
 export async function convertProposal(id: string): Promise<string | null> {
   const ref = db.doc(`proposals/${id}`);
   const p = await ref.get();
   if (!p.exists) return null;
   if (p.get('convertedBrandId')) return p.get('convertedBrandId') as string;
+  const linked = linkedBrandId(p);
+  if (linked) {
+    const brand = await db.doc(`brands/${linked}`).get();
+    if (!brand.exists) throw new Error('brand_not_found');
+    const at = FieldValue.serverTimestamp();
+    const batch = db.batch().update(ref, { status: 'won', convertedBrandId: linked, wonAt: at, lastActivity: { type: 'converted', at } });
+    // A client we won back opens again.
+    if (brand.get('status') === 'archived') batch.update(brand.ref, { status: 'active' });
+    await batch.commit();
+    return linked;
+  }
+  // «Current client» without saying which one: never guess with a new brand.
+  if (p.get('audience') === 'current') throw new Error('choose_brand');
   const name = String(p.get('prospect.company') || p.get('prospect.name') || p.get('title') || 'New brand').trim();
   let brandId = slug(name) || `brand-${id.slice(0, 6)}`;
   for (let i = 2; (await db.doc(`brands/${brandId}`).get()).exists; i++) brandId = `${slug(name)}-${i}`;
@@ -85,8 +100,14 @@ export async function convertProposal(id: string): Promise<string | null> {
 }
 
 adminProposals.post('/proposals/:id/convert', async (c) => {
-  const brandId = await convertProposal(c.req.param('id'));
-  return brandId ? c.json({ brandId }) : c.json({ error: 'not_found' }, 404);
+  try {
+    const brandId = await convertProposal(c.req.param('id'));
+    return brandId ? c.json({ brandId }) : c.json({ error: 'not_found' }, 404);
+  } catch (e) {
+    const m = (e as Error).message;
+    if (m === 'choose_brand' || m === 'brand_not_found') return c.json({ error: m }, 409);
+    throw e;
+  }
 });
 
 /** Deletes a proposal with its chat, sends, files and stored files. A signed (accepted) proposal is kept: archive it instead. */
@@ -273,8 +294,16 @@ publicProposals.post('/p/:token/accept', async (c) => {
     .set(r.sendRef.collection('events').doc(), { type: 'accepted', at: now, name })
     .commit();
 
-  const brandId = await convertProposal(r.proposalRef.id);
+  // The signature is already saved: a proposal for a current client with no brand chosen waits for NickMark to choose it.
+  const before = await r.proposalRef.get();
+  const brandId = await convertProposal(r.proposalRef.id).catch((e) => { console.warn('proposal not converted', String((e as Error).message)); return null; });
   if (!brandId) return c.json({ ok: true, payUrl: null });
+  // A brand that already works with us keeps its team, plan and subscription as they are: this link is public, so a
+  // signature on it never gives access to an existing brand nor overwrites what it pays. NickMark updates it.
+  if (linkedBrandId(before)) {
+    await alertAccepted(brandId, r.proposalRef.id, name);
+    return c.json({ ok: true, payUrl: null });
+  }
   // The signer becomes the owner of the new brand (now if they have an account, else on first sign-in).
   const existing = await adminAuth.getUserByEmail(email).catch(() => null);
   if (existing) await addMember(brandId, existing.uid, email, existing.displayName ?? name, 'client_owner', true, 'proposal');
@@ -300,7 +329,7 @@ publicProposals.post('/p/:token/pay', async (c) => {
   if (!r) return c.json({ error: 'not_found' }, 404);
   if (r.preview) return c.json({ error: 'preview' }, 403);
   const p = (await r.proposalRef.get()).data() ?? {};
-  if (!p.acceptance || !p.convertedBrandId || !stripeConfigured()) return c.json({ payUrl: null });
+  if (!p.acceptance || !p.convertedBrandId || (p.brandId && (p.audience ?? 'new') !== 'new') || !stripeConfigured()) return c.json({ payUrl: null });
   const opt = String(p.acceptance.option ?? '');
   const o = (/^level[1-3]$/.test(opt) ? {} : p.options?.[opt] ?? {}) as { amount?: number };
   const payUrl = await createCheckout(p.convertedBrandId, o.amount ? 'project' : 'monthly', {

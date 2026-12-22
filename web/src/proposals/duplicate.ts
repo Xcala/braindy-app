@@ -6,7 +6,8 @@ import type { Proposal } from './types';
 export async function duplicateProposal(p: Proposal) {
   const { id: _id, status: _s, acceptance: _a, convertedBrandId: _c, lastActivity: _l, createdAt: _t, lostReason: _r, ...rest } = p;
   const copy = JSON.parse(JSON.stringify(rest)) as Record<string, unknown>;
-  for (const k of ['sentAt', 'wonAt', 'lostAt', 'notes']) delete copy[k];
+  // Its own link and preview: a copy that kept them would take over the original's.
+  for (const k of ['sentAt', 'wonAt', 'lostAt', 'notes', 'linkSlug', 'previewToken']) delete copy[k];
   const ref = await addDoc(collection(db, 'proposals'), {
     ...copy, title: `${p.title} (copia)`, status: 'draft', createdAt: serverTimestamp(), lastActivity: { type: 'created', at: serverTimestamp() },
   });

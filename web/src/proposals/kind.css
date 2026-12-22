@@ -7,3 +7,10 @@
 .pkind-row:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
 .pkind-dot { flex: none; width: 1.125rem; height: 1.125rem; border-radius: 999px; border: 2px solid var(--line-strong, #C9D0DE); background: #fff; }
 .pkind-row.is-on .pkind-dot { border-color: var(--azul); box-shadow: inset 0 0 0 3px #fff; background: var(--azul); }
+/* «¿Cuál cliente?» (2026-12-22): the brands already in the app. In flow, so it never gets cut inside a dialog. */
+.pbrand-list { list-style: none; margin: 0; padding: .375rem; max-height: 15rem; overflow: auto; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+.pbrand-list li { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; padding: .375rem .5rem; border-radius: .625rem; cursor: pointer; color: var(--ink); }
+.pbrand-list li.is-on { background: var(--hielo, #EAF0FF); }
+.pbrand-list li[aria-disabled] { cursor: default; }
+.pbrand-on { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border: 1px solid var(--azul); border-radius: 1rem; background: var(--hielo, #EAF0FF); color: var(--ink); }
+.pbrand-list .mark, .pbrand-on .mark { flex: none; display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; font: 900 .6875rem/1 var(--f-display); color: #fff; }

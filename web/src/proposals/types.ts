@@ -31,6 +31,8 @@ export interface Proposal {
   recommended?: OptionKey;
   lostReason?: string;
   notes?: string;
+  /** The brand in Braindy this proposal is for (current or returning client). */
+  brandId?: string | null;
   convertedBrandId?: string;
   acceptance?: { name: string; role?: string; email?: string; option?: string; at?: Timestamp };
   lastActivity?: { type: string; at?: Timestamp; channel?: string; to?: string; name?: string };

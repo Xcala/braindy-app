@@ -10,6 +10,7 @@ import type { ChecklistItem, Contract, RowStatus, Schedule } from '../contracts/
 import { PlanView, type PlanTab } from '../plan/PlanView';
 import { ContractCard } from '../plan/ContractCard';
 import { ProposalCard } from '../plan/ProposalCard';
+import { BrandProposals, useClientProposals } from '../plan/BrandProposals';
 import { PlanEditor } from '../plan/PlanEditor';
 import { Button } from '../components/Button';
 import { UpgradeTab } from '../plan/UpgradeTab';
@@ -32,6 +33,7 @@ export function MyPlan() {
   const { profile } = useAuth();
   const { t } = useI18n();
   const plan = usePlan(current?.id);
+  const proposals = useClientProposals(current?.id) ?? [];
   // No plan loaded: Mi plan's header comes from the project billed in cuentas, if there is one (audit C1).
   const billed = useLiveProject(plan === null ? current?.id : undefined);
   // Website hosting paid by card in the app (2026-12-04): Mi plan shows it instead of «se está preparando».
@@ -76,6 +78,7 @@ export function MyPlan() {
 
   return (
     <div className="col g32">
+      {tab === 'summary' && <BrandProposals list={proposals} status="sent" />}
       <PlanView tab={tab} tabs={null} credits={<CreditsCard brandId={id} />}
         tools={plan || billed || hosted ? <IncludedTools social={current.socialNetworks.length > 0} hosted={hosted} /> : undefined} site={<UpgradeTab brand={current} />}
         project={billed ? <ProjectHead live={billed} brandName={current.name} action={editBtn} />
@@ -85,7 +88,7 @@ export function MyPlan() {
         apps={can('accesses') ? <Accesses embedded /> : undefined}
         brandName={current.name} plan={shown} schedule={schedule} kickoff={kickoff}
         action={admin && tab === 'summary' ? <Button size="sm" onClick={() => setEditing(true)}>✎ {t('pe.open')}</Button> : undefined}
-        proposal={<ProposalCard brandId={id} brandName={current.name} />}
+        proposal={<><BrandProposals list={proposals} status="won" /><ProposalCard brandId={id} brandName={current.name} hide={proposals.map((x) => x.id)} /></>}
         contract={<>
           {/* A brand that only pays hosting has no contract to wait for: the card stays for admin, who may prepare one. */}
           {(contract || admin || !hosted) && <ContractCard brandId={id} contract={contract} noPlan={!shown} />}

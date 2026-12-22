@@ -4,6 +4,8 @@ import { db } from '../lib/firebase';
 import { useI18n } from '../i18n/I18nProvider';
 import type { OptionKey, Proposal } from './types';
 import { ProposalKindFields } from './NewProposalDialog';
+import { BrandPick } from './BrandPick';
+import { linkBrand } from './linkBrand';
 
 /** Proposal content: every field saves on blur (Firestore field path → value). */
 export function ProposalForm({ p }: { p: Proposal }) {
@@ -22,10 +24,13 @@ export function ProposalForm({ p }: { p: Proposal }) {
       <div className="row between"><h2 className="sr-only" id="pcontent">{t('proposals.content')}</h2><span />
         <span className="t-sm" role="status" style={{ color: 'var(--success)', opacity: saved ? 1 : 0 }}>{t('proposals.saved')}</span></div>
       <ProposalKindFields audience={p.audience ?? 'new'} scope={p.scope ?? 'company'} lang={lang}
-        onAudience={(a) => save('audience', a)} onScope={(x) => save('scope', x)} />
+        onAudience={(a) => save('audience', a)} onScope={(x) => save('scope', x)}
+        client={(p.audience ?? 'new') !== 'new' && !p.convertedBrandId && (
+          <BrandPick value={p.brandId} audience={p.audience!} lang={lang} suggest={p.prospect?.company} onPick={(b) => void linkBrand(p, b)} />
+        )} />
       <div className="grid gap-4">
         <Field label={t('proposals.f.title')} value={p.title} onSave={(v) => save('title', v)} />
-        <Field label={t('proposals.f.company')} value={p.prospect?.company} onSave={(v) => save('prospect.company', v)} />
+        <Field key={p.brandId ?? 'none'} label={t('proposals.f.company')} value={p.prospect?.company} onSave={(v) => save('prospect.company', v)} />
         <Field label={t('proposals.f.contact')} value={p.prospect?.name} onSave={(v) => save('prospect.name', v)} />
         <Field label={t('proposals.f.email')} type="email" value={p.prospect?.email} onSave={(v) => save('prospect.email', v)} />
         <Field label={t('proposals.f.phone')} type="tel" value={p.prospect?.phone} onSave={(v) => save('prospect.phone', v)} />

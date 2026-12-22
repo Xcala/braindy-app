@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import { LangToggle } from '../i18n/LangToggle';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import type { StringKey } from '../i18n/strings';
+import { useClientProposals } from '../plan/BrandProposals';
 import { useBilling } from '../billing/useBilling';
 import { useAccesses } from '../accesses/useAccesses';
 import { requestTour } from '../tour/useTour';
@@ -55,6 +56,7 @@ export function AccountBody({ onPick }: { onPick?: () => void }) {
   const { plan } = useBilling(can('billing') ? current?.id : undefined);
   const acc = useAccesses(can('accesses') ? current?.id : undefined);
   const { quota } = useAdjustQuota(current?.id);
+  const waiting = (useClientProposals(current?.id, can('billing')) ?? []).some((p) => p.status === 'sent');
   const isAdmin = profile?.role === 'admin';
   const pwa = usePwa();
   const [iosHelp, setIosHelp] = useState(false);
@@ -65,7 +67,7 @@ export function AccountBody({ onPick }: { onPick?: () => void }) {
   const ok = (r: Row) => !r.to || can(sectionOfPath(r.to.split('?')[0]!));
 
   const brand = ([
-    { to: '/plan', icon: I.plan, label: 'nav.plan', value: plan?.path ? t(`bill.path.${plan.path}`) : undefined },
+    { to: '/plan', icon: I.plan, label: 'nav.plan', value: waiting ? <b style={{ color: 'var(--azul)' }}>{t('pp.badge')}</b> : plan?.path ? t(`bill.path.${plan.path}`) : undefined },
     { to: '/plan?tab=payments', icon: I.billing, label: 'set.tab.billing' },
     { to: '/cards', icon: I.cards, label: 'card.nav' },
     { to: '/accesses', icon: I.connectors, label: 'nav.accesses', value: acc.loading || acc.denied ? undefined : t('acct.connected', { n: String(acc.list.length) }) },

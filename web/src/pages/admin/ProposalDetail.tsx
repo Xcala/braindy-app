@@ -9,6 +9,8 @@ import { useBrands } from '../../brands/BrandProvider';
 import { useProposal } from '../../proposals/useProposals';
 import { SendPanel } from '../../proposals/SendPanel';
 import { Tracking } from '../../proposals/Tracking';
+import { BrandPick } from '../../proposals/BrandPick';
+import { linkBrand } from '../../proposals/linkBrand';
 import { convertToBrand } from '../../proposals/api';
 import { STATUS_CHIP } from '../../proposals/types';
 import { duplicateProposal } from '../../proposals/duplicate';
@@ -24,7 +26,8 @@ export function ProposalDetail() {
   const { id = '' } = useParams();
   const p = useProposal(id);
   const { t, lang } = useI18n();
-  const { select } = useBrands();
+  const { brands, select } = useBrands();
+  const [failed, setFailed] = useState(false);
   const [dialog, setDialog] = useState<'lost' | 'won' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -43,13 +46,17 @@ export function ProposalDetail() {
       setDialog(null);
     } finally { setBusy(false); }
   }
+  // A client that is already in the app is updated, never created again.
+  const update = p.audience === 'current' || (p.audience === 'returning' && !!p.brandId);
+  const linked = brands.find((b) => b.id === p.brandId);
   async function convert() {
-    setBusy(true);
+    setBusy(true); setFailed(false);
     try {
       const { brandId } = await convertToBrand(id);
       select(brandId);
       setDialog(null);
-    } finally { setBusy(false); }
+      if (update) navigate('/plan'); // what changes for them: the plan and its charges
+    } catch { setFailed(true); } finally { setBusy(false); }
   }
 
   const sent = p.status === 'sent';
@@ -85,10 +92,10 @@ export function ProposalDetail() {
           ) : sent ? (
             <>
               <button className="btn btn-secondary btn-sm" onClick={() => setDialog('lost')}>{t('proposals.markLost')}</button>
-              <button className="btn btn-primary btn-sm" onClick={() => setDialog('won')}><Icon name="check" />{t('proposals.wonCreate')}</button>
+              <button className="btn btn-primary btn-sm" onClick={() => setDialog('won')}><Icon name="check" />{t(update ? 'proposals.wonUpdate' : 'proposals.wonCreate')}</button>
             </>
           ) : p.status === 'won' ? (
-            <button className="btn btn-primary btn-sm" onClick={() => setDialog('won')}><Icon name="check" />{t('proposals.createClient')}</button>
+            <button className="btn btn-primary btn-sm" onClick={() => setDialog('won')}><Icon name="check" />{t(update ? 'proposals.updateClient' : 'proposals.createClient')}</button>
           ) : null}
           <RowMenu label={L('Más acciones', 'More actions')} items={menu} />
         </div>
@@ -127,8 +134,13 @@ export function ProposalDetail() {
         </ConfirmDialog>
       )}
       {dialog === 'won' && (
-        <ConfirmDialog title={t('proposals.wonTitle', { name: p.prospect?.company || p.prospect?.name || p.title })} confirmLabel={t('proposals.createClient')} busy={busy} onConfirm={convert} onCancel={() => setDialog(null)}>
-          {t('proposals.wonBody')}
+        <ConfirmDialog title={update ? t('proposals.updateTitle', { name: linked?.name ?? p.prospect?.company ?? p.title }) : t('proposals.wonTitle', { name: p.prospect?.company || p.prospect?.name || p.title })}
+          confirmLabel={t(update ? 'proposals.updateClient' : 'proposals.createClient')} busy={busy || (update && !linked)} onConfirm={convert} onCancel={() => setDialog(null)}>
+          <div className="col g16">
+            <span>{t(update ? 'proposals.updateBody' : 'proposals.wonBody')}</span>
+            {update && <BrandPick value={p.brandId} audience={p.audience!} lang={lang} suggest={p.prospect?.company} onPick={(b) => void linkBrand(p, b)} />}
+            {failed && <span role="alert" className="t-sm" style={{ color: 'var(--danger)' }}>{t('proposals.convertError')}</span>}
+          </div>
         </ConfirmDialog>
       )}
     </div>

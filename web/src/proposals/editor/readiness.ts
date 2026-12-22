@@ -1,7 +1,7 @@
 import type { Proposal } from '../types';
 import { projectTotal, type Offer } from '../offer/catalog';
 
-export type Need = { key: 'contact' | 'phone' | 'price' | 'cases' | 'company'; es: string; en: string; ok: boolean };
+export type Need = { key: 'contact' | 'phone' | 'price' | 'cases' | 'company' | 'brand'; es: string; en: string; ok: boolean };
 
 /** What a proposal needs before it goes out. Each missing item points to its field in Ajustes. */
 export function readiness(p: Proposal): Need[] {
@@ -9,6 +9,7 @@ export function readiness(p: Proposal): Need[] {
   const priced = p.levels ? p.levels.items.some((x) => (x.price ?? 0) > 0) : offer ? projectTotal(offer) > 0 || (!!offer.bos && (offer.bosMonthly ?? 0) > 0) : true;
   return [
     { key: 'company', es: 'Empresa', en: 'Company', ok: !!p.prospect?.company?.trim() },
+    ...(p.audience === 'current' ? [{ key: 'brand' as const, es: 'Cliente en la app', en: 'Client in the app', ok: !!(p.brandId || p.convertedBrandId) }] : []),
     { key: 'contact', es: 'Nombre del contacto', en: 'Contact name', ok: !!p.prospect?.name?.trim() },
     { key: 'phone', es: 'Teléfono', en: 'Phone', ok: (p.prospect?.phone ?? '').replace(/\D/g, '').length >= 8 },
     { key: 'price', es: 'Precio', en: 'Price', ok: priced },

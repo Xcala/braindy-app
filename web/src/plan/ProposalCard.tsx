@@ -21,11 +21,11 @@ export const proposalTitle = (p: BrandProposal, fallback: string) => {
  * the app (its public page), a Google Slides deck (shown inline) or an HTML file. The client and Nick see the same card;
  * Nick picks, changes or removes it in «Edit plan» (PlanEditor), not here.
  */
-export function ProposalCard({ brandId, brandName }: { brandId: string; brandName: string }) {
+export function ProposalCard({ brandId, brandName, hide }: { brandId: string; brandName: string; /** Proposals already shown as sent or accepted (BrandProposals). */ hide?: string[] }) {
   const { t } = useI18n();
   const { data, loading } = useBrandDoc(brandId, 'context/proposal');
   const p = data as BrandProposal | null;
-  if (loading || !p) return null;
+  if (loading || !p || (p.proposalId && hide?.includes(p.proposalId))) return null;
   const title = proposalTitle(p, t('pp.for', { brand: brandName }));
   const embed = p.kind === 'slides' && p.url ? slidesEmbed(p.url) : null;
   const open = async () => {

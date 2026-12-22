@@ -10,6 +10,7 @@ import { defaultLevels } from '../../proposals/blocks/levels';
 import { BUILD_BLOCKS, DEFAULT_BLOCKS } from '../../proposals/blocks/blocks';
 import '../../proposals/cases/cases.css';
 import { STATUS_CHIP, type Proposal, type ProposalAudience, type ProposalProduct, type ProposalScope, type ProposalStatus } from '../../proposals/types';
+import type { Brand } from '../../brands/BrandProvider';
 import { NewProposalDialog, audienceLabel, productLabel, scopeLabel } from '../../proposals/NewProposalDialog';
 import { deleteProposal } from '../../proposals/api';
 import { RowMenu } from '../../cuentas/admin/RowMenu';
@@ -30,14 +31,14 @@ export function AdminProposals() {
   const [dialog, ask] = useConfirm();
   const s = (es: string, en: string) => (lang === 'es' ? es : en);
 
-  async function create(audience: ProposalAudience, scope: ProposalScope, product: ProposalProduct) {
+  async function create(audience: ProposalAudience, scope: ProposalScope, product: ProposalProduct, brand: Brand | null) {
     // BOS = the three Nico levels; Build (and Build + BOS) = the phases offer, with a BOS plan when both.
     const kind = product === 'bos'
       ? { recommended: 'continuity', levels: defaultLevels(lang), blocks: DEFAULT_BLOCKS }
       : { recommended: product === 'both' ? 'transform' : 'launch', blocks: BUILD_BLOCKS, currency: lang === 'es' ? 'cop' : 'usd',
           options: { offer: { kind: audience === 'new' ? 'build' : 'rebuild', phases: { strategy: null, image: null, web: null }, bos: product === 'both' ? 'intermediate' : null, bosMonthly: null, bosMonths: 6 } } };
     const ref = await addDoc(collection(db, 'proposals'), {
-      title: t('proposals.newTitle'), status: 'draft', lang, prospect: {}, audience, scope, product, ...kind, view: 'auto', caseIds: ['del-vecchio', 'cemex'],
+      title: t('proposals.newTitle'), status: 'draft', lang, prospect: brand ? { company: brand.name } : {}, ...(brand ? { brandId: brand.id } : {}), audience, scope, product, ...kind, view: 'auto', caseIds: ['del-vecchio', 'cemex'],
       createdAt: serverTimestamp(), lastActivity: { type: 'created', at: serverTimestamp() },
     });
     navigate(`/admin/proposals/${ref.id}`);
@@ -96,7 +97,7 @@ export function AdminProposals() {
             <span><span className={`chip ${STATUS_CHIP[p.status]}`}>{t(`proposals.status.${p.status}`)}</span></span>
             <ActivityLine activity={p.lastActivity} />
             {p.status === 'won' && !p.convertedBrandId
-              ? <Link className="btn btn-primary btn-sm" to={`/admin/proposals/${p.id}`}>{t('proposals.createClient')}</Link>
+              ? <Link className="btn btn-primary btn-sm" to={`/admin/proposals/${p.id}`}>{t(p.audience === 'current' || (p.audience === 'returning' && p.brandId) ? 'proposals.updateClient' : 'proposals.createClient')}</Link>
               : <span className="row g8" style={{ justifyContent: 'flex-end' }}>
                 <RowMenu label={s(`Acciones de ${p.title}`, `Actions for ${p.title}`)} items={[
                   { key: 'arch', label: p.archived ? s('Restaurar', 'Restore') : s('Archivar', 'Archive'), onClick: () => void archive(p, !p.archived) },

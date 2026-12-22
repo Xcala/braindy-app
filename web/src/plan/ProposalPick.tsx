@@ -17,15 +17,16 @@ export function ProposalPick({ brandId, onDone, onCancel, bare }: { brandId: str
   const { t } = useI18n();
   const toast = useToast();
   const { list } = useProposals.optional(true);
-  const mine = [...list].sort((a, b) => Number(b.convertedBrandId === brandId) - Number(a.convertedBrandId === brandId));
-  const [src, setSrc] = useState<Src>(mine.some((p) => p.convertedBrandId === brandId) ? 'app' : 'link');
+  const own = (p: { convertedBrandId?: string; brandId?: string | null }) => p.convertedBrandId === brandId || p.brandId === brandId;
+  const mine = [...list].sort((a, b) => Number(own(b)) - Number(own(a)));
+  const [src, setSrc] = useState<Src>(mine.some(own) ? 'app' : 'link');
   const [pid, setPid] = useState('');
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
   const [pct, setPct] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
-  const chosen = pid || mine.find((p) => p.convertedBrandId === brandId)?.id || '';
+  const chosen = pid || mine.find(own)?.id || '';
 
   async function save(p: BrandProposal) {
     await setDoc(doc(db, 'brands', brandId, 'context', 'proposal'), { ...p, title: p.title || null, at: serverTimestamp() });

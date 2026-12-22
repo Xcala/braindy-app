@@ -14,7 +14,8 @@
     "test:contracts": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore,storage --project demo-braindy \"npm run e2e:contracts -w server\"",
     "emulators": "firebase emulators:start --project demo-braindy",
     "test:billing": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore,storage --project demo-braindy \"npm run e2e:billing -w server\"",
-    "test:connector": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore,storage --project demo-braindy \"npm run e2e:connector -w server\""
+    "test:connector": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore,storage --project demo-braindy \"npm run e2e:connector -w server\"",
+    "test:proposals": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project demo-braindy \"npm run e2e:proposals -w server\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

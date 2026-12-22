@@ -1,5 +1,9 @@
 /** «Your proposal» card in My plan (2026-11-17). */
 export const planProposalEn = {
+  'pp.newLabel': 'New proposal for you',
+  'pp.wonLabel': 'Accepted proposal',
+  'pp.valid': 'Valid until {date}',
+  'pp.badge': 'New proposal',
   'pp.label': 'Your proposal',
   'pp.open': 'Open the proposal',
   'pp.kind.app': 'Proposal in Braindy',
@@ -36,6 +40,10 @@ export const planProposalEn = {
 } as const;
 
 export const planProposalEs: Record<keyof typeof planProposalEn, string> = {
+  'pp.newLabel': 'Propuesta nueva para ti',
+  'pp.wonLabel': 'Propuesta aceptada',
+  'pp.valid': 'Vigente hasta el {date}',
+  'pp.badge': 'Propuesta nueva',
   'pp.label': 'Tu propuesta',
   'pp.open': 'Abrir la propuesta',
   'pp.kind.app': 'Propuesta en Braindy',

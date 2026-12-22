@@ -89,10 +89,12 @@ export function registerProposalTools(server: McpServer, app: string, mode: 'loc
     inputSchema: {
       id: z.string().optional().describe('Proposal id to update; omit to create a new one'),
       product: z.enum(['bos', 'build', 'both']).optional().describe('Only when creating: bos = the three monthly Nico levels, build = Build/ReBuild project by Neuro phases, both = project + BOS. Default bos.'),
+      brandId: z.string().optional().describe('Current or returning client: the id of their brand in Braindy (braindy_find_brand). Always pass it then: once sent, the proposal shows in that brand\'s account, and winning it updates that client instead of creating a new one.'),
       changes: z.record(z.string(), z.unknown()).describe('Fields to set (see braindy_proposal_method for the list): company, title, audience, scope, lang, sector, today, insights, target, changes, '
         + 'auditHeadline, auditScores, auditFacts, goals, caseIds, logoIds, prices, credits, currency, levelNames, levelBullets, levelNote, phases, bos, bosMonthly, bosPrices, blocks, notes…'),
     },
-  }, run(async ({ id, product, changes }) => {
+  }, run(async ({ id, product, brandId, changes }) => {
+    if (brandId && !(await db.doc(`brands/${brandId}`).get()).exists) throw new Error('No existe esa marca en Braindy: búscala con braindy_find_brand.');
     let ref = id ? db.doc(`proposals/${id}`) : null;
     if (!ref) {
       const x = changes as Input;
@@ -113,6 +115,7 @@ export function registerProposalTools(server: McpServer, app: string, mode: 'loc
     if (!snap.exists) throw new Error('No existe esa propuesta.');
     if (snap.get('acceptance')) throw new Error('Esa propuesta ya está firmada: no se cambia.');
     const { patch, changed } = patchOf(snap.data()!, changes as Input);
+    if (brandId) { Object.assign(patch, { brandId }, (patch.audience ?? snap.get('audience') ?? 'new') === 'new' ? { audience: 'current' } : {}); changed.push('cliente en la app'); }
     if (Object.keys(patch).length) await ref.update({ ...patch, updatedAt: FieldValue.serverTimestamp() });
     const known = new Set(Object.keys(UPDATE_SCHEMA.properties));
     const ignored = Object.keys(changes).filter((k) => !known.has(k));
