@@ -1,3 +1,4 @@
+import { HolidayHello } from '../../season/HolidayHello';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { collectionGroup, getDocs, query, where } from 'firebase/firestore';
@@ -70,6 +71,7 @@ export function AdminToday() {
   return (
     <div className="col g24">
       <div className="col g8">
+        <HolidayHello />
         <p className="label">{new Date().toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1 className="h1"><span className="w9">{t('today.title')}</span></h1>
         {!loading && full.length > 0 && (

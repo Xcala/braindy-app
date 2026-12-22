@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { LangToggle } from '../i18n/LangToggle';
 import { LoginStudio } from './LoginStudio';
+import { Snow } from '../season/Snow';
 
 /** Split layout from the design: brand stage with the SF studio at work on the left (desktop only), content on the right. */
 export function AuthLayout({ children }: { children: ReactNode }) {
@@ -9,6 +10,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-full bg-white p-0 lg:p-6">
       <section className="stage hidden min-w-0 flex-1 basis-0 flex-col justify-between gap-10 rounded-[1.25rem] px-14 pb-10 pt-12 lg:flex">
+        <Snow tone="night" />
         <div className="col g32">
           <img src="/brand/braindy-logo-light.svg" alt="Braindy" className="h-[2.125rem] w-auto self-start" />
           <LoginStudio />

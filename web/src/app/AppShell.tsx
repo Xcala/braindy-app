@@ -22,6 +22,7 @@ import { AlertsInvite } from '../pwa/AlertsInvite';
 import { GuideMenu } from '../components/GuideMenu';
 import { usePageViews } from '../lib/usage';
 import { ShareThisPage } from './ShareThisPage';
+import { Snow } from '../season/Snow';
 import './shell.css';
 
 export function AppShell() {
@@ -79,6 +80,7 @@ export function AppShell() {
           <AccountMenu />
         </header>
         <div className="shell-card">
+        <Snow />
         <main ref={main} className={`mx-auto w-full ${/^\/admin\/proposals\/[^/]+$/.test(pathname) ? "max-w-none" : "max-w-[80rem]"} flex-1 px-4 pb-28 pt-8 sm:px-8 md:pb-16 lg:px-10`}>
           <SectionGate>{!adminSpace && <><SubNav /><HowItWorks /></>}<Outlet /></SectionGate>
         </main>

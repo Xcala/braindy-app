@@ -1,0 +1,15 @@
+/* The snow sits behind the cards: the shell is its own layer, and the card's background is drawn by the snow box itself. */
+.snow { pointer-events: none; position: absolute; inset: 0; }
+.snow canvas { display: block; width: 100%; height: 100%; }
+.snow.snow-night { position: absolute; color: #fff; border-radius: inherit; overflow: hidden; }
+.snow-app { z-index: -1; color: #8EA9E6; }
+.snow-app canvas { position: sticky; top: 0; height: 100vh; max-height: 100%; }
+html[data-theme="dark"] .snow-app { color: #fff; }
+.shell:has(.snow-app) { isolation: isolate; }
+.shell-card:has(> .snow-app) { position: relative; }
+@media (min-width: 768px) {
+  .shell-card:has(> .snow-app) { background: transparent; }
+  .snow-app { background: var(--niebla); border-top-left-radius: 1.25rem; }
+}
+.hello-xmas { margin: 0; font: 900 1.125rem/1.5rem var(--f-text); color: var(--azul); }
+.hello-xmas span { font-weight: 400; }
