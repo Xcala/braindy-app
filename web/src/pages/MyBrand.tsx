@@ -6,7 +6,7 @@ import { BrandMark } from '../brands/BrandMark';
 import { Logos } from '../brands/identity/Logos';
 import { Colors, brandColors, type Color } from '../brands/identity/Colors';
 import { Typography } from '../brands/identity/Typography';
-import { Strategy, hasStrategy, type BrainDoc } from '../brands/identity/Strategy';
+import { Strategy, hasStrategy, textBrain, type BrainDoc } from '../brands/identity/Strategy';
 import { Primal, type PrimalDoc } from '../brands/identity/Primal';
 import { Voice, type VoiceDoc } from '../brands/identity/Voice';
 import { DeckConcept, deckShots } from '../brands/identity/DeckConcept';
@@ -61,7 +61,7 @@ export function MyBrand() {
   const colors = brandColors(id.colors ?? []);
   const children = brands.filter((b) => b.groupId === current.id);
   const loading = identity.loading || voiceDoc.loading;
-  const brain = (old ? old.brain : brainDoc.data) as BrainDoc | null;
+  const brain = textBrain((old ? old.brain : brainDoc.data) as BrainDoc | null);
   const primal = (old ? old.primal : primalDoc.data) as PrimalDoc | null;
   const shown = old ? { ...current, name: old.name, logoUrl: old.logoUrl } : current;
 
