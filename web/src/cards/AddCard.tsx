@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { loadStripe, type Stripe } from '@stripe/stripe-js';
+// «pure»: Stripe's script loads when the card field opens, not just because this file did.
+import { loadStripe } from '@stripe/stripe-js/pure';
+import type { Stripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { useI18n } from '../i18n/I18nProvider';
 

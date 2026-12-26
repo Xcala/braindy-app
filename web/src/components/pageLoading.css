@@ -1,0 +1,3 @@
+.page-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 200; background: var(--brand, #2A7FFF); transform-origin: left; animation: page-progress 6s cubic-bezier(.1, .7, .2, 1) forwards; }
+@keyframes page-progress { from { transform: scaleX(.05); } to { transform: scaleX(.9); } }
+@media (prefers-reduced-motion: reduce) { .page-progress { animation: none; opacity: .7; } }

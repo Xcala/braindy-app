@@ -1,134 +1,86 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { RequireAdmin, RequireAuth } from '../auth/RequireAuth';
-import { AppShell } from './AppShell';
 import { Landing } from './Landing';
 import { RouteError } from '../components/RouteError';
-import { Login } from '../pages/Login';
-import { EnterLink } from '../pages/EnterLink';
-import { MyBrand } from '../pages/MyBrand';
-import { BrandBrain } from '../pages/BrandBrain';
-import { MyAssets } from '../pages/MyAssets';
+import { PageLoading } from '../components/PageLoading';
+import { page, watchTarget } from './lazyPage';
 import { DeliveriesToFiles } from '../assets/DeliveriesToFiles';
-import { MyApps } from '../pages/MyApps';
-import { Calendar } from '../pages/Calendar';
-import { Pauta } from '../pages/Pauta';
-import { MyPlan } from '../pages/MyPlan';
-import { MyResearch } from '../pages/MyResearch';
-import { MyAgents } from '../pages/MyAgents';
-import { AdminBrands } from '../pages/admin/Brands';
-import { AdminProposals } from '../pages/admin/Proposals';
-import { CasesPage } from '../proposals/cases/CasesPage';
-import { CaseEditor } from '../proposals/cases/CaseEditor';
-import { ProposalPreview } from '../pages/admin/ProposalPreview';
-import { ProposalDetail } from '../pages/admin/ProposalDetail';
-import { PublicProposal } from '../pages/PublicProposal';
-import { Requests } from '../pages/Requests';
-import { RequestDetail } from '../pages/RequestDetail';
-import { BatchApprove } from '../pages/BatchApprove';
-import { Home } from '../pages/Home';
-import { AdminTeam } from '../pages/admin/Team';
-import { AdminWhatsapp } from '../pages/admin/Whatsapp';
-import { PublicReview } from '../pages/PublicReview';
-import { PublicPiece } from '../pages/PublicPiece';
-import { PublicUpload } from '../pages/PublicUpload';
-import { PublicCredentials } from '../pages/PublicCredentials';
-import { PublicShowcase } from '../pages/PublicShowcase';
-import { Settings } from '../pages/Settings';
-import { Onboarding } from '../pages/Onboarding';
-import { Report } from '../pages/Report';
-import { AdminOnboarding } from '../pages/admin/Onboarding';
-import { AdminBilling } from '../pages/admin/Billing';
-import { AdminCosts } from '../pages/admin/Costs';
-import { AdminAiHealth } from '../pages/admin/AiHealth';
-import { AdminUsage } from '../pages/admin/Usage';
-import { Pay, PaySuccess } from '../pages/Pay';
-import { AdminToday } from '../pages/admin/Today';
-import { Learn, LearnLesson } from '../pages/Learn';
-import { Resources } from '../pages/Resources';
-import { Wishlist } from '../pages/Wishlist';
-import { AdminCriterio } from '../pages/admin/Criterio';
-import { AdminStudio } from '../pages/admin/Studio';
-import { Connect } from '../pages/Connect';
-import { Account } from '../pages/Account';
-import { Cards } from '../pages/Cards';
-import { Alerts } from '../pwa/Alerts';
-import { OpenFile } from '../pages/OpenFile';
-import { WrapPage } from '../wrap/WrapPage';
-import { AdminWrap } from '../wrap/AdminWrap';
 
+// Every page is its own file, fetched when it is opened (2026-12-26): a client never downloads the admin.
 export const router = createBrowserRouter([
-  { path: '/login', element: <Login />, errorElement: <RouteError /> },
-  { path: '/p/:token', element: <PublicProposal />, errorElement: <RouteError /> },
-  { path: '/r/:token', element: <PublicReview />, errorElement: <RouteError /> },
-  { path: '/u/:token', element: <PublicUpload />, errorElement: <RouteError /> },
-  { path: '/k/:token', element: <PublicCredentials />, errorElement: <RouteError /> },
-  { path: '/entrar/:token', element: <EnterLink />, errorElement: <RouteError /> },
-  { path: '/s/:token', element: <PublicShowcase />, errorElement: <RouteError /> },
-  { path: '/v/:token', element: <PublicPiece />, errorElement: <RouteError /> },
+  { path: '/login', lazy: page(() => import('../pages/Login'), 'Login'), errorElement: <RouteError />, hydrateFallbackElement: <PageLoading /> },
+  { path: '/p/:token', lazy: page(() => import('../pages/PublicProposal'), 'PublicProposal'), errorElement: <RouteError />, hydrateFallbackElement: <PageLoading /> },
+  { path: '/r/:token', lazy: page(() => import('../pages/PublicReview'), 'PublicReview'), errorElement: <RouteError />, hydrateFallbackElement: <PageLoading /> },
+  { path: '/u/:token', lazy: page(() => import('../pages/PublicUpload'), 'PublicUpload'), errorElement: <RouteError />, hydrateFallbackElement: <PageLoading /> },
+  { path: '/k/:token', lazy: page(() => import('../pages/PublicCredentials'), 'PublicCredentials'), errorElement: <RouteError />, hydrateFallbackElement: <PageLoading /> },
+  { path: '/entrar/:token', lazy: page(() => import('../pages/EnterLink'), 'EnterLink'), errorElement: <RouteError />, hydrateFallbackElement: <PageLoading /> },
+  { path: '/s/:token', lazy: page(() => import('../pages/PublicShowcase'), 'PublicShowcase'), errorElement: <RouteError />, hydrateFallbackElement: <PageLoading /> },
+  { path: '/v/:token', lazy: page(() => import('../pages/PublicPiece'), 'PublicPiece'), errorElement: <RouteError />, hydrateFallbackElement: <PageLoading /> },
   {
     element: <RequireAuth />,
     errorElement: <RouteError />,
+    hydrateFallbackElement: <PageLoading />,
     children: [
       // Consent for the remote Braindy connector (Claude): outside the app shell, like the login.
-      { path: 'conectar', element: <Connect /> },
-      { path: 'open/:brandId/:assetId', element: <OpenFile /> },
+      { path: 'conectar', lazy: page(() => import('../pages/Connect'), 'Connect') },
+      { path: 'open/:brandId/:assetId', lazy: page(() => import('../pages/OpenFile'), 'OpenFile') },
       // The live presentation inside the proposal editor (an iframe): outside the app shell.
-      { element: <RequireAdmin />, children: [{ path: 'admin/proposals/:id/preview', element: <ProposalPreview /> }] },
+      { element: <RequireAdmin />, children: [{ path: 'admin/proposals/:id/preview', lazy: page(() => import('../pages/admin/ProposalPreview'), 'ProposalPreview') }] },
       {
-        element: <AppShell />,
+        lazy: page(() => import('./AppShell'), 'AppShell'),
         children: [
           { index: true, element: <Landing /> },
-          { path: 'home', element: <Home /> },
-          { path: 'wrap', element: <WrapPage /> },
+          { path: 'home', lazy: page(() => import('../pages/Home'), 'Home') },
+          { path: 'wrap', lazy: page(() => import('../wrap/WrapPage'), 'WrapPage') },
           { path: 'brand', element: <Navigate to="/brand/visual" replace /> },
           { path: 'brand/docs', element: <Navigate to="/brand/visual" replace /> },
-          { path: 'brand/brain', element: <BrandBrain /> },
-          { path: 'brand/:view', element: <MyBrand /> },
-          { path: 'assets', element: <MyAssets /> },
+          { path: 'brand/brain', lazy: page(() => import('../pages/BrandBrain'), 'BrandBrain') },
+          { path: 'brand/:view', lazy: page(() => import('../pages/MyBrand'), 'MyBrand') },
+          { path: 'assets', lazy: page(() => import('../pages/MyAssets'), 'MyAssets') },
           // Deliveries and Library are one page since 2026-11-29: approved deliveries are a filter of Files.
           { path: 'deliveries', element: <DeliveriesToFiles /> },
-          { path: 'apps', element: <MyApps /> },
-          { path: 'agents', element: <MyAgents /> },
-          { path: 'calendar', element: <Calendar /> },
-          { path: 'pauta', element: <Pauta /> },
-          { path: 'research', element: <MyResearch /> },
+          { path: 'apps', lazy: page(() => import('../pages/MyApps'), 'MyApps') },
+          { path: 'agents', lazy: page(() => import('../pages/MyAgents'), 'MyAgents') },
+          { path: 'calendar', lazy: page(() => import('../pages/Calendar'), 'Calendar') },
+          { path: 'pauta', lazy: page(() => import('../pages/Pauta'), 'Pauta') },
+          { path: 'research', lazy: page(() => import('../pages/MyResearch'), 'MyResearch') },
           { path: 'ask', element: <Navigate to="/requests?new=1" replace /> },
-          { path: 'requests', element: <Requests /> },
-          { path: 'requests/approve', element: <BatchApprove /> },
-          { path: 'requests/:id', element: <RequestDetail /> },
+          { path: 'requests', lazy: page(() => import('../pages/Requests'), 'Requests') },
+          { path: 'requests/approve', lazy: page(() => import('../pages/BatchApprove'), 'BatchApprove') },
+          { path: 'requests/:id', lazy: page(() => import('../pages/RequestDetail'), 'RequestDetail') },
           { path: 'accesses', element: <Navigate to="/plan?tab=apps" replace /> },
-          { path: 'settings', element: <Settings /> },
-          { path: 'onboarding', element: <Onboarding /> },
-          { path: 'report', element: <Report /> },
-          { path: 'learn', element: <Learn /> },
-          { path: 'learn/:id', element: <LearnLesson /> },
-          { path: 'resources', element: <Resources /> },
-          { path: 'wishlist', element: <Wishlist /> },
-          { path: 'plan', element: <MyPlan /> },
-          { path: 'account', element: <Account /> },
-          { path: 'cards', element: <Cards /> },
-          { path: 'alerts', element: <Alerts /> },
-          { path: 'pay', element: <Pay /> },
-          { path: 'pay/success', element: <PaySuccess /> },
+          { path: 'settings', lazy: page(() => import('../pages/Settings'), 'Settings') },
+          { path: 'onboarding', lazy: page(() => import('../pages/Onboarding'), 'Onboarding') },
+          { path: 'report', lazy: page(() => import('../pages/Report'), 'Report') },
+          { path: 'learn', lazy: page(() => import('../pages/Learn'), 'Learn') },
+          { path: 'learn/:id', lazy: page(() => import('../pages/Learn'), 'LearnLesson') },
+          { path: 'resources', lazy: page(() => import('../pages/Resources'), 'Resources') },
+          { path: 'wishlist', lazy: page(() => import('../pages/Wishlist'), 'Wishlist') },
+          { path: 'plan', lazy: page(() => import('../pages/MyPlan'), 'MyPlan') },
+          { path: 'account', lazy: page(() => import('../pages/Account'), 'Account') },
+          { path: 'cards', lazy: page(() => import('../pages/Cards'), 'Cards') },
+          { path: 'alerts', lazy: page(() => import('../pwa/Alerts'), 'Alerts') },
+          { path: 'pay', lazy: page(() => import('../pages/Pay'), 'Pay') },
+          { path: 'pay/success', lazy: page(() => import('../pages/Pay'), 'PaySuccess') },
           {
             element: <RequireAdmin />,
             children: [
-              { path: 'admin/today', element: <AdminToday /> },
-              { path: 'admin/studio', element: <AdminStudio /> },
-              { path: 'admin/brands', element: <AdminBrands /> },
-              { path: 'admin/criterio', element: <AdminCriterio /> },
-              { path: 'admin/proposals', element: <AdminProposals /> },
-              { path: 'admin/proposals/cases', element: <CasesPage /> },
-              { path: 'admin/proposals/cases/:caseId', element: <CaseEditor /> },
-              { path: 'admin/proposals/:id', element: <ProposalDetail /> },
-              { path: 'team', element: <AdminTeam /> },
-              { path: 'admin/whatsapp', element: <AdminWhatsapp /> },
-              { path: 'admin/onboarding', element: <AdminOnboarding /> },
-              { path: 'admin/billing', element: <AdminBilling /> },
-              { path: 'admin/costs', element: <AdminCosts /> },
-              { path: 'admin/ai', element: <AdminAiHealth /> },
-              { path: 'admin/usage', element: <AdminUsage /> },
-              { path: 'admin/wrap', element: <AdminWrap /> },
+              { path: 'admin/today', lazy: page(() => import('../pages/admin/Today'), 'AdminToday') },
+              { path: 'admin/studio', lazy: page(() => import('../pages/admin/Studio'), 'AdminStudio') },
+              { path: 'admin/brands', lazy: page(() => import('../pages/admin/Brands'), 'AdminBrands') },
+              { path: 'admin/criterio', lazy: page(() => import('../pages/admin/Criterio'), 'AdminCriterio') },
+              { path: 'admin/proposals', lazy: page(() => import('../pages/admin/Proposals'), 'AdminProposals') },
+              { path: 'admin/proposals/cases', lazy: page(() => import('../proposals/cases/CasesPage'), 'CasesPage') },
+              { path: 'admin/proposals/cases/:caseId', lazy: page(() => import('../proposals/cases/CaseEditor'), 'CaseEditor') },
+              { path: 'admin/proposals/:id', lazy: page(() => import('../pages/admin/ProposalDetail'), 'ProposalDetail') },
+              { path: 'team', lazy: page(() => import('../pages/admin/Team'), 'AdminTeam') },
+              { path: 'admin/whatsapp', lazy: page(() => import('../pages/admin/Whatsapp'), 'AdminWhatsapp') },
+              { path: 'admin/onboarding', lazy: page(() => import('../pages/admin/Onboarding'), 'AdminOnboarding') },
+              { path: 'admin/billing', lazy: page(() => import('../pages/admin/Billing'), 'AdminBilling') },
+              { path: 'admin/costs', lazy: page(() => import('../pages/admin/Costs'), 'AdminCosts') },
+              { path: 'admin/ai', lazy: page(() => import('../pages/admin/AiHealth'), 'AdminAiHealth') },
+              { path: 'admin/usage', lazy: page(() => import('../pages/admin/Usage'), 'AdminUsage') },
+              { path: 'admin/wrap', lazy: page(() => import('../wrap/AdminWrap'), 'AdminWrap') },
             ],
           },
         ],
@@ -137,3 +89,4 @@ export const router = createBrowserRouter([
   },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);
+watchTarget(router);

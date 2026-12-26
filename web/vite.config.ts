@@ -1,23 +1,46 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type Rollup } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // Release id for error reports: the CI commit when there is one, else the build time.
 process.env.VITE_RELEASE ??= process.env.GITHUB_SHA?.slice(0, 7) ?? new Date().toISOString().slice(0, 16);
 
+/** Pages a client never opens from inside the app: they are fetched when visited, not saved ahead on every phone. */
+const ON_DEMAND = /\/src\/(pages\/(admin\/|Public)|wrap\/AdminWrap|proposals\/cases\/)/;
+
+/** Scripts and stylesheets of the shell and the client's pages, following each file's imports. */
+function clientFiles(bundle: Rollup.OutputBundle): Set<string> {
+  const seen = new Set<string>();
+  const visit = (name: string) => {
+    const c = bundle[name];
+    if (!c || c.type !== 'chunk' || seen.has(name)) return;
+    seen.add(name);
+    c.viteMetadata?.importedCss.forEach((f) => seen.add(f));
+    c.imports.forEach(visit);
+    for (const d of c.dynamicImports) {
+      const to = bundle[d];
+      if (to?.type === 'chunk' && !ON_DEMAND.test((to.facadeModuleId ?? '').replace(/\\/g, '/'))) visit(d);
+    }
+  };
+  for (const [name, c] of Object.entries(bundle)) if (c.type === 'chunk' && c.isEntry) visit(name);
+  return seen;
+}
+
 /**
  * Emits /sw.js (template in pwa/sw.js) with this build's app shell: the page, the manifest, the icons,
- * every script and stylesheet, and the Latin woff2 fonts. Other font subsets load on demand.
+ * the client's pages (scripts and stylesheets), and the Latin woff2 fonts. Admin pages, public links and other font subsets
+ * load on demand.
  */
 function serviceWorker(): Plugin {
   return {
     name: 'braindy-sw',
     apply: 'build',
     generateBundle(_, bundle) {
-      const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f) || /-latin-\d+-normal-[^.]+\.woff2$/.test(f));
+      const pages = clientFiles(bundle);
+      const files = Object.keys(bundle).filter((f) => pages.has(f) || /-latin-\d+-normal-[^.]+\.woff2$/.test(f));
       const shell = ['/index.html', '/site.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.svg', ...files.map((f) => `/${f}`)];
       const version = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 12);
       const source = readFileSync(new URL('./pwa/sw.js', import.meta.url), 'utf8')
@@ -63,6 +86,12 @@ export default defineConfig(({ mode }) => {
       { find: /^firebase\/app$/, replacement: swap('app') },
       { find: /^firebase\/app-check$/, replacement: swap('appCheck') },
     ] } : {},
-    build: demo ? { outDir: 'dist-demo' } : {},
+    // One stylesheet, always in the order of src/styles/order.ts: split by page, rules would win or lose depending on which page
+    // opened first. `includeDependenciesRecursively: false` keeps the group to the stylesheets themselves.
+    build: {
+      cssCodeSplit: false,
+      rolldownOptions: { output: { codeSplitting: { includeDependenciesRecursively: false, groups: [{ name: 'styles', test: /\.css$/, priority: 100 }] } } },
+      ...(demo ? { outDir: 'dist-demo' } : {}),
+    },
   };
 });

@@ -360,8 +360,8 @@ textarea.input{height:auto;min-height:3rem;padding:0.875rem 1rem;line-height:1.3
 .h1 .w3{font-weight:300}
 .label{text-transform:none;letter-spacing:0;font-size:0.8125rem;line-height:1.125rem;font-weight:700}
 .stage .label,.night .label,.label.caps{text-transform:uppercase;letter-spacing:.14em;font-size:0.75rem;line-height:1rem}
-.stage{position:relative;overflow:hidden;color:#fff;background:#05070D url(/brand/stage-mesh.jpg) center/cover no-repeat}
-.stage::before{content:"";position:absolute;inset:0;background:url(/brand/texture.png) repeat;background-size:45rem auto;mix-blend-mode:screen;opacity:.55;pointer-events:none}
+.stage{position:relative;overflow:hidden;color:#fff;background:#05070D url(/brand/stage-mesh.webp) center/cover no-repeat}
+.stage::before{content:"";position:absolute;inset:0;background:url(/brand/texture.webp) repeat;background-size:45rem auto;mix-blend-mode:screen;opacity:.55;pointer-events:none}
 .stage>*{position:relative}
 .stage .label{color:#9AA3B8}
 .stage .t-mute,.stage .muted{color:#AEB6C8}

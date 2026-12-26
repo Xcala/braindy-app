@@ -57,7 +57,8 @@ self.addEventListener('fetch', (e) => {
       const hit = await caches.match(req);
       if (hit) return hit;
       const res = await fetch(req);
-      if (res.ok) (await caches.open(ASSETS)).put(req, res.clone());
+      // A file that is gone after a deploy can come back as the page itself: never keep that as a script.
+      if (res.ok && !(res.headers.get('content-type') || '').includes('text/html')) (await caches.open(ASSETS)).put(req, res.clone());
       return res;
     })());
     return;

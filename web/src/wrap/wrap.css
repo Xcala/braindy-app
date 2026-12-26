@@ -5,7 +5,7 @@
 @media (min-width: 640px) { .wr-story { width: min(26.25rem, calc((100dvh - 3rem) * 9 / 16)); height: min(calc(100dvh - 3rem), 46.5rem); border-radius: 2rem; box-shadow: 0 2rem 4rem rgba(0,0,0,.5); } }
 /* The mesh: fades in per card, drifts slowly, and carries the brand's grain. */
 .wr-bg { position: absolute; inset: -12%; z-index: 0; animation: wr-bgin .6s ease both, wr-drift 14s ease-in-out infinite alternate; }
-.wr-bg::after { content: ""; position: absolute; inset: 0; background: url(/brand/texture.png) repeat; background-size: 45rem auto; mix-blend-mode: soft-light; opacity: .5; }
+.wr-bg::after { content: ""; position: absolute; inset: 0; background: url(/brand/texture.webp) repeat; background-size: 45rem auto; mix-blend-mode: soft-light; opacity: .5; }
 @keyframes wr-bgin { from { opacity: 0; } }
 @keyframes wr-drift { to { transform: translate3d(-4%, 3%, 0) scale(1.06); } }
 .wr-bars { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 0.75rem); left: 0.75rem; right: 0.75rem; display: flex; gap: 0.25rem; z-index: 4; }

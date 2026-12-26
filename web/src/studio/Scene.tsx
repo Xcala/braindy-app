@@ -14,6 +14,7 @@ import { cityById, type CityPlace } from '../brands/cities';
 import './studio.css';
 
 const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const saveData = typeof navigator !== 'undefined' && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 const locale = (lang: string) => (lang === 'es' ? 'es-CO' : 'en-US');
 const fmtTime = (tz: string) => new Intl.DateTimeFormat('es-CO', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(studioNow());
 const fmtDate = (tz: string, lang: string) => new Intl.DateTimeFormat(locale(lang), { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' })
@@ -64,17 +65,25 @@ export function Scene({ seats, items, toSignCount, brandView = false, city, comp
   // On phones, tilting pans the studio sideways too; paused while zoomed into a seat.
   useTilt(scrollRef, !focused);
   const [seen, setSeen] = useState(false);
+  const [pageLoaded, setPageLoaded] = useState(() => document.readyState === 'complete');
+  useEffect(() => {
+    if (pageLoaded) return;
+    const done = () => setPageLoaded(true);
+    addEventListener('load', done);
+    return () => removeEventListener('load', done);
+  }, [pageLoaded]);
 
-  // The 3 MB loop loads only once the scene scrolls into view, and pauses whenever it leaves it.
+  // The loop (about 2 MB) waits for the page to finish loading and for the scene to be in view, and pauses whenever it leaves it.
+  // With the phone's data saver on, the photo stays still.
   useEffect(() => {
     const el = sceneRef.current;
-    if (!el || reduce || typeof IntersectionObserver === 'undefined') return;
+    if (!el || reduce || saveData || !pageLoaded || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setSeen(true); loopRef.current?.play?.().catch(() => {}); } else loopRef.current?.pause();
     }, { rootMargin: '200px 0px' });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [pageLoaded]);
   // A client sees their own brand only: NicoMarca reviews (never "waiting for your signature"), idle seats read as ready.
   const stateKey = (st: SeatView['state'] | 'away') => `st.state.${brandView ? (st === 'toSign' ? 'reviewing' : st === 'free' ? 'ready' : st) : st}` as StringKey;
 
@@ -105,7 +114,8 @@ export function Scene({ seats, items, toSignCount, brandView = false, city, comp
     <div ref={scrollRef} className={`sd-scroll ${compact ? 'sd-compact' : ''}`}>
       <div ref={sceneRef} className={`sd-scene ${focused ? 'zoomed' : ''}`} onClick={(e) => { if (focused && !(e.target as HTMLElement).closest('.sd-focus')) zoomOut(); }}>
         <div className="sd-cam" style={{ transform }}>
-          <img src={`/studio/studio${media}.jpg`} alt={t('st.title')} loading="lazy" />
+          <img src={`/studio/studio${media}-1920.webp`} srcSet={`/studio/studio${media}-1376.webp 1376w, /studio/studio${media}-1920.webp 1920w, /studio/studio${media}.webp 2752w`}
+            sizes={compact ? '(min-width: 64rem) 45vw, 100vw' : brandView ? '46rem' : '(min-width: 80rem) 76rem, max(45rem, 100vw)'} alt={t('st.title')} loading="lazy" />
           {!reduce && seen && <video ref={loopRef} className={loopOn ? 'on' : ''} src={`/studio/loop${media}.mp4`} autoPlay muted loop playsInline aria-hidden="true" onPlaying={() => setLoopOn(true)} />}
           {SEAT_ORDER.map((id) => {
             const s = SEATS[id], st = shown(id);

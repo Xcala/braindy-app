@@ -22,6 +22,7 @@ import { AlertsInvite } from '../pwa/AlertsInvite';
 import { GuideMenu } from '../components/GuideMenu';
 import { usePageViews } from '../lib/usage';
 import { ShareThisPage } from './ShareThisPage';
+import { PageProgress } from '../components/PageLoading';
 import { Snow } from '../season/Snow';
 import './shell.css';
 
@@ -52,6 +53,7 @@ export function AppShell() {
   return (
     <BrandProvider>
       <Toaster>
+      <PageProgress />
       <div className="shell flex min-h-full">
       <Sidebar admin={adminSpace} items={ADMIN_TABS} />
       <div className="pd-app flex min-h-full min-w-0 flex-1 flex-col">
