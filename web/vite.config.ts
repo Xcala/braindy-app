@@ -31,22 +31,26 @@ function clientFiles(bundle: Rollup.OutputBundle): Set<string> {
 
 /**
  * Emits /sw.js (template in pwa/sw.js) with this build's app shell: the page, the manifest, the icons,
- * the client's pages (scripts and stylesheets), and the Latin woff2 fonts. Admin pages, public links and other font subsets
+ * the client's pages, the stylesheet, and the Latin woff2 fonts. Admin pages, public links and other font subsets
  * load on demand.
  */
 function serviceWorker(): Plugin {
   return {
     name: 'braindy-sw',
     apply: 'build',
-    generateBundle(_, bundle) {
-      const pages = clientFiles(bundle);
-      const files = Object.keys(bundle).filter((f) => pages.has(f) || /-latin-\d+-normal-[^.]+\.woff2$/.test(f));
-      const shell = ['/index.html', '/site.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.svg', ...files.map((f) => `/${f}`)];
-      const version = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 12);
-      const source = readFileSync(new URL('./pwa/sw.js', import.meta.url), 'utf8')
-        .replace('__VERSION__', version)
-        .replace('__PRECACHE__', JSON.stringify(shell));
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+    generateBundle: {
+      // After Vite drops the empty script of the styles group: one missing file in the list makes the whole install fail.
+      order: 'post',
+      handler(_, bundle) {
+        const pages = clientFiles(bundle);
+        const files = Object.keys(bundle).filter((f) => pages.has(f) || f.endsWith('.css') || /-latin-\d+-normal-[^.]+\.woff2$/.test(f));
+        const shell = ['/index.html', '/site.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.svg', ...files.map((f) => `/${f}`)];
+        const version = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 12);
+        const source = readFileSync(new URL('./pwa/sw.js', import.meta.url), 'utf8')
+          .replace('__VERSION__', version)
+          .replace('__PRECACHE__', JSON.stringify(shell));
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+      },
     },
   };
 }
