@@ -69,7 +69,7 @@ export function ShareMenu({ brandId, requestId, versionId, versionLabel, title, 
     try { await api(`/v1/brands/${brandId}/public-links/${link.token}`, { method: 'DELETE' }); setLink(null); toast({ text: t('sh.closed'), tone: 'ok' }); }
     catch { toast({ text: t('sh.err'), tone: 'bad' }); } finally { setBusy(false); }
   }
-  function toggle() { setSheet(isPhone()); setOpen((o) => !o); }
+  function toggle() { setSheet(isPhone() || (box.current?.closest('.vw-bar')?.clientWidth ?? 999) < 400); setOpen((o) => !o); }
 
   const body = (
     <div className="sh-body">
