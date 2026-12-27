@@ -100,6 +100,9 @@ html[data-theme="dark"] .rv-split > :last-child { border-color: var(--line-stron
 @container (max-width: 40rem) {
   .vw-acts > .btn, .vw-acts > div > .btn { width: 2.25rem; padding: 0; justify-content: center; }
   .vw-acts .vw-lbl, .vw-acts .vw-lbl + svg { display: none; }
+  /* Menus open from the bar's right edge, not the icon's: next to the left edge the card cut them off. */
+  .vw-acts > div { position: static !important; }
+  .vw-acts > div > .card { top: 100% !important; right: 0.5rem !important; max-width: calc(100% - 1rem); }
 }
 
 .vw-vsel { display: none; }
