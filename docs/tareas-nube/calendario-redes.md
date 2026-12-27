@@ -12,14 +12,23 @@ Tools:
 
 Never change, schedule or delete anything in Metricool.
 
+How to work (the volume is normal, and it fits):
+- Complete every part for every brand. Do not skip or stop a part because there is a lot of data: the run of 2026-12-25 completed all of it.
+- Work one brand at a time, and save each network or week in Braindy before you read the next one.
+- When a Metricool result is saved to a file because it is large, convert it with a short script (compact JSON, without null values), print it in pieces of about 15 posts and send each piece.
+- For results, sending pieces is safe: posts are added by id. For the calendar, one call must carry every post of its dates, so if a week is large, split the dates into shorter ranges and never the list of one range.
+- If a call fails, repeat it once. If it fails again, continue with the next one and name it in the report.
+- Order: Part 3, Part 2b, Part 1, Part 2.
+
 PART 1: Calendar
 
 Steps:
 1. Call getBrandSettings to list the Metricool brands. Each one has an id, label, timezone and firstConnectionDate.
-2. For each Metricool brand, find its Braindy brand by calling braindy_find_brand with the label. Known matches: Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas. If there is no clear match, skip the brand and mention it in the report.
+2. For each Metricool brand, find its Braindy brand by calling braindy_find_brand with the label. Known matches (no need to look them up): Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, NickMark 7483838 → braindy, Blacky Meals 8027998 → blacky-meals, Casa en el Aire 9176120 → casa-en-el-aire, Hacienda 9176125 → hacienda-parrilla-bar, Puerta del Sol 9176113 → puerta-del-sol. If there is no clear match, skip the brand and mention it in the report.
 3. Choose the dates to read for each brand:
-   - **History, once per brand.** These Metricool ids already have their history loaded: 6032280, 6370556, 7475921, 7483838, 8027998. For any other Metricool brand that matches a Braindy brand, read from the start of the month of its firstConnectionDate up to today, and say in the report: «historia cargada para <marca> (id <id>): agregar el id a la lista de la tarea».
-   - **Every run:** from 14 days ago to 60 days ahead, using today's date in the brand's timezone.
+   - **History, once per brand.** These Metricool ids already have their history loaded: 6032280, 6370556, 7475921, 7483838, 8027998, 9176120. A brand with no firstConnectionDate has no networks connected yet: skip it and list it in one line. For any other Metricool brand that matches a Braindy brand, read from the start of the month of its firstConnectionDate up to today, and say in the report: «historia cargada para <marca> (id <id>): agregar el id a la lista de la tarea».
+   - **Mondays:** from 14 days ago to 60 days ahead, using today's date in the brand's timezone.
+   - **Any other day:** from 3 days ago to 21 days ahead. Earlier and later posts were already saved on Monday.
 4. Go through those dates one week at a time. For each week:
    a. Call getScheduledPosts with:
       - brandId: the Metricool id;
@@ -41,11 +50,11 @@ Steps:
         - networks: the providers, each as { network, status, url: publicUrl }.
         - media: the media URLs.
         - thumb: videoThumbnailUrl, if present.
-   c. If a week has no posts, still call braindy_social_calendar_sync with an empty posts list, so deleted posts disappear.
+   c. If a week has no posts, still call braindy_social_calendar_sync with an empty posts list, so deleted posts disappear. Several empty weeks in a row go in one call that covers all their dates.
 
 PART 2: Results (every Metricool brand: Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, Braindy 7483838 → braindy; a new Metricool brand is included only after Nicolas turns Results on for it)
 
-Reference: C:\Users\Mark\.claude\scheduled-tasks\sincronizar-calendario-redes\metricool-ref\fields.json maps each network's Metricool field ids (IGEV*, FBEV*, LIEV*, YTEV*, plus the posts connectors) to the keys Braindy uses. The scripts normalize.js and normalize-quimiolab.js in the same folder show how each network's rows were turned into those keys on 2026-11-05. Do not use fields marked Deprecated.
+Reference: docs/tareas-nube/metricool-ref/fields.json maps each network's Metricool field ids (IGEV*, FBEV*, LIEV*, YTEV*, plus the posts connectors) to the keys Braindy uses. The scripts normalize.js and normalize-quimiolab.js in the same folder show how each network's rows were turned into those keys on 2026-11-05. Do not use fields marked Deprecated.
 
 Networks:
 - Quimiolab: instagram, linkedin, youtube.
@@ -63,7 +72,7 @@ For each network:
    - On LinkedIn, pageImpressions becomes pageViews.
    - Use null where a value is missing.
    - Do not invent or average any value.
-2. **Posts.** Read every post of the last 45 days with the posts connectors: posts and reels on Instagram, posts and reels on Facebook, posts on LinkedIn, videos on YouTube. Do not read stories. Shape each post as { id, date, type (post|carousel|reel|video), text (first 280 characters), image, url, views, reach, likes, comments, saves, shares, interactions, engagement, watchTime }, using the same rules as normalize.js:
+2. **Posts.** On Mondays and Thursdays read every post of the last 45 days; on any other day, of the last 10 days. Use the posts connectors: posts and reels on Instagram, posts and reels on Facebook, posts on LinkedIn, videos on YouTube. Do not read stories. Shape each post as { id, date, type (post|carousel|reel|video), text (first 280 characters), image, url, views, reach, likes, comments, saves, shares, interactions, engagement, watchTime }, using the same rules as normalize.js:
    - LinkedIn views are impressions, and likes are reactions.
    - LinkedIn interactions are reactions + comments + shares + clicks.
    - YouTube interactions are likes + comments + shares.
@@ -93,4 +102,8 @@ Report: for each brand, days updated and campaigns per period.
 
 PART 3: Website (Google Analytics)
 
-Call braindy_web_stats_refresh with no arguments, using the Braindy connector that runs on Cloud Run (the remote one, not the local braindy-app server: only the remote one can read Google Analytics). It refreshes every brand that has a GA property and returns one line per brand. If the tool does not exist yet, skip this part. Add the lines marked with an x to the report.
+Call braindy_web_stats_refresh once per brand, passing brandId. Never call it with no arguments: refreshing every brand in one call takes longer than the 60 seconds a call may last here.
+
+Brands: blacky-meals, braindy, caobos, casa-en-el-aire, hacienda-parrilla-bar, legadus, milohas, ms-dyer, puerta-del-sol, quimiolab, revista-level, tinyroots, window-tinting.
+
+Some brands have only Google Analytics or only Search Console; the message that the other one is not connected is normal. Add any other error to the report.
