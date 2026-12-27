@@ -93,6 +93,14 @@ html[data-theme="dark"] .rv-split > :last-child { border-color: var(--line-stron
   .vw-count { font-size: 0.75rem; margin-right: 0.125rem; }
 }
 @media (max-width: 639px) { .vw-acts .vw-lbl + svg { display: none; } }
+/* Narrow column on tablets and laptops (2026-12-26): the four labels ran over the notes beside the piece. When they do
+   not fit the bar keeps only the icons, as on phones; the bar sits above the piece so its menus still open over it. */
+.vw-bar { container-type: inline-size; position: relative; z-index: 2; }
+@media (min-width: 640px) { .vw-acts { flex-wrap: wrap; } }
+@container (max-width: 40rem) {
+  .vw-acts > .btn, .vw-acts > div > .btn { width: 2.25rem; padding: 0; justify-content: center; }
+  .vw-acts .vw-lbl, .vw-acts .vw-lbl + svg { display: none; }
+}
 
 .vw-vsel { display: none; }
 /* Version picker (CO3, 2026-12-17, «v1 · 16 de dic · Ap» was cut off): it shows «v1 · 16 dic» with the state as a
