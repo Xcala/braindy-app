@@ -17,6 +17,7 @@ How to work (the volume is normal, and it fits):
 - Work one brand at a time, and save each network or week in Braindy before you read the next one.
 - When a Metricool result is saved to a file because it is large, convert it with a short script (compact JSON, without null values), print it in pieces of about 15 posts and send each piece.
 - For results, sending pieces is safe: posts are added by id. For the calendar, one call must carry every post of its dates, so if a week is large, split the dates into shorter ranges and never the list of one range.
+- **Never leave out image or url in a results post.** Braindy replaces the whole post, so a missing image deletes the thumbnail that clients see (it happened on 2026-12-26). Always request the image field from Metricool (IGPO, IGRE, FBPO, FBRE, LIPO07, YTVP03 and TKPO; the exact ids are in the normalize files) and copy it complete. If Metricool has an image for a post and you cannot send it, do not send that post.
 - If a call fails, repeat it once. If it fails again, continue with the next one and name it in the report.
 - Order: Part 3, Part 2b, Part 1, Part 2.
 
@@ -26,7 +27,7 @@ Steps:
 1. Call getBrandSettings to list the Metricool brands. Each one has an id, label, timezone and firstConnectionDate.
 2. For each Metricool brand, find its Braindy brand by calling braindy_find_brand with the label. Known matches (no need to look them up): Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, NickMark 7483838 → braindy, Blacky Meals 8027998 → blacky-meals, Casa en el Aire 9176120 → casa-en-el-aire, Hacienda 9176125 → hacienda-parrilla-bar, Puerta del Sol 9176113 → puerta-del-sol. If there is no clear match, skip the brand and mention it in the report.
 3. Choose the dates to read for each brand:
-   - **History, once per brand.** These Metricool ids already have their history loaded: 6032280, 6370556, 7475921, 7483838, 8027998, 9176120. A brand with no firstConnectionDate has no networks connected yet: skip it and list it in one line. For any other Metricool brand that matches a Braindy brand, read from the start of the month of its firstConnectionDate up to today, and say in the report: «historia cargada para <marca> (id <id>): agregar el id a la lista de la tarea».
+   - **History, once per brand.** These Metricool ids already have their history loaded: 6032280, 6370556, 7475921, 7483838, 8027998, 9176120, 9176125, 9176113. A brand with no firstConnectionDate has no networks connected yet: skip it and list it in one line. For any other Metricool brand that matches a Braindy brand, read from the start of the month of its firstConnectionDate up to today, and say in the report: «historia cargada para <marca> (id <id>): agregar el id a la lista de la tarea».
    - **Mondays:** from 14 days ago to 60 days ahead, using today's date in the brand's timezone.
    - **Any other day:** from 3 days ago to 21 days ahead. Earlier and later posts were already saved on Monday.
 4. Go through those dates one week at a time. For each week:
