@@ -6,6 +6,9 @@ import type { AttachedFile } from './types';
 
 type Pending = { key: string; name: string; progress: number; error?: boolean };
 
+/** Files per send. More than this are not attached: the client is told to send them in a second send. */
+export const MAX_FILES = 20;
+
 /**
  * Drop zone for the ask box: any file type (previous deck, photos, PDFs, HTML, videos…), drag and drop or click.
  * Each file uploads right away to the brand's Uploads folder; the request keeps the reference.
@@ -19,13 +22,16 @@ export function AskAttachments({ brandId, files, onChange, onBusy, onProgress }:
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [pending, setPending] = useState<Pending[]>([]);
+  const [skipped, setSkipped] = useState(0);
   useEffect(() => {
     const live = pending.filter((p) => !p.error);
     onProgress?.(live.length ? Math.round((live.reduce((s, p) => s + p.progress, 0) / live.length) * 100) : null);
   }, [pending, onProgress]);
 
   async function add(list: FileList | File[] | null) {
-    const picked = [...(list ?? [])].slice(0, Math.max(0, 20 - files.length));
+    const all = [...(list ?? [])];
+    const picked = all.slice(0, Math.max(0, MAX_FILES - files.length));
+    setSkipped(all.length - picked.length);
     if (!picked.length) return;
     onBusy(true);
     const done: AttachedFile[] = [];
@@ -56,12 +62,17 @@ export function AskAttachments({ brandId, files, onChange, onBusy, onProgress }:
         <span className="col"><span className="t-sm w7">{t('ask.attach')}</span><span className="t-xs t-mute">{t('ask.attachHint')}</span></span>
       </div>
       <input ref={input} type="file" multiple className="sr" tabIndex={-1} onChange={(e) => add(e.target.files)} />
+      {skipped > 0 && (
+        <p role="alert" className="t-sm" style={{ margin: 0, padding: '0.625rem 0.875rem', borderRadius: '0.75rem', background: '#FFF4E5', color: '#7A4A00' }}>
+          {skipped === 1 ? t('ask.limitSkipped1') : t('ask.limitSkipped', { n: skipped })}
+        </p>
+      )}
       {files.map((f) => (
         <div key={f.assetId} className="row g8 t-sm">
           <Icon name="file" size={16} />
           <span className="grow truncate">{f.name}</span>
           <span className="t-xs t-mute">{formatBytes(f.size)}</span>
-          <button type="button" className="btn btn-ghost btn-sm" aria-label={`${t('ask.removeFile')} ${f.name}`} onClick={() => onChange(files.filter((x) => x.assetId !== f.assetId))}>✕</button>
+          <button type="button" className="btn btn-ghost btn-sm" aria-label={`${t('ask.removeFile')} ${f.name}`} onClick={() => { setSkipped(0); onChange(files.filter((x) => x.assetId !== f.assetId)); }}>✕</button>
         </div>
       ))}
       {pending.map((p) => (
