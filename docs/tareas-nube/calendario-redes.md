@@ -25,9 +25,9 @@ PART 1: Calendar
 
 Steps:
 1. Call getBrandSettings to list the Metricool brands. Each one has an id, label, timezone and firstConnectionDate.
-2. For each Metricool brand, find its Braindy brand by calling braindy_find_brand with the label. Known matches (no need to look them up): Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, NickMark 7483838 → braindy, Blacky Meals 8027998 → blacky-meals, Casa en el Aire 9176120 → casa-en-el-aire, Hacienda 9176125 → hacienda-parrilla-bar, Puerta del Sol 9176113 → puerta-del-sol. If there is no clear match, skip the brand and mention it in the report.
+2. For each Metricool brand, find its Braindy brand by calling braindy_find_brand with the label. Known matches (no need to look them up): Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, NickMark 7483838 → braindy, Blacky Meals 8027998 → blacky-meals, Casa en el Aire 9176120 → casa-en-el-aire, Hacienda 9176125 → hacienda-parrilla-bar, Puerta del Sol 9176113 → puerta-del-sol, GLC (Gimnasio Los Caobos) 9368099 → caobos. If there is no clear match, skip the brand and mention it in the report.
 3. Choose the dates to read for each brand:
-   - **History, once per brand.** These Metricool ids already have their history loaded: 6032280, 6370556, 7475921, 7483838, 8027998, 9176120, 9176125, 9176113. A brand with no firstConnectionDate has no networks connected yet: skip it and list it in one line. For any other Metricool brand that matches a Braindy brand, read from the start of the month of its firstConnectionDate up to today, and say in the report: «historia cargada para <marca> (id <id>): agregar el id a la lista de la tarea».
+   - **History, once per brand.** These Metricool ids already have their history loaded: 6032280, 6370556, 7475921, 7483838, 8027998, 9176120, 9176125, 9176113, 9368099. A brand with no firstConnectionDate has no networks connected yet: skip it and list it in one line. For any other Metricool brand that matches a Braindy brand, read from the start of the month of its firstConnectionDate up to today, and say in the report: «historia cargada para <marca> (id <id>): agregar el id a la lista de la tarea».
    - **Mondays:** from 14 days ago to 60 days ahead, using today's date in the brand's timezone.
    - **Any other day:** from 3 days ago to 21 days ahead. Earlier and later posts were already saved on Monday.
 4. Go through those dates one week at a time. For each week:
@@ -53,7 +53,7 @@ Steps:
         - thumb: videoThumbnailUrl, if present.
    c. If a week has no posts, still call braindy_social_calendar_sync with an empty posts list, so deleted posts disappear. Several empty weeks in a row go in one call that covers all their dates.
 
-PART 2: Results (every Metricool brand: Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, Braindy 7483838 → braindy; a new Metricool brand is included only after Nicolas turns Results on for it)
+PART 2: Results (every Metricool brand: Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, Braindy 7483838 → braindy, GLC 9368099 → caobos; a new Metricool brand is included only after Nicolas turns Results on for it)
 
 Reference: docs/tareas-nube/metricool-ref/fields.json maps each network's Metricool field ids (IGEV*, FBEV*, LIEV*, YTEV*, plus the posts connectors) to the keys Braindy uses. The scripts normalize.js and normalize-quimiolab.js in the same folder show how each network's rows were turned into those keys on 2026-11-05. Do not use fields marked Deprecated.
 
@@ -61,6 +61,7 @@ Networks:
 - Quimiolab: instagram, linkedin, youtube.
 - Milohas: instagram, facebook.
 - Revista Level: instagram, facebook, linkedin, tiktok, youtube (not the website).
+- Caobos (GLC): instagram, facebook.
 - Braindy: linkedin (Google Business Profile returned only zeros on 2026-11-05; add it as network gmb once it has data).
 For tiktok and Google Business Profile, the field ids are in docs/tareas-nube/metricool-ref/fields-level-braindy.md.
 
