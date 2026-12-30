@@ -56,7 +56,7 @@ export async function sendBatch(brandId: string, docIds: string[], by: string) {
   }
   const uids = await billingPeople(brandId).catch(() => [] as string[]);
   if (uids.length) await pushTo(uids, {
-    kind: 'billing', tag: `billing-batch-${brandId}`, url: '/plan?tab=payments',
+    kind: 'billing', brandId, tag: `billing-batch-${brandId}`, url: '/plan?tab=payments',
     title: { es: `${n} documentos de cobro nuevos`, en: `${n} new billing documents` },
     body: { es: 'Están en Pagos para descargar.', en: 'They are in Payments to download.' },
   }).catch(() => undefined);

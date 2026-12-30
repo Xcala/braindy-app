@@ -59,7 +59,7 @@ export async function onRequestWrite({ brandId, requestId }: Ids) {
   const title = cut(String(r.get('title') ?? r.get('formatType') ?? ''));
   const people = await brandPeople(brandId);
   const brand = people.name;
-  const base = { tag: `r-${requestId}`, url: url(brandId, requestId) };
+  const base = { tag: `r-${requestId}`, url: url(brandId, requestId), brandId };
   const admins = await adminUids();
   let sent = 0;
   const go = async (uids: string[], m: Omit<PushMsg, 'tag' | 'url'> & { url?: string }) => { sent += (await pushTo(uids, { ...base, ...m })).sent; };
@@ -94,7 +94,7 @@ export async function onCommentCreate({ brandId, requestId, commentId }: Ids) {
   const nameEn = fromAdmin ? 'NickMark' : name;
   const text = String(c.get('text') ?? '').trim() || '📎';
   const msg: PushMsg = {
-    kind: 'comments', tag: `c-${requestId}`, url: url(brandId, requestId),
+    kind: 'comments', brandId, tag: `c-${requestId}`, url: url(brandId, requestId),
     title: { es: `${name} · ${title}`, en: `${nameEn} · ${title}` }, body: { es: text, en: text },
   };
   const to = [...people.uids.filter((u) => u !== author), ...(fromAdmin ? [] : admins)];

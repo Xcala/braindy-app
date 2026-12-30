@@ -6,13 +6,14 @@ import { createHash } from 'node:crypto';
 import webpush from 'web-push';
 import { FieldValue } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
+import { emailAlerts } from './email.js';
 
 /** Admin kinds: requests, decisions. Client kinds: deliveries, done, due. Both: comments. */
 export const PUSH_KINDS = ['requests', 'comments', 'decisions', 'deliveries', 'done', 'due', 'billing'] as const;
 export type PushKind = (typeof PUSH_KINDS)[number];
 export type Lang = 'es' | 'en';
 /** What a device shows. Text per language, chosen by the language the device was turned on in. */
-export type PushMsg = { kind: PushKind; tag: string; url: string; title: Record<Lang, string>; body: Record<Lang, string> };
+export type PushMsg = { kind: PushKind; tag: string; url: string; title: Record<Lang, string>; body: Record<Lang, string>; /** Set on alerts for the brand's people: those with email alerts on also get it by email. */ brandId?: string };
 
 const pub = () => process.env.VAPID_PUBLIC_KEY?.trim() ?? '';
 let ready = false;
@@ -40,6 +41,7 @@ async function subsOf(uids: string[]) {
 /** People who switched this kind off are skipped. Never throws: an alert must not break what triggered it. */
 export async function pushTo(uids: string[], msg: PushMsg, opts: { ignorePrefs?: boolean } = {}) {
   const unique = [...new Set(uids.filter(Boolean))];
+  await emailAlerts(unique, msg);
   if (!unique.length || !setup()) return { sent: 0, dropped: 0 };
   try {
     const users = await db.getAll(...unique.map((u) => db.doc(`users/${u}`)));

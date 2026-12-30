@@ -5,8 +5,8 @@ import { MemberWhatsApp } from './MemberWhatsApp';
 import { MemberAccess, SECTION_LABEL } from './MemberAccess';
 import { profileOf, sectionsOf } from './sections';
 
-export type Member = { uid: string; email?: string; name?: string; role: 'client_owner' | 'client_member'; canApprove?: boolean; sections?: string[] | null };
-type Patch = { role?: string; canApprove?: boolean; sections?: string[] | null; name?: string };
+export type Member = { uid: string; email?: string; name?: string; role: 'client_owner' | 'client_member'; canApprove?: boolean; emailAlerts?: boolean; sections?: string[] | null };
+type Patch = { role?: string; canApprove?: boolean; emailAlerts?: boolean; sections?: string[] | null; name?: string };
 
 /** A real name, not the email or the phone number the person was invited with. */
 export const hasName = (m: Member) => !!m.name && m.name !== m.email && !/^\+?[\d\s().-]{7,}$/.test(m.name);
@@ -70,6 +70,12 @@ export function MemberRow({ brandId, m, self, isAdmin, onSave, onRemove }: {
                 disabled={m.role === 'client_owner'} onClick={() => onSave({ canApprove: !m.canApprove })} />
               {t('team.approves')}
             </span>
+            {m.email && (
+              <span className="row g8 t-sm">
+                <button className={`switch ${m.emailAlerts ? 'is-on' : ''}`} role="switch" aria-checked={!!m.emailAlerts} aria-label={`${t('team.emailAlerts')} · ${named ? m.name : contact}`}
+                  onClick={() => onSave({ emailAlerts: !m.emailAlerts })} />
+                {t('team.emailAlerts')}
+              </span>)}
           </div>
           <MemberWhatsApp brandId={brandId} uid={m.uid} name={named ? m.name! : contact} />
           <button type="button" className="btn btn-ghost btn-sm self-start" style={{ color: "var(--danger)", marginLeft: "3.25rem" }} onClick={onRemove}>{t('team.remove')}</button>

@@ -34,7 +34,7 @@ export async function notifyBilling(brandId: string, docId: string, d: BillingDo
     if (!uids.length || quiet) return { people: uids.length };
     const amt = money(d.amount, cur);
     await pushTo(uids, {
-      kind: 'billing', tag: `billing-${docId}`, url: '/plan?tab=payments',
+      kind: 'billing', brandId, tag: `billing-${docId}`, url: '/plan?tab=payments',
       title: { es: recibo ? `Recibo de pago ${d.number}` : `Nueva cuenta de cobro ${d.number}`, en: recibo ? `Payment receipt ${d.number}` : `New invoice ${d.number}` },
       body: {
         es: recibo ? `Recibimos ${amt}. El recibo está en Pagos.` : `${monthLabelL(d.billingMonth, 'es')} · ${amt}. Descárgala en Pagos.`,

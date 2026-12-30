@@ -40,7 +40,7 @@ export async function pushDueReminders() {
   const due = snap.docs.filter((d) => (d.get('at') as Timestamp).toMillis() <= end.getTime());
   for (const d of due) {
     const text = String(d.get('text'));
-    await pushTo([String(d.get('uid'))], { kind: 'due', tag: `rem-${d.id}`, url: `/home?brand=${encodeURIComponent(String(d.get('brandId')))}`,
+    await pushTo([String(d.get('uid'))], { kind: 'due', brandId: String(d.get('brandId')), tag: `rem-${d.id}`, url: `/home?brand=${encodeURIComponent(String(d.get('brandId')))}`,
       title: { es: '⏰ Tu recordatorio', en: '⏰ Your reminder' }, body: { es: text.slice(0, 140), en: text.slice(0, 140) } }, { ignorePrefs: true }).catch(() => undefined);
     await d.ref.update({ pushed: true });
   }
