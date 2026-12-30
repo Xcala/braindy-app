@@ -45,10 +45,13 @@ export function TutorialShelf({ list }: { list: Lesson[] }) {
 export function HowItWorks() {
   const { pathname } = useLocation();
   if (HEADER_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
+  // A request on a phone keeps it under its «⋯» menu, so the piece comes up sooner.
+  if (/^\/requests\/[^/]+/.test(pathname)) return <div className="hidden sm:block"><HowLink row /></div>;
   return <HowLink row />;
 }
 /** Pages that carry their own header (PageHeader), with this link inside it. */
-export const HEADER_PAGES = ['/brand', '/deliveries', '/assets', '/apps', '/research'];
+/** '/home' puts it under the studio itself (2026-11-30). */
+export const HEADER_PAGES = ['/home', '/brand', '/deliveries', '/assets', '/apps', '/research'];
 
 /** The «▶ How it works · 1 min» link for the current page, or nothing when it has no video. */
 export function HowLink({ row = false }: { row?: boolean }) {
@@ -61,6 +64,6 @@ export function HowLink({ row = false }: { row?: boolean }) {
   const best = (x: Lesson) => Math.max(0, ...(x.paths ?? []).map(score));
   const l = list.filter((x) => x.kind === 'section' && x.status === 'published' && best(x) > 0).sort((a, b) => best(b) - best(a))[0];
   if (!l || pathname.startsWith('/learn')) return null;
-  const link = <Link to={`/learn/${l.id}`} className="chip chip-plain t-sm" title={l.title[lang]}>▶ {t('tut.how')} · {t('cr.minutes', { n: l.minutes })}</Link>;
+  const link = <Link to={`/learn/${l.id}`} className="chip chip-plain t-sm" title={l.title[lang]}>▶ {t('tut.how')}<span className="how-min"> · {t('cr.minutes', { n: l.minutes })}</span></Link>;
   return row ? <div className="row" style={{ justifyContent: 'flex-end', marginBottom: '0.5rem' }}>{link}</div> : link;
 }

@@ -75,9 +75,9 @@ export async function listSiteChanges(brandId: string) {
   return snap.docs.map((d) => { const x = d.data(); return { key: x.key, group: x.group, title: x.title, status: x.status, delivered: x.delivered, link: x.link, spot: x.spot }; });
 }
 
-export type LinkKind = 'web' | 'app' | 'dashboard' | 'research' | 'marketmap';
+export type LinkKind = 'web' | 'app' | 'dashboard' | 'research' | 'marketmap' | 'agent';
 export interface LinkInput {
-  title: string; url: string; kind?: LinkKind; description?: string; status?: 'live' | 'building'; section?: 'apps' | 'research';
+  title: string; url: string; kind?: LinkKind; description?: string; status?: 'live' | 'building'; section?: 'apps' | 'research' | 'agents';
   /** The site's own Firebase project, so Braindy can sign the person into its editor (see siteEditor.ts). */
   editorAuth?: { projectId: string; serviceAccount: string };
 }

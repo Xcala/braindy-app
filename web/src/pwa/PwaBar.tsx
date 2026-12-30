@@ -1,19 +1,29 @@
+import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { applyUpdate, usePwa } from './pwa';
 import './pwa.css';
 
-/** Two quiet notices above everything: no connection, and a new version ready to load. */
+/** No connection: a quiet pill. A new version: a strip at the very top, above the header (like a store's promo bar),
+ * so it covers nothing; «Actualizar» or ✕ (2026-11-30, Nicolas: the pill sat on the brand switcher and could not be closed). */
 export function PwaBar() {
   const { t } = useI18n();
   const { offline, update } = usePwa();
-  if (!offline && !update) return null;
+  const [closed, setClosed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const strip = update && !offline && !closed;
+  useEffect(() => {
+    document.body.classList.toggle('has-topnote', strip);
+    return () => document.body.classList.remove('has-topnote');
+  }, [strip]);
+  if (offline) return <div className="pwa-bar" role="status" aria-live="polite"><span className="pwa-pill is-off"><i aria-hidden="true" />{t('pwa.offline')}</span></div>;
+  if (!strip) return null;
   return (
-    <div className="pwa-bar" role="status" aria-live="polite">
-      {offline ? (
-        <span className="pwa-pill is-off"><i aria-hidden="true" />{t('pwa.offline')}</span>
-      ) : (
-        <span className="pwa-pill">{t('pwa.update')}<button type="button" onClick={applyUpdate}>{t('pwa.reload')}</button></span>
-      )}
+    <div className="pwa-note" role="status" aria-live="polite">
+      <span className="pwa-note-text">{t('pwa.update')}</span>
+      <button type="button" className="pwa-note-go" disabled={loading} onClick={() => { setLoading(true); applyUpdate(); }}>{t(loading ? 'pwa.updating' : 'pwa.reload')}</button>
+      <button type="button" className="pwa-note-x" aria-label={t('pwa.later')} title={t('pwa.later')} onClick={() => setClosed(true)}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
     </div>
   );
 }

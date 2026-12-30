@@ -42,11 +42,27 @@ export function boldLead(item: string): string {
 }
 
 /**
+ * Stored text that may come as a list or an object (a strategy written by an import or a connector): one point per
+ * line. In an object, the shortest value names the point (Firestore does not keep the order of the keys). A string stays as it is.
+ */
+export function asText(v: unknown): string {
+  if (v == null) return '';
+  if (typeof v !== 'object') return String(v);
+  if (Array.isArray(v)) return v.map(asText).filter(Boolean).map((x) => (/^- /.test(x) ? x : `- ${x}`)).join('\n');
+  const vals = Object.values(v);
+  if (vals.some((x) => x && typeof x === 'object')) {
+    return vals.map(asText).filter(Boolean).map((x) => (/^- /.test(x) ? x : `- ${x}`)).join('\n');
+  }
+  const [head, ...rest] = vals.map((x) => asText(x).trim()).filter(Boolean).sort((x, y) => x.length - y.length);
+  return head ? (rest.length ? `**${head}:** ${rest.join(' ')}` : head) : '';
+}
+
+/**
  * Parses a text into blocks. `list`: a paragraph with three or more comma or semicolon parts becomes a list.
  * `points`: any paragraph of two or more sentences becomes one point per sentence (otherwise only long ones do).
  */
 export function scanBlocks(text: string, opts: { list?: boolean; points?: boolean } = {}): Block[] {
-  const norm = text
+  const norm = asText(text)
     .replace(/\r/g, '')
     .replace(/\s+•\s+/g, '\n- ')
     .replace(/^\s*[·•*–]\s+/gm, '- ');

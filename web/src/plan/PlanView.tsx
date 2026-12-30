@@ -6,10 +6,9 @@ import { Checklist } from '../contracts/Checklist';
 import type { ChecklistItem, RowStatus, Schedule } from '../contracts/types';
 import { Packs } from './Packs';
 import { CareBlock } from './CareBlock';
-import { Stack } from './Stack';
 import { OnceIntro } from './OnceIntro';
 import { Fold } from '../components/Fold';
-import type { BrandPlan, PackStatus, StackItem } from './types';
+import type { BrandPlan, PackStatus } from './types';
 
 const fmt = (iso: string | undefined, lang: string) =>
   iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
@@ -30,14 +29,22 @@ export interface PlanViewProps {
   payments?: ReactNode;
   /** Third-party apps and their access: the Apps tab. */
   apps?: ReactNode;
+  /** Admin: the «Edit plan» button, top right of the summary header. */
+  action?: ReactNode;
+  /** Without a plan loaded: the header built from the project billed in cuentas (ProjectHead), instead of «being prepared». */
+  project?: ReactNode;
   /** A fold to open on arrival (?open=schedule|apps). */
   openFold?: string;
   brandName: string;
   plan: BrandPlan | null;
-  /** Third-party apps the brand runs on. */
-  stack?: StackItem[];
   /** The contract block (status, signing, PDF), rendered right under the summary. */
   contract?: ReactNode;
+  /** Carta blanca credits: on the summary right under the plan header and its intro (Plan UX CR2, 2026-12-04). */
+  credits?: ReactNode;
+  /** «Herramientas incluidas»: on the summary right under the credits (Nicolas 2026-12-16). */
+  tools?: ReactNode;
+  /** The proposal that was presented: last on the summary, after what was contracted (Nicolas, 2026-12-04). */
+  proposal?: ReactNode;
   schedule: Schedule | null;
   kickoff: { start: string; items: ChecklistItem[] } | null;
   onPackStatus?: (i: number, s: PackStatus) => void;
@@ -47,24 +54,30 @@ export interface PlanViewProps {
 
 /** Mi plan: the summary header, then one tab at a time. Summary (contract + what was contracted), schedule (weeks + kickoff
  *  checklist), site and apps (maintenance, the apps it runs on, hosting) and payments. */
-export function PlanView({ tab, tabs, site, brand, payments, apps, openFold, intros, brandName, plan, stack, contract, schedule, kickoff, onPackStatus, onRowStatus, onTick }: PlanViewProps) {
+export function PlanView({ tab, tabs, action, credits, tools, project, site, brand, payments, apps, openFold, intros, brandName, plan, contract, proposal, schedule, kickoff, onPackStatus, onRowStatus, onTick }: PlanViewProps) {
   const { t, lang } = useI18n();
   const p = schedule ? deliveries(schedule) : { done: 0, total: 0 };
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
   const ticked = kickoff?.items.filter((x) => x.done).length ?? 0;
   // Without a plan loaded the dark header would be empty: a plain title instead, the signature lives in the full one.
-  const head = !plan && !schedule ? (
+  // Every tab other than the summary gets a plain title with its own name (not «Mi plan» above the apps).
+  // One summary header with or without a plan (2026-11-24); without one it says the plan is being prepared.
+  const head = tab !== 'summary' ? (
     <header className="col g4">
       <p className="label" style={{ margin: 0 }}>{brandName}</p>
-      <h1 className="h1">{t('plan.title')}</h1>
+      {/* Apps: the list's own heading («Las apps con las que opera tu marca») is the title. */}
+      {tab !== 'apps' && <h1 className="h1">{t(`plan.tab.${tab}`)}</h1>}
     </header>
   ) : null;
   return (
     <div className="col g32">
-      {head ?? <header className="card col g16" style={{ background: 'linear-gradient(135deg,#0B1220 0%,#16224A 60%,#2F4DE0 140%)', color: '#fff', borderColor: '#0B1220' }}>
-        <p className="label" style={{ color: '#8FA0FF', margin: 0 }}>{brandName}{plan ? ` · ${t(`plan.status.${plan.status}`)}` : ''}</p>
+      {head ?? ((!plan && project) || <header className="card col g16" style={{ background: 'linear-gradient(135deg,#0B1220 0%,#16224A 60%,#2F4DE0 140%)', color: '#fff', borderColor: '#0B1220' }}>
+        <div className="row between g12" style={{ alignItems: 'center' }}>
+          <p className="label" style={{ color: '#8FA0FF', margin: 0 }}>{brandName}{plan ? ` · ${t(`plan.status.${plan.status}`)}` : ''}</p>
+          {action}
+        </div>
         <h1 className="h1" style={{ color: '#fff' }}><span className="w3">{t('plan.title')}{plan ? ' · ' : ''}</span>{plan && <span className="w9">{plan.title}</span>}</h1>
-        {plan?.summary && <p style={{ margin: 0, color: '#C9D0DE', maxWidth: '45rem' }}>{plan.summary}</p>}
+        {(plan ? plan.summary : t('plan.preparing')) && <p style={{ margin: 0, color: '#C9D0DE', maxWidth: '45rem' }}>{plan ? plan.summary : t('plan.preparing')}</p>}
         <div className="row g24" style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
           {(plan?.start || plan?.end) && (
             <div className="col"><span className="label" style={{ color: '#8FA0FF' }}>{t('plan.dates')}</span><span className="w7">{fmt(plan.start, lang)}{plan.end ? ` → ${fmt(plan.end, lang)}` : ''}</span></div>
@@ -83,9 +96,11 @@ export function PlanView({ tab, tabs, site, brand, payments, apps, openFold, int
           {/* The "ai" inside Brains goes in 900 in signatures. */}
           {t('plan.signature').split('Brains').flatMap((part, i) => (i ? [<span key={i}>Br<b className="w9">ai</b>ns</span>, part] : [part]))}
         </p>
-      </header>}
+      </header>)}
       {tabs}
       {intros?.[tab] && <OnceIntro key={tab} id={tab}>{intros[tab]}</OnceIntro>}
+      {tab === 'summary' && credits}
+      {tab === 'summary' && tools}
       {tab === 'summary' && contract}
       {tab === 'summary' && plan && <Packs c={plan} onStatus={onPackStatus} />}
       {tab === 'summary' && (schedule || (kickoff && kickoff.items.length > 0)) && (
@@ -113,10 +128,10 @@ export function PlanView({ tab, tabs, site, brand, payments, apps, openFold, int
       )}
         </Fold>
       )}
+      {tab === 'summary' && proposal}
       {tab === 'brand' && brand}
       {tab === 'site' && site}
       {tab === 'site' && plan && <CareBlock c={plan} />}
-      {tab === 'apps' && stack && <Stack items={stack} />}
       {tab === 'apps' && apps}
       {tab === 'payments' && payments}
     </div>

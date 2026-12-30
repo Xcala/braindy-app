@@ -31,7 +31,7 @@ export function SiteAsk({ brandId, url, jobs, frame }: { brandId: string; url: s
     setBusy(true); setError(false);
     try {
       await createRequest(brandId, {
-        category: 'web', title: `${t('sp.reqTitle')}: ${v.split('\n')[0].slice(0, 70)}`,
+        category: 'web', siteAdjust: true, title: `${t('sp.reqTitle')}: ${v.split('\n')[0].slice(0, 70)}`,
         cards: { product: { text: v, links: [url], files: [] } },
       });
       setText(''); setOpenBox(false);

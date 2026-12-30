@@ -103,7 +103,7 @@ export function BrandBrain() {
           </div>
           <BrainSide brandId={brandId} items={items} selected={selected} focus={focus} onClear={() => setQ('')}
             found={q.trim() ? items.filter((x) => !x.retired && matches(x, q)) : null} events={events} fresh={fresh}
-            onPick={pick} onArea={area} canEditRules={profile?.role === 'admin'} />
+            onPick={pick} onArea={area} onTeach={(a) => setTeach(AREA_TOPICS[a])} canEditRules={profile?.role === 'admin'} />
         </div>
       </section>
 

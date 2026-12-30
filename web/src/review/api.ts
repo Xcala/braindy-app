@@ -21,6 +21,7 @@ export type PublicReview = {
   request: { title: string; leadBrain: string; approvalLevel?: string };
   version: { n: number; notes: string; reason: string; brain: string | null; files: Array<{ name: string; contentType: string; url: string | null }>; approval: { state: string } | null };
   used: boolean; expiresAt: string;
+  brandId: string; requestId: string; canEnter: boolean;
 };
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -33,4 +34,7 @@ export const publicReviewApi = {
   load: (token: string) => call<PublicReview>(`/r/${encodeURIComponent(token)}`),
   decide: (token: string, state: 'approved' | 'changes_requested', note = '') =>
     call<{ ok: true }>(`/r/${encodeURIComponent(token)}/decision`, { method: 'POST', body: JSON.stringify({ state, note }) }),
+  enter: (token: string) => call<{ customToken: string }>(`/r/${encodeURIComponent(token)}/enter`, { method: 'POST', body: '{}' }).then((r) => r.customToken),
+  rename: (token: string, title: string) =>
+    call<{ ok: true; title: string }>(`/r/${encodeURIComponent(token)}/title`, { method: 'POST', body: JSON.stringify({ title }) }),
 };

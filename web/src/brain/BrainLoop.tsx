@@ -29,10 +29,33 @@ export function BrainLoopSteps({ on }: { on?: 'learn' }) {
   );
 }
 
-/** Home: the loop in one strip, the last thing the Brain learned and a way into it. */
-export function HomeBrainLoop({ brandId }: { brandId: string }) {
+/** A file name as words: «RS_Brand-Research_v01_links.html» → «Brand Research links» (no extension, version or brand initials). */
+export function fileWords(name: string) {
+  const words = name.replace(/\.[a-z0-9]{2,5}$/i, '').split(/[_\-\s.]+/).filter((w) => w && !/^v\d+$/i.test(w));
+  if (words.length > 1 && /^[A-Z]{2,3}$/.test(words[0])) words.shift();
+  return words.join(' ');
+}
+
+/**
+ * Home: until the brand's first approval, the loop in one strip (how it works); after that one row with the last thing the
+ * Brain learned, in words, and a way into it (Plan UX IN4, 2026-12-06: the 4 steps on every visit took a whole phone screen).
+ */
+export function HomeBrainLoop({ brandId, fresh }: { brandId: string; fresh: boolean }) {
   const { t } = useI18n();
   const last = useLastBrainEvent(brandId);
+  const said = last ? (last.kind === 'file' && (last.count ?? 1) === 1 ? fileWords(last.text ?? '') : eventText(last, t)) : '';
+  if (!fresh) {
+    return (
+      <Link to="/brand/brain" className="card bl-card bl-row" aria-label={t('bl.open')}>
+        <span className="bl-dot" aria-hidden="true" />
+        <span className="col min-w-0 grow">
+          <span className="t-sm w7">{last ? t('bl.lastNew') : t('bl.line')}</span>
+          {last && <span className="t-xs t-mute truncate">{said} · {ago(last.at, t)}</span>}
+        </span>
+        <span className="btn btn-secondary btn-sm flex-none">{t('bl.see')}</span>
+      </Link>
+    );
+  }
   return (
     <section className="card bl-card col g16" aria-labelledby="h-bl">
       <div className="row between g12 wrap" style={{ alignItems: 'flex-start' }}>
@@ -46,7 +69,7 @@ export function HomeBrainLoop({ brandId }: { brandId: string }) {
       {last && (
         <Link to="/brand/brain" className="bl-last t-sm">
           <span className="bl-dot" aria-hidden="true" />
-          <span className="t-mute">{t('bl.last')}:</span> <span className="truncate">{eventText(last, t)}</span>
+          <span className="t-mute">{t('bl.last')}:</span> <span className="truncate">{said}</span>
           <span className="t-xs t-mute" style={{ flex: 'none' }}>· {ago(last.at, t)}</span>
         </Link>
       )}

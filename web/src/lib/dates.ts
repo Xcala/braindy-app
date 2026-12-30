@@ -43,4 +43,10 @@ export function dateLabel(v: Date | null | undefined, lang: Lang) {
   return v.toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '');
 }
 
+/** Day and hour a request came in (12-17, Nicolas: show the day and hour of every request): "hoy, 9:48 a. m.", "3 dic 2026, 4:10 p. m.". */
+export function dateTimeLabel(v: Date | null | undefined, lang: Lang) {
+  if (!v) return '';
+  return `${dateLabel(v, lang)}, ${v.toLocaleTimeString(lang === 'es' ? 'es-CO' : 'en-US', { hour: 'numeric', minute: '2-digit' })}`;
+}
+
 export const isOverdue = (v?: string | Date | null) => (daysFrom(v) ?? 0) < 0;

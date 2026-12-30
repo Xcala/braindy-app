@@ -25,6 +25,10 @@ export interface Brand {
   resultsOn: boolean;
   /** Names the brand had before a rebrand (iPark → Muvify); its earlier Mi marca lives in brands/{id}/versions. */
   previousNames: string[];
+  /** Main photo of the brand (e.g. the restaurant): the company card in a group shows it. */
+  coverUrl: string | null;
+  /** Networks connected in Metricool (instagram, facebook, tiktok…): «Publish / schedule» shows them. Empty = not connected. */
+  socialNetworks: string[];
 }
 
 /** contract = step 1 (rules of the game), kickoff = step 2, brief → firstDelivery = step 3 (strategy and training). */
@@ -55,6 +59,8 @@ const toBrand = (id: string, d: Record<string, unknown>): Brand => ({
   sectionsOff: Array.isArray(d.sectionsOff) ? (d.sectionsOff as string[]) : [],
   resultsOn: d.resultsOn === true,
   previousNames: Array.isArray(d.previousNames) ? (d.previousNames as string[]) : [],
+  coverUrl: typeof d.coverUrl === 'string' && d.coverUrl ? d.coverUrl : null,
+  socialNetworks: d.metricoolBrand && Array.isArray(d.metricoolNetworks) ? (d.metricoolNetworks as string[]) : [],
 });
 
 const toOnboarding = (o?: Record<string, unknown>): Onboarding | null => o?.step ? {
@@ -78,7 +84,15 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
+  // A shared link (?brand=) opens in that brand when the person can see it; the parameter then leaves the address.
   const [selected, setSelected] = useState<string | null>(() => {
+    const fromLink = new URLSearchParams(location.search).get('brand');
+    if (fromLink) {
+      try { localStorage.setItem(STORAGE_KEY, fromLink); } catch { /* storage unavailable */ }
+      const q = new URLSearchParams(location.search); q.delete('brand');
+      history.replaceState(history.state, '', `${location.pathname}${q.toString() ? `?${q}` : ''}${location.hash}`);
+      return fromLink;
+    }
     try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
   });
 
@@ -89,7 +103,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     if (!profile) return;
     if (isAdmin) {
       return onSnapshot(collection(db, 'brands'), (snap) => {
-        setBrands(snap.docs.map((d) => toBrand(d.id, d.data())).sort((a, b) => a.name.localeCompare(b.name)));
+        setBrands(snap.docs.filter((d) => !d.get('deleted')).map((d) => toBrand(d.id, d.data())).sort((a, b) => a.name.localeCompare(b.name)));
         setLoading(false);
       });
     }
@@ -100,7 +114,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     const watch = (id: string) => {
       if (unsubs.has(id)) return;
       unsubs.set(id, onSnapshot(doc(db, 'brands', id), (snap) => {
-        if (snap.exists()) {
+        if (snap.exists() && !snap.get('deleted')) {
           const data = snap.data();
           found.set(id, toBrand(id, data));
           if (data.kind === 'group') ((data.descendants as string[]) ?? []).forEach(watch);

@@ -5,6 +5,15 @@
 .pwa-pill button { height: 1.875rem; padding: 0 0.875rem; border: 0; border-radius: 999px; background: var(--azul-fill); color: #fff; font: inherit; cursor: pointer; }
 .pwa-pill.is-off { padding-right: 1rem; }
 .pwa-pill.is-off i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--warning); }
+.pwa-note { display: flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: 2.5rem; padding: 0.375rem 0.5rem 0.375rem 1rem;
+  padding-top: max(0.375rem, env(safe-area-inset-top)); background: var(--ink); color: var(--white); font: 600 0.8125rem/1.125rem var(--f-text); position: relative; z-index: 60; }
+.pwa-note-text { min-width: 0; }
+.pwa-note-go { flex: none; height: 1.75rem; padding: 0 0.875rem; border: 0; border-radius: 999px; background: var(--azul-fill); color: #fff; font: inherit; cursor: pointer; }
+.pwa-note-go:disabled { opacity: .75; cursor: progress; }
+.pwa-note-x { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .75; cursor: pointer; }
+.pwa-note-x:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
+/* The strip already sits under the notch, so the header below it needs no notch padding of its own. */
+body.has-topnote .shell-top { padding-top: 0.5rem !important; }
 .pwa-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 .pwa-steps li { display: flex; align-items: center; gap: 0.75rem; }
 .pwa-n { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--hielo); color: var(--azul); font-weight: 800; }

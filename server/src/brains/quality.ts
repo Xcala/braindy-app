@@ -2,6 +2,7 @@
 // voice, what to avoid, what the client corrected before, sibling brands that must not appear) plus the basics.
 // The session doing the request reviews its own files against it and reports; the result stays on the request
 // (request.quality, admin only in the app). It does not pass with a failed critical item or under 85 points.
+import { assigned, type Producer } from '../assignment.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
@@ -52,7 +53,7 @@ export function scoreOf(items: CheckItem[], checks: Array<{ id: string; ok: bool
   return { score, passed: score >= PASS_AT && criticalFailed.length === 0, criticalFailed };
 }
 
-export function registerQualityTools(server: McpServer) {
+export function registerQualityTools(server: McpServer, producer?: Producer) {
   server.registerTool('braindy_quality_checklist', {
     title: 'Lista de revisión de marca',
     description: 'Antes de entregar: la lista con la que revisas tus propios archivos contra la marca (paleta, tipografía, voz, lo que hay que evitar, correcciones anteriores del cliente, marcas hermanas), seguida del cerebro de la marca (lo mismo que braindy_brand_brain). Abre y mira cada archivo final, revisa cada punto y repórtalo con braindy_quality_report.',
@@ -78,23 +79,25 @@ export function registerQualityTools(server: McpServer) {
   }, async (a) => {
     try {
       await requireBrand(a.brandId);
-      const ref = db.doc(`brands/${a.brandId}/requests/${a.requestId}`);
-      const r = await ref.get();
-      if (!r.exists) throw new Error('No existe esa solicitud.');
-      const { items } = await qualityChecklist(a.brandId);
-      const { score, passed, criticalFailed } = scoreOf(items, a.checks);
-      const round = Number(r.get('quality.round') ?? 0) + 1;
-      const text = new Map(items.map((i) => [i.id, i.text]));
-      await ref.update({
-        quality: {
-          score, passed, round, at: FieldValue.serverTimestamp(),
-          checks: items.map((i) => { const c = a.checks.find((x) => x.id === i.id); return { id: i.id, text: i.text.slice(0, 300), critical: !!i.critical, ok: c?.ok === true, note: c?.note?.slice(0, 300) ?? (c ? '' : 'Sin revisar') }; }),
-        },
+      return await assigned(a.brandId, a.requestId, producer, async () => {
+        const ref = db.doc(`brands/${a.brandId}/requests/${a.requestId}`);
+        const r = await ref.get();
+        if (!r.exists) throw new Error('No existe esa solicitud.');
+        const { items } = await qualityChecklist(a.brandId);
+        const { score, passed, criticalFailed } = scoreOf(items, a.checks);
+        const round = Number(r.get('quality.round') ?? 0) + 1;
+        const text = new Map(items.map((i) => [i.id, i.text]));
+        await ref.update({
+          quality: {
+            score, passed, round, at: FieldValue.serverTimestamp(),
+            checks: items.map((i) => { const c = a.checks.find((x) => x.id === i.id); return { id: i.id, text: i.text.slice(0, 300), critical: !!i.critical, ok: c?.ok === true, note: c?.note?.slice(0, 300) ?? (c ? '' : 'Sin revisar') }; }),
+          },
+        });
+        const fails = items.filter((i) => a.checks.find((c) => c.id === i.id)?.ok !== true).map((i) => `- [${i.id}] ${text.get(i.id)}`);
+        return { content: [{ type: 'text' as const, text: passed
+          ? `Pasa: ${score}/100. Puedes entregar.`
+          : `No pasa: ${score}/100${criticalFailed.length ? ` · críticos: ${criticalFailed.join(', ')}` : ''}. Corrige esto y vuelve a revisar:\n${fails.join('\n')}` }] };
       });
-      const fails = items.filter((i) => a.checks.find((c) => c.id === i.id)?.ok !== true).map((i) => `- [${i.id}] ${text.get(i.id)}`);
-      return { content: [{ type: 'text' as const, text: passed
-        ? `Pasa: ${score}/100. Puedes entregar.`
-        : `No pasa: ${score}/100${criticalFailed.length ? ` · críticos: ${criticalFailed.join(', ')}` : ''}. Corrige esto y vuelve a revisar:\n${fails.join('\n')}` }] };
     } catch (e) {
       return { content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }], isError: true };
     }

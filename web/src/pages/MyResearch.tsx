@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
 import { useBrands } from '../brands/BrandProvider';
 import { PageHeader } from '../components/PageHeader';
+import { CricketEmpty } from '../components/CricketEmpty';
 import { useI18n } from '../i18n/I18nProvider';
 import { BrandDocs } from '../assets/BrandDocs';
 import { useLegacyAssets } from '../assets/useLegacyAssets';
@@ -22,7 +23,7 @@ export function MyResearch() {
     <div className="col g32">
       <PageHeader title={t('sub.research')} sub={t('research.tagline')}
         actions={isAdmin && <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ {t('links.add')}</button>} />
-      {!loading && links.length === 0 && maps.length === 0 && <div className="card t-mute">{t('research.empty')}</div>}
+      {!loading && links.length === 0 && maps.length === 0 && <CricketEmpty tab="research" />}
       <BrandDocs assets={maps} title={t('research.marketmaps')} />
       <section className="col g16">
         {(links.length > 0 || maps.length > 0) && <h2 className="h3">{t('research.studies')}</h2>}

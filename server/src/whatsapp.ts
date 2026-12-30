@@ -18,6 +18,14 @@ export function normalizePhone(raw: string): string | null {
   return d.length >= 11 && d.length <= 15 ? d : null;
 }
 
+/**
+ * A WhatsApp username sender comes with a business-scoped user id (BSUID: country code, a dot, up to 128
+ * letters/digits) instead of a phone number. It is answered with `recipient` in place of `to`.
+ */
+export const isBsuid = (id: string) => /^[A-Z]{2}\.[A-Za-z0-9]{1,128}$/.test(String(id ?? ''));
+/** A phone number (digits) or a BSUID: what the channel uses as the person's id. */
+export const isWaId = (id: string) => /^\d{8,15}$/.test(String(id ?? '')) || isBsuid(id);
+
 export function waMeLink(phone: string, text: string) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
@@ -26,6 +34,7 @@ type SendResult = { sent: true; messageId: string | null } | { sent: false; reas
 
 async function post(payload: Record<string, unknown>): Promise<SendResult> {
   if (!whatsappConfigured()) return { sent: false, reason: 'not_configured' };
+  if (typeof payload.to === 'string' && isBsuid(payload.to)) { const { to, ...rest } = payload; payload = { ...rest, recipient: to }; }
   const r = await fetch(`${API}/${PHONE_ID}/messages`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },

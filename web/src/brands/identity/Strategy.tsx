@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n/I18nProvider';
 import type { StringKey } from '../../i18n/strings';
-import { scanBlocks } from '../../lib/scan';
+import { asText, scanBlocks } from '../../lib/scan';
 import { bold } from '../../components/Scan';
 
 export type BrainDoc = {
@@ -51,6 +51,11 @@ export function Strategy({ brain }: { brain: BrainDoc }) {
 }
 
 export const hasStrategy = (b?: BrainDoc | null) => !!b && !!(b.position || b.audiences || b.goals || b.avoid);
+
+/** The strategy with its fields as text, so showing or editing it never breaks on one stored as lists or objects. */
+export const textBrain = (b: BrainDoc | null): BrainDoc | null => b && {
+  ...b, position: asText(b.position), audiences: asText(b.audiences), goals: asText(b.goals), avoid: asText(b.avoid),
+};
 
 /** A strategy text made to scan: an intro, then one point per line with its key in bold (comma lists too for "avoid"). */
 function Field({ text, list }: { text: string; list?: boolean }) {

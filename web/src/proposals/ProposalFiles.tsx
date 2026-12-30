@@ -7,7 +7,7 @@ import { useProposalFiles } from './useProposals';
 
 export function ProposalFiles({ id }: { id: string }) {
   const { t } = useI18n();
-  const files = useProposalFiles(id).filter((f) => f.status === 'ready');
+  const files = useProposalFiles(id).filter((f) => f.status === 'ready' && !(f as { internal?: boolean }).internal);
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState(false);

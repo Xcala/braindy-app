@@ -19,10 +19,18 @@ beforeEach(async () => {
     await setDoc(doc(db, 'proposals/p1/sends/s1'), { channel: 'email', to: 'juan@x.com', token: 'abc' });
     await setDoc(doc(db, 'proposals/p1/sends/s1/events/e1'), { type: 'open' });
     await setDoc(doc(db, 'proposalLinks/abc'), { proposalId: 'p1', sendId: 's1' });
+    await setDoc(doc(db, 'proposals/p1/chat/m1'), { role: 'assistant', text: 'Hola' });
   });
 });
 
 describe('proposals', () => {
+  it('the proposal chat: the admin reads it, nobody writes it from the app', async () => {
+    await assertSucceeds(getDocs(collection(as(env, ADMIN), 'proposals/p1/chat')));
+    await assertFails(setDoc(doc(as(env, ADMIN), 'proposals/p1/chat/m2'), { role: 'user', text: 'x' }));
+    await assertFails(getDocs(collection(as(env, OWNER), 'proposals/p1/chat')));
+    await assertFails(getDocs(collection(as(env, null), 'proposals/p1/chat')));
+  });
+
   it('admin reads and edits proposals, files and sends', async () => {
     const db = as(env, ADMIN);
     await assertSucceeds(getDocs(collection(db, 'proposals')));

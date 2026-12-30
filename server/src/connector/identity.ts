@@ -18,7 +18,11 @@ const MAX_IMAGE = 25 * 1024 ** 2;
 
 export interface ImageSrc { path?: string; url?: string; base64?: string; name?: string }
 export interface IdentityInput {
-  logos?: { primary?: ImageSrc | null; secondary?: ImageSrc | null; icon?: ImageSrc | null; variations?: ImageSrc[] };
+  logos?: {
+    primary?: ImageSrc | null; secondary?: ImageSrc | null; icon?: ImageSrc | null; variations?: ImageSrc[];
+    /** The brand's own files for the dark and light gray columns (instead of the automatic recolor); bg = that ground's color. */
+    grounds?: Partial<Record<'dark' | 'fog', { primary?: ImageSrc | null; secondary?: ImageSrc | null; icon?: ImageSrc | null; bg?: string | null }>>;
+  };
   colors?: Array<{ name?: string; hex: string; pantone?: string }>;
   typography?: Array<{ fontFamily: string; name?: string; role?: string; type?: 'google' | 'custom'; url?: string; description?: string }>;
   concept?: Array<{ image: ImageSrc; kind?: 'design-concept' | 'hero'; caption?: string }>;
@@ -75,6 +79,20 @@ export async function setIdentity(brandId: string, input: IdentityInput, local: 
     const src = logos[slot];
     if (src) { update[`logos.${slot}`] = await publish(brandId, slot, src, local); done.push(slot); parts.push('logos'); }
     else if (src === null) { update[`logos.${slot}`] = FieldValue.delete(); done.push(`${slot} quitado`); } // removed in the editor
+  }
+  for (const ground of ['dark', 'fog'] as const) {
+    const set = logos.grounds?.[ground];
+    if (!set) continue;
+    for (const slot of ['primary', 'secondary', 'icon'] as const) {
+      const src = set[slot];
+      if (src) update[`logos.grounds.${ground}.${slot}`] = await publish(brandId, `${ground}-${slot}`, src, local);
+      else if (src === null) update[`logos.grounds.${ground}.${slot}`] = FieldValue.delete();
+    }
+    if (set.bg) {
+      if (!HEX.test(set.bg)) throw new Error(`Color de fondo inválido (usa #RRGGBB): ${set.bg}`);
+      update[`logos.grounds.${ground}.bg`] = set.bg.toUpperCase();
+    } else if (set.bg === null) update[`logos.grounds.${ground}.bg`] = FieldValue.delete();
+    done.push(`logos sobre ${ground === 'dark' ? 'oscuro' : 'gris claro'}`); parts.push('logos');
   }
   if (logos.variations) {
     update['logos.variations'] = await Promise.all(logos.variations.slice(0, 40).map((v, i) => publish(brandId, `variation-${i + 1}`, v, local)));

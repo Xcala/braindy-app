@@ -41,7 +41,9 @@ export async function syncSocialStats(brandId: string, network: string, input: S
   for (const p of input.posts ?? []) {
     const id = str(p.id, 80).replace(/[^\w:.-]/g, '');
     if (!id) continue;
-    const clean: Record<string, unknown> = { id, date: str(p.date, 25), type: str(p.type, 20).toLowerCase(), text: str(p.text, 280), image: httpsUrl(p.image), url: httpsUrl(p.url) };
+    // A sync that leaves out the image or the link keeps the ones already stored (a sync without them wiped 81 thumbnails on 2026-12-26).
+    const was = posts.get(id);
+    const clean: Record<string, unknown> = { id, date: str(p.date, 25), type: str(p.type, 20).toLowerCase(), text: str(p.text, 280), image: httpsUrl(p.image) || (was?.image ?? ''), url: httpsUrl(p.url) || (was?.url ?? '') };
     for (const k of POST_KEYS) clean[k] = num(p[k]);
     posts.set(id, clean);
   }

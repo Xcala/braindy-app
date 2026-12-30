@@ -1,8 +1,8 @@
 // One sign-in: whoever is signed in to Braindy App opens a brand's site in its own editor already signed in.
 // Each site lives in its own Firebase project. NickMark gives braindy-api, once per site, the roles to manage that
 // project's users and to sign with its admin service account; the link then carries `editorAuth`. Braindy mints a
-// custom token there for the same (verified) email, and the site bridge hands it to the site (window.braindySignIn).
-// The site's own rules still decide who may publish (its list of editor emails): Braindy only proves who the person is.
+// custom token there for the same verified identity (email, or the WhatsApp number of a phone-only account), and the site bridge hands it to the site (window.braindySignIn).
+// The site's own rules still decide who may publish (its list of editor emails or phones): Braindy only proves who the person is.
 import { Hono } from 'hono';
 import { applicationDefault, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth, type UserRecord } from 'firebase-admin/auth';
@@ -43,16 +43,26 @@ siteEditor.post('/brands/:brandId/links/:linkId/editor-token', async (c) => {
   if (!link.exists || link.get('section') !== 'apps') return c.json({ error: 'not_found' }, 404);
   const cfg = editorAuthOf(link.get('editorAuth'));
   if (!cfg) return c.json({ error: 'no_editor_auth' }, 404);
-  // Only an email Braindy has seen verified (Google, or a verified address): never a phone-only sign-in.
-  const email = (user.email ?? '').trim().toLowerCase();
-  if (!email || user.email_verified !== true) return c.json({ error: 'no_verified_email' }, 409);
+  // Who the person is, as Braindy has proved it: an email it has seen verified (Google, or a verified address), else
+  // the WhatsApp number linked to the account (whoever signs in by WhatsApp proved that number by receiving the link).
+  // The site gets the same identity on its own user (email, or phone number) and its own list still decides who edits.
+  const email = user.email_verified === true ? (user.email ?? '').trim().toLowerCase() : '';
+  const digits = email ? '' : String((await db.doc(`users/${user.uid}`).get()).get('whatsapp.phone') ?? '').replace(/\D/g, '');
+  const phone = /^\d{11,15}$/.test(digits) ? `+${digits}` : '';
+  if (!email && !phone) return c.json({ error: 'no_verified_email' }, 409);
 
   try {
     const auth = siteAuth(cfg);
-    let rec: UserRecord | null = await auth.getUserByEmail(email).catch((e) => { if (notFound(e)) return null; throw e; });
-    if (!rec) rec = await auth.createUser({ email, emailVerified: true, displayName: user.name ?? undefined });
-    // An existing account there that never proved the address is not ours to take over.
-    if (!rec.emailVerified) return c.json({ error: 'unverified_on_site' }, 409);
+    let rec: UserRecord | null;
+    if (email) {
+      rec = await auth.getUserByEmail(email).catch((e) => { if (notFound(e)) return null; throw e; });
+      if (!rec) rec = await auth.createUser({ email, emailVerified: true, displayName: user.name ?? undefined });
+      // An existing account there that never proved the address is not ours to take over.
+      if (!rec.emailVerified) return c.json({ error: 'unverified_on_site' }, 409);
+    } else {
+      rec = await auth.getUserByPhoneNumber(phone).catch((e) => { if (notFound(e)) return null; throw e; });
+      if (!rec) rec = await auth.createUser({ phoneNumber: phone, displayName: user.name ?? undefined });
+    }
     if (rec.disabled) return c.json({ error: 'disabled_on_site' }, 403);
     const token = await auth.createCustomToken(rec.uid, { braindy: true });
     console.log(JSON.stringify({ msg: 'site_editor_token', brandId, linkId, project: cfg.projectId, uid: user.uid }));

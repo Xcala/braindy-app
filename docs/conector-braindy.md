@@ -24,6 +24,23 @@ Ambas usan `server/src/connector/tools.ts`, así que cualquier herramienta nueva
 - `braindy_requests` / `braindy_create_request`: ver y crear solicitudes
 - `braindy_deliver_version`: entregar una versión al cliente (pasa a Por aprobar y sale el aviso de revisión)
 
+## Para clientes (desde 2026-12-14, primera marca: Muvify)
+
+Las personas de una marca pueden conectar **su propio Claude** al mismo conector y trabajar solo con su marca.
+
+- **Interruptor por marca.** NicoMarca lo activa con `braindy_client_connector` (`brandId`, `on`). Queda en `brands/{id}.connector.on` y en `audit`. Apagarlo los desconecta en su próxima llamada.
+- **Quién entra.** Miembros de esa marca (o de su grupo). Mismo login de Braindy, misma página /conectar, que les muestra sus marcas y lo que podrán hacer.
+- **Qué pueden hacer** (`server/src/connector/clientTools.ts`), con las mismas secciones y permiso de aprobar que en la app:
+  - `braindy_my_brands`: sus marcas, qué pueden hacer y créditos.
+  - `braindy_credits`: créditos que quedan y precios.
+  - `braindy_brand`: posición, voz, colores y tipografías.
+  - `braindy_requests` / `braindy_request`: sus pedidos, y el detalle con enlaces de descarga (24 h) de la última versión entregada.
+  - `braindy_new_request`: hacer un pedido, igual que «Hacer un pedido» (mismos créditos). Claude muestra el texto y el costo antes.
+  - `braindy_decide`: aprobar o pedir cambios, solo si aprueban en la app.
+  - `braindy_files`: buscar archivos.
+- **Nunca**: accesos ni contraseñas, pagos, otras marcas, versiones sin publicar, entregas, notas internas.
+- Prueba: `npm run test:connector` (emuladores).
+
 ## Conectar el remoto (una vez)
 
 1. claude.ai → Configuración → Conectores → **Agregar conector personalizado**.

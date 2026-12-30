@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { useI18n } from '../i18n/I18nProvider';
+import { phoneHint, withPrefix } from '../lib/phoneHint';
 
 /** Settings · My WhatsApp: the person's own number (with consent). Messages from it become requests. */
 export function MyWhatsappCard() {
@@ -40,7 +41,7 @@ export function MyWhatsappCard() {
       <p className="t-sm t-mute" style={{ margin: 0 }}>{t('mywa.sub')}</p>
       <div className="field">
         <label htmlFor="mywa-num">{t('mywa.number')}</label>
-        <input id="mywa-num" className="input" inputMode="tel" placeholder="+57 300 000 0000" value={phone} onChange={(e) => { setPhone(e.target.value); setMsg(null); }} />
+        <input id="mywa-num" className="input" inputMode="tel" placeholder={phoneHint().example} value={phone} onFocus={() => setPhone(withPrefix)} onChange={(e) => { setPhone(e.target.value); setMsg(null); }} />
       </div>
       <label className="row g8 t-sm" style={{ alignItems: 'flex-start' }}>
         <input type="checkbox" checked={optIn} onChange={(e) => { setOptIn(e.target.checked); setMsg(null); }} style={{ marginTop: '0.1875rem' }} />

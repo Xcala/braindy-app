@@ -28,7 +28,7 @@ export function BriefSummary({ brandId, r }: { brandId: string; r: BrandRequest 
           <p className="scan-head" style={{ margin: 0 }}>{k === 'product' ? t('brief.ask') : t(`ask.card.${k}`)}</p>
           {r.cards?.[k]?.text ? <VersionNotes text={r.cards[k]!.text!} /> : <p className="t-sm t-mute" style={{ margin: 0 }}>{t(`req.emptyCard.${k}`)}</p>}
           {(r.cards?.[k]?.links ?? []).map((l) => <a key={l} href={l} target="_blank" rel="noreferrer" className="t-sm truncate">{l}</a>)}
-          {k === 'product' && <AttachedFiles brandId={brandId} files={r.cards?.product?.files} />}
+          {k === 'product' && <AttachedFiles brandId={brandId} files={r.cards?.product?.files} requestId={r.id} owner={r.createdBy} />}
         </div>
       ))}
     </div>

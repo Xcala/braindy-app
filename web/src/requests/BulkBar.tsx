@@ -47,6 +47,9 @@ export function BulkBar({ brandId, ids, archived, tags, clear }: { brandId: stri
         <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => run({ kind: 'archive', archived: !archived }, t(archived ? 'rb.unarchived' : 'rb.archived', { n }))}>
           <Icon name={archived ? 'restore' : 'archive'} size={16} />{t(archived ? 'rb.unarchive' : 'rb.archive')}
         </button>
+        {!archived && <button type="button" className="btn btn-secondary btn-sm" disabled={busy} style={{ color: 'var(--danger)' }} onClick={() => run({ kind: 'archive', archived: true }, t('rb.deleted', { n }))}>
+          <Icon name="trash" size={16} />{t('rb.delete')}
+        </button>}
         <button type="button" className="btn btn-ghost btn-sm fx-end" onClick={clear}>{t('files.clearSel')}</button>
       </div>
       {msg && <p className="t-sm" role="status" style={{ margin: 0, color: msg.ok ? 'var(--success)' : 'var(--danger)' }}>{msg.text}</p>}

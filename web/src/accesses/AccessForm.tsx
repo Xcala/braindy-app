@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { StringKey } from '../i18n/strings';
-import { accessesApi, signInOf, type Access, type SignIn, type Subscription } from './useAccesses';
+import { accessesApi, signInOf, type Access, type SignIn } from './useAccesses';
 import { looksLikeSecret, splitSecretLines } from './secretNotes';
+import { AccessCost, type Cost } from './AccessCost';
+import { PLATFORMS, platformUrl } from './platforms';
 
-const SIGN_IN: [SignIn, StringKey][] = [['password', 'acc.signInPassword'], ['google', 'acc.signInGoogle'], ['microsoft', 'acc.signInMicrosoft']];
-const PLATFORMS = ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'YouTube', 'X', 'Google', 'Gmail', 'Webflow', 'WordPress', 'Shopify', 'Metricool', 'Meta Business', 'Hosting', 'Domain'];
+const SIGN_IN: [SignIn, StringKey][] = [['password', 'acc.signInPassword'], ['google', 'acc.signInGoogle'], ['microsoft', 'acc.signInMicrosoft'], ['facebook', 'acc.signInFacebook'], ['none', 'acc.signInNone']];
 
 /** Add or edit an access (design 17). The password is sent once to the backend, encrypted before saving. */
 export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId: string; editing: Access | null; groups?: string[]; onClose: () => void }) {
@@ -18,13 +19,21 @@ export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId
   const [group, setGroup] = useState(editing?.group ?? '');
   const [notes, setNotes] = useState(editing?.notes ?? '');
   const [shared, setShared] = useState(!!editing?.sharedWithBraindy);
-  const [isSub, setIsSub] = useState(!!editing?.subscription);
-  const [sub, setSub] = useState<Subscription>(editing?.subscription ?? { plan: '', price: null, currency: 'USD', period: 'month' });
+  const [purpose, setPurpose] = useState(editing?.purpose ?? '');
+  const [cost, setCost] = useState<Cost>({ isSub: !!editing?.subscription, sub: editing?.subscription ?? { plan: '', price: null, currency: 'USD', period: 'month' },
+    payer: editing?.payer ?? null, renews: editing?.renews ?? '', status: editing?.status ?? 'active' });
   const [signIn, setSignIn] = useState<SignIn>(editing ? signInOf(editing) : 'password');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<false | 'save' | 'vault'>(false);
   const [deleting, setDeleting] = useState(false);
   const first = useRef<HTMLInputElement>(null);
+  // A known platform fills its usual link, unless a different link was typed by hand.
+  const pickPlatform = (v: string) => {
+    const before = platformUrl(platform), next = platformUrl(v);
+    setPlatform(v);
+    if (next && (!link.trim() || link === before)) setLink(next);
+    else if (!next && before && link === before) setLink('');
+  };
   const secretInNotes = looksLikeSecret(notes);
   // Notes are not encrypted: a key pasted there moves to the password field (added to what is already typed).
   const moveToPassword = () => {
@@ -43,7 +52,8 @@ export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setError(false);
-    const body = { platform: platform.trim(), username: username.trim(), link: link.trim(), notes: notes.trim(), sharedWithBraindy: shared, group: group.trim(), subscription: isSub ? sub : null, signIn, ...(password && signIn === 'password' ? { password } : {}) };
+    const body = { platform: platform.trim(), username: username.trim(), link: link.trim(), notes: notes.trim(), sharedWithBraindy: shared, group: group.trim(), subscription: cost.isSub ? cost.sub : null, signIn,
+      purpose: purpose.trim(), payer: cost.payer, renews: cost.isSub && cost.renews ? cost.renews : null, status: cost.isSub ? cost.status : 'active', ...(password && signIn === 'password' ? { password } : {}) };
     try {
       if (editing) await accessesApi.update(brandId, editing.id, body);
       else await accessesApi.add(brandId, body);
@@ -53,15 +63,19 @@ export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId
 
   return (
     <div className="scrim fixed inset-0 z-50 flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="modal w-full max-w-[32.5rem]" role="dialog" aria-modal="true" aria-labelledby="acc-form-title" onSubmit={save} autoComplete="off">
+      <form className="modal w-full max-w-[32.5rem] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain" role="dialog" aria-modal="true" aria-labelledby="acc-form-title" onSubmit={save} autoComplete="off">
         <div className="row between g12">
           <h2 className="h2" id="acc-form-title">{editing ? t('acc.editTitle') : t('acc.addTitle')}</h2>
           <span className="chip c-active">{t('acc.encryptedBefore')}</span>
         </div>
         <div className="field">
           <label htmlFor="acc-platform">{t('acc.platform')}</label>
-          <input ref={first} id="acc-platform" className="input" list="acc-platforms" value={platform} onChange={(e) => setPlatform(e.target.value)} required maxLength={80} />
+          <input ref={first} id="acc-platform" className="input" list="acc-platforms" value={platform} onChange={(e) => pickPlatform(e.target.value)} required maxLength={80} />
           <datalist id="acc-platforms">{PLATFORMS.map((p) => <option key={p} value={p} />)}</datalist>
+        </div>
+        <div className="field">
+          <label htmlFor="acc-purpose">{t('acc.purpose')}</label>
+          <input id="acc-purpose" className="input" value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={160} placeholder={t('acc.purposeHint')} />
         </div>
         <div className="field">
           <label htmlFor="acc-group">{t('apps.group')}</label>
@@ -77,11 +91,11 @@ export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId
           <span id="acc-signin" className="label">{t('acc.signIn')}</span>
           <div className="row g8 wrap" role="radiogroup" aria-labelledby="acc-signin">
             {SIGN_IN.map(([v, k]) => (
-              <button key={v} type="button" role="radio" aria-checked={signIn === v} className={`btn btn-sm ${signIn === v ? 'btn-primary' : 'btn-secondary'}`}
+              <button key={v} type="button" role="radio" aria-checked={signIn === v} className={`btn btn-sm btn-secondary${signIn === v ? ' is-picked' : ''}`}
                 onClick={() => setSignIn(v)}>{t(k)}</button>
             ))}
           </div>
-          {signIn !== 'password' && <span className="help">{t('acc.signInHelp')}</span>}
+          {signIn !== 'password' && signIn !== 'none' && <span className="help">{t('acc.signInHelp')}</span>}
         </div>
         {signIn === 'password' && (
           <div className="field">
@@ -105,24 +119,7 @@ export function AccessForm({ brandId, editing, groups = [], onClose }: { brandId
             </div>
           ) : <span className="help">{t('acc.notesHelp')}</span>}
         </div>
-        <label className="row g8 t-sm" style={{ cursor: 'pointer' }}>
-          <input type="checkbox" checked={isSub} onChange={(e) => setIsSub(e.target.checked)} /> {t('acc.isSub')}
-        </label>
-        {isSub && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="field"><label htmlFor="acc-plan">{t('acc.plan')}</label>
-              <input id="acc-plan" className="input" value={sub.plan ?? ''} onChange={(e) => setSub((s) => ({ ...s, plan: e.target.value }))} maxLength={80} placeholder="Pro" /></div>
-            <div className="field"><label htmlFor="acc-price">{t('acc.price')}</label>
-              <input id="acc-price" className="input" type="number" min={0} step="0.01" inputMode="decimal" value={sub.price ?? ''}
-                onChange={(e) => setSub((s) => ({ ...s, price: e.target.value === '' ? null : Number(e.target.value) }))} /></div>
-            <div className="field"><label htmlFor="acc-cur">{t('acc.currency')}</label>
-              <select id="acc-cur" className="input" value={sub.currency ?? 'USD'} onChange={(e) => setSub((s) => ({ ...s, currency: e.target.value as Subscription['currency'] }))}>
-                <option>USD</option><option>COP</option><option>EUR</option></select></div>
-            <div className="field"><label htmlFor="acc-per">{t('acc.period')}</label>
-              <select id="acc-per" className="input" value={sub.period ?? 'month'} onChange={(e) => setSub((s) => ({ ...s, period: e.target.value as Subscription['period'] }))}>
-                <option value="month">{t('acc.monthly')}</option><option value="year">{t('acc.yearly')}</option></select></div>
-          </div>
-        )}
+        <AccessCost c={cost} set={(p) => setCost((c) => ({ ...c, ...p }))} />
         <label className="row g8 t-sm" style={{ cursor: 'pointer' }}>
           <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} /> {t('acc.sharedLabel')}
         </label>

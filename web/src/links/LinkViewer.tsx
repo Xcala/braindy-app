@@ -9,6 +9,7 @@ import { AddressBar } from './AddressBar';
 import { ModeSwitch, useSiteMode, useSiteSignIn } from './SiteModes';
 import type { BrandLink } from './useBrandLinks';
 import './viewer.css';
+import { setViewingSite } from './viewingSite';
 
 const SIZES = { desktop: '100%', tablet: '820px', phone: '390px' } as const;
 type Size = keyof typeof SIZES;
@@ -18,6 +19,7 @@ type Size = keyof typeof SIZES;
  * Sites that refuse to be shown inside another page (checked when NickMark saves the link) get the new-tab button instead.
  */
 export function LinkViewer({ brandId, link, links, onClose }: { brandId: string; link: BrandLink; links: BrandLink[]; onClose: () => void }) {
+  useEffect(() => { setViewingSite(link.url); return () => setViewingSite(null); }, [link.url]);
   const { t } = useI18n();
   const [size, setSize] = useState<Size>('desktop');
   const close = useRef<HTMLButtonElement>(null);
@@ -63,7 +65,7 @@ export function LinkViewer({ brandId, link, links, onClose }: { brandId: string;
   return (
     <div className="lview" role="dialog" aria-modal="true" aria-label={link.title}>
       <div className="lview-bar">
-        <button type="button" className="lview-back" onClick={onClose} aria-label={t('lv.backTo')} title={t('lv.backTo')}>
+        <button ref={close} type="button" className="lview-back" onClick={onClose} aria-label={t('lv.backTo')} title={t('lv.backTo')}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <span>{t('lv.back')}</span>
         </button>
@@ -84,10 +86,13 @@ export function LinkViewer({ brandId, link, links, onClose }: { brandId: string;
           </div>
         )}
         <button type="button" className="btn btn-secondary btn-sm lview-ai" onClick={() => window.dispatchEvent(new Event('bd-help-toggle'))}>✦ {t('help.dock')}</button>
-        <a href={link.url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">{t('lv.newTab')} ↗</a>
-        <button ref={close} type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t('lb.close')}>✕</button>
+        <a href={link.url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm lview-nt" aria-label={t('lv.newTab')} title={t('lv.newTab')}><span className="lview-nt-label">{t('lv.newTab')} </span>↗</a>
+        <button type="button" className="btn btn-ghost btn-sm lview-x" onClick={onClose} aria-label={t('lb.close')}>✕</button>
       </div>
       <div className="lview-body">
+        <button type="button" className="lview-ai-rail" onClick={() => window.dispatchEvent(new Event('bd-help-toggle'))} aria-label={t('help.dock')}>
+          <span aria-hidden="true">✦</span><span className="lview-side-label">{t('help.dock')}</span>
+        </button>
         <div className="lview-stage">
           {frame === undefined ? <div className="skel lview-frame" style={{ width: SIZES[size] }} /> : blocked ? (
             <div className="card col g12 lview-blocked">

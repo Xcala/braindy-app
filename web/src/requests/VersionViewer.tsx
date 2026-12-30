@@ -6,6 +6,7 @@ import { downloadVersionZip, versionFileUrl } from './api';
 import { FileStrip } from './FileStrip';
 import { FileBody } from './FileBody';
 import { Popover } from './Popover';
+import { ShareMenu } from './ShareMenu';
 import { VideoMarks } from './VideoMarks';
 import { ZoomView } from './ZoomView';
 import type { Annotation, RequestComment, Version } from './types';
@@ -15,12 +16,14 @@ import './viewer.css';
  * Piece viewer with version tabs and "mark on piece": drag a box, then comment on it. A version with several files
  * gets arrows (and ← →, and a swipe on phones), a "3 of 10" counter and a strip of tiles; marks belong to one file.
  */
-export function VersionViewer({ brandId, requestId, versions, current, onPick, fileIndex, onFile, comments, onMark, onCompare, seek }: {
+export function VersionViewer({ brandId, requestId, versions, current, onPick, fileIndex, onFile, comments, onMark, onCompare, seek, title = '', canPublish = false }: {
   brandId: string; requestId: string; versions: Version[]; current?: Version; onPick: (id: string) => void;
   fileIndex: number; onFile: (i: number) => void;
   comments: RequestComment[]; onMark: (a: Annotation) => void; onCompare: () => void;
   /** A comment asked to see its moment of the video (n changes on every ask, so the same moment can be asked twice). */
   seek?: { t: number; n: number } | null;
+  /** For «Share»: the request's title and whether «Publish on my networks» applies. */
+  title?: string; canPublish?: boolean;
 }) {
   const { t, lang } = useI18n();
   const [marking, setMarking] = useState(false);
@@ -71,13 +74,13 @@ export function VersionViewer({ brandId, requestId, versions, current, onPick, f
   const onThis = comments.filter((c) => c.annotation && c.annotation.versionId === current?.id && markFile(c.annotation) === fileIndex);
   const pins = onThis.filter((c) => typeof c.annotation!.t !== 'number');
   const state = (v: Version): 'approved' | 'changes' | 'review' | null => (v.approval?.state === 'approved' ? 'approved' : v.approval?.state === 'changes_requested' ? 'changes' : v.published ? 'review' : null);
-  const date = (v: Version) => (v.publishedAt ?? v.createdAt)?.toDate().toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { month: 'short', day: 'numeric' });
+  const date = (v: Version) => (v.publishedAt ?? v.createdAt)?.toDate().toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { month: 'short', day: 'numeric' }).replace(' de ', ' ').replace('.', '');
   const getOne = async () => { if (current) window.location.assign(await versionFileUrl(brandId, requestId, current.id, fileIndex, true)); };
 
   return (
     <div className="col min-w-0 vw-stage">
-      <div className="row between g8 wrap vw-bar" style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid var(--line)' }}>
-        <div className="seg" role="tablist" aria-label={t('req.versions')}>
+      <div className={`vw-bar${versions.length > 5 ? ' is-many' : ''}`}>
+        <div className="seg vw-tabs" role="tablist" aria-label={t('req.versions')}>
           {versions.map((v) => {
             const st = state(v);
             const label = st ? t(`vs.${st}`) : undefined;
@@ -88,24 +91,39 @@ export function VersionViewer({ brandId, requestId, versions, current, onPick, f
             );
           })}
         </div>
-        <div className="row g8 wrap">
+        {/* Phones: one compact picker showing the version in view (cut-off tabs read as clutter, 2026-11-21). */}
+        <label className="vw-vsel">
+          {current && <><span className={`vs-dot is-${state(current) ?? 'none'}`} aria-hidden="true" /><b>{`v${current.n}${date(current) ? ` · ${date(current)}` : ''}`}</b></>}
+          <Icon name="chevronDown" size={14} />
+          <select aria-label={t('req.versions')} value={current?.id ?? ''} onChange={(e) => { onPick(e.target.value); onFile(0); }}>
+            {versions.map((v) => { const st = state(v); return <option key={v.id} value={v.id}>{`v${v.n}${date(v) ? ` · ${date(v)}` : ''}${st ? ` · ${t(`vs.${st}`)}` : ''}`}</option>; })}
+          </select>
+        </label>
+        <div className="vw-acts">
           {count > 1 && <span className="vw-count" aria-live="polite">{t('vw.counter', { i: fileIndex + 1, n: count })}</span>}
-          {kind === 'image' && <button data-tour="review-mark" className="btn btn-ghost btn-sm" aria-pressed={marking} style={marking ? { background: 'var(--hielo)' } : undefined} onClick={() => setMarking((m) => !m)}>{t('req.markOnPiece')}</button>}
-          {kind === 'video' && <button className="btn btn-ghost btn-sm" onClick={markMoment}>{t('vm.commentHere')}</button>}
-          {versions.length > 1 && (kind === 'image' || kind === 'video') && <button data-tour="review-compare" className="btn btn-ghost btn-sm" onClick={onCompare}>{t('req.compare')}</button>}
+          {kind === 'image' && <button data-tour="review-mark" className="btn btn-ghost btn-sm" aria-pressed={marking} style={marking ? { background: 'var(--hielo)' } : undefined} onClick={() => setMarking((m) => !m)} aria-label={t('req.markOnPiece')} title={t('req.markOnPiece')}><Icon name="pencil" size={16} /><span className="vw-lbl">{t('req.markOnPiece')}</span></button>}
+          {kind === 'video' && <button className="btn btn-ghost btn-sm" onClick={markMoment} aria-label={t('vm.commentHere')} title={t('vm.commentHere')}><Icon name="pencil" size={16} /><span className="vw-lbl">{t('vm.commentHere')}</span></button>}
+          {versions.length > 1 && (kind === 'image' || kind === 'video') && <button data-tour="review-compare" className="btn btn-ghost btn-sm" onClick={onCompare} aria-label={t('req.compare')} title={t('req.compare')}><Icon name="grid" size={16} /><span className="vw-lbl">{t('req.compare')}</span></button>}
+          {current && <ShareMenu brandId={brandId} requestId={requestId} versionId={current.id} versionLabel={`v${current.n}`} title={title} canPublish={canPublish} />}
           {current && file && (count > 1 ? (
-            <Popover align="right" className="btn btn-ghost btn-sm" label={<><Icon name="download" />{t('common.download')}<Icon name="chevronDown" size={14} /></>}>
+            <Popover align="right" className="btn btn-ghost btn-sm" label={<><Icon name="download" /><span className="vw-lbl">{t('common.download')}</span><Icon name="chevronDown" size={14} /></>}>
               {(close) => (
-                <div className="col g8">
-                  <button className="btn btn-secondary btn-sm" onClick={() => { close(); void getOne(); }}>{t('vw.thisFile')}</button>
-                  <button className="btn btn-primary btn-sm" onClick={() => { close(); void downloadVersionZip(brandId, requestId, current.id, `v${current.n}`); }}>{t('vw.all')}</button>
+                <div className="vw-dl" role="menu">
+                  <button role="menuitem" className="vw-dl-row" onClick={() => { close(); void getOne(); }}>
+                    <span className="vw-dl-ic"><Icon name="file" size={18} /></span>
+                    <span className="vw-dl-tx"><b>{t('vw.thisFile')}</b><small>{file.name}</small></span>
+                  </button>
+                  <button role="menuitem" className="vw-dl-row is-all" onClick={() => { close(); void downloadVersionZip(brandId, requestId, current.id, `v${current.n}`); }}>
+                    <span className="vw-dl-ic"><Icon name="archive" size={18} /></span>
+                    <span className="vw-dl-tx"><b>{t('vw.all')}</b><small>{t('vw.allHint', { n: count })}</small></span>
+                  </button>
                 </div>
               )}
             </Popover>
-          ) : <button className="btn btn-ghost btn-sm" onClick={getOne}><Icon name="download" />{t('common.download')}</button>)}
+          ) : <button className="btn btn-ghost btn-sm" onClick={getOne} aria-label={t('common.download')} title={t('common.download')}><Icon name="download" /><span className="vw-lbl">{t('common.download')}</span></button>)}
         </div>
       </div>
-      <div className="vw-stage flex min-h-[26.25rem] flex-1 items-center justify-center p-4 sm:px-16 sm:py-7"
+      <div className="vw-stage flex min-h-[12rem] flex-1 items-center justify-center p-3 sm:min-h-[26.25rem] sm:px-16 sm:py-7"
         onTouchStart={(e) => { swipe.current = marking ? null : e.touches[0]!.clientX; }}
         onTouchEnd={(e) => { if (swipe.current === null) return; const dx = e.changedTouches[0]!.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
         {count > 1 && <button className="vw-arrow is-prev" aria-label={t('vw.prev')} disabled={fileIndex === 0} onClick={() => go(-1)}><Icon name="arrowLeft" size={18} /></button>}

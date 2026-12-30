@@ -11,7 +11,7 @@ html[data-theme="dark"] { --chrome: #060913; }
 }
 
 /* The search in the top bar reads as a field (opens the Ctrl K palette). */
-.cmdk-field { display: flex; align-items: center; gap: 0.625rem; width: clamp(15rem, 28vw, 30rem); height: 2.5rem; padding: 0 0.5rem 0 0.875rem; border-radius: var(--r-pill);
+.cmdk-field { display: flex; align-items: center; gap: 0.625rem; width: clamp(15rem, 28vw, 30rem); max-width: 100%; min-width: 0; height: 2.5rem; padding: 0 0.5rem 0 0.875rem; border-radius: var(--r-pill);
   border: 1px solid var(--line); background: var(--white); color: var(--graphite); font: 500 0.875rem/1 var(--f-text); cursor: text; }
 .cmdk-field:hover { border-color: var(--line-strong); }
 .cmdk-field:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
@@ -21,3 +21,6 @@ html[data-theme="dark"] { --chrome: #060913; }
 .sel-who { font: 700 0.875rem/1.15 var(--f-text); color: var(--ink); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sel-brand { font-size: 0.75rem; color: var(--graphite); max-width: 14rem; overflow: hidden; }
 .sel-brand * { font-weight: 600 !important; font-size: 0.75rem !important; color: var(--graphite) !important; }
+
+/* Phones: the brand selector shows only the brand, on one line (who is in is in the account menu). */
+@media (max-width: 639px) { .sel-who { display: none; } .sel-brand, .sel-brand * { font: 700 0.9375rem/1.25rem var(--f-text) !important; color: var(--ink) !important; max-width: 11rem; } }

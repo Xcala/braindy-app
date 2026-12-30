@@ -12,6 +12,8 @@ export interface FileItem {
   folder?: string;
   /** What the AI saw in it (scripts/describe-files.ts): search matches it too. */
   ai?: { summary?: string; tags?: string[]; text?: string };
+  /** Logos, brand book, fonts, product photos: picked by hand, or guessed from the name (server/src/allFiles.ts). */
+  cats?: string[];
   /** The search found it by what it shows, not by its name. */
   why?: 'ai';
 }

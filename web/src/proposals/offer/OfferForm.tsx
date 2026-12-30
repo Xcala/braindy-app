@@ -3,6 +3,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useL } from '../../plan/HostingParts';
 import type { Proposal } from '../types';
+import { shortMoney } from '../editor/readiness';
 import { BOS, BOS_KEYS, PHASES, PHASE_KEYS, money, pathOf, projectTotal, type BosKey, type Offer, type PhaseKey } from './catalog';
 
 const EMPTY: Offer = { kind: 'build', phases: { strategy: null, image: null, web: null }, bos: null, bosMonthly: null, bosMonths: 6 };
@@ -57,12 +58,13 @@ export function OfferForm({ p }: { p: Proposal }) {
             {k in o.phases && <Money label={PHASES[k].name} value={o.phases[k]} onSave={(v) => save({ ...o, phases: { ...o.phases, [k]: num(v) } })} />}
           </div>
         ))}
-        {projectTotal(o) > 0 && <p className="t-sm" style={{ margin: 0 }}>{L(['Total del proyecto: ', 'Project total: '])}<b>{money(projectTotal(o), cur, lang)}</b></p>}
+        {projectTotal(o) > 0 && <p className="t-sm" style={{ margin: 0 }}>{L(['Total del proyecto: ', 'Project total: '])}<b>{money(projectTotal(o), cur, lang)}</b>
+          <span className="t-mute"> · {L(['así lo lee el cliente: ', 'the client reads: '])}</span><b>{shortMoney(projectTotal(o), cur, lang)}</b> <span className="t-xs t-mute">{cur.toUpperCase()}</span></p>}
       </div>
 
       <div className="col g8"><p className="label">{L(['BOS · cada mes', 'BOS · every month'])}</p>
         <div className="row g8 wrap">
-          {[null, ...BOS_KEYS].map((k) => <button key={k ?? 'none'} type="button" className={`btn btn-sm ${o.bos === k ? 'btn-primary' : 'btn-secondary'}`}
+          {[null, ...BOS_KEYS].map((k) => <button key={k ?? 'none'} type="button" className={`btn btn-sm btn-secondary${o.bos === k ? ' is-picked' : ''}`}
             onClick={() => save({ ...o, bos: k as BosKey | null })}>{k ? BOS[k].name : L(['Sin BOS', 'No BOS'])}</button>)}
         </div>
         {o.bos && (
@@ -79,13 +81,17 @@ export function OfferForm({ p }: { p: Proposal }) {
 }
 
 function Money({ label, value, onSave, plain, text, wide, show }: { label: string; value?: number | string | null; onSave: (v: string) => void; plain?: boolean; text?: boolean; wide?: boolean; show?: boolean }) {
-  const [v, setV] = useState(value == null ? '' : String(value));
+  // Amounts show with dots while typing (2.400.000), so a zero too many is easy to see; saved as a plain number.
+  const money = !plain && !text;
+  const dots = (s: string) => { const d = s.replace(/\D/g, ''); return d ? Number(d).toLocaleString('es-CO') : ''; };
+  const shown = (x: typeof value) => (x == null ? '' : money ? dots(String(x)) : String(x));
+  const [v, setV] = useState(shown(value));
   const id = `o-${label.replace(/\W+/g, '-')}`;
   return (
     <div className="field" style={{ width: wide ? '100%' : plain ? '7rem' : '13rem' }}>
       <label htmlFor={id} className={wide || plain || show ? undefined : 'sr-only'}>{label}</label>
-      <input id={id} className="input" inputMode={text ? 'text' : 'numeric'} placeholder={text ? '' : plain ? '6' : '0'} value={v}
-        onChange={(e) => setV(e.target.value)} onBlur={() => v !== (value == null ? '' : String(value)) && onSave(v)} />
+      <input id={id} className="input" inputMode={text ? 'text' : 'numeric'} placeholder={text ? '' : plain ? '6' : '0'} style={{ textAlign: money ? 'right' : undefined }} value={v}
+        onChange={(e) => setV(money ? dots(e.target.value) : e.target.value)} onBlur={() => v !== shown(value) && onSave(v)} />
     </div>
   );
 }

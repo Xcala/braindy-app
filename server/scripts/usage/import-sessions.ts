@@ -2,7 +2,7 @@
 // session, month and model. The project folder says which brand a session worked for; folders with no brand go to
 // usageUnassigned. Reads the local transcripts only (~/.claude/projects); writes only to the braindy-app database.
 // Idempotent (fixed doc ids, set); --dry-run prints the report without writing. Optional: --root <dir>.
-import { createReadStream, readdirSync, statSync } from 'node:fs';
+import { existsSync, createReadStream, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -24,7 +24,7 @@ const PARENTS = ['c--users-mark-banco-familiar'];
 /** A working directory as Claude Code names its project folder (C:\Users\Mark\Banco Familiar → C--Users-Mark-Banco-Familiar). */
 const folderOf = (cwd: string) => cwd.replace(/[^A-Za-z0-9]/g, '-');
 
-type Row = Tokens & { brandId: string | null; project: string; folder: string; sessionId: string; month: string; model: string; last: string };
+type Row = Tokens & { requestId:string|null; brandId: string | null; project: string; folder: string; sessionId: string; month: string; model: string; last: string };
 const docIdOf = (r: Row) => `cc-${r.sessionId}-${r.month}-${r.model}-${r.brandId ?? r.folder}`.replace(/[^\w.-]/g, '_').slice(0, 1400);
 
 function brandFor(folder: string, ids: string[]): string | null {
@@ -44,6 +44,18 @@ const jsonlIn = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
 
 const ids = (await db.collection('brands').get()).docs.filter((d) => d.get('kind') !== 'group').map((d) => d.id);
 const rows = new Map<string, Row>();
+const links = new Map<string,{brand:string;request:string}>();
+const home=process.env.BRAINDY_WORKER_DIR ?? join(homedir(),'braindy-worker');
+for(const path of [join(home,'orders.jsonl'),join(home,'pilot','usage.jsonl')]){
+  if(!existsSync(path)) continue;
+  for await(const line of createInterface({input:createReadStream(path)})){
+    try{
+      const x=JSON.parse(line);
+      if(typeof x.session==='string' && ids.includes(x.brand) && typeof x.request==='string' && /^[\w-]{1,128}$/.test(x.request))
+        links.set(x.session,{brand:x.brand,request:x.request});
+    }catch{ console.warn('Skipped invalid session link'); }
+  }
+}
 let lines = 0, bad = 0, files = 0;
 
 for (const project of readdirSync(ROOT)) {
@@ -66,11 +78,12 @@ for (const project of readdirSync(ROOT)) {
       } catch { bad++; }
     }
     for (const { model, usage, at, session, folder } of byMsg.values()) {
-      const brandId = brandFor(folder, ids);
+      const order=links.get(session);
+      const brandId = order?.brand ?? brandFor(folder, ids);
       const month = at.slice(0, 7) || 'unknown';
       const key = `${brandId ?? folder}|${session}|${month}|${model}`;
       const t = tokensOf(usage);
-      const r = rows.get(key) ?? { brandId, project, folder, sessionId: session, month, model, last: at, input: 0, output: 0, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0 };
+      const r = rows.get(key) ?? { requestId:order?.request ?? null, brandId, project, folder, sessionId: session, month, model, last: at, input: 0, output: 0, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0 };
       for (const k of ['input', 'output', 'cacheWrite5m', 'cacheWrite1h', 'cacheRead'] as const) r[k] += t[k];
       if (at > r.last) r.last = at;
       rows.set(key, r);
@@ -111,7 +124,7 @@ if (!dry) {
     batch.set(ref, {
       platform: 'claude', source: 'claude-code', model: r.model, input: r.input, output: r.output, cacheWrite5m: r.cacheWrite5m,
       cacheWrite1h: r.cacheWrite1h, cacheRead: r.cacheRead, usd: Math.round(claudeCost(r.model, r) * 1e6) / 1e6,
-      kind: 'session', mode: 'agency', project: r.folder, sessionId: r.sessionId, month: r.month, at,
+      requestId:r.requestId, kind: 'session', mode: 'agency', project: r.folder, sessionId: r.sessionId, month: r.month, at,
     });
     if (++n % 400 === 0) { await batch.commit(); batch = db.batch(); }
   }

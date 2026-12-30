@@ -31,7 +31,10 @@ export function HomeProduction({ items }: { items: ScopedRequest[] }) {
         <h2 className="h3" id="h-prod">{t('hg.prod')}</h2>
         <p className="t-sm t-mute">{t('hg.prodSub')}</p>
       </div>
-      {items.length === 0 && <div className="card t-mute">{t('hg.nothingProd')}</div>}
+      {items.length === 0 && (
+        // One line, no button: «Make a request» is already at the top of Home and in the menu (Plan UX IN3, 2026-12-06).
+        <p className="card t-mute">{t('hg.nothingProd')}</p>
+      )}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {items.slice(0, FIRST).map((r) => {
           const c = clock(r, now);

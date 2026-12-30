@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
+import { signInWithCustomToken } from 'firebase/auth';
+import { auth } from '../lib/firebase';
+import { useAuth } from '../auth/AuthProvider';
+import { PublicFile, showsInline } from '../requests/PublicFile';
 import { useI18n } from '../i18n/I18nProvider';
 import { LangToggle } from '../i18n/LangToggle';
 import { BrandMark } from '../brands/BrandMark';
 import { publicReviewApi, type PublicReview as Data } from '../review/api';
 import { VersionNotes } from '../requests/VersionNotes';
 import { Scan } from '../components/Scan';
+import { EditableTitle } from '../requests/EditableTitle';
 
 const BRAIN: Record<string, string> = { researcher: 'Researcher', marketer: 'Marketer', creator: 'Creator', builder: 'Builder' };
-const isImage = (t?: string) => !!t && t.startsWith('image/');
 
 /** Review by link (design 31): one delivery, one person, approve or ask for changes. No login. */
 export function PublicReview() {
@@ -21,6 +25,18 @@ export function PublicReview() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<'approved' | 'changes_requested' | null>(null);
   const [error, setError] = useState(false);
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const [entering, setEntering] = useState<'no' | 'trying' | 'failed'>('no');
+  const full = data ? `/requests/${data.requestId}?brand=${data.brandId}` : '';
+  // Signed in already: the full request, with the app around it (12-16: «no navigation, very odd on the iPhone»).
+  useEffect(() => { if (data && user) navigate(full, { replace: true }); }, [data, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Sent to their own WhatsApp: the link signs them in, so they do not log in every time.
+  useEffect(() => {
+    if (!data || user || loading || !data.canEnter || entering !== 'no') return;
+    setEntering('trying');
+    publicReviewApi.enter(token).then((ct) => signInWithCustomToken(auth, ct)).catch(() => setEntering('failed'));
+  }, [data, user, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     publicReviewApi.load(token).then(setData).catch((e: { status?: number }) => setFail(e.status === 410 ? 'expired' : 'not_found'));
@@ -43,7 +59,7 @@ export function PublicReview() {
   );
 
   if (fail) return shell(<div className="card col g8"><h1 className="h2">{t(fail === 'expired' ? 'rev.expired' : 'rev.notFound')}</h1><p className="t-mute">{t('rev.askNew')}</p></div>);
-  if (!data) return shell(<p className="t-mute" aria-busy="true">{t('common.loading')}…</p>);
+  if (!data || user || entering === 'trying') return shell(<p className="t-mute" aria-busy="true">{t(entering === 'trying' ? 'rev.entering' : 'common.loading')}…</p>);
 
   const until = new Date(data.expiresAt).toLocaleDateString(lang === 'es' ? 'es-CO' : 'en-US', { month: 'long', day: 'numeric' });
   const decided = done ?? (data.used ? data.version.approval?.state : null);
@@ -54,12 +70,13 @@ export function PublicReview() {
       <p className="t-xs t-mute" role="note">{t('rev.scope', { date: until })}</p>
       <div className="row g12"><span className="sel" style={{ border: 0, padding: 0, height: 'auto', background: 'none' }}><BrandMark brand={data.brand} /></span><span className="w7">{data.brand.name}</span></div>
       <div className="col g4">
-        <h1 className="h1">{data.request.title}</h1>
+        <EditableTitle brandId="" requestId={token} title={data.request.title} canEdit headingClass="h1"
+          onSave={async (title) => { await publicReviewApi.rename(token, title); setData((d) => d && { ...d, request: { ...d.request, title } }); }} />
         <p className="t-mute">{t('home.version', { n: data.version.n })} · {data.request.approvalLevel === 'nicolas' ? t('req.madeByReviewed') : t('req.madeBy', { brain })}</p>
       </div>
       <div className="col g12">
-        {data.version.files.map((f, i) => f.url && isImage(f.contentType)
-          ? <img key={i} src={f.url} alt={f.name} className="w-full rounded-2xl" style={{ background: '#fff' }} />
+        {data.version.files.map((f, i) => f.url && showsInline(f.contentType)
+          ? <div key={i} className="col g4"><PublicFile {...f} /><span className="t-xs t-mute truncate">{f.name}</span></div>
           : <a key={i} className="card row between g12" href={f.url ?? '#'} target="_blank" rel="noreferrer"><span className="w7 truncate">{f.name}</span><span className="t-sm">{t('rev.openFile')}</span></a>)}
       </div>
       {data.version.notes && <VersionNotes text={data.version.notes} />}
@@ -87,7 +104,8 @@ export function PublicReview() {
         </div>
       )}
       {error && <p className="t-sm" role="alert" style={{ color: 'var(--danger)' }}>{t('rev.decideError')}</p>}
-      <p className="t-xs t-mute">{t('rev.fullApp')} <a href="/login" className="w7">{t('rev.signIn')}</a></p>
+      <Link to="/login" state={{ from: full }} className="btn btn-secondary btn-block">{t('rev.signIn')}</Link>
+      <p className="t-xs t-mute">{t('rev.fullApp')}</p>
     </>
   );
 }

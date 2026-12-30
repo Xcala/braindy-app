@@ -7,16 +7,17 @@ import { z } from 'zod';
 import { db } from '../firebase.js';
 import { requireBrand } from './store.js';
 
-export const AD_PLATFORMS = ['meta', 'google', 'tiktok'] as const;
+export const AD_PLATFORMS = ['meta', 'google', 'tiktok', 'linkedin', 'microsoft', 'pinterest', 'chatgpt', 'x', 'snapchat', 'reddit', 'spotify', 'amazon'] as const;
 export const AD_DAILY_KEYS = ['spend', 'impressions', 'reach', 'clicks', 'results', 'convValue'] as const;
 export const AD_PERIODS = ['30', '90', 'month', 'lastMonth', '365'] as const;
 const CAMPAIGN_KEYS = ['spend', 'impressions', 'reach', 'clicks', 'results', 'convValue'] as const;
 const SALES_KEYS = ['sales', 'orders', 'customers', 'newCustomers', 'adSales', 'adOrders', 'adSpend', 'credits'] as const;
-const PROMO_KEYS = ['orders', 'sales', 'cost'] as const;
+// cost = net cost (after the portal credit); grossCost and credit when the portal shows them (2026-11-25, DoorDash like Estefanía's page).
+const PROMO_KEYS = ['orders', 'sales', 'cost', 'grossCost', 'credit'] as const;
 
 type Row = Record<string, number | string | null | undefined>;
 export interface AdInput { account?: string; currency?: string; daily: Row[]; campaigns?: Partial<Record<(typeof AD_PERIODS)[number], Row[]>> }
-export interface SalesInput { currency?: string; note?: string; months: Array<Row & { promos?: Row[] }> }
+export interface SalesInput { currency?: string; note?: string; months: Array<Row & { promos?: Row[]; insights?: string[]; costNotes?: string[] }> }
 
 const num = (v: unknown) => (v == null || v === '' || !isFinite(Number(v)) ? null : Math.round(Number(v) * 100) / 100);
 const str = (v: unknown, n: number) => String(v ?? '').slice(0, n);
@@ -46,8 +47,28 @@ export async function syncAdStats(brandId: string, platform: string, input: AdIn
   await ref.set({
     platform: p, account: str(input.account ?? prev.account, 60), currency: str(input.currency ?? prev.currency ?? 'USD', 3).toUpperCase(),
     daily, campaigns, source: 'metricool', updatedAt: FieldValue.serverTimestamp(),
+    ...(prev.outlook ? { outlook: prev.outlook } : {}),
   });
   return { days: daily.length, from: daily[0]?.d ?? '', to: daily.at(-1)?.d ?? '', periods: Object.keys(campaigns) };
+}
+
+export interface OutlookInput { metric: 'cpr' | 'cpc' | 'ctr'; label?: string; since?: string; acid: number; mid: number; best: number; note?: string; refs?: Array<{ name: string; low: number; high: number; source?: string }>; sources?: Array<{ title: string; url: string }> }
+
+/** Sets (or clears, with null) how a platform's campaign reads against its three scenarios and public industry references. The ads doc must exist. */
+export async function setAdOutlook(brandId: string, platform: string, o: OutlookInput | null) {
+  const ref = db.doc(`brands/${brandId}/adStats/${platform.toLowerCase()}`);
+  if (!(await ref.get()).exists) throw new Error('Primero sube los anuncios de esa plataforma (braindy_ad_stats_sync).');
+  if (!o) { await ref.update({ outlook: FieldValue.delete() }); return 'sin lectura'; }
+  const [acid, mid, best] = [num(o.acid), num(o.mid), num(o.best)];
+  if (acid == null || mid == null || best == null || acid === best || (mid - acid) * (best - mid) <= 0) throw new Error('Los tres escenarios deben ir en orden: ácido, medio, óptimo (el medio queda entre los otros dos).');
+  const since = /^\d{4}-\d{2}-\d{2}$/.test(o.since ?? '') ? o.since : '';
+  await ref.update({ outlook: {
+    metric: o.metric, label: str(o.label, 80), since, acid, mid, best, note: str(o.note, 500),
+    refs: (o.refs ?? []).filter((r) => r.name && num(r.low) != null && num(r.high) != null).slice(0, 8)
+      .map((r) => ({ name: str(r.name, 120), low: Math.min(num(r.low)!, num(r.high)!), high: Math.max(num(r.low)!, num(r.high)!), source: str(r.source, 240) })),
+    sources: (o.sources ?? []).filter((s) => s.title && /^https:\/\//.test(s.url ?? '')).slice(0, 20).map((s) => ({ title: str(s.title, 140), url: str(s.url, 400) })),
+  } });
+  return `ácido ${acid} · medio ${mid} · óptimo ${best}`;
 }
 
 /** Replaces one sales source's months (merged by month: a later report of the same month wins). */
@@ -61,11 +82,13 @@ export async function syncSalesStats(brandId: string, source: string, input: Sal
     const month = str(m.month, 7);
     if (!/^\d{4}-\d{2}$/.test(month)) continue;
     months.set(month, {
-      month, ...pick(m, SALES_KEYS), period: str(m.period, 60), note: str(m.note, 400),
-      promos: (m.promos ?? []).filter((x) => x.name).slice(0, 20).map((x) => ({ name: str(x.name, 120), dates: str(x.dates, 60), ...pick(x, PROMO_KEYS) })),
+      month, ...pick(m, SALES_KEYS), period: str(m.period, 60), note: str(m.note, 400), readAt: str(m.readAt, 40),
+      insights: (m.insights ?? []).slice(0, 6).map((x) => str(x, 300)).filter(Boolean),
+      costNotes: (m.costNotes ?? []).slice(0, 4).map((x) => str(x, 300)).filter(Boolean),
+      promos: (m.promos ?? []).filter((x) => x.name).slice(0, 20).map((x) => ({ name: str(x.name, 120), dates: str(x.dates, 60), kind: str(x.kind, 30), ...pick(x, PROMO_KEYS) })),
     });
   }
-  const list = [...months.values()].sort((a, b) => String(a.month).localeCompare(String(b.month))).slice(-36);
+  const list = [...months.values()].sort((a, b) => String(a.month).localeCompare(String(b.month))).slice(-120);
   await ref.set({
     source: id, currency: str(input.currency ?? prev.currency ?? 'USD', 3).toUpperCase(), note: str(input.note ?? prev.note, 400),
     months: list, updatedAt: FieldValue.serverTimestamp(),
@@ -100,6 +123,30 @@ export function registerAdTools(server: McpServer, app: string) {
     const r = await syncAdStats(brandId, platform, input as AdInput);
     return `${name} · anuncios ${platform}: ${r.days} días (${r.from} a ${r.to}) · campañas de ${r.periods.join(', ') || '—'}.\nVer: ${app}/report`;
   }));
+  server.registerTool('braindy_ad_outlook', {
+    title: 'Lectura de la campaña frente a escenarios y referentes',
+    description: 'Sets the card «Cómo va la campaña» in Results › Ads for one platform: the campaign\'s number since it started (cost per result, cost per click or click rate) placed on the three scenarios it was projected with '
+      + '(acid = tough, mid, best) and against public industry references (each a low–high range with its source). The app shows how many days it has run, warns that the first week is still learning, and always says it is a general read that commits nothing. '
+      + 'Money in the ad account\'s currency; ctr as a fraction (0.012 = 1.2%). References must be real published figures with their source and year; never invent them. Send clear=true to remove it. '
+      + 'Use when Nicolas says "pon los escenarios de la pauta", "compara la campaña con el mercado".',
+    inputSchema: {
+      brandId: z.string(),
+      platform: z.enum(AD_PLATFORMS),
+      clear: z.boolean().optional(),
+      metric: z.enum(['cpr', 'cpc', 'ctr']).optional(),
+      label: z.string().max(80).optional().describe('What the number is, in the brand language: "Costo por conversación de WhatsApp"'),
+      since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('First day of the campaign'),
+      acid: z.number().optional(), mid: z.number().optional(), best: z.number().optional(),
+      note: z.string().max(500).optional().describe('Two or three plain sentences reading the number, in the brand language'),
+      refs: z.array(z.object({ name: z.string(), low: z.number(), high: z.number(), source: z.string().optional() })).max(8).optional(),
+      sources: z.array(z.object({ title: z.string(), url: z.string().url() })).max(20).optional().describe('Every page consulted for the references (https), shown in a «Fuentes consultadas» dropdown'),
+    },
+  }, run(async ({ brandId, platform, clear, ...o }) => {
+    const name = await requireBrand(brandId);
+    if (!clear && (!o.metric || o.acid == null || o.mid == null || o.best == null)) throw new Error('Faltan metric, acid, mid y best.');
+    const r = await setAdOutlook(brandId, platform, clear ? null : (o as OutlookInput));
+    return `${name} · lectura de ${platform}: ${r}.\nVer: ${app}/report`;
+  }));
   server.registerTool('braindy_sales_stats_sync', {
     title: 'Subir las ventas de un portal (DoorDash…) a Braindy App',
     description: 'Saves a brand\'s sales by month from a sales or delivery portal (DoorDash, Uber Eats, Rappi, a store) into Results › Sales: '
@@ -110,8 +157,8 @@ export function registerAdTools(server: McpServer, app: string) {
       source: z.string().describe('doordash, ubereats, rappi, tienda…'),
       currency: z.string().optional(),
       note: z.string().optional().describe('Where the numbers come from, shown under them'),
-      months: z.array(ROW.and(z.object({ promos: z.array(ROW).max(20).optional() }))).max(36)
-        .describe('{ month: "YYYY-MM", period: "1 – 31 oct", sales, orders, customers, newCustomers, adSales, adOrders, adSpend, credits, note, promos: [{ name, dates, orders, sales, cost }] }'),
+      months: z.array(z.object({ promos: z.array(ROW).max(20).optional(), insights: z.array(z.string()).max(6).optional(), costNotes: z.array(z.string()).max(4).optional() }).catchall(z.union([z.number(), z.string(), z.null()]))).max(36)
+        .describe('{ month: "YYYY-MM", period: "1 – 31 oct", readAt: "2 nov 2026" (day the portal was read), sales, orders, customers, newCustomers, adSales, adOrders, adSpend (net, after credits), credits, note, costNotes: ["how each cost is made, one line each"], insights: ["up to 6 short conclusions, in the brand language"], promos: [{ name, kind (promo|sponsored|ad), dates, orders, sales, grossCost, credit, cost (net) }] }'),
     },
   }, run(async ({ brandId, source, ...input }) => {
     const name = await requireBrand(brandId);

@@ -5,14 +5,26 @@ import { accessesApi, signInOf, type Access } from './useAccesses';
 import { AppLogo } from './AppLogo';
 
 /** "US$ 15 / mes": a subscription price as people read it. */
-export function priceLabel(price: number, currency: string, period: 'month' | 'year' | undefined, t: (k: StringKey) => string, lang: string) {
+export function priceLabel(price: number, currency: string, period: 'month' | 'year' | 'usage' | 'once' | undefined, t: (k: StringKey) => string, lang: string) {
   const n = price.toLocaleString(lang === 'es' ? 'es-CO' : 'en-US', { maximumFractionDigits: currency === 'COP' ? 0 : 2 });
   const sym = currency === 'COP' ? '$' : currency === 'EUR' ? '€' : 'US$';
-  return `${sym} ${n}${currency === 'COP' ? ' COP' : ''} / ${t(period === 'year' ? 'acc.perYear' : 'acc.perMonth')}`;
+  return `${sym} ${n}${currency === 'COP' ? ' COP' : ''}${period === 'once' ? ` · ${t('acc.once')}` : period === 'usage' ? ` · ${t('acc.usage')}` : ` / ${t(period === 'year' ? 'acc.perYear' : 'acc.perMonth')}`}`;
 }
 
 const fmt = (s: number) => `0:${String(s).padStart(2, '0')}`;
 export const host = (url: string) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return url; } };
+
+/** The account each sign-in goes through: its logo and how it reads. */
+const OAUTH: Record<'google' | 'microsoft' | 'facebook', { domain: string; key: StringKey }> = {
+  google: { domain: 'google.com', key: 'ct.a.google' }, microsoft: { domain: 'outlook.com', key: 'acc.signInMicrosoft' }, facebook: { domain: 'facebook.com', key: 'ct.a.facebook' },
+};
+/** One line for phones: how you get in, or that the password is missing (audit C4). */
+export function HowLine({ a }: { a: Access }) {
+  const { t } = useI18n();
+  const s = signInOf(a);
+  if (s === 'password' && !a.hasSecret) return <span className="chip c-approve">{t('ct.a.missing')}</span>;
+  return <span className="t-xs t-mute truncate">{t(s === 'password' ? 'ct.a.pw' : s === 'none' ? 'ct.a.none' : OAUTH[s].key)}</span>;
+}
 
 /** A small copy button with "Copied" feedback. Copying a password is logged by the caller. */
 export function CopyBtn({ value, onCopied, label }: { value: string; onCopied?: () => void; label: string }) {
@@ -56,10 +68,9 @@ export function PasswordCell({ brandId, a, onEdit }: { brandId: string; a: Acces
   }
 
   const signIn = signInOf(a);
-  if (signIn !== 'password') {
-    return <span className="row g8 t-sm w7"><AppLogo name={signIn} domain={signIn === 'google' ? 'google.com' : 'outlook.com'} size={20} />{t(signIn === 'google' ? 'acc.signInGoogle' : 'acc.signInMicrosoft')}</span>;
-  }
-  if (!a.hasSecret) return <span className="row g8"><span className="chip c-approve">{t('acc.missing')}</span><button type="button" className="btn btn-secondary btn-sm" onClick={onEdit}>{t('acc.add')}</button></span>;
+  if (signIn === 'none') return <span className="t-sm t-mute">{t('ct.a.none')}</span>;
+  if (signIn !== 'password') return <span className="row g8 t-sm w7"><AppLogo name={signIn} domain={OAUTH[signIn].domain} size={20} />{t(OAUTH[signIn].key)}</span>;
+  if (!a.hasSecret) return <span className="row g8"><span className="chip c-approve">{t('ct.a.missing')}</span><button type="button" className="btn btn-secondary btn-sm" onClick={onEdit}>{t('acc.add')}</button></span>;
   return value ? (
     <span className="row g4 min-w-0">
       <span className="mono t-sm truncate" aria-live="polite">{value}</span>
@@ -93,8 +104,15 @@ export function PlanCell({ a }: { a: Access }) {
   const s = a.subscription;
   return s
     ? <span className="col min-w-0"><span className="t-sm w7 truncate">{s.plan || t('acc.subscription')}</span>
-      {s.price != null && <span className="t-xs t-mute truncate">{priceLabel(s.price, s.currency ?? 'USD', s.period, t, lang)}</span>}</span>
-    : <span className="t-sm t-mute">—</span>;
+      {s.price != null ? <span className="t-xs t-mute truncate">{priceLabel(s.price, s.currency ?? 'USD', s.period, t, lang)}</span> : s.period === 'usage' && <span className="t-xs t-mute truncate">{t('acc.usage')}</span>}
+      {a.payer && <PayerChip payer={a.payer} />}</span>
+    : a.payer ? <PayerChip payer={a.payer} /> : <span className="t-sm t-mute">—</span>;
+}
+
+/** Who pays the app: straight to the provider, or through Braindy. */
+export function PayerChip({ payer }: { payer: 'braindy' | 'client' }) {
+  const { t } = useI18n();
+  return <span className={`acc-payer is-${payer}`}>{t(payer === 'client' ? 'acc.payClient' : 'acc.payBraindy')}</span>;
 }
 
 /** Six dots to drag the app to another place; ↑ ↓ on the keyboard do the same. */
