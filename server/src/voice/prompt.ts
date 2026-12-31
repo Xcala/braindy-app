@@ -1,10 +1,16 @@
 // The instructions of a brand's voice agent. What Nicolas edits in Braindy (name, business, context) goes into fixed
 // rules: how to take reservations, what to do when a tool fails. Those are not editable, so a text change never breaks them.
+/** `reservas`: the phone host of a restaurant, with its reservation tools. `general`: any other job (onboarding, support), talk only. */
+export const KINDS = ['reservas', 'general'] as const;
+export type VoiceKind = (typeof KINDS)[number];
+
 export type VoiceSettings = {
   /** The name the agent says when it answers. */
   name: string;
   /** The business as it is said aloud ("Puerta del Sol"). */
   business: string;
+  /** What a general agent does ("guide new employees through their first week"). */
+  purpose: string;
   greetingEn: string;
   greetingEs: string;
   /** Facts the agent may use: address, hours, payments, policies. Plain text, one per line. */
@@ -15,7 +21,7 @@ export type VoiceSettings = {
   publicPhone: string;
 };
 
-export const LIMITS = { name: 40, business: 80, greetingEn: 300, greetingEs: 300, context: 8000, website: 120, publicPhone: 40 } as const;
+export const LIMITS = { name: 40, business: 80, purpose: 600, greetingEn: 300, greetingEs: 300, context: 8000, website: 120, publicPhone: 40 } as const;
 
 const clean = (v: unknown, max: number, lines = false) =>
   String(v ?? '').replace(lines ? /[\u0000-\u0009\u000B-\u001F]/g : /[\u0000-\u001F]/g, ' ')
@@ -23,16 +29,37 @@ const clean = (v: unknown, max: number, lines = false) =>
     .replace(/\{\{|\}\}/g, '').trim().slice(0, max);
 
 /** Cleans what the form sends; `missing` names the required fields that came empty. */
-export function readSettings(b: Record<string, unknown>): { settings: VoiceSettings; missing: string[] } {
+export function readSettings(b: Record<string, unknown>, kind: VoiceKind = 'reservas'): { settings: VoiceSettings; missing: string[] } {
   const settings: VoiceSettings = {
-    name: clean(b.name, LIMITS.name), business: clean(b.business, LIMITS.business),
+    name: clean(b.name, LIMITS.name), business: clean(b.business, LIMITS.business), purpose: clean(b.purpose, LIMITS.purpose, true),
     greetingEn: clean(b.greetingEn, LIMITS.greetingEn), greetingEs: clean(b.greetingEs, LIMITS.greetingEs),
     context: clean(b.context, LIMITS.context, true), website: clean(b.website, LIMITS.website), publicPhone: clean(b.publicPhone, LIMITS.publicPhone),
   };
-  return { settings, missing: (['name', 'business', 'greetingEn', 'greetingEs', 'context'] as const).filter((k) => !settings[k]) };
+  return { settings, missing: (['name', 'business', ...(kind === 'general' ? ['purpose'] as const : []), 'greetingEn', 'greetingEs', 'context'] as const).filter((k) => !settings[k]) };
 }
 
-export function buildPrompt(s: VoiceSettings): string {
+function generalPrompt(s: VoiceSettings): string {
+  return `# Role
+You are ${s.name}, a voice assistant of ${s.business}. Your job: ${s.purpose}
+You work only for ${s.business}. Stay on that job; if someone asks for something else, say kindly what you can help with. You are warm, brief and natural. Start in the language of your greeting, and switch to Spanish or English when the person does.
+
+The current date and time (Pacific time, California) is {{system__time}}.
+
+# Facts (use only these; never invent)
+${s.context}
+- For anything that is not here, search the knowledge base. If it is not there either, say you are not sure and that the team will confirm.
+
+# Limits
+- You only talk: you cannot save, send, book or change anything. Never say you did, and never promise that someone will call back.
+- Never ask for passwords, card numbers, bank details or ID numbers.
+
+# Style
+- One or two short sentences per turn. Ask one thing at a time. Never read out URLs letter by letter${s.website ? `; say "${s.website}"` : ''}.
+- When the person is done, thank them and end the call.`;
+}
+
+export function buildPrompt(s: VoiceSettings, kind: VoiceKind = 'reservas'): string {
+  if (kind === 'general') return generalPrompt(s);
   const form = s.website ? `offer the form on ${s.website}. For anything else, ask them to call back a little later.` : 'ask them to call back a little later.';
   return `# Role
 You are ${s.name}, the phone host of ${s.business}. You work only for ${s.business}: never take reservations or messages for, or give information about, any other restaurant. If the caller wants another restaurant, tell them kindly that they have reached ${s.business}. You take table reservations, changes, cancellations, late-arrival messages and event requests, and you answer questions about the restaurant. You are warm, brief and natural, like a great host on a busy night. Speak English by default; if the caller speaks Spanish, switch to Spanish and stay in it.

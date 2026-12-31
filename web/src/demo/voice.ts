@@ -13,6 +13,8 @@ export function demoVoice(p: string): [unknown, number?] {
   if (id) { const c = CALLS.find((x) => x.id === id); return c ? [c] : [{ error: 'not_found' }, 404]; }
   if (p.endsWith('/calls')) return [{ calls: CALLS.map(({ transcript: _t, ...c }) => c) }];
   if (!p.endsWith('/voice')) return [{ error: 'not_found' }, 404];
-  return [{ canEdit: false, agent: { active: true, phone: '+14085550100', settings: { name: 'Lucía', business: 'Aurora Café', greetingEn: '', greetingEs: '', context: '', website: '', publicPhone: '' } },
-    usage: [{ month: month(0), calls: 34, minutes: 58, included: 200, extra: 0 }, { month: month(1), calls: 41, minutes: 72, included: 200, extra: 0 }] }];
+  return [{ canEdit: false, plan: { status: 'active', cur: 'usd', price: 35, included: 40, extra: 0.5, canPay: true },
+    agents: [{ id: 'demo', kind: 'reservas', name: 'Lucía', purpose: '', active: true, phone: '+14085550100', calls: 14, minutes: 22 },
+      { id: 'demo-onboarding', kind: 'general', name: 'Mateo', purpose: 'Acompaña a los baristas nuevos en su primera semana.', active: true, phone: null, calls: 5, minutes: 9 }],
+    usage: [{ month: month(0), calls: 19, minutes: 31, included: 40, extra: 0 }, { month: month(1), calls: 26, minutes: 44, included: 40, extra: 4 }] }];
 }

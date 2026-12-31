@@ -46,7 +46,10 @@ Cada sitio verifica la cabecera `x-braindy-signature: t=<unix>,v1=<HMAC(clave de
 - Twilio: número US$1,15/mes más US$0,0085/min.
 - Medido el 31 dic 2026: una llamada de 164 s gastó 2.553 créditos, unos 934 por minuto. Las simulaciones también gastan (460–1.070 cada una).
 - Puerta del Sol: unas 14 llamadas y 26–30 min al mes.
-- Precio al cliente: el de «Hosting de tus agentes y apps» (US$199/mes con 200 minutos, aprobado el 16 dic 2026). El cobro no es automático todavía.
+- Precio al cliente: US$35/mes por marca (Nicolas, 31 dic 2026), con 40 minutos compartidos entre sus agentes y US$0,50 por minuto extra. Está en `server/src/voice/plan.ts` y en `AgentPricing` de la web.
+- Varios agentes por marca: cada uno tiene su tarjeta en Agentes y su página (`/agents/<id>`). Tipo `reservas` (teléfono, con herramientas) o `general` (onboarding, soporte: solo conversa).
+- Cobro: la marca activa el plan en Agentes con su tarjeta (Stripe). Al cerrar el mes, el cron diario cobra los minutos extra a esa tarjeta, una sola vez (`brands/<id>/voiceCharges/<mes>`). Una marca que no ha activado el plan no se cobra ni se suspende.
+- Si un cobro falla: aviso ese día, otro el día 7 y suspensión el día 15 (el número deja de contestar, el enlace se cierra y su gente no ve las llamadas). Al pagar todo vuelve solo. NicoMarca también puede suspender y reactivar a mano.
 
 ## Pendiente
-- Cobro automático del plan de voz y de los minutos extra.
+- Probar en el número real que ElevenLabs lo suelta al suspender y lo recupera al reactivar.

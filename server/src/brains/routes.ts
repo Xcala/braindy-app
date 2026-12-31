@@ -14,6 +14,7 @@ import { draftReport } from './report.js';
 import { watchCompetitors } from './watch.js';
 import { analyzeGroup } from './group.js';
 import { remindDueTomorrow } from '../dueReminders.js';
+import { voiceDaily } from '../voice/billing.js';
 import { hostingDunning } from '../sitePause.js';
 import { pushDueReminders } from '../help/reminders.js';
 import { checkInbox } from '../mail/inbound.js';
@@ -92,4 +93,4 @@ cron.post('/weekly', async (c) => {
 /** Daily: WhatsApp the brand the day before a request is due (once per due date). */
 /** Every 2 minutes: emails to the requests address become requests or comments (mail/inbound.ts). */
 cron.post('/mail', async (c) => c.json({ ok: true, ...(await checkInbox()) }));
-cron.post('/daily', async (c) => c.json({ ok: true, ...(await billingDaily().catch((e) => ({ billingError: String(e).slice(0, 80) }))), ...(await remindDueTomorrow()), hosting: await hostingDunning(), ...(await pushDueReminders()), ...(await pushLaneDigest().catch(() => ({ laneDigest: 0 }))) }));
+cron.post('/daily', async (c) => c.json({ ok: true, ...(await billingDaily().catch((e) => ({ billingError: String(e).slice(0, 80) }))), ...(await remindDueTomorrow()), hosting: await hostingDunning(), voice: await voiceDaily().catch((e) => ({ error: String(e).slice(0, 80) })), ...(await pushDueReminders()), ...(await pushLaneDigest().catch(() => ({ laneDigest: 0 }))) }));

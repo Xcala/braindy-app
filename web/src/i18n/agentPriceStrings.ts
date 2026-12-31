@@ -7,7 +7,7 @@ export const agentPriceEn = {
   'ap.micro': 'Microapp', 'ap.microEx': 'Calculator, landing, form',
   'ap.app': 'Web app', 'ap.appEx': 'Users, database, panel',
   'ap.chat': 'Chat agent', 'ap.chatEx': 'WhatsApp or web',
-  'ap.voice': 'Voice agent', 'ap.voiceEx': 'Calls in and out, 200 minutes included',
+  'ap.voice': 'Voice agent', 'ap.voiceEx': '40 minutes included, then US$0.50 a minute',
   'ap.mMicro': 'US$15–25 a month for hosting alone (Webflow, Wix)',
   'ap.mApp': 'US$25–50 a month for servers, without upkeep (Vercel, Firebase + a developer)',
   'ap.mChat': 'Wati US$49–299, Respond.io from US$159: you build and run it',
@@ -17,7 +17,7 @@ export const agentPriceEn = {
   'ap.dChat': 'Built, trained on your brand and looked after by NickMark',
   'ap.dVoice': 'Built with your voice and script, looked after by NickMark',
   'ap.month': 'a month',
-  'ap.extra': 'Minutes or conversations beyond the plan come out of your credits.',
+  'ap.extra': 'Extra voice minutes are charged to the plan’s card when the month closes. Extra conversations come out of your credits.',
 } as const;
 
 export const agentPriceEs: Record<keyof typeof agentPriceEn, string> = {
@@ -28,7 +28,7 @@ export const agentPriceEs: Record<keyof typeof agentPriceEn, string> = {
   'ap.micro': 'Microapp', 'ap.microEx': 'Calculadora, landing, formulario',
   'ap.app': 'App web', 'ap.appEx': 'Usuarios, base de datos, panel',
   'ap.chat': 'Agente de chat', 'ap.chatEx': 'WhatsApp o web',
-  'ap.voice': 'Agente de voz', 'ap.voiceEx': 'Llamadas entrantes y salientes, 200 minutos incluidos',
+  'ap.voice': 'Agente de voz', 'ap.voiceEx': '40 minutos incluidos; después, US$0,50 por minuto',
   'ap.mMicro': 'US$15–25 al mes solo por el hosting (Webflow, Wix)',
   'ap.mApp': 'US$25–50 al mes de servidores, sin mantenimiento (Vercel, Firebase + un desarrollador)',
   'ap.mChat': 'Wati US$49–299, Respond.io desde US$159: lo armas y lo operas tú',
@@ -38,5 +38,5 @@ export const agentPriceEs: Record<keyof typeof agentPriceEn, string> = {
   'ap.dChat': 'Hecho, entrenado con tu marca y cuidado por NicoMarca',
   'ap.dVoice': 'Hecho con tu voz y tu guion, cuidado por NicoMarca',
   'ap.month': 'al mes',
-  'ap.extra': 'Los minutos o conversaciones de más se descuentan de tus créditos.',
+  'ap.extra': 'Los minutos extra de voz se cobran a la tarjeta del plan al cerrar el mes. Las conversaciones de más se descuentan de tus créditos.',
 };
