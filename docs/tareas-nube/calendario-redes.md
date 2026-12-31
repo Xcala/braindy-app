@@ -1,4 +1,4 @@
-# Cloud task: social calendar and results → Braindy App (daily 6:09 am Los Angeles)
+# Cloud task: social calendar and results → Braindy App (daily 5:09 am Los Angeles)
 
 You run in the cloud with a copy of the Xcala/braindy-app repository and the claude.ai connectors Metricool and Braindy. You cannot reach any computer. Do not change, commit or push anything in the repository.
 
@@ -53,7 +53,7 @@ Steps:
         - thumb: videoThumbnailUrl, if present.
    c. If a week has no posts, still call braindy_social_calendar_sync with an empty posts list, so deleted posts disappear. Several empty weeks in a row go in one call that covers all their dates.
 
-PART 2: Results (every Metricool brand: Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, Braindy 7483838 → braindy, GLC 9368099 → caobos; a new Metricool brand is included only after Nicolas turns Results on for it)
+PART 2: Results (every Metricool brand: Quimiolab 6032280 → quimiolab, Milohas 6370556 → milohas, Revista Level 7475921 → revista-level, Braindy 7483838 → braindy, GLC 9368099 → caobos, Puerta del Sol 9176113 → puerta-del-sol, Hacienda 9176125 → hacienda-parrilla-bar, Casa en el Aire 9176120 → casa-en-el-aire; a new Metricool brand is included only after Nicolas turns Results on for it)
 
 Reference: docs/tareas-nube/metricool-ref/fields.json maps each network's Metricool field ids (IGEV*, FBEV*, LIEV*, YTEV*, plus the posts connectors) to the keys Braindy uses. The scripts normalize.js and normalize-quimiolab.js in the same folder show how each network's rows were turned into those keys on 2026-11-05. Do not use fields marked Deprecated.
 
@@ -62,6 +62,10 @@ Networks:
 - Milohas: instagram, facebook.
 - Revista Level: instagram, facebook, linkedin, tiktok, youtube (not the website).
 - Caobos (GLC): instagram, facebook.
+- Puerta del Sol: instagram, tiktok, gmb.
+- Hacienda: instagram, tiktok, youtube, gmb.
+- Casa en el Aire: tiktok (Google Business Profile returned only zeros on 2026-12-30; add it as network gmb once it has data).
+- For gmb: views = GMEV18 + GMEV19, clicks and interactions = GMEV21 + GMEV22 + GMEV23. For these three restaurants leave out a key when its value is null; do not send null, because it would erase a stored number.
 - Braindy: linkedin (Google Business Profile returned only zeros on 2026-11-05; add it as network gmb once it has data).
 For tiktok and Google Business Profile, the field ids are in docs/tareas-nube/metricool-ref/fields-level-braindy.md.
 

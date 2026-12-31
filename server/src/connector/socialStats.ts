@@ -19,7 +19,8 @@ export interface StatsInput {
 }
 
 const num = (v: unknown) => (v == null || v === '' || !isFinite(Number(v)) ? null : Math.round(Number(v) * 100) / 100);
-const httpsUrl = (u: unknown) => (typeof u === 'string' && /^https:\/\//i.test(u) ? u.slice(0, 600) : '');
+/** Instagram's signed image links run past 700 characters and stop working when cut, so a link that is too long is left out whole. */
+const httpsUrl = (u: unknown) => (typeof u === 'string' && u.length <= 2000 && /^https:\/\//i.test(u) ? u : '');
 const str = (v: unknown, n: number) => String(v ?? '').slice(0, n);
 
 /** Replaces one network's stats. Days merge with what is stored (a later sync of a short range keeps older days). */
