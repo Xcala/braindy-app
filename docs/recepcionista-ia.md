@@ -49,5 +49,4 @@ Cada sitio verifica la cabecera `x-braindy-signature: t=<unix>,v1=<HMAC(clave de
 - Precio al cliente: el de «Hosting de tus agentes y apps» (US$199/mes con 200 minutos, aprobado el 16 dic 2026). El cobro no es automático todavía.
 
 ## Pendiente
-- Publicar: secreto `elevenlabs-api-key`, desplegar API y web, y correr `voice-seed-puerta-del-sol.ts --write`.
 - Cobro automático del plan de voz y de los minutos extra.
