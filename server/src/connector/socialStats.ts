@@ -3,6 +3,7 @@
 // Shown in Results only for brands where NickMark switched Results on (brands/{id}.resultsOn).
 import { FieldValue } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
+import { isOwnThumb, keepThumbs } from './socialThumbs.js';
 
 export const STAT_NETWORKS = ['instagram', 'facebook', 'linkedin', 'youtube', 'tiktok', 'twitter', 'threads', 'pinterest', 'gmb'] as const;
 /** Daily keys the app knows how to show; anything else is dropped. */
@@ -39,15 +40,18 @@ export async function syncSocialStats(brandId: string, network: string, input: S
   }
   const daily = [...days.values()].sort((a, b) => String(a.d).localeCompare(String(b.d))).slice(-1100);
   const posts = new Map<string, Record<string, unknown>>((prev.posts ?? []).map((p: { id: string }) => [p.id, p]));
+  const sent = new Map<string, Record<string, unknown>>();
   for (const p of input.posts ?? []) {
     const id = str(p.id, 80).replace(/[^\w:.-]/g, '');
     if (!id) continue;
     // A sync that leaves out the image or the link keeps the ones already stored (a sync without them wiped 81 thumbnails on 2026-12-26).
     const was = posts.get(id);
-    const clean: Record<string, unknown> = { id, date: str(p.date, 25), type: str(p.type, 20).toLowerCase(), text: str(p.text, 280), image: httpsUrl(p.image) || (was?.image ?? ''), url: httpsUrl(p.url) || (was?.url ?? '') };
+    const clean: Record<string, unknown> = { id, date: str(p.date, 25), type: str(p.type, 20).toLowerCase(), text: str(p.text, 280), image: isOwnThumb(was?.image) ? was!.image : httpsUrl(p.image) || (was?.image ?? ''), url: httpsUrl(p.url) || (was?.url ?? '') };
     for (const k of POST_KEYS) clean[k] = num(p[k]);
     posts.set(id, clean);
+    sent.set(id, clean);
   }
+  await keepThumbs(brandId, net, [...sent.values()]);
   const postList = [...posts.values()].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 600);
   const top = (l?: Array<{ name: string; n: number }>) => (l ?? []).filter((x) => x.name).map((x) => ({ name: str(x.name, 60), n: num(x.n) ?? 0 })).sort((a, b) => b.n - a.n).slice(0, 15);
   const audience = input.audience ? {
