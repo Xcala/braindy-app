@@ -56,14 +56,16 @@ export function SubNav() {
 }
 
 /** Whether a page has content: research needs studies or market maps, apps an app, the visual identity logos, colors, type
- *  or concept images, documents a pinned file, the calendar a social post. The rest always count. */
+ *  or concept images, documents a pinned file, the calendar a social post or a linked Metricool account. The rest always count. */
 export function useFilled() {
-  const brandId = useBrands().current?.id;
+  const { current } = useBrands();
+  const brandId = current?.id;
   const apps = useBrandLinks(brandId, 'apps');
   const research = useBrandLinks(brandId, 'research');
   const agents = useBrandLinks(brandId, 'agents');
   const legacy = useLegacyAssets(brandId);
-  const social = useHasSocial(brandId);
+  const hasPosts = useHasSocial(brandId);
+  const social = hasPosts || !!current?.socialLinked;
   const pauta = useHasPauta(brandId);
   const maps = legacy.some((a) => a.type === 'marketmap');
   const id = (useBrandDoc(brandId, 'context/identity').data ?? {}) as Record<string, unknown[] | object | undefined>;

@@ -27,7 +27,7 @@ export function useSocialPosts(brandId: string | undefined, from: Date, to: Date
   return { posts, loading };
 }
 
-/** Whether the brand has any post at all (the menu shows Calendar only then, except to the admin). */
+/** Whether the brand has any post at all (the menu shows Calendar then, or when the brand is linked to Metricool). */
 export function useHasSocial(brandId: string | undefined) {
   const [has, setHas] = useState(false);
   useEffect(() => {

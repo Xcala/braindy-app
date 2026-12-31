@@ -29,6 +29,8 @@ export interface Brand {
   coverUrl: string | null;
   /** Networks connected in Metricool (instagram, facebook, tiktok…): «Publish / schedule» shows them. Empty = not connected. */
   socialNetworks: string[];
+  /** The brand is linked to its Metricool account: the social calendar shows in the menu even before the first post. */
+  socialLinked: boolean;
 }
 
 /** contract = step 1 (rules of the game), kickoff = step 2, brief → firstDelivery = step 3 (strategy and training). */
@@ -61,6 +63,7 @@ const toBrand = (id: string, d: Record<string, unknown>): Brand => ({
   previousNames: Array.isArray(d.previousNames) ? (d.previousNames as string[]) : [],
   coverUrl: typeof d.coverUrl === 'string' && d.coverUrl ? d.coverUrl : null,
   socialNetworks: d.metricoolBrand && Array.isArray(d.metricoolNetworks) ? (d.metricoolNetworks as string[]) : [],
+  socialLinked: !!d.metricoolBrand,
 });
 
 const toOnboarding = (o?: Record<string, unknown>): Onboarding | null => o?.step ? {
