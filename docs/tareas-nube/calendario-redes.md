@@ -17,7 +17,7 @@ How to work (the volume is normal, and it fits):
 - Work one brand at a time, and save each network or week in Braindy before you read the next one.
 - When a Metricool result is saved to a file because it is large, convert it with a short script (compact JSON, without null values), print it in pieces of about 15 posts and send each piece.
 - For results, sending pieces is safe: posts are added by id. For the calendar, one call must carry every post of its dates, so if a week is large, split the dates into shorter ranges and never the list of one range.
-- **Never leave out image or url in a results post.** Braindy replaces the whole post, so a missing image deletes the thumbnail that clients see (it happened on 2026-12-26). Always request the image field from Metricool (IGPO, IGRE, FBPO, FBRE, LIPO07, YTVP03 and TKPO; the exact ids are in the normalize files) and copy it complete. If Metricool has an image for a post and you cannot send it, do not send that post.
+- **Never leave out image or url in a results post.** Braindy replaces the whole post, so a missing image deletes the thumbnail that clients see (it happened on 2026-12-26). Always request the image field from Metricool (IGPO, IGRE, FBPO, FBRE, LIPO07, YTVP03 and TKPO; the exact ids are in the normalize files) and copy it complete. If Metricool has an image for a post and you cannot send it, do not send that post. Send each image link exactly as Metricool gives it, whole (they run past 700 characters): since 2026-12-30 Braindy opens it once, keeps its own copy and never needs it again, and a cut link gives an empty picture.
 - If a call fails, repeat it once. If it fails again, continue with the next one and name it in the report.
 - Order: Part 3, Part 2b, Part 1, Part 2.
 
