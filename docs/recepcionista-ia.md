@@ -12,13 +12,13 @@ Llamada → ElevenLabs (agente de la marca)
   │             Puerta del Sol: /api/form → Firestore `envios` + los mismos correos de Resend
   └─ al colgar: webhook post-call → braindy-api POST /webhooks/voice/post-call (firma ElevenLabs-Signature)
        → resumen, duración, número, transcripción y datos en brands/{brandId}/calls/{conversationId}
-App: GET /v1/brands/:brandId/calls y /calls/:callId (miembros de la marca)
+App: /v1/brands/:brandId/voice (ajustes, número y minutos) y /calls, /calls/:callId, /calls/:callId/audio (miembros con la sección Apps)
 ```
 
-- **Código:** `server/src/voice/` (`config.ts`, `tools.ts`, `history.ts`).
+- **Código:** `server/src/voice/` (`config.ts`, `tools.ts`, `history.ts`, `settings.ts`, `prompt.ts`, `elevenlabs.ts`, `usage.ts`). Pantalla: `web/src/voice/` dentro de Mi marca › Agentes. Prueba completa: `npm run test:voice`.
 - **Scripts:** `voice-agent-register.ts` registra un agente, `voice-site-key.ts` saca la clave de un sitio y `voice-import-dapta.ts` importa el historial de Dapta.
 - **Firestore (braindy-app):**
-  - `voiceAgents/{agentId}` = `{brandId, forwardUrl, active}`.
+  - `voiceAgents/{agentId}` = `{brandId, forwardUrl, active, settings, phone, includedMin}`.
   - `brands/{brandId}.voiceAgent` = `{agentId, active, channels}`.
   - `brands/{brandId}/calls/*`: llamadas, con `source` igual a `elevenlabs` o `dapta`.
 
@@ -28,24 +28,26 @@ App: GET /v1/brands/:brandId/calls y /calls/:callId (miembros de la marca)
 | `VOICE_TOOL_KEY` | `voice-tool-key` | Lo mandan las herramientas de ElevenLabs. El mismo valor vive en el secreto de ElevenLabs `braindy-voice-tool-key`. |
 | `ELEVENLABS_WEBHOOK_SECRET` | `elevenlabs-webhook-secret` | Firma del webhook post-call. ElevenLabs lo muestra una vez al crear el webhook. |
 | `VOICE_FORWARD_SECRET` | `voice-forward-secret` | Clave maestra. Cada sitio recibe solo su clave derivada, HMAC(maestra, `site:<brandId>`), y por eso la clave de un sitio no sirve para otro. |
+| `ELEVENLABS_API_KEY` | `elevenlabs-api-key` | Con ella Braindy crea y cambia agentes, asigna números y trae grabaciones. Sin ella, Agentes muestra llamadas y minutos, pero no deja guardar. |
 
 Cada sitio verifica la cabecera `x-braindy-signature: t=<unix>,v1=<HMAC(clave del sitio, "t.cuerpo")>`, que vale 5 minutos. Puerta del Sol guarda su clave como `BRAINDY_VOZ_KEY` en el Secret Manager de `puertadelsol-web`.
 
 ## Activar un cliente nuevo
-1. **Agente:** duplicar el agente plantilla de Puerta del Sol y cambiar prompt, voz, base de conocimiento (`llms-full.txt` del sitio) y zona horaria.
-2. **Registro:** `npx tsx server/scripts/voice-agent-register.ts <agentId> <brandId> <https://sitio/api/form>`.
+1. **Agente:** en Braindy, elegir la marca › Mi marca › Agentes › Crear agente. Copia voz y herramientas del agente de Puerta del Sol, con las palabras de la marca nueva y sin su base de conocimiento.
+2. **Reglas fijas:** cómo toma reservas y qué hace si algo falla vive en `server/src/voice/prompt.ts`, igual para todas las marcas. Guardar desde Braindy reescribe las instrucciones completas: no editar el texto directamente en ElevenLabs.
 3. **Sitio:**
    - Su función de formulario acepta la firma de Braindy. Copiar `firmaBraindy` y `TIPOS_TELEFONO` de `puertadelsol-web/functions/index.js`.
    - Cargar su clave con `voice-site-key.ts` y `--data-file`. Borrar el archivo después.
-4. **Número:** comprar en Twilio, en la subcuenta del cliente, e importarlo en ElevenLabs asignado al agente. El cliente desvía su teléfono a ese número.
+4. **Número:** comprar en Twilio, en la subcuenta del cliente, e importarlo en ElevenLabs. Luego se elige en Agentes › Ajustes › Número que contesta. El cliente desvía su teléfono a ese número.
 5. **WhatsApp y SMS:** cuenta de WhatsApp Business del cliente y registro A2P 10DLC para SMS. Ver los costos en el triage.
 
 ## Costos de referencia (nov 2026)
 - ElevenLabs: US$0,08/min más el LLM (centavos). Plan Starter US$6/mes; Creator US$22/mes si hay varios clientes.
 - Twilio: número US$1,15/mes más US$0,0085/min.
-- Puerta del Sol: unas 14 llamadas y 30 min al mes, ≈ US$8–12/mes.
-- Precio sugerido al cliente: US$39–59/mes.
+- Medido el 31 dic 2026: una llamada de 164 s gastó 2.553 créditos, unos 934 por minuto. Las simulaciones también gastan (460–1.070 cada una).
+- Puerta del Sol: unas 14 llamadas y 26–30 min al mes.
+- Precio al cliente: el de «Hosting de tus agentes y apps» (US$199/mes con 200 minutos, aprobado el 16 dic 2026). El cobro no es automático todavía.
 
 ## Pendiente
-- Pantalla «Recepcionista IA» en la app: activar, ver llamadas y escuchar grabaciones.
-- Alta automática de agente y número desde la app.
+- Publicar: secreto `elevenlabs-api-key`, desplegar API y web, y correr `voice-seed-puerta-del-sol.ts --write`.
+- Cobro automático del plan de voz y de los minutos extra.
