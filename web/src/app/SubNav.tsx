@@ -70,6 +70,6 @@ export function useFilled() {
   const maps = legacy.some((a) => a.type === 'marketmap');
   const id = (useBrandDoc(brandId, 'context/identity').data ?? {}) as Record<string, unknown[] | object | undefined>;
   const has = (k: string) => Array.isArray(id[k]) ? (id[k] as unknown[]).length > 0 : !!id[k];
-  return (to: string) => (to === '/apps' ? apps.links.length > 0 : to === '/agents' ? agents.links.length > 0 : to === '/calendar' ? social : to === '/pauta' ? pauta : to === '/research' ? research.links.length > 0 || maps
+  return (to: string) => (to === '/apps' ? apps.links.length > 0 : to === '/agents' ? agents.links.length > 0 || !!current?.hasVoice : to === '/calendar' ? social : to === '/pauta' ? pauta : to === '/research' ? research.links.length > 0 || maps
     : to === '/brand/visual' ? true : to === '/brand/docs' ? has('documents') : true);
 }

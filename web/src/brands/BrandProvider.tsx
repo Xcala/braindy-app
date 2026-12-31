@@ -31,6 +31,8 @@ export interface Brand {
   socialNetworks: string[];
   /** The brand is linked to its Metricool account: the social calendar shows in the menu even before the first post. */
   socialLinked: boolean;
+  /** The brand has a voice agent (Agents shows it, with its calls). */
+  hasVoice: boolean;
 }
 
 /** contract = step 1 (rules of the game), kickoff = step 2, brief → firstDelivery = step 3 (strategy and training). */
@@ -64,6 +66,7 @@ const toBrand = (id: string, d: Record<string, unknown>): Brand => ({
   coverUrl: typeof d.coverUrl === 'string' && d.coverUrl ? d.coverUrl : null,
   socialNetworks: d.metricoolBrand && Array.isArray(d.metricoolNetworks) ? (d.metricoolNetworks as string[]) : [],
   socialLinked: !!d.metricoolBrand,
+  hasVoice: !!(d.voiceAgent as { agentId?: string } | undefined)?.agentId,
 });
 
 const toOnboarding = (o?: Record<string, unknown>): Onboarding | null => o?.step ? {

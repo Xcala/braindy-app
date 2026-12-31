@@ -6,6 +6,7 @@
 //                        cannot sign requests for another site.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { db } from '../firebase.js';
+import type { VoiceSettings } from './prompt.js';
 
 export const TOOL_KEY = process.env.VOICE_TOOL_KEY?.trim();
 export const WEBHOOK_SECRET = process.env.ELEVENLABS_WEBHOOK_SECRET?.trim();
@@ -19,6 +20,12 @@ export type VoiceAgent = {
   /** The client site's form endpoint (e.g. https://www.puertadelsol.us/api/form). Empty = keep only in Braindy. */
   forwardUrl?: string;
   active?: boolean;
+  /** What Nicolas edits in Braindy › Agents (voice/prompt.ts turns it into the agent's instructions). */
+  settings?: VoiceSettings;
+  /** The number it answers, as last assigned from Braindy. */
+  phone?: { id: string; number: string } | null;
+  /** Minutes a month its plan includes (default in voice/usage.ts). */
+  includedMin?: number;
 };
 
 const cache = new Map<string, { at: number; v: VoiceAgent | null }>();
@@ -31,6 +38,9 @@ export async function agentConfig(agentId: string): Promise<VoiceAgent | null> {
   cache.set(agentId, { at: Date.now(), v });
   return v;
 }
+
+/** After a change from Braindy, this instance stops using the old copy. */
+export const forgetAgent = (agentId: string) => { cache.delete(agentId); };
 
 /** Per-site key: HMAC(master, brandId). Printed once by scripts/voice-site-key.ts and stored in the site's secrets. */
 export function siteKey(brandId: string): string | null {

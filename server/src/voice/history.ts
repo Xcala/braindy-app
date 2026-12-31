@@ -7,6 +7,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 import { brandAccess } from '../access.js';
 import type { AuthEnv } from '../auth.js';
+import { VoiceError, recording } from './elevenlabs.js';
 import { WEBHOOK_SECRET, agentConfig, same } from './config.js';
 
 function signatureOk(raw: string, header: string | undefined): boolean {
@@ -69,22 +70,48 @@ voiceWebhook.post('/voice/post-call', async (c) => {
 /** The brand's calls, newest first (no transcript in the list; open one call for it). */
 export const voiceCalls = new Hono<AuthEnv>();
 
+/** Calls carry guests' names and phones: only people with the Apps section open. What a call cost us is for NickMark. */
+async function reader(uid: string, brandId: string) {
+  const a = await brandAccess(uid, brandId);
+  return a.member && a.sections.includes('apps') ? a : null;
+}
+const shown = (v: FirebaseFirestore.DocumentData, admin: boolean) => {
+  const { cost, ...rest } = v;
+  return { ...rest, ...(admin ? { cost: cost ?? null } : {}), startedAt: (v.startedAt as Timestamp | undefined)?.toMillis?.() ?? null };
+};
+
 voiceCalls.get('/brands/:brandId/calls', async (c) => {
   const brandId = c.req.param('brandId');
-  if (!(await brandAccess(c.get('user').uid, brandId)).member) return c.json({ error: 'forbidden' }, 403);
-  const limit = Math.min(Number(c.req.query('limit')) || 50, 200);
+  const who = await reader(c.get('user').uid, brandId);
+  if (!who) return c.json({ error: 'forbidden' }, 403);
+  const limit = Math.min(Math.max(1, Math.floor(Number(c.req.query('limit')) || 50)), 200);
   const snap = await db.collection(`brands/${brandId}/calls`).orderBy('startedAt', 'desc').limit(limit).get();
   return c.json({ calls: snap.docs.map((s) => {
     const { transcript: _t, ...rest } = s.data();
-    return { id: s.id, ...rest, startedAt: (rest.startedAt as Timestamp | undefined)?.toMillis?.() ?? null };
+    return { id: s.id, ...shown(rest, who.admin) };
   }) });
 });
 
 voiceCalls.get('/brands/:brandId/calls/:callId', async (c) => {
   const { brandId, callId } = c.req.param();
-  if (!(await brandAccess(c.get('user').uid, brandId)).member) return c.json({ error: 'forbidden' }, 403);
+  const who = await reader(c.get('user').uid, brandId);
+  if (!who) return c.json({ error: 'forbidden' }, 403);
   const s = await db.doc(`brands/${brandId}/calls/${callId}`).get();
   if (!s.exists) return c.json({ error: 'not_found' }, 404);
-  const v = s.data()!;
-  return c.json({ id: s.id, ...v, startedAt: (v.startedAt as Timestamp | undefined)?.toMillis?.() ?? null });
+  return c.json({ id: s.id, ...shown(s.data()!, who.admin) });
+});
+
+/** The recording. The call must be in this brand: a conversation id of another brand gives nothing. */
+voiceCalls.get('/brands/:brandId/calls/:callId/audio', async (c) => {
+  const { brandId, callId } = c.req.param();
+  if (!(await reader(c.get('user').uid, brandId))) return c.json({ error: 'forbidden' }, 403);
+  const s = await db.doc(`brands/${brandId}/calls/${callId}`).get();
+  if (!s.exists || s.get('source') !== 'elevenlabs') return c.json({ error: 'not_found' }, 404);
+  try {
+    const res = await recording(callId);
+    return new Response(res.body, { headers: { 'Content-Type': res.headers.get('content-type') ?? 'audio/mpeg', 'Cache-Control': 'private, no-store' } });
+  } catch (e) {
+    if (e instanceof VoiceError) return c.json({ error: e.code }, e.status === 404 ? 404 : 502);
+    throw e;
+  }
 });
