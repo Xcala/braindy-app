@@ -6,7 +6,8 @@ import { normalizePhone, sendTemplate, waMeLink } from './whatsapp.js';
 
 const PUBLIC_BASE = process.env.PUBLIC_BASE_URL ?? 'https://braindy-app-staging.web.app';
 export type NoticeKind = 'contract_ready' | 'contract_signed' | 'welcome' | 'brain_ready' | 'session_confirmed' | 'brain_signed' | 'live' | 'due_tomorrow'
-  | 'hosting_failed' | 'hosting_pause_soon' | 'hosting_paused' | 'hosting_resumed';
+  | 'hosting_failed' | 'hosting_pause_soon' | 'hosting_paused' | 'hosting_resumed'
+  | 'voice_failed' | 'voice_pause_soon' | 'voice_paused' | 'voice_resumed';
 
 // Template name in Meta → body text (ES / EN) used for the wa.me fallback. {name} = brand, {when} = session (or the request title for due_tomorrow).
 const TEMPLATES: Record<NoticeKind, { template: string; path: string; es: string; en: string }> = {
@@ -21,6 +22,10 @@ const TEMPLATES: Record<NoticeKind, { template: string; path: string; es: string
   hosting_pause_soon: { template: 'hosting_pause_soon', path: '/plan', es: '{name}: el hosting de tu sitio sigue pendiente. Si no se paga, el sitio se pausa en 8 días. Págalo aquí:', en: '{name}: your site hosting is still unpaid. If it is not paid, the site pauses in 8 days. Pay here:' },
   hosting_paused: { template: 'hosting_site_paused', path: '/plan', es: '{name}: pausamos tu sitio web por el pago pendiente. No se borró nada: vuelve solo en minutos cuando pagues aquí:', en: '{name}: we paused your website for the unpaid hosting. Nothing was deleted: it comes back in minutes once you pay here:' },
   hosting_resumed: { template: 'hosting_site_resumed', path: '/plan', es: '{name}: recibimos tu pago. Tu sitio web está en línea otra vez:', en: '{name}: we got your payment. Your website is online again:' },
+  voice_failed: { template: 'voice_payment_failed', path: '/agents', es: '{name}: no pudimos cobrar tu agente de voz. Revisa tu tarjeta aquí; el agente sigue contestando:', en: '{name}: we could not charge your voice agent. Check your card here; the agent keeps answering:' },
+  voice_pause_soon: { template: 'voice_pause_soon', path: '/agents', es: '{name}: tu agente de voz sigue pendiente de pago. Si no se paga, deja de contestar en 8 días. Págalo aquí:', en: '{name}: your voice agent is still unpaid. If it is not paid, it stops answering in 8 days. Pay here:' },
+  voice_paused: { template: 'voice_agent_paused', path: '/agents', es: '{name}: tu agente de voz dejó de contestar por el pago pendiente. Quita el desvío de tu teléfono o paga aquí para que vuelva solo:', en: '{name}: your voice agent stopped answering because of the unpaid bill. Turn off call forwarding on your phone, or pay here and it comes back on its own:' },
+  voice_resumed: { template: 'voice_agent_resumed', path: '/agents', es: '{name}: recibimos tu pago. Tu agente de voz ya contesta otra vez:', en: '{name}: we got your payment. Your voice agent is answering again:' },
   live: { template: 'system_live', path: '/home', es: '{name}: su sistema de marca está vivo. Todo en marca, en un solo lugar:', en: '{name}: your brand system is live. Everything on brand, in one place:' },
 };
 

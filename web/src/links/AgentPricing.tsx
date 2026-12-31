@@ -2,12 +2,12 @@ import { useI18n } from '../i18n/I18nProvider';
 import type { StringKey } from '../i18n/strings';
 import { Fold } from '../components/Fold';
 
-/** Monthly hosting for agents and apps, approved by Nicolas 2026-12-16 (USD; COP at his rounded rate). */
+/** Monthly hosting for agents and apps, approved by Nicolas 2026-12-16 (USD; COP at his rounded rate). Voice: US$35 since 2026-12-31, same as server voice/plan.ts. */
 const ROWS = [
   { k: 'micro', m: 'mMicro', d: 'dMicro', usd: 15, cop: 59900 },
   { k: 'app', m: 'mApp', d: 'dApp', usd: 49, cop: 199000 },
   { k: 'chat', m: 'mChat', d: 'dChat', usd: 149, cop: 599000 },
-  { k: 'voice', m: 'mVoice', d: 'dVoice', usd: 199, cop: 799000 },
+  { k: 'voice', m: 'mVoice', d: 'dVoice', usd: 35, cop: 139900 },
 ] as const;
 const COLS = 'minmax(10rem,1fr) 9rem minmax(12rem,1.3fr) minmax(12rem,1.3fr)';
 

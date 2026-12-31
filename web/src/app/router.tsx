@@ -41,6 +41,7 @@ export const router = createBrowserRouter([
           { path: 'deliveries', element: <DeliveriesToFiles /> },
           { path: 'apps', lazy: page(() => import('../pages/MyApps'), 'MyApps') },
           { path: 'agents', lazy: page(() => import('../pages/MyAgents'), 'MyAgents') },
+          { path: 'agents/:agentId', lazy: page(() => import('../pages/VoiceAgentPage'), 'VoiceAgentPage') },
           { path: 'calendar', lazy: page(() => import('../pages/Calendar'), 'Calendar') },
           { path: 'pauta', lazy: page(() => import('../pages/Pauta'), 'Pauta') },
           { path: 'research', lazy: page(() => import('../pages/MyResearch'), 'MyResearch') },

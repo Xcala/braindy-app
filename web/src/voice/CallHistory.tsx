@@ -8,7 +8,7 @@ import { getCall, lengthLabel, listCalls, phoneLabel, type Call } from './api';
 const PAGE = 20;
 
 /** Every call the agent answered, newest first. Opening one shows what was said and plays it. */
-export function CallHistory({ brandId }: { brandId: string }) {
+export function CallHistory({ brandId, agentId }: { brandId: string; agentId: string }) {
   const { t } = useI18n();
   const [calls, setCalls] = useState<Call[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -17,9 +17,9 @@ export function CallHistory({ brandId }: { brandId: string }) {
   useEffect(() => {
     let live = true;
     setCalls(null); setFailed(false); setOpen(null); setShown(PAGE);
-    listCalls(brandId).then((r) => live && setCalls(r.calls), () => live && setFailed(true));
+    listCalls(brandId, agentId).then((r) => live && setCalls(r.calls), () => live && setFailed(true));
     return () => { live = false; };
-  }, [brandId]);
+  }, [brandId, agentId]);
   return (
     <section className="col g12" aria-label={t('voice.history')}>
       <h2 className="h3" style={{ margin: 0 }}>{t('voice.history')}</h2>

@@ -1,9 +1,7 @@
-// Minutes a brand's voice agent used in a month, against what its plan includes. Months follow the restaurants' clock.
+// Minutes a brand's voice agents used in a month. Months follow the restaurants' clock. All its agents share the minutes.
 import { Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 
-/** «Voice agent» plan approved by Nicolas (2026-12-16): US$199 a month, 200 minutes included. Same as web AgentPricing. */
-export const INCLUDED_MIN = 200;
 const ZONE = 'America/Los_Angeles';
 
 /** First instant of the month `at` falls in, on the restaurants' clock. */
@@ -15,25 +13,31 @@ export function monthStart(at: Date, zone = ZONE): Date {
   const g = part(new Date(guess));
   return new Date(guess + (guess - Date.UTC(g.year, g.month - 1, g.day, g.hour, g.minute, g.second)));
 }
+/** The start is 7:00 or 8:00 UTC of day 1, so its ISO month is the local one. */
+export const monthKey = (start: Date) => start.toISOString().slice(0, 7);
 
-export type Call = { source?: string; durationSec?: number | null; cost?: number | null };
-/** Only calls answered by our agent count (the Dapta history was paid to Dapta). */
+export type Call = { source?: string; durationSec?: number | null; cost?: number | null; agentId?: string; ms?: number };
+/** Only calls answered by our agents count (the Dapta history was paid to Dapta). */
 export function addUp(calls: Call[], included: number) {
   const mine = calls.filter((c) => c.source === 'elevenlabs');
   const minutes = Math.ceil(mine.reduce((n, c) => n + (c.durationSec ?? 0), 0) / 60);
   return { calls: mine.length, minutes, included, extra: Math.max(0, minutes - included), credits: mine.reduce((n, c) => n + (c.cost ?? 0), 0) };
 }
 
-/** This month and the one before (the one to charge), newest first. `month` is YYYY-MM. */
-export async function recentUsage(brandId: string, included = INCLUDED_MIN, at = new Date()) {
+export async function callsSince(brandId: string, from: Date): Promise<Call[]> {
+  const snap = await db.collection(`brands/${brandId}/calls`).where('startedAt', '>=', Timestamp.fromDate(from))
+    .select('source', 'durationSec', 'cost', 'startedAt', 'agentId').get();
+  return snap.docs.map((d) => ({ ...(d.data() as Call), ms: (d.get('startedAt') as Timestamp).toMillis() }));
+}
+
+/** This month and the one before, newest first; `month` is YYYY-MM. Also the month's calls, to split them by agent. */
+export async function recentUsage(brandId: string, included: number, at = new Date()) {
   const now = monthStart(at);
   const before = monthStart(new Date(now.getTime() - 86_400_000));
-  const snap = await db.collection(`brands/${brandId}/calls`).where('startedAt', '>=', Timestamp.fromDate(before))
-    .select('source', 'durationSec', 'cost', 'startedAt').get();
-  const all = snap.docs.map((d) => ({ ...(d.data() as Call), ms: (d.get('startedAt') as Timestamp).toMillis() }));
-  // The start is 7:00 or 8:00 UTC of day 1, so its ISO month is the local one.
-  return [now, before].map((from, i) => ({
-    month: from.toISOString().slice(0, 7),
-    ...addUp(all.filter((c) => (i === 0 ? c.ms >= now.getTime() : c.ms < now.getTime())), included),
-  }));
+  const all = await callsSince(brandId, before);
+  const current = all.filter((c) => c.ms! >= now.getTime());
+  return {
+    current,
+    months: [{ month: monthKey(now), ...addUp(current, included) }, { month: monthKey(before), ...addUp(all.filter((c) => c.ms! < now.getTime()), included) }],
+  };
 }

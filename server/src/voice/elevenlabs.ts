@@ -1,11 +1,11 @@
 // The few ElevenLabs calls Braindy makes to set up a brand's voice agent. The key lives in Secret Manager
 // (ELEVENLABS_API_KEY) and never reaches the browser or the logs.
-import { buildPrompt, type VoiceSettings } from './prompt.js';
+import { buildPrompt, type VoiceKind, type VoiceSettings } from './prompt.js';
 
 const KEY = () => process.env.ELEVENLABS_API_KEY?.trim();
 const BASE = process.env.ELEVENLABS_BASE_URL ?? 'https://api.elevenlabs.io';
 /** The agent new ones are copied from: voice, tools, languages and call analysis. */
-const TEMPLATE = () => process.env.VOICE_TEMPLATE_AGENT ?? 'agent_2001m7w3sd18ffa9zhcahsp7kje2';
+export const TEMPLATE = () => process.env.VOICE_TEMPLATE_AGENT ?? 'agent_2001m7w3sd18ffa9zhcahsp7kje2';
 
 export const connected = () => Boolean(KEY());
 
@@ -32,28 +32,28 @@ type AgentDoc = { conversation_config?: { tts?: { voice_id?: string }; agent?: {
 const shape = (a: AgentDoc) => ({ voice: a.conversation_config?.tts?.voice_id ?? '', tools: [...(a.conversation_config?.agent?.prompt?.tool_ids ?? [])].sort().join() });
 
 /** Sends the settings to the live agent, then reads it back: the text must be there and the voice and tools untouched. */
-export async function applySettings(agentId: string, s: VoiceSettings, extra: { title?: string; knowledge?: unknown[] } = {}) {
+export async function applySettings(agentId: string, s: VoiceSettings, extra: { title?: string; knowledge?: unknown[]; kind?: VoiceKind; /** Replaces its tools (a general agent has none). */ tools?: string[] } = {}) {
   const path = `/v1/convai/agents/${encodeURIComponent(agentId)}`;
   const before = shape(await json<AgentDoc>('GET', path));
-  const prompt = buildPrompt(s);
+  const prompt = buildPrompt(s, extra.kind);
+  const tools = extra.tools ? [...extra.tools].sort().join() : before.tools;
   await call('PATCH', path, {
     ...(extra.title ? { name: extra.title } : {}),
     version_description: 'Editado desde Braindy',
     conversation_config: {
-      agent: { first_message: s.greetingEn, prompt: { prompt, ...(extra.knowledge ? { knowledge_base: extra.knowledge } : {}) } },
+      agent: { first_message: s.greetingEn, prompt: { prompt, ...(extra.knowledge ? { knowledge_base: extra.knowledge } : {}), ...(extra.tools ? { tool_ids: extra.tools } : {}) } },
       language_presets: { es: { overrides: { agent: { first_message: s.greetingEs, language: 'es' } } } },
     },
   });
   const live = await json<AgentDoc>('GET', path);
   const after = shape(live);
-  if (live.conversation_config?.agent?.prompt?.prompt !== prompt || after.voice !== before.voice || after.tools !== before.tools) throw new VoiceError('not_applied');
+  if (live.conversation_config?.agent?.prompt?.prompt !== prompt || after.voice !== before.voice || after.tools !== tools) throw new VoiceError('not_applied');
 }
 
 export async function createAgent(title: string): Promise<string> {
   return (await json<{ agent_id: string }>('POST', `/v1/convai/agents/${encodeURIComponent(TEMPLATE())}/duplicate`, { name: title })).agent_id;
 }
 
-/** Only for an agent this server has just created and could not finish setting up. */
 export const dropAgent = (agentId: string) => call('DELETE', `/v1/convai/agents/${encodeURIComponent(agentId)}`);
 
 /** A page the agent can search (the site's llms-full.txt, a menu page). */
@@ -67,6 +67,13 @@ export async function numbers(): Promise<VoiceNumber[]> {
   const list = await json<Array<{ phone_number_id: string; phone_number: string; label?: string; assigned_agent?: { agent_id?: string } | null }>>('GET', '/v1/convai/phone-numbers');
   return list.map((n) => ({ id: n.phone_number_id, number: n.phone_number, label: n.label ?? '', agentId: n.assigned_agent?.agent_id ?? null }));
 }
-export const assignNumber = (id: string, agentId: string | null) => call('PATCH', `/v1/convai/phone-numbers/${encodeURIComponent(id)}`, { agent_id: agentId });
+/** Assigns the number (null = nobody answers it) and checks that it took. */
+export async function assignNumber(id: string, agentId: string | null) {
+  await call('PATCH', `/v1/convai/phone-numbers/${encodeURIComponent(id)}`, { agent_id: agentId });
+  if ((await numbers()).find((n) => n.id === id)?.agentId !== agentId) throw new VoiceError('not_applied');
+}
+/** Whether anyone can talk to it on the web without a phone. */
+export const setPublic = (agentId: string, open: boolean) =>
+  call('PATCH', `/v1/convai/agents/${encodeURIComponent(agentId)}`, { platform_settings: { auth: { enable_auth: !open } } });
 
 export const recording = (conversationId: string) => call('GET', `/v1/convai/conversations/${encodeURIComponent(conversationId)}/audio`);

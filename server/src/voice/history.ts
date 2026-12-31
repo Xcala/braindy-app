@@ -8,6 +8,7 @@ import { db } from '../firebase.js';
 import { brandAccess } from '../access.js';
 import type { AuthEnv } from '../auth.js';
 import { VoiceError, recording } from './elevenlabs.js';
+import { suspended } from './plan.js';
 import { WEBHOOK_SECRET, agentConfig, same } from './config.js';
 
 function signatureOk(raw: string, header: string | undefined): boolean {
@@ -42,7 +43,7 @@ voiceWebhook.post('/voice/post-call', async (c) => {
   if (body.type !== 'post_call_transcription' || !body.data?.conversation_id) return c.json({ ok: true, ignored: true });
 
   const d = body.data;
-  const agent = await agentConfig(d.agent_id ?? '');
+  const agent = await agentConfig(d.agent_id ?? '', true);
   if (!agent) return c.json({ ok: true, ignored: 'agent' }); // 200 so ElevenLabs does not retry for unknown agents
 
   const m = d.metadata ?? {};
@@ -73,7 +74,9 @@ export const voiceCalls = new Hono<AuthEnv>();
 /** Calls carry guests' names and phones: only people with the Apps section open. What a call cost us is for NickMark. */
 async function reader(uid: string, brandId: string) {
   const a = await brandAccess(uid, brandId);
-  return a.member && a.sections.includes('apps') ? a : null;
+  if (!a.member || !a.sections.includes('apps')) return null;
+  // Unpaid and suspended: the brand's people see nothing until it is paid; NickMark still does.
+  return a.admin || !(await suspended(brandId)) ? a : null;
 }
 const shown = (v: FirebaseFirestore.DocumentData, admin: boolean) => {
   const { cost, ...rest } = v;
@@ -85,8 +88,12 @@ voiceCalls.get('/brands/:brandId/calls', async (c) => {
   const who = await reader(c.get('user').uid, brandId);
   if (!who) return c.json({ error: 'forbidden' }, 403);
   const limit = Math.min(Math.max(1, Math.floor(Number(c.req.query('limit')) || 50)), 200);
-  const snap = await db.collection(`brands/${brandId}/calls`).orderBy('startedAt', 'desc').limit(limit).get();
-  return c.json({ calls: snap.docs.map((s) => {
+  // One agent's calls: those imported from Dapta have no agent and belong to the one that took over the phone.
+  const agent = c.req.query('agent');
+  const old = !!agent && (await agentConfig(agent, true))?.kind !== 'general';
+  const snap = await db.collection(`brands/${brandId}/calls`).orderBy('startedAt', 'desc').limit(agent ? 500 : limit).get();
+  const docs = snap.docs.filter((s) => !agent || s.get('agentId') === agent || (old && s.get('source') === 'dapta')).slice(0, limit);
+  return c.json({ calls: docs.map((s) => {
     const { transcript: _t, ...rest } = s.data();
     return { id: s.id, ...shown(rest, who.admin) };
   }) });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
 import type { StringKey } from '../i18n/strings';
@@ -12,10 +12,12 @@ const KINDS: Record<LinkSection, LinkKind[]> = { apps: ['web', 'app', 'dashboard
 
 /** Cards for My apps / My research. Everyone in the brand opens them; NickMark adds, edits and deletes.
  *  A site or app card shows its adjustments; opening it puts the page beside its triage. */
-export function LinkGrid({ brandId, section, links, adding, onAdding }: {
+export function LinkGrid({ brandId, section, links, adding, onAdding, before }: {
   brandId: string; section: LinkSection; links: BrandLink[];
   /** When the page head holds «Add link»: open the form from there. */
   adding?: boolean; onAdding?: (v: boolean) => void;
+  /** Cards of another kind that go first in the same grid. */
+  before?: ReactNode;
 }) {
   const { t } = useI18n();
   const { profile } = useAuth();
@@ -38,6 +40,7 @@ export function LinkGrid({ brandId, section, links, adding, onAdding }: {
       {isAdmin && !editing && !onAdding && <div><button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing('new')}>+ {t('links.add')}</button></div>}
       {editing && <LinkForm brandId={brandId} section={section} link={editing === 'new' ? undefined : editing} onClose={close} />}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {before}
         {links.map((l) => (
           <LinkCard key={l.id} link={l} links={links} section={section} changes={changes} isAdmin={isAdmin}
             onOpen={() => setViewing(l)} onEdit={() => setEditing(l)} onDelete={() => remove(l)} />

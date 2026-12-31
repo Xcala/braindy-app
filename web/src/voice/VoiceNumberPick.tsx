@@ -7,7 +7,7 @@ import { phoneLabel, setNumber, voiceNumbers, type VoiceNumber } from './api';
 import { errorKey } from './VoiceForm';
 
 /** Which phone number the agent answers. Numbers are bought in Twilio and imported in ElevenLabs; the free ones show here. */
-export function VoiceNumberPick({ brandId, current, onSaved }: { brandId: string; current: string | null; onSaved: () => void }) {
+export function VoiceNumberPick({ brandId, agentId, current, onSaved }: { brandId: string; agentId: string; current: string | null; onSaved: () => void }) {
   const { t } = useI18n();
   const toast = useToast();
   const id = useId();
@@ -17,14 +17,14 @@ export function VoiceNumberPick({ brandId, current, onSaved }: { brandId: string
   const [error, setError] = useState<StringKey | null>(null);
   useEffect(() => {
     let live = true;
-    voiceNumbers(brandId).then((r) => { if (!live) return; setList(r.numbers); setPick(r.numbers.find((n) => n.number === current)?.id ?? ''); }, (e) => live && setError(errorKey(e)));
+    voiceNumbers(brandId, agentId).then((r) => { if (!live) return; setList(r.numbers); setPick(r.numbers.find((n) => n.number === current)?.id ?? ''); }, (e) => live && setError(errorKey(e)));
     return () => { live = false; };
-  }, [brandId, current]);
+  }, [brandId, agentId, current]);
   const options = list?.filter((n) => !n.taken) ?? [];
   const chosen = options.find((n) => n.id === pick);
   async function save() {
     setBusy(true); setError(null);
-    try { await setNumber(brandId, pick); toast({ text: t('voice.saved') }); onSaved(); } catch (e) { setError(errorKey(e)); } finally { setBusy(false); }
+    try { await setNumber(brandId, agentId, pick); toast({ text: t('voice.saved') }); onSaved(); } catch (e) { setError(errorKey(e)); } finally { setBusy(false); }
   }
   return (
     <div className="field">

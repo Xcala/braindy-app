@@ -8,6 +8,7 @@ import { stripe, stripeConfigured, toMinor, verifyWebhook } from './stripe.js';
 import { notify } from './notify.js';
 import { recordHostingSignup } from './hosting.js';
 import { isHostingEvent, onHostingEvent, renewsAt } from './hostingBrand.js';
+import { isVoiceEvent, onVoiceEvent } from './voice/billing.js';
 import type { AuthEnv } from './auth.js';
 import { addPack } from './adjustQuota.js';
 import { addApPack } from './apCredits.js';
@@ -240,10 +241,15 @@ stripeWebhook.post('/stripe', async (c) => {
   if (!brandId && o.metadata?.kind === 'hosting' && evt.type === 'checkout.session.completed' && o.payment_status === 'paid') {
     await recordHostingSignup(o);
   }
-  const hosting = !!brandId && isHostingEvent(o, (await planRef(brandId).get()).data() ?? {});
+  const plan = brandId ? (await planRef(brandId).get()).data() ?? {} : {};
+  // The voice agent's plan and its extra minutes: their own fields, never the design plan's nor the hosting's.
+  const voice = !!brandId && isVoiceEvent(o, plan);
+  if (brandId && voice) await onVoiceEvent(brandId, evt.type, o);
+  const hosting = !!brandId && !voice && isHostingEvent(o, plan);
   if (brandId && hosting) await onHostingEvent(brandId, evt.type, o);
+  const apart = hosting || voice;
   if (brandId) {
-    if (!hosting && evt.type === 'checkout.session.completed' && o.payment_status === 'paid') {
+    if (!apart && evt.type === 'checkout.session.completed' && o.payment_status === 'paid') {
       if (o.subscription) await planRef(brandId).set({ stripeSubscriptionId: o.subscription }, { merge: true });
       if (o.customer) await Promise.all([planRef(brandId).set({ stripeCustomerId: o.customer }, { merge: true }), db.doc(`stripeCustomers/${o.customer}`).set({ brandId })]);
       await activate(brandId, 'stripe');
@@ -254,9 +260,9 @@ stripeWebhook.post('/stripe', async (c) => {
         status: evt.type === 'invoice.paid' ? 'paid' : 'failed', date: new Date((o.created ?? Date.now() / 1000) * 1000),
         pdfUrl: o.invoice_pdf ?? null, hostedUrl: o.hosted_invoice_url ?? null, source: 'stripe',
       }, { merge: true });
-      if (!hosting) await planRef(brandId).set({ status: evt.type === 'invoice.paid' ? 'active' : 'past_due', ...(renewsAt(o) ? { nextChargeAt: renewsAt(o) } : {}) }, { merge: true });
+      if (!apart) await planRef(brandId).set({ status: evt.type === 'invoice.paid' ? 'active' : 'past_due', ...(renewsAt(o) ? { nextChargeAt: renewsAt(o) } : {}) }, { merge: true });
     }
-    if (!hosting && (evt.type === 'customer.subscription.updated' || evt.type === 'customer.subscription.deleted')) {
+    if (!apart && (evt.type === 'customer.subscription.updated' || evt.type === 'customer.subscription.deleted')) {
       await planRef(brandId).set({
         status: evt.type === 'customer.subscription.deleted' ? 'canceled' : o.status === 'past_due' ? 'past_due' : 'active',
         ...(renewsAt(o) ? { nextChargeAt: renewsAt(o) } : {}),

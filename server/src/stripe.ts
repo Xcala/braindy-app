@@ -18,11 +18,11 @@ function encode(obj: Record<string, unknown>, prefix = ''): string[] {
   });
 }
 
-export async function stripe<T = Record<string, unknown>>(method: 'GET' | 'POST', path: string, params: Record<string, unknown> = {}): Promise<T> {
+export async function stripe<T = Record<string, unknown>>(method: 'GET' | 'POST', path: string, params: Record<string, unknown> = {}, /** Repeating the same step never charges twice. */ idempotencyKey?: string): Promise<T> {
   if (!KEY) throw new Error('stripe_not_configured');
   const body = encode(params).join('&');
-  const r = await fetch(`https://api.stripe.com/v1/${path}${method === 'GET' && body ? `?${body}` : ''}`, {
-    method, headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+  const r = await fetch(`${process.env.STRIPE_API_BASE ?? 'https://api.stripe.com'}/v1/${path}${method === 'GET' && body ? `?${body}` : ''}`, {
+    method, headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/x-www-form-urlencoded', ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
     body: method === 'POST' ? body : undefined,
   });
   const j = (await r.json()) as T & { error?: { message?: string; type?: string } };

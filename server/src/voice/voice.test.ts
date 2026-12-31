@@ -6,7 +6,7 @@ import { buildPrompt, readSettings } from './prompt.js';
 import { addUp, monthStart } from './usage.js';
 import { httpsUrl } from './settings.js';
 
-const form = { name: 'Marisol', business: 'Puerta del Sol', greetingEn: 'Hello', greetingEs: 'Hola', context: '- Open daily\n- Tapas', website: 'puertadelsol.us', publicPhone: '(408) 440-2748' };
+const form = { name: 'Marisol', business: 'Puerta del Sol', greetingEn: 'Hello', greetingEs: 'Hola', context: '- Open daily\n- Tapas', purpose: '', website: 'puertadelsol.us', publicPhone: '(408) 440-2748' };
 
 test('settings: cleaned, required fields named, variables removed', () => {
   assert.deepEqual(readSettings(form), { settings: form, missing: [] });
@@ -24,12 +24,20 @@ test('prompt: carries the brand and keeps the fixed rules', () => {
   assert.equal(p.match(/\{\{/g)?.length, 1); // only the clock
 });
 
+test('general agent: its job, no reservations, and it cannot promise actions', () => {
+  assert.deepEqual(readSettings(form, 'general').missing, ['purpose']);
+  const p = buildPrompt(readSettings({ ...form, purpose: 'Guide new employees' }, 'general').settings, 'general');
+  assert.match(p, /Your job: Guide new employees/);
+  assert.match(p, /cannot save, send, book or change anything/);
+  assert.doesNotMatch(p, /reserva|register it/);
+});
+
 test('usage: month on the restaurants clock, only our calls, rounded up', () => {
   assert.equal(monthStart(new Date('2027-01-01T05:00:00Z')).toISOString(), '2026-12-01T08:00:00.000Z');
   assert.equal(monthStart(new Date('2026-07-15T12:00:00Z')).toISOString(), '2026-07-01T07:00:00.000Z');
   assert.equal(monthStart(new Date('2026-11-20T12:00:00Z')).toISOString(), '2026-11-01T07:00:00.000Z');
-  const u = addUp([{ source: 'elevenlabs', durationSec: 164, cost: 2553 }, { source: 'elevenlabs', durationSec: 12_000 }, { source: 'dapta', durationSec: 9_000 }], 200);
-  assert.deepEqual(u, { calls: 2, minutes: 203, included: 200, extra: 3, credits: 2553 });
+  const u = addUp([{ source: 'elevenlabs', durationSec: 164, cost: 2553 }, { source: 'elevenlabs', durationSec: 12_000 }, { source: 'dapta', durationSec: 9_000 }], 40);
+  assert.deepEqual(u, { calls: 2, minutes: 203, included: 40, extra: 163, credits: 2553 });
 });
 
 test('addresses: https only', () => {
