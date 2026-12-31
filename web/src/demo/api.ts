@@ -4,6 +4,7 @@
 import { demoStore, serverTimestamp } from './firestore';
 import { DEMO_BRAND, DEMO_USER } from './seed';
 import { demoReply } from './chat';
+import { demoVoice } from './voice';
 
 type Json = Record<string, unknown>;
 const ok = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -43,6 +44,9 @@ export async function demoApi(path: string, init: RequestInit = {}): Promise<Res
     requests: 47, months: [2, 3, 4, 3, 5, 4, 2, 5, 6, 9, 3, 1], categories: [{ id: 'social', n: 21 }, { id: 'graphic', n: 14 }, { id: 'web', n: 6 }, { id: 'multimedia', n: 4 }],
     pieces: { delivered: 128, firstTry: 7 }, brain: { id: 'creator', requests: 31 }, word: { text: 'más cálido', n: 12 }, hour: { h: 7, m: 40, weekday: 1 },
     style: { key: 'fast', value: 1.4 }, results: { reach: 86400, sessions: 5200 }, piece: { requestId: 'r1', versionId: 'v2', title: 'Lanzamiento cold brew de panela', comments: 14, versions: 3 } } });
+
+  // Voice agent: the made-up brand's phone host, with two calls.
+  if (/^\/brands\/[^/]+\/(voice|calls)(\/|$)/.test(p)) return ok(...demoVoice(p));
 
   // Requests
   if (/^\/brands\/[^/]+\/requests$/.test(p) && method === 'POST') return ok({ requestId: await newRequest(body) });
