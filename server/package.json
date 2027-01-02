@@ -19,7 +19,8 @@
     "e2e:billing": "tsx scripts/e2e-billing.ts",
     "e2e:connector": "tsx scripts/e2e-connector.ts",
     "e2e:proposals": "tsx scripts/e2e-proposals.ts",
-    "e2e:voice": "tsx scripts/e2e-voice.ts"
+    "e2e:voice": "tsx scripts/e2e-voice.ts",
+    "e2e:projects": "tsx scripts/e2e-projects.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.3",

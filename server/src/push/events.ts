@@ -9,6 +9,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { db } from '../firebase.js';
 import { adminUids, brandPeople, pushTo, type PushMsg } from './send.js';
 import { queueWork } from '../autopilot.js';
+import { deliveryDone } from '../projects/advance.js';
 
 const oidc = new OAuth2Client();
 async function fromEventarc(authorization?: string) {
@@ -118,6 +119,8 @@ events.post('/firestore', async (c) => {
   const ids = idsOf(c.req.header('ce-document') ?? '');
   if (!ids) return c.json({ ok: true });
   try {
+    // Whatever wrote it: an approved delivery of the contract moves the schedule forward.
+    if (!ids.commentId) await deliveryDone(ids.brandId, ids.requestId).catch((e) => console.warn('deliveryDone failed', String(e)));
     if (!ids.commentId) return c.json({ ok: true, sent: await onRequestWrite(ids) });
     // Eventarc may deliver twice; the first one wins.
     const id = (c.req.header('ce-id') ?? '').replace(/[^\w-]/g, '_').slice(0, 120);

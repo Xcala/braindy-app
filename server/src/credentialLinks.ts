@@ -11,6 +11,7 @@ import { brandAccess } from './access.js';
 import { seal } from './vault.js';
 import { looksLikeSecret } from './lib/secrets.js';
 import { adminUids, pushTo } from './push/send.js';
+import { syncKickoff } from './intake/kickoff.js';
 import type { AuthEnv } from './auth.js';
 
 const TTL_DAYS = 14;
@@ -24,7 +25,8 @@ async function canManage(uid: string, brandId: string) {
   return a.admin || a.sections.includes('accesses');
 }
 
-async function active(token: string) {
+/** The link, if it still works (also used by intake/routes.ts: same link, more steps). */
+export async function activeCredentialLink(token: string) {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
   const link = await db.doc(`credentialLinks/${token}`).get();
   if (!link.exists || link.get('active') !== true) return null;
@@ -33,6 +35,7 @@ async function active(token: string) {
   return brand.exists ? { link, brand, brandId: brand.id } : null;
 }
 
+const active = activeCredentialLink;
 export const credentialLinks = new Hono<AuthEnv>();
 
 /** The brand's active link, if any (one at a time keeps it simple). */
@@ -119,6 +122,7 @@ publicCredentials.post('/k/:token/items', async (c) => {
     await db.collection(`brands/${l.brandId}/accessLog`).doc().set({ accessId: ref.id, platform: i.platform, action: 'added', by, byName, at: now() });
   }
   await l.link.ref.update({ count: FieldValue.increment(items.length), lastAt: now() });
+  await syncKickoff(l.brandId).catch(() => 0);
   const brandName = String(l.brand.get('name') ?? '');
   await pushTo(await adminUids(), {
     kind: 'requests', tag: `creds-${l.brandId}`, url: `/plan?tab=apps&brand=${encodeURIComponent(l.brandId)}`,

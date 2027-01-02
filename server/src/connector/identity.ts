@@ -55,7 +55,7 @@ async function load(src: ImageSrc, local: boolean): Promise<{ buf: Buffer; name:
 }
 
 /** Uploads one image and returns its public link. */
-async function publish(brandId: string, slot: string, src: ImageSrc, local: boolean) {
+export async function publish(brandId: string, slot: string, src: ImageSrc, local: boolean) {
   // An image that already lives in Firebase Storage (this app or the old Brands app) is kept as it is.
   if (src.url?.startsWith('https://firebasestorage.googleapis.com/') && !src.base64) return src.url;
   const { buf, name } = await load(src, local);

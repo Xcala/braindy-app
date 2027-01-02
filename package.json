@@ -16,6 +16,7 @@
     "test:billing": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore,storage --project demo-braindy \"npm run e2e:billing -w server\"",
     "test:connector": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore,storage --project demo-braindy \"npm run e2e:connector -w server\"",
     "test:proposals": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project demo-braindy \"npm run e2e:proposals -w server\"",
+    "test:projects": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore,storage --project demo-braindy \"npm run e2e:projects -w server\"",
     "test:voice": "firebase emulators:exec --config firebase.e2e.json --only auth,firestore --project demo-braindy \"npm run e2e:voice -w server\""
   },
   "devDependencies": {

@@ -8,6 +8,7 @@ import type { AuthEnv } from '../auth.js';
 import { CLIENT_KEYS, pickRecord, withClient } from './terms.js';
 import { CONSENT, METHOD, contractRef, evidence, now, pdfUrl, saveSignature, sha256, signaturePng } from './store.js';
 import { close } from './close.js';
+import { startProject } from '../projects/setup.js';
 
 export const contracts = new Hono<AuthEnv>();
 
@@ -49,6 +50,8 @@ contracts.post('/brands/:brandId/contracts/:id/sign', async (c) => {
   if (!pdf) return c.json({ error: 'not_signable' }, 409);
   await db.collection('audit').add({ type: 'contract_client_signed', brandId, contractId: id, by: user.uid, textHash, at: now() });
   await notify(brandId, 'contract_signed');
+  // Plan, draft invoices and deliveries come out of the signed contract (projects/setup.ts). Never fails the signature.
+  await startProject(brandId, id, user.uid);
   return c.json({ ok: true, textHash, pdf });
 });
 

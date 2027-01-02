@@ -149,7 +149,7 @@ export async function scheduleSend(brandId: string, docId: string, by: string, d
   const ref = docsCol(brandId).doc(docId);
   const d = (await ref.get()).data() as BillingDoc | undefined;
   if (!d || !d.held || d.status === 'scheduled' || d.status === 'void') throw new Error('not_sendable');
-  if (date !== null && (!/^d{4}-d{2}-d{2}$/.test(date) || date < todayBogota())) throw new Error('bad_date');
+  if (date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < todayBogota())) throw new Error('bad_date');
   await ref.update({ sendAt: date ?? FieldValue.delete(), updatedAt: now() });
   await audit(date ? 'billing_send_scheduled' : 'billing_send_unscheduled', brandId, by, { docId, number: d.number, date });
   return { sendAt: date };

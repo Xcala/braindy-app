@@ -486,6 +486,11 @@ service cloud.firestore {
     match /showcaseLinks/{token} {
       allow read, write: if false;
     }
+    // Draft of Mi marca made from the client's site and files: NickMark sees it through the backend until he approves it.
+    match /identityDrafts/{brandId} {
+      allow read, write: if false;
+    }
+
     // «Pedir claves al cliente»: write-only links, backend only
     match /credentialLinks/{token} {
       allow read, write: if false;

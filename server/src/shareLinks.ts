@@ -87,17 +87,13 @@ publicShare.get('/u/:token', async (c) => {
   return c.json({ brand: brandOut(l.brand), label: l.link.get('label') ?? '' });
 });
 
-/** Starts one file: a pending asset in «Recibidos» (a sub-folder named after the sender) and a signed PUT URL. */
-publicShare.post('/u/:token/files', async (c) => {
-  const token = c.req.param('token');
-  const l = await active('upload', token);
-  if (!l) return c.json({ error: 'not_found' }, 404);
-  const b = await c.req.json<{ fileName?: string; contentType?: string; size?: number; sender?: string; note?: string; subPath?: string }>().catch(() => ({} as Record<string, never>));
+/** A file from someone with a link (upload link, intake link): a pending asset in «Recibidos» and a signed PUT URL. */
+export async function startReceived(l: { brandId: string }, token: string, b: { fileName?: unknown; contentType?: unknown; size?: unknown; sender?: unknown; note?: unknown; subPath?: unknown }, extra: Record<string, unknown> = {}) {
   const fileName = str(b.fileName, 200).replace(/[\\/\r\n]/g, '_');
   const size = Number(b.size);
   const contentType = str(b.contentType, 120) || 'application/octet-stream';
-  if (!fileName || !Number.isFinite(size) || size <= 0) return c.json({ error: 'invalid' }, 400);
-  if (size > MAX_UPLOAD_BYTES) return c.json({ error: 'too_large', maxBytes: MAX_UPLOAD_BYTES }, 413);
+  if (!fileName || !Number.isFinite(size) || size <= 0) return { error: 'invalid' as const };
+  if (size > MAX_UPLOAD_BYTES) return { error: 'too_large' as const, maxBytes: MAX_UPLOAD_BYTES };
   const sender = str(b.sender, 60).replace(/[\\/\r\n]/g, ' ');
   const sub = cleanSubPath(b.subPath);
   const folder = [sender ? `${RECEIVED}/${sender}` : RECEIVED, sub].filter(Boolean).join('/').slice(0, 500);
@@ -105,32 +101,46 @@ publicShare.post('/u/:token/files', async (c) => {
   const storagePath = `brands/${l.brandId}/received/${id}/${fileName}`;
   await db.doc(`brands/${l.brandId}/assets/${id}`).set({
     type: 'file', source: 'link', title: fileName, folder, storagePath, size, contentType, status: 'uploading',
-    uploadedBy: `link:${token.slice(0, 8)}`, linkToken: token, sender: sender || null, note: str(b.note, 1000) || null, createdAt: now(),
+    uploadedBy: `link:${token.slice(0, 8)}`, linkToken: token, sender: sender || null, note: str(b.note, 1000) || null, createdAt: now(), ...extra,
   });
   const [url] = await bucket().file(storagePath).getSignedUrl({ version: 'v4', action: 'write', expires: Date.now() + URL_TTL_MS, contentType });
-  return c.json({ assetId: id, url, contentType });
+  return { assetId: id, url, contentType };
+}
+
+/** The file arrived: it shows in Files and counts on its link. */
+export async function completeReceived(l: { brandId: string; link: FirebaseFirestore.DocumentSnapshot }, token: string, assetId: string, counter = 'count') {
+  const ref = db.doc(`brands/${l.brandId}/assets/${assetId}`);
+  const asset = await ref.get();
+  if (!asset.exists || asset.get('linkToken') !== token || asset.get('status') !== 'uploading') return 'not_found' as const;
+  const file = bucket().file(String(asset.get('storagePath')));
+  const [exists] = await file.exists();
+  if (!exists) return 'upload_missing' as const;
+  const [meta] = await file.getMetadata();
+  const folder = String(asset.get('folder') ?? RECEIVED);
+  await db.runTransaction(async (tx) => {
+    await bumpIndex(tx, l.brandId, [folder, 1, Number(meta.size)]);
+    tx.update(ref, { status: 'published', size: Number(meta.size), uploadedAt: now() });
+    tx.update(l.link.ref, { [counter]: FieldValue.increment(1), lastAt: now() });
+  });
+  forgetSearch(l.brandId);
+  await recordFileEvent(l.brandId, folder, [String(asset.get('title') ?? '')], `file-${assetId}`);
+  return 'ok' as const;
+}
+
+publicShare.post('/u/:token/files', async (c) => {
+  const token = c.req.param('token');
+  const l = await active('upload', token);
+  if (!l) return c.json({ error: 'not_found' }, 404);
+  const r = await startReceived(l, token, await c.req.json<Record<string, unknown>>().catch(() => ({})));
+  return 'error' in r ? c.json(r, r.error === 'too_large' ? 413 : 400) : c.json(r);
 });
 
 publicShare.post('/u/:token/files/:assetId/complete', async (c) => {
   const { token, assetId } = c.req.param();
   const l = await active('upload', token);
   if (!l) return c.json({ error: 'not_found' }, 404);
-  const ref = db.doc(`brands/${l.brandId}/assets/${assetId}`);
-  const asset = await ref.get();
-  if (!asset.exists || asset.get('linkToken') !== token || asset.get('status') !== 'uploading') return c.json({ error: 'not_found' }, 404);
-  const file = bucket().file(String(asset.get('storagePath')));
-  const [exists] = await file.exists();
-  if (!exists) return c.json({ error: 'upload_missing' }, 409);
-  const [meta] = await file.getMetadata();
-  const folder = String(asset.get('folder') ?? RECEIVED);
-  await db.runTransaction(async (tx) => {
-    await bumpIndex(tx, l.brandId, [folder, 1, Number(meta.size)]);
-    tx.update(ref, { status: 'published', size: Number(meta.size), uploadedAt: now() });
-    tx.update(l.link.ref, { count: FieldValue.increment(1), lastAt: now() });
-  });
-  forgetSearch(l.brandId);
-  await recordFileEvent(l.brandId, folder, [String(asset.get('title') ?? '')], `file-${assetId}`);
-  return c.json({ ok: true });
+  const r = await completeReceived(l, token, assetId);
+  return r === 'ok' ? c.json({ ok: true }) : c.json({ error: r }, r === 'not_found' ? 404 : 409);
 });
 
 /** The showcase: approved requests, newest first, each with its approved version's pictures, videos and PDFs. */

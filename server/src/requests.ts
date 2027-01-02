@@ -1,5 +1,6 @@
 // Requests (phase 2): creation with routing to a lead Brain, the plan gate, versions with files,
 // approval decisions (single and batch) and publishing. Status and stage are only ever set here.
+import { deliveryDone } from './projects/advance.js';
 import { randomUUID } from 'node:crypto';
 import { Hono, type MiddlewareHandler } from 'hono';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -28,7 +29,7 @@ export const bucket = () => getStorage().bucket(BUCKET);
 
 type Brain = 'researcher' | 'marketer' | 'creator' | 'builder';
 // Keep in sync with web/src/requests/taxonomy.ts (lead, helpers, "with Nicolas").
-const ROUTING: Record<string, { lead: Brain; helpers: Brain[]; withNicolas?: boolean; nicolasSubs?: string[] }> = {
+export const ROUTING: Record<string, { lead: Brain; helpers: Brain[]; withNicolas?: boolean; nicolasSubs?: string[] }> = {
   web: { lead: 'builder', helpers: ['creator'] },
   social: { lead: 'creator', helpers: ['marketer'], nicolasSubs: ['strategy'] },
   graphic: { lead: 'creator', helpers: ['marketer'] },
@@ -167,6 +168,8 @@ export async function decide(brandId: string, requestId: string, versionId: stri
     // What was approved goes to Files right away; a failure here must not undo the approval.
     await fileApproved(brandId, requestId, versionId).catch((e) => console.error('fileApproved', brandId, requestId, e));
     await noticeToBrand(brandId, 'approved', requestId);
+    // A delivery of the contract moves the schedule forward.
+    await deliveryDone(brandId, requestId).catch((e) => console.error('deliveryDone', brandId, requestId, e));
   }
   // Past the 3 included rounds the round is charged (rounds.ts); without credits it waits for NickMark.
   else if (await chargeRound(brandId, reqRef)) await queueWork(brandId, requestId, 'changes');
