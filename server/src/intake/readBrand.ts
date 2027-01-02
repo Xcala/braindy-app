@@ -5,7 +5,7 @@ import { safeGet, type Page } from './safeFetch.js';
 export type ReadColor = { hex: string; from: 'manual' | 'site' | 'logo' };
 export type SiteReading = { logoUrl: string | null; iconUrl: string | null; colors: string[]; fonts: string[]; title: string; description: string; text: string };
 
-const SYSTEM_FONTS = /^(inherit|initial|unset|var\(|-apple-system|blinkmacsystemfont|system-ui|ui-|segoe|helvetica|arial|roboto flex|sans-serif|serif|monospace|cursive|times|georgia|courier|verdana|tahoma|trebuchet|apple color|noto color|emoji|menlo|monaco|consolas|liberation|dashicons|font ?awesome|material (icons|symbols)|icomoon|swiper|webflow-icons|eicons|woocommerce|slick|star)/i;
+const SYSTEM_FONTS = /^(inherit|initial|unset|var\(|-apple-system|blinkmacsystemfont|system-ui|ui-|segoe|helvetica|arial|roboto flex|sans-serif|serif|monospace|cursive|times|georgia|courier|verdana|tahoma|trebuchet|apple color|noto color|emoji|menlo|monaco|consolas|liberation|dashicons|font ?awesome|material (icons|symbols)|icomoon|swiper|webflow-icons|eicons|woocommerce|slick|star|gd sherpa)/i;
 const attr = (tag: string, name: string) => new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag)?.slice(1).find((x) => x !== undefined) ?? '';
 const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&#0?39;|&apos;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Math.min(Number(n), 0x10ffff)));
 const abs = (href: string, base: string) => { try { const u = new URL(decode(href), base); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; } };

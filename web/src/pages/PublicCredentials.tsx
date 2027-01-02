@@ -8,6 +8,10 @@ import { publicCredApi, type CredItem } from '../credentials/api';
 import { CATALOG, GROUPS, GROUP_LABEL, type CredGroup, type CredPlatform } from '../credentials/catalog';
 import { CredCard } from '../credentials/CredCard';
 import { looksLikeSecret } from '../accesses/secretNotes';
+import { SiteStep } from '../intake/SiteStep';
+import { BrandStep } from '../intake/BrandStep';
+import { intakeApi, type Progress } from '../intake/api';
+import '../intake/intake.css';
 import '../share/share.css';
 import '../credentials/cred.css';
 
@@ -32,11 +36,19 @@ export function PublicCredentials() {
 
   useEffect(() => { setGone(false); setBrand(null); publicCredApi.get(token).then((r) => setBrand(r.brand), () => setGone(true)); }, [token]);
 
+  const [prog, setProg] = useState<Progress>({ site: false, brand: false, keys: false });
+  useEffect(() => { intakeApi.progress(token).then(setProg, () => undefined); }, [token]);
   const picked = (name: string) => rows.some((r) => !r.custom && r.platform === name);
   const toggle = (p: CredPlatform) => setRows((cur) => picked(p.name) ? cur.filter((r) => r.custom || r.platform !== p.name)
     : [...cur, blank({ key: p.name, platform: p.name, link: p.url, group: GROUP_LABEL[p.group],
       signIn: /analytics|ads|business/i.test(p.name) ? 'google' : 'password' })]);
   const addOther = (g: CredGroup) => setRows((cur) => [...cur, blank({ key: `o-${Date.now()}`, custom: true, group: GROUP_LABEL[g] })]);
+  /** «Prefiero dar la clave» in the website part: opens that platform below and takes them there. */
+  const giveKey = (name: string) => {
+    const p = CATALOG.find((x) => x.name === name);
+    if (!p) addOther('web'); else if (!picked(name)) toggle(p);
+    setTimeout(() => document.getElementById('kf-s2')?.scrollIntoView({ behavior: 'smooth' }), 50);
+  };
   const patch = (key: string, p: Partial<Row>) => setRows((cur) => cur.map((r) => (r.key === key ? { ...r, ...p } : r)));
   const remove = (key: string) => setRows((cur) => cur.filter((r) => r.key !== key));
 
@@ -52,7 +64,7 @@ export function PublicCredentials() {
     try {
       const r = await publicCredApi.send(token, sender.trim(), ready.map(({ key: _k, custom: _c, ...i }) => i));
       const sent = new Set(ready.map((x) => x.key));
-      setDone((n) => n + r.saved); setLast(r.saved); setRows((cur) => cur.filter((x) => !sent.has(x.key)));
+      setProg((p) => ({ ...p, keys: true })); setDone((n) => n + r.saved); setLast(r.saved); setRows((cur) => cur.filter((x) => !sent.has(x.key)));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       const b = (e as { body?: { error?: string; platform?: string } }).body;
@@ -72,13 +84,15 @@ export function PublicCredentials() {
   if (gone) return shell(<div className="card col g8"><p className="h3">{t('kf.gone')}</p></div>);
   if (!brand) return shell(<div className="skel" style={{ height: '20rem' }} />);
 
+  const parts = (['site', 'brand', 'keys'] as const).filter((k) => prog[k]).map((k) => t(k === 'site' ? 'in.site' : k === 'brand' ? 'in.brand' : 'in.keys').replace(/^\d\. /, ''));
   const head = (
     <div className="card col g12">
       <div className="row g12">
         {brand.logoUrl && <img src={brand.logoUrl} alt="" className="pub-logo" />}
-        <h1 className="h2" style={{ margin: 0, textWrap: 'balance' }}>{t('kf.title', { brand: brand.name })}</h1>
+        <h1 className="h2" style={{ margin: 0, textWrap: 'balance' }}>{t('in.title', { brand: brand.name })}</h1>
       </div>
-      {!done && <p className="t-mute" style={{ margin: 0 }}>{t('kf.lead')}</p>}
+      {!done && <p className="t-mute" style={{ margin: 0 }}>{t('in.lead')}</p>}
+      {parts.length > 0 && <p className="row g8 t-sm w7 wrap" role="status" style={{ margin: 0, color: 'var(--success)' }}><Icon name="check" size={16} />{t('in.done')}: {parts.join(', ')}</p>}
       <p className="row g8 t-sm kf-safe" style={{ margin: 0 }}><Icon name="lock" size={16} />{t('kf.safe')}</p>
     </div>
   );
@@ -109,6 +123,8 @@ export function PublicCredentials() {
         <input className="input" value={sender} placeholder={t('kf.youPh')} autoComplete="name" onChange={(e) => setSender(e.target.value)} />
       </label>
 
+      <SiteStep token={token} sender={sender.trim()} onDone={() => setProg((p) => ({ ...p, site: true }))} onKey={giveKey} />
+      <BrandStep token={token} sender={sender.trim()} onDone={() => setProg((p) => ({ ...p, brand: true }))} />
       <section className="card col g16" aria-labelledby="kf-s1">
         <h2 id="kf-s1" className="h3" style={{ margin: 0 }}>{t('kf.step1')}</h2>
         {GROUPS.map((g) => (
@@ -132,13 +148,13 @@ export function PublicCredentials() {
           : rows.map((r) => <CredCard key={r.key} item={r} custom={r.custom} onChange={(p) => patch(r.key, p)} onRemove={() => remove(r.key)} />)}
       </section>
 
-      <div className="kf-bar">
+      {(rows.length > 0 || error) && <div className="kf-bar">
         {error && <p className="kf-err t-sm" role="alert">{error}</p>}
         {!error && pending > 0 && <p className="kf-hint t-xs t-mute">{t('kf.pendingHint', { n: String(pending) })}</p>}
         <button className="btn btn-primary kf-send" disabled={busy || !ready.length} onClick={send}>
           <Icon name="lock" size={16} />{busy ? t('kf.sending') : (ready.length === 1 ? t('kf.send1') : t('kf.send', { n: String(ready.length) }))}
         </button>
-      </div>
+      </div>}
     </div>,
   );
 }

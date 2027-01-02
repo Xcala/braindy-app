@@ -1,0 +1,19 @@
+/* Single intake link, brand draft and projects. */
+.in-url { flex: 1 1 14rem; min-width: 0; }
+.in-box { padding: 1rem; border: 1px solid var(--line); border-radius: 0.875rem; background: var(--hielo); }
+.in-steps { margin: 0; padding-left: 1.25rem; list-style: decimal; display: grid; gap: 0.5rem; overflow-wrap: anywhere; }
+.in-drops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; }
+.in-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-height: 7rem; padding: 1rem; border: 1.5px dashed var(--line); border-radius: 0.875rem; text-align: center; cursor: pointer; }
+.in-drop:hover { border-color: var(--azul); }
+.in-drop:focus-within { outline: 2px solid var(--azul); outline-offset: 2px; }
+.in-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.in-done { display: inline-flex; align-items: center; gap: 0.25rem; }
+.in-draft { border: 1px solid var(--azul); }
+.in-part { display: grid; gap: 0.625rem; padding-top: 0.875rem; border-top: 1px solid var(--line); }
+.in-logo { height: 4.5rem; max-width: 12rem; padding: 0.625rem; border: 1px solid var(--line); border-radius: 0.625rem; object-fit: contain; background: repeating-conic-gradient(#e8ebf2 0 25%, #fff 0 50%) 0 0 / 1rem 1rem; }
+.in-color { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.375rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.in-color i { width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 1px solid rgb(0 0 0 / .12); }
+.in-color.is-off { opacity: .45; text-decoration: line-through; }
+.in-color:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+.in-proj { display: grid; gap: 0.5rem; padding: 0.875rem 0; border-top: 1px solid var(--line); }
+.in-line { padding-left: 0.25rem; }

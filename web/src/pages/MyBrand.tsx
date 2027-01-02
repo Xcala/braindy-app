@@ -24,6 +24,7 @@ import { useBrandVersions } from '../brands/versions/useBrandVersions';
 import { NewVersionButton, VersionBar } from '../brands/versions/VersionBar';
 import { PageHeader } from '../components/PageHeader';
 import { Icon } from '../components/Icon';
+import { DraftReview } from '../intake/DraftReview';
 import { useVersionView } from '../brands/versions/versionView';
 
 type Identity = {
@@ -91,6 +92,7 @@ export function MyBrand() {
         </>} />
       {/* One button (Edit); the rarely used «New brand version» sits under «⋯», as in Library. */}
       {isAdmin && !old && more && <div className="row g8 wrap"><NewVersionButton brand={current} /></div>}
+      {isAdmin && !old && <DraftReview brandId={current.id} />}
       <VersionBar brand={current} versions={versions} viewing={ver} onView={setVer} />
       {<BrandHero brand={shown} logo={id.logos?.primary ?? shown.logoUrl ?? undefined}
         essence={voice?.essence?.title} tags={(voice?.archetype ?? []).slice(0, 3)} accent={colors[0]?.hex} />}

@@ -16,6 +16,9 @@ const { requireUser } = await import('../src/auth.js');
 const { adminInvoicing, invoicing, publicInvoicing } = await import('../src/invoicing/routes.js');
 const { readFile } = await import('../src/invoicing/store.js');
 const { todayBogota } = await import('../src/invoicing/money.js');
+const today = todayBogota();
+/** The month n months away from this one: the scenario always starts two months ago, whatever the day it runs. */
+const mo = (n: number) => new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 + n, 1)).toISOString().slice(0, 7);
 const app = new Hono<AuthEnv>();
 app.route('/public', publicInvoicing);
 app.use('/v1/*', requireUser);
@@ -60,7 +63,7 @@ check('profile saved, NIT check digit valid', r.status === 200 && r.json.nitOk =
 const agreement = {
   title: 'Branding y Marketing Digital Blacky Meals', concept: 'Servicios de branding y marketing digital para Blacky Meals.',
   packs: [{ name: 'Pack A Â· Marca', description: 'Estrategia e identidad.' }, { name: 'Pack C Â· Brand OS y pauta', description: 'OperaciÃ³n mensual y pauta.' }],
-  servicePeriod: { from: '2026-09', to: '2027-02' }, executionPlace: 'BogotÃ¡', totalAmount: 6500000, installments: 6, startMonth: '2026-09', issueDay: 5,
+  servicePeriod: { from: mo(-2), to: mo(3) }, executionPlace: 'BogotÃ¡', totalAmount: 6500000, installments: 6, startMonth: mo(-2), issueDay: 5,
   numberingPrefix: 'BM-06', distributionNote: 'Distribuido en 6 cuentas mensuales', autoSend: false,
 };
 r = await call(A, 'POST', `${B}/preview`, agreement);
@@ -72,9 +75,14 @@ r = await call(A, 'POST', `${B}/agreements/${agId}/activate`);
 check('activate: Septâ€“Nov issued, Decâ€“Feb scheduled', JSON.stringify(r.json.issued) === '["BM-06-01","BM-06-02","BM-06-03"]' && JSON.stringify(r.json.scheduled) === '["BM-06-04","BM-06-05","BM-06-06"]', r.json);
 r = await call(A, 'GET', B);
 const docs = r.json.docs as Array<{ id: string; number: string; status: string; issueDate: string | null; scheduledDate: string; amount: number; hasPdf: boolean }>;
-const today = todayBogota();
 check('issued ones carry today\'s date and a PDF', docs.slice(0, 3).every((d) => d.status === 'issued' && d.issueDate === today && d.hasPdf), docs);
-check('scheduled ones wait for the 5th of their month', docs.slice(3).map((d) => d.scheduledDate).join() === '2026-12-05,2027-01-05,2027-02-05', docs);
+check('scheduled ones wait for the 5th of their month', docs.slice(3).map((d) => d.scheduledDate).join() === [1, 2, 3].map((n) => `${mo(n)}-05`).join(), docs);
+r = await call(A, 'POST', `${B}/docs/BM-06-03/schedule`, { date: `${mo(1)}-05` });
+check('a send date is accepted', r.status === 200 && r.json.sendAt === `${mo(1)}-05`, r);
+r = await call(A, 'POST', `${B}/docs/BM-06-03/schedule`, { date: '2020-01-01' });
+check('a past send date is refused', r.status === 409 && r.json.error === 'bad_date', r);
+r = await call(A, 'POST', `${B}/docs/BM-06-03/schedule`, { date: null });
+check('the send date can be removed', r.status === 200 && r.json.sendAt === null, r);
 r = await call(A, 'POST', `${B}/agreements/${agId}/activate`);
 check('activating twice is refused', r.status === 409, r);
 r = await call(A, 'PUT', `${B}/agreements/${agId}`, { stageProgress: [100, 37.4, 80], stageValue: [2500000, 4000000] });
@@ -123,14 +131,14 @@ r = await call(owner.token, 'GET', '/v1/brands/blacky/cuentas/files');
 check('a removed document stops showing', r.json.files.length === 1, r.json);
 
 // The client's payment proof: «Ya pagué» on a sent cuenta; the admin opens the proof, the client cannot.
-r = await call(owner.token, 'POST', '/v1/brands/blacky/cuentas/BM-06-01/paid', { proof: pdfData, date: '2026-09-05', amount: 1000, method: 'Transferencia' });
+r = await call(owner.token, 'POST', '/v1/brands/blacky/cuentas/BM-06-01/paid', { proof: pdfData, date: `${mo(-2)}-05`, amount: 1000, method: 'Transferencia' });
 const claim = r.json.paymentId as string;
 const seen = await call(A, 'GET', `${B}/docs/BM-06-01/proofs/${claim}`);
 const notClient = await call(owner.token, 'GET', `${B}/docs/BM-06-01/proofs/${claim}`);
 check('the client uploads a proof; only the admin opens it', r.status === 200 && allowed(seen) && notClient.status === 403, { r, seen, notClient });
 
 // The 3.250.000 advance â†’ c1â€“c3 paid, 1 peso on c4, recibo RC-0001.
-r = await call(A, 'POST', `${B}/payments`, { agreementId: agId, amount: 3250000, date: '2026-09-04', method: 'Transferencia Davivienda', receipt: true });
+r = await call(A, 'POST', `${B}/payments`, { agreementId: agId, amount: 3250000, date: `${mo(-2)}-04`, method: 'Transferencia Davivienda', receipt: true });
 check('advance gives recibo RC-0001', r.status === 200 && r.json.receipt?.number === 'RC-0001', r.json);
 r = await call(A, 'GET', B);
 const by = Object.fromEntries((r.json.docs as Array<{ number: string; status: string; paid: number }>).map((d) => [d.number, d]));
@@ -177,8 +185,8 @@ const heldPay = r.status;
 await call(A, 'POST', '/v1/admin/brands/otra/invoicing/docs/OT-01-02/send');
 r = await call(other.token, 'POST', '/v1/brands/otra/cuentas/OT-01-02/checkout', { lang: 'en' });
 check('card checkout: held cuenta refused, no Stripe here', heldPay === 409 && r.status === 503, { heldPay, r });
-const { onCuentaPaid, cardFee } = await import('../src/invoicing/card.js');
-const fee = cardFee(108333);
+const { onCuentaPaid, brandFeePct } = await import('../src/invoicing/card.js');
+const fee = Math.round((108333 * (await brandFeePct('otra'))) / 100);
 await onCuentaPaid({ id: 'cs_test_1', payment_status: 'paid', amount_total: 108333 + fee, metadata: { kind: 'cuenta', brandId: 'otra', docId: 'OT-01-02', amount: '108333', fee: String(fee) } });
 const paid2 = (await db.doc('brands/otra/billingDocs/OT-01-02').get()).data()!;
 const rc2 = (await db.doc('brands/otra/billingDocs/RC-US-0002').get()).data();

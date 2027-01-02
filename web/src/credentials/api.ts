@@ -14,13 +14,14 @@ export const credLinkApi = {
 };
 export const credUrl = (token: string) => `${location.origin}/k/${token}`;
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+export async function publicCall<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(`${API_URL}/public${path}`, { ...init, headers: { 'Content-Type': 'application/json' } });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(String(r.status)), { status: r.status, body });
   return body as T;
 }
 
+const call = publicCall;
 /** No login: what the client sees and sends. Write-only: nothing sent ever comes back. */
 export const publicCredApi = {
   get: (token: string) => call<{ brand: PublicBrand }>(`/k/${encodeURIComponent(token)}`),
